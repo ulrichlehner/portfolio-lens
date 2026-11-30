@@ -36,6 +36,7 @@ final class PerformanceScript
                           td.appendChild(document.createTextNode(c[0]));
                           if(col[2]&&c[1]!=null)td.dataset.v=c[1];
                           (c[2]||[]).forEach(function(m){td.appendChild(el('span','mark',m));});
+                          (c[3]||[]).forEach(function(m){var a=el('a','chip',m[0]);a.href='#'+m[1];a.dataset.signal=m[1];td.appendChild(a);});
                           tr.appendChild(td);});b.appendChild(tr);});return b;}
                     function mark(table,i,dir){
                       Array.prototype.forEach.call(table.querySelectorAll('th'),function(h){delete h.dataset.dir;h.removeAttribute('aria-sort');});

@@ -16,6 +16,7 @@ import com.google.gson.JsonParser;
 
 import io.portfoliolens.core.BenchmarkState;
 import io.portfoliolens.core.PerformancePeriods.Kind;
+import io.portfoliolens.core.ReviewSignals;
 import io.portfoliolens.core.PerformancePeriods.Period;
 import io.portfoliolens.page.PageInput.ProviderState;
 import io.portfoliolens.page.PerformanceInput;
@@ -118,6 +119,47 @@ public final class StatusFile
             benchmark.addProperty("reason", reason(state));
         lastPriceDate.ifPresent(date -> benchmark.addProperty("lastPriceDate", date.toString()));
         json.add("benchmark", benchmark);
+    }
+
+    /**
+     * The state and, per signal kind, whether it was evaluated, the reason when not and the number of signals
+     * that fired; no names, identifiers, amounts or returns. A skipped run does not call this, so the last
+     * values stay.
+     */
+    public void signals(ReviewSignals.Result result)
+    {
+        var kinds = new JsonObject();
+        for (var kind : result.kinds())
+        {
+            var entry = new JsonObject();
+            entry.addProperty("evaluated", kind.evaluated());
+            kind.reason().ifPresent(reason -> entry.addProperty("reason", reasonId(reason)));
+            entry.addProperty("count", kind.count());
+            kinds.add(kind.kind().id(), entry);
+        }
+        var signals = new JsonObject();
+        signals.addProperty("state", "ok");
+        signals.add("kinds", kinds);
+        json.add("signals", signals);
+    }
+
+    /** One log line: the count per kind and the number of kinds not evaluated. */
+    static String signalsSummary(ReviewSignals.Result result)
+    {
+        var line = new StringBuilder("signals:");
+        long notEvaluated = 0;
+        for (var kind : result.kinds())
+        {
+            line.append(' ').append(kind.kind().id()).append(' ').append(kind.count());
+            if (!kind.evaluated())
+                notEvaluated++;
+        }
+        return line.append(", ").append(notEvaluated).append(" kinds not evaluated").toString();
+    }
+
+    private static String reasonId(ReviewSignals.NotEvaluated reason)
+    {
+        return reason.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     static String periodId(Kind kind)

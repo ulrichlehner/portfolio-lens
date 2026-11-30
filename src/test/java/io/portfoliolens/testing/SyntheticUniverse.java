@@ -35,6 +35,7 @@ public final class SyntheticUniverse implements HttpGet
     private final List<Integer> direct = new ArrayList<>();
     private final HttpGet loopback = new JdkHttpGet("PortfolioLens/test");
     private final AtomicInteger providerRequests = new AtomicInteger();
+    private volatile int coreWeights;
     private volatile int failEvery;
     private volatile String alwaysFailing = "";
     private volatile int outside;
@@ -64,6 +65,38 @@ public final class SyntheticUniverse implements HttpGet
         }
         for (int d = 0; d < directCount; d++)
             direct.add(d * 7 % companies);
+    }
+
+    /**
+     * Makes the funds overlap strongly and the core companies large: the same {@code core} companies come
+     * first in every fund with equal weights of 90 % together, the rest of each fund is its own slice. The core
+     * companies are also held directly. Every pair of funds then overlaps by 90 % or more.
+     */
+    public SyntheticUniverse concentrated(int core)
+    {
+        coreWeights = core;
+        var coreIndexes = new ArrayList<Integer>();
+        for (int i = 0; coreIndexes.size() < core; i++)
+            if (!unknownToProvider(i))
+                coreIndexes.add(i);
+        int size = Math.max(core + 1, companies * 2 / 5);
+        var rest = new ArrayList<Integer>();
+        for (int i = 0; i < companies; i++)
+            if (!coreIndexes.contains(i))
+                rest.add(i);
+        int count = funds.size();
+        funds.clear();
+        for (int f = 0; f < count; f++)
+        {
+            var members = new ArrayList<Integer>(coreIndexes);
+            int start = f * rest.size() / Math.max(1, count);
+            for (int i = 0; i < size - core; i++)
+                members.add(rest.get((start + i) % rest.size()));
+            funds.add(new Fund(fundIsin(f), "Invented Fund " + (f + 1), members));
+        }
+        direct.clear();
+        direct.addAll(coreIndexes);
+        return this;
     }
 
     public static String companyIsin(int index)
@@ -234,8 +267,9 @@ public final class SyntheticUniverse implements HttpGet
             var rows = new ArrayList<String>();
             var members = fund.get().companies();
             // weights decline with the position, sum to 100 %
+            int core = coreWeights;
             double total = 0;
-            for (int i = 0; i < members.size(); i++)
+            for (int i = 0; i < members.size() - core; i++)
                 total += 1.0 / (i + 1);
             var net = netCash.getOrDefault(isin, 0.0);
             for (int i = 0; i < members.size(); i++)
@@ -243,7 +277,10 @@ public final class SyntheticUniverse implements HttpGet
                 var c = members.get(i);
                 rows.add("{\"etf_symbol\":\"" + isin + "\",\"symbol\":\"S" + c + "\",\"name\":\"" + companyName(c)
                                 + "\",\"isin\":\"" + companyIsin(c) + "\",\"cusip\":null,\"percent\":"
-                                + String.format(Locale.ROOT, "%.10f", (100.0 - net) / (i + 1) / total)
+                                + String.format(Locale.ROOT, "%.10f",
+                                                i < core ? (100.0 - net) * 0.9 / core
+                                                                : (100.0 - net) * (core > 0 ? 0.1 : 1.0)
+                                                                                / (i - core + 1) / total)
                                 + ",\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,"
                                 + "\"updated_at\":\"2026-07-01T00:00:00Z\"}");
             }

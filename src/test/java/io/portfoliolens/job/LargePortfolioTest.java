@@ -40,7 +40,7 @@ public class LargePortfolioTest
     @Test
     public void testPageOfFourThousandCompanies() throws Exception
     {
-        var universe = new SyntheticUniverse(4000, 10, 20);
+        var universe = new SyntheticUniverse(4000, 10, 20).concentrated(36);
         try (var pp = new FakePpServer(TOKEN).serve("/v1/version", "pp/version.json").serve("/v1/files",
                         "pp/files-one.json"))
         {
@@ -78,6 +78,12 @@ public class LargePortfolioTest
         assertTrue(page.contains("id=\"perf-data\""));
         assertTrue(page.contains("data-id=\"instruments\""));
         assertTrue(page.contains("data-period=\"THREE_YEARS\""));
+        // the Review section holds the signals of 200 instruments and 30 funds, within the same budget
+        var review = page.substring(page.indexOf("<section id=\"review\""), page.indexOf("<section id=\"exposure\""));
+        var signals = Pattern.compile("<li class=\"signal\"").matcher(review).results().count();
+        System.out.println("LARGE PORTFOLIO SIGNALS: " + signals + " review bytes=" + review.length());
+        assertTrue(signals > 100, "signals " + signals);
+        assertTrue(page.contains("data-signal=\""));
         // a few MB at most for about 4,000 companies (finding of the first real run: 21.8 MB)
         assertTrue(bytes < 3_000_000, "page size " + bytes);
         assertTrue(elements < 30_000, "elements " + elements);
@@ -96,6 +102,10 @@ public class LargePortfolioTest
         var status = com.google.gson.JsonParser.parseString(Files.readString(temp.resolve("out/status.json")))
                         .getAsJsonObject();
         System.out.println("LARGE PORTFOLIO STATUS " + status);
+        var kinds = status.getAsJsonObject("signals").getAsJsonObject("kinds");
+        System.out.println("LARGE PORTFOLIO SIGNAL COUNTS " + kinds);
+        assertTrue(kinds.getAsJsonObject("fund-duplication").get("count").getAsInt() == 45, kinds.toString());
+        assertTrue(kinds.getAsJsonObject("held-via-funds").get("count").getAsInt() >= 30, kinds.toString());
         assertTrue(status.get("pendingLookups").getAsInt() == 0, status.toString());
         assertTrue(status.getAsJsonObject("budget").get("usedUnits").getAsLong() < 20000, status.toString());
     }

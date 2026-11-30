@@ -18,7 +18,7 @@ package io.portfoliolens.page;
  * Small buttons inside a line of text are 22 pixels high.</li>
  * <li>Cards: a panel surface with a line border and the large radius (summary figures, notices,
  * explanations).</li>
- * <li>Chips: a rounded one-line label for a state (coverage notice, staleness).</li>
+ * <li>Chips: a rounded one-line label for a state (coverage notice, staleness) or a signal kind on a table row.</li>
  * <li>Type: 14 pixels for text, 12 for labels and secondary text, 17 to 19 for the heading and
  * the summary figures; numbers use tabular figures.</li>
  * </ul>
@@ -232,6 +232,11 @@ final class Style
                     table.perf tr.split td{border-top:2px solid var(--line)}
                     .mark{display:inline-block;margin-left:6px;padding:0 6px;font-size:12px;font-weight:400;color:var(--muted);
                     background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}
+                    td .chip{margin:0 0 0 6px;padding:0 6px;white-space:nowrap;vertical-align:baseline}
+                    ul.signals{margin:0 0 8px;padding:0 0 0 18px}
+                    li.signal{margin:0 0 4px;padding:2px 4px;scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
+                    li.signal small{display:block;color:var(--muted);font-size:12px}
+                    li.signal:target,li.signal.selected{background:var(--target)}
                     footer{border-top:1px solid var(--line);margin-top:24px;padding-top:8px;color:var(--muted);font-size:12px}
                     @container (max-width:640px){table.breakdown tr.top>td:nth-child(3),table.breakdown tr.top>td:nth-child(4),
                     table.breakdown tr.child>td:nth-child(3),table.breakdown tr.child>td:nth-child(4),

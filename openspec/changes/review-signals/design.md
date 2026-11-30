@@ -97,3 +97,10 @@ script. It uses the existing card, chip and type blocks and no new tokens.
 
 Additive. The next run after the upgrade recalculates because the Lens version is part of the fingerprint.
 Rollback is the previous release, which ignores the `signals` object it never wrote.
+
+## Integration run (task 6.2)
+
+On 2026-11-30 against a local PP 0.90.0 (REST API 1.0.0) with a benchmark configured, the run wrote the page with
+all eight signal kinds evaluated and none reported as not evaluated. Six kinds fired at least once. The run made
+no additional PP or provider request for the signals. Exact counts are not recorded, because they describe a real
+portfolio.

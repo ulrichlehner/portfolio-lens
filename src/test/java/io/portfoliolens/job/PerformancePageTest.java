@@ -82,7 +82,7 @@ public class PerformancePageTest
 
     private static String performance(String page)
     {
-        return between(page, "<section id=\"performance\"", "<section id=\"exposure\"");
+        return between(page, "<section id=\"performance\"", "<section id=\"review\"");
     }
 
     private static String table(String section, String id)
@@ -124,16 +124,18 @@ public class PerformancePageTest
     {
         var page = page(12, true);
         var performance = page.indexOf("<section id=\"performance\" class=\"page-section\"><h2>Performance</h2>");
+        var review = page.indexOf("<section id=\"review\"");
         var exposure = page.indexOf("<section id=\"exposure\"");
         var funds = page.indexOf("<section id=\"funds\"");
         var quality = page.indexOf("<section id=\"quality\"");
-        assertTrue(performance > 0 && performance < exposure && exposure < funds && funds < quality);
+        assertTrue(performance > 0 && performance < review && review < exposure && exposure < funds
+                        && funds < quality);
         var nav = between(page, "<nav class=\"sections\"", "</nav>");
         var links = Pattern.compile("data-section=\"([a-z]+)\"").matcher(nav);
         var ids = new ArrayList<String>();
         while (links.find())
             ids.add(links.group(1));
-        assertEquals(List.of("performance", "exposure", "funds", "quality"), ids);
+        assertEquals(List.of("performance", "review", "exposure", "funds", "quality"), ids);
         assertEquals(1, page.split("<section id=\"performance\"").length - 1);
     }
 
@@ -335,6 +337,12 @@ public class PerformancePageTest
             assertTrue(section.contains("<p class=\"empty\">There is no performance to show yet: the file contains no trade.</p>"));
             assertFalse(section.contains("role=\"tablist\""));
             assertFalse(page.contains("id=\"perf-data\""));
+            // the Review section lists the performance and lot kinds as not evaluated
+            var review = between(page, "<section id=\"review\"", "<section id=\"exposure\"");
+            for (var kind : List.of("behind-benchmark", "behind-portfolio", "return-for-risk", "lot-at-loss",
+                            "costs-vs-result"))
+                assertTrue(between(review, "id=\"review-" + kind + "\"", "</div>")
+                                .contains("Not evaluated: the file contains no trades."), kind);
             assertTrue(page.contains("<section id=\"exposure\"") && page.contains("<section id=\"funds\"")
                             && page.contains("<section id=\"quality\""));
         }

@@ -68,4 +68,29 @@ public final class BenchmarkPrices
             return Optional.empty();
         return Optional.of(to.get().divide(from.get(), MathContext.DECIMAL64).subtract(BigDecimal.ONE));
     }
+
+    /**
+     * The maximum drawdown between two dates as a positive fraction: the largest fall of a price from the
+     * highest price before it, over the price days in the window. The price standing for the opening date
+     * counts as the first price. Undefined when the opening or closing price is undefined.
+     */
+    public Optional<BigDecimal> maxDrawdown(LocalDate opening, LocalDate closing)
+    {
+        var first = priceOn(opening);
+        if (first.isEmpty() || first.get().signum() <= 0 || priceOn(closing).isEmpty())
+            return Optional.empty();
+        var peak = first.get();
+        var worst = BigDecimal.ZERO;
+        for (var day : prices.subMap(opening, false, closing, true).keySet())
+        {
+            var price = priceOn(day);
+            if (price.isEmpty())
+                continue;
+            if (price.get().compareTo(peak) > 0)
+                peak = price.get();
+            else
+                worst = worst.max(peak.subtract(price.get()).divide(peak, MathContext.DECIMAL64));
+        }
+        return Optional.of(worst);
+    }
 }

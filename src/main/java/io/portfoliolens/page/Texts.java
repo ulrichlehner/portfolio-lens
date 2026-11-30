@@ -607,4 +607,108 @@ public final class Texts
     public static final String PerformanceStatusWarnings = "Trade warnings: {0}";
 
     public static final String PerformanceWarningRows = "{0,choice,1#1 instrument has|1<{0} instruments have} incomplete lot data; the rows concerned are marked.";
+
+    // ---- Review section
+
+    public static final String ReviewHeading = "Review";
+
+    public static final String ReviewStatement = "Signals are measurements against fixed rules. They are not recommendations and do not rate any position. Each signal shows the values it was measured from and the rule it meets. The thresholds are fixed.";
+
+    public static final String ReviewThreshold = "Threshold: {0}";
+
+    public static final String ReviewNoSignal = "No position meets this rule.";
+
+    public static final String ReviewNoSignalAtAll = "No position meets any rule.";
+
+    public static final String ReviewNotEvaluated = "Not evaluated: {0}";
+
+    public static final String ReviewWhy = "Why it fires: {0}";
+
+    public static final String ReviewNotEvaluatedNoBenchmark = "no benchmark is configured or available.";
+
+    public static final String ReviewNotEvaluatedFewFunds = "fewer than two decomposed funds are held.";
+
+    public static final String ReviewNotEvaluatedNoLookThrough = "no look-through is available.";
+
+    public static final String ReviewNotEvaluatedNoTrades = "the file contains no trades.";
+
+    public static final String ReviewNotEvaluatedNoPeriod = "the periods this rule needs are not available yet.";
+
+    public static final String ReviewNotEvaluatedNoSecuritiesValue = "the securities value is incomplete, so no share of it can be calculated.";
+
+    public static final String ReviewLeftOutTitle = "Left out of the evaluation";
+
+    public static final String ReviewLeftOutShortHolding = "Instruments held fewer than 30 days in an evaluated period";
+
+    public static final String ReviewLeftOutRecentLot = "Open lots held fewer than 30 days";
+
+    public static final String ReviewLeftOutRecentPurchase = "Instruments first bought fewer than 30 days before the valuation date (small position)";
+
+    public static final String ReviewLeftOutIncompleteLotData = "Instruments with trade warnings from Portfolio Performance (incomplete lot data)";
+
+    public static final String ReviewLeftOutShortPosition = "Short positions (lot at loss)";
+
+    public static final String ReviewLabelBehindBenchmark = "Behind benchmark";
+
+    public static final String ReviewLabelBehindPortfolio = "Behind portfolio";
+
+    public static final String ReviewLabelReturnForRisk = "Return for risk";
+
+    public static final String ReviewLabelFundDuplication = "Fund duplication";
+
+    public static final String ReviewLabelHeldViaFunds = "Held via funds";
+
+    public static final String ReviewLabelSmallPosition = "Small position";
+
+    public static final String ReviewLabelLotAtLoss = "Lot at loss";
+
+    public static final String ReviewLabelCostsVsResult = "Costs vs result";
+
+    public static final String ReviewRuleBehindBenchmark = "The return of an instrument is below the benchmark return in at least 2 of its holding windows in the periods 1 year, 3 years and since the first trade. Periods with the same holding window count once.";
+
+    public static final String ReviewRuleBehindPortfolio = "The time-weighted return of an instrument is below the portfolio return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for the whole period.";
+
+    public static final String ReviewRuleReturnForRisk = "Over the longest period of at least 1 year in which an instrument was held for the whole period, its return is lower than the benchmark return and its maximum drawdown is larger than the benchmark maximum drawdown.";
+
+    public static final String ReviewRuleFundDuplication = "Two decomposed funds overlap by the threshold or more.";
+
+    public static final String ReviewRuleHeldViaFunds = "A company is held directly, and its exposure through funds is at the threshold or more of the look-through total.";
+
+    public static final String ReviewRuleSmallPosition = "The value of a held instrument is below the threshold of the securities value on the valuation date.";
+
+    public static final String ReviewRuleLotAtLoss = "The return of an open lot since its purchase, as reported by Portfolio Performance, is at the threshold or lower.";
+
+    public static final String ReviewRuleCostsVsResult = "Over 1 year, the fees and taxes of an instrument are at the threshold or more of its gross result, and the gross result is positive. Fund running costs are not included.";
+
+    public static final String ReviewThresholdBehindBenchmark = "{0} windows below the benchmark";
+
+    public static final String ReviewThresholdBehindPortfolio = "{0} periods below the portfolio";
+
+    public static final String ReviewThresholdReturnForRisk = "a window of at least {0} year";
+
+    public static final String ReviewThresholdFundDuplication = "{0} overlap";
+
+    public static final String ReviewThresholdHeldViaFunds = "{0} of the portfolio";
+
+    public static final String ReviewThresholdSmallPosition = "{0} of the securities value";
+
+    public static final String ReviewThresholdLotAtLoss = "a loss of {0}";
+
+    public static final String ReviewThresholdCostsVsResult = "{0} of the gross result";
+
+    public static final String ReviewWhyBehindBenchmark = "below the benchmark in {0} windows, the rule is at least {1}.";
+
+    public static final String ReviewWhyBehindPortfolio = "below the portfolio in {0} periods, the rule is at least {1}.";
+
+    public static final String ReviewWhyReturnForRisk = "lower return and larger maximum drawdown than the benchmark over a window of at least {0} year.";
+
+    public static final String ReviewWhyFundDuplication = "the overlap of the two funds is {0}, the rule is {1} or more.";
+
+    public static final String ReviewWhyHeldViaFunds = "the company is held directly and through funds at {0} of the portfolio, the rule is {1} or more.";
+
+    public static final String ReviewWhySmallPosition = "the value is {0} of the securities value, the rule is below {1}.";
+
+    public static final String ReviewWhyLotAtLoss = "the lot return since purchase is {0}, the rule is a loss of {1} or more.";
+
+    public static final String ReviewWhyCostsVsResult = "fees and taxes are {0} of the gross result, the rule is {1} or more. Fund running costs are not included.";
 }

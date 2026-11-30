@@ -27,6 +27,7 @@ import io.portfoliolens.core.PerformanceAnalysis.LotWindow;
 import io.portfoliolens.core.PerformanceAnalysis.PeriodResult;
 import io.portfoliolens.core.PerformancePeriods.Kind;
 import io.portfoliolens.core.PerformancePeriods.Period;
+import io.portfoliolens.core.ReviewSignals;
 import io.portfoliolens.page.PerformanceInput.State;
 
 /**
@@ -46,9 +47,14 @@ final class PerformanceSection
     private static final Map<Kind, String> LABELS = Map.of(Kind.YEAR_TO_DATE, "YTD", Kind.ONE_YEAR, "1 year",
                     Kind.THREE_YEARS, "3 years", Kind.SINCE_FIRST_TRADE, "Since first trade");
 
-    /** A finished cell: its text, a sort key (a plain number, or text for text columns) and marker chips. */
-    record Cell(String text, String sort, List<String> marks)
+    /** A finished cell: its text, a sort key (a plain number, or text for text columns), markers and signal chips. */
+    record Cell(String text, String sort, List<String> marks, List<ReviewSection.Chip> chips)
     {
+        Cell(String text, String sort, List<String> marks)
+        {
+            this(text, sort, marks, List.of());
+        }
+
         static Cell text(String text)
         {
             return new Cell(text, null, List.of());
@@ -89,13 +95,15 @@ final class PerformanceSection
     }
 
     private final PerformanceInput input;
+    private final ReviewSignals.Result signals;
     private final List<Panel> panels = new ArrayList<>();
     private final Kind defaultKind;
     private final Optional<Table> lots;
 
-    PerformanceSection(PerformanceInput input)
+    PerformanceSection(PerformanceInput input, ReviewSignals.Result signals)
     {
         this.input = input;
+        this.signals = signals;
         if (input.state() == State.OK)
             for (var result : input.results())
                 panels.add(panel(result, benchmarkOf(result)));
@@ -124,6 +132,12 @@ final class PerformanceSection
     }
 
     // ---- formats
+
+    /** The tab label of a period. */
+    static String periodLabel(Kind kind)
+    {
+        return LABELS.get(kind);
+    }
 
     static String amount(BigDecimal value, boolean signed)
     {
@@ -323,7 +337,8 @@ final class PerformanceSection
             if (item.incomplete())
                 marks.add(Texts.PerformanceMarkIncomplete);
             var cells = new ArrayList<Cell>();
-            cells.add(new Cell(perf.name(), perf.name(), marks));
+            cells.add(new Cell(perf.name(), perf.name(), marks,
+                            ReviewSection.chips(signals.signalsOfInstrument(item.uuid()))));
             cells.add(pct(perf.timeWeighted().flatMap(t -> t.ttwror())));
             cells.add(money(item.contribution()));
             cells.add(money(item.currencyPart()));
@@ -515,7 +530,8 @@ final class PerformanceSection
         {
             var cells = new ArrayList<Cell>();
             cells.add(new Cell(lot.instrumentName(), lot.instrumentName(),
-                            lot.shortHolding() ? List.of(Texts.PerformanceMarkShort) : List.of()));
+                            lot.shortHolding() ? List.of(Texts.PerformanceMarkShort) : List.of(),
+                            ReviewSection.chips(signals.signalsOfLot(lot.instrumentUuid(), lot.start(), lot.shares()))));
             cells.add(plain(Values.Date.format(lot.start()), lot.start().toString()));
             cells.add(plain(amount(lot.entryValue(), false), lot.entryValue().toPlainString()));
             cells.add(plain(amount(lot.currentValue(), false), lot.currentValue().toPlainString()));
@@ -664,10 +680,19 @@ final class PerformanceSection
                 out.append(">").append(e(cell.text()));
                 for (var mark : cell.marks())
                     out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
+                for (var chip : cell.chips())
+                    out.append(chipHtml(chip));
                 out.append("</td>");
             }
             out.append("</tr>");
         }
+    }
+
+    /** A chip that links to its signal in the Review section. */
+    static String chipHtml(ReviewSection.Chip chip)
+    {
+        return "<a class=\"chip\" href=\"#" + e(chip.anchor()) + "\" data-signal=\"" + e(chip.anchor()) + "\">"
+                        + e(chip.label()) + "</a>";
     }
 
     private void status(StringBuilder out)
@@ -774,11 +799,23 @@ final class PerformanceSection
                     c.add(cell.sort());
                 else
                     c.add(com.google.gson.JsonNull.INSTANCE);
-                if (!cell.marks().isEmpty())
+                if (!cell.marks().isEmpty() || !cell.chips().isEmpty())
                 {
                     var marks = new JsonArray();
                     cell.marks().forEach(marks::add);
                     c.add(marks);
+                }
+                if (!cell.chips().isEmpty())
+                {
+                    var chips = new JsonArray();
+                    for (var chip : cell.chips())
+                    {
+                        var item = new JsonArray();
+                        item.add(chip.label());
+                        item.add(chip.anchor());
+                        chips.add(item);
+                    }
+                    c.add(chips);
                 }
                 cells.add(c);
             }

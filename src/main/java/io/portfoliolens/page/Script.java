@@ -325,6 +325,10 @@ final class Script
                       var sec=t.closest('a[data-section]');
                       if(sec){var to=document.getElementById(sec.dataset.section);
                         if(to){ev.preventDefault();to.scrollIntoView({block:'start'});}return;}
+                      // chips lead to their signal; the address keeps the state of the view
+                      var chip=t.closest('a.chip[data-signal]');
+                      if(chip){var sig=document.getElementById(chip.dataset.signal);
+                        if(sig){ev.preventDefault();clearSelection();sig.classList.add('selected');sig.scrollIntoView({block:'start'});}return;}
                       document.querySelectorAll('details.hint[open]').forEach(function(h){if(!h.contains(t))h.open=false;});
                       var m=t.closest('g.tm-merged[role=button]');if(m){ev.preventDefault();enter(m);return;}
                       var z=t.closest('a.tm-zoom');

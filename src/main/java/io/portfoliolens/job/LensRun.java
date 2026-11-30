@@ -53,6 +53,7 @@ import io.portfoliolens.core.InstrumentEvidence;
 import io.portfoliolens.core.InstrumentEvidence.AssetType;
 import io.portfoliolens.core.InstrumentKind;
 import io.portfoliolens.core.PerformanceAnalysis;
+import io.portfoliolens.core.ReviewSignals;
 import io.portfoliolens.core.PerformanceAnalysis.PeriodResult;
 import io.portfoliolens.core.PerformancePeriods;
 import io.portfoliolens.core.ProviderAccount;
@@ -73,6 +74,7 @@ import io.portfoliolens.source.PpException;
 import io.portfoliolens.source.PpModel.Holdings;
 import io.portfoliolens.source.PpModel.Instrument;
 import io.portfoliolens.source.PpModel.PpFile;
+import io.portfoliolens.source.PpModel.Trades;
 import io.portfoliolens.source.RestValuationAdapter;
 
 /**
@@ -347,10 +349,10 @@ public final class LensRun
                             .filter(r -> r.disposition() == Disposition.DEFERRED || r.disposition() == Disposition.BUSY)
                             .count() + attributes.pending() + catchUp.due();
 
-            PerformanceInput performance;
+            PerformanceRead performanceRead;
             try
             {
-                performance = readPerformance(model, kindOf(model, session.classifications()), benchmark);
+                performanceRead = readPerformance(model, kindOf(model, session.classifications()), benchmark);
             }
             catch (PpException e)
             {
@@ -359,12 +361,23 @@ public final class LensRun
                 writeStatus(status);
                 throw new Failure(ExitStatus.UNAVAILABLE, e.getMessage());
             }
+            var performance = performanceRead.input();
             status.performance(performance);
             status.benchmark(benchmark.state(), benchmark.lastPriceDate());
+            // a pure calculation over what this run already holds; it sends no request
+            var overlap = FundOverlap.of(result);
+            var signals = ReviewSignals.evaluate(new ReviewSignals.Input(performance.results(),
+                            benchmark.prices().map(prices -> new ReviewSignals.BenchmarkInput(prices,
+                                            performance.benchmarks())),
+                            performanceRead.trades(), Optional.of(scope.valuation()), Optional.of(result),
+                            Optional.of(overlap)));
+            status.signals(signals);
+            LOG.info(StatusFile.signalsSummary(signals));
             var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), result, attributes,
-                            dataStatus, banner, providerState(), FundOverlap.of(result), scope.accountCash(),
+                            dataStatus, banner, providerState(), overlap, scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
-                            settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance);
+                            settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance,
+                            signals);
             try
             {
                 PageWriter.write(settings.outputDir().orElseThrow(), input);
@@ -477,7 +490,7 @@ public final class LensRun
      * compares with the benchmark when prices exist. A PP error other than authentication or compatibility
      * ends in a failed performance state with a short reason, never in a failed run (design D8).
      */
-    private PerformanceInput readPerformance(PpModel model, Function<String, InstrumentKind> kindOf,
+    private PerformanceRead readPerformance(PpModel model, Function<String, InstrumentKind> kindOf,
                     BenchmarkRefresher.Outcome benchmark) throws PpException
     {
         var currency = model.holdings().reportingCurrency();
@@ -490,8 +503,8 @@ public final class LensRun
             if (periods.isEmpty())
             {
                 LOG.info("performance: no trades in the file, no period evaluated");
-                return PerformanceInput.without(State.NO_TRADES, Optional.empty(), currency, benchmark.state(),
-                                benchmark.lastPriceDate());
+                return new PerformanceRead(PerformanceInput.without(State.NO_TRADES, Optional.empty(), currency,
+                                benchmark.state(), benchmark.lastPriceDate()), trades);
             }
             var results = new ArrayList<PeriodResult>();
             for (var period : periods)
@@ -514,7 +527,7 @@ public final class LensRun
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
-            return input;
+            return new PerformanceRead(input, trades);
         }
         catch (PpException e)
         {
@@ -524,9 +537,15 @@ public final class LensRun
             var reason = "Portfolio Performance could not deliver the performance data ("
                             + e.kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-') + ")";
             LOG.warning("performance: " + reason);
-            return PerformanceInput.without(State.FAILED, Optional.of(reason), currency, benchmark.state(),
-                            benchmark.lastPriceDate());
+            return new PerformanceRead(PerformanceInput.without(State.FAILED, Optional.of(reason), currency,
+                            benchmark.state(), benchmark.lastPriceDate()),
+                            new Trades(currency, date, List.of(), List.of()));
         }
+    }
+
+    /** The performance part with the trades it was built from; the trades are empty when none were read. */
+    private record PerformanceRead(PerformanceInput input, Trades trades)
+    {
     }
 
     /** The warning for a key without the local storage confirmation (design D6). */

@@ -123,6 +123,38 @@ difference to it per period, per instrument and per open lot.
   accumulating ETF.
 - `status.json` has a `performance` object and a `benchmark` object with the state of each part.
 
+### Review signals
+
+The Review section lists review signals: measurements against fixed rules, never recommendations.
+Each signal shows its subject, the measured values, the threshold and the windows it was measured
+over. The thresholds are fixed and cannot be configured. The section lists every kind with its rule
+and threshold, also when nothing fired, and rows in the Performance, open lot and Funds tables carry
+a chip that links to their signals.
+
+| Kind | Rule | Threshold |
+| :--- | :--- | :--- |
+| `behind-benchmark` | excess return over the benchmark is below zero in the holding windows of the periods 1 year, 3 years and since the first trade; identical windows count once | 2 windows |
+| `behind-portfolio` | time-weighted return is below the portfolio's in the periods 1 year, 3 years and since the first trade that the instrument was held for the whole period | 2 periods |
+| `return-for-risk` | over the longest period held for the whole period, the return is lower and the maximum drawdown larger than the benchmark's | period of at least 1 year |
+| `fund-duplication` | overlap of two decomposed funds | 50 % |
+| `held-via-funds` | a company held directly whose exposure through funds is at least this share of the portfolio's look-through total | 1 % |
+| `small-position` | value of a held instrument as a share of the securities value on the valuation date | below 0.5 % |
+| `lot-at-loss` | return of an open lot since purchase, as reported by Portfolio Performance | -10 % or lower |
+| `costs-vs-result` | fees and taxes as a share of the gross result over 1 year (money contribution plus fees and taxes), when that result is positive | 25 % |
+
+- Holdings with a holding window under 30 days, open lots held under 30 days, and instruments with
+  trade warnings from Portfolio Performance fire no signal that depends on their performance or
+  lots. The section states how many were left out for each reason.
+- A kind whose input is missing is listed as not evaluated with the reason, for example no
+  benchmark configured for `behind-benchmark` and `return-for-risk`, fewer than two decomposed
+  funds for `fund-duplication`, or no look-through for `held-via-funds`.
+- `costs-vs-result` covers transaction fees and taxes only, because fund running costs are not
+  available. The signal says so.
+- Evaluation uses data the run has already read and sends no additional requests.
+- `status.json` has a `signals` object with the state and, per kind identifier, whether it was
+  evaluated (`evaluated`), the reason when it was not (`reason`), and the number of signals that
+  fired (`count`). It has no names, identifiers, amounts or returns.
+
 ## Commands and exit statuses
 
 The build produces `target/portfolio-lens.jar` with its library in `target/lib/`:
@@ -177,11 +209,12 @@ Overlapping runs are safe: a run that finds another one active exits without cha
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
 
-The page has four sections, and a bar that stays at the top links to them and holds the grouping,
+The page has five sections (Performance, Review, Exposure, Funds, Data quality), and a bar that stays at the top links to them and holds the grouping,
 the company search and the generation time.
 
 - Performance: the returns, value change and instrument contributions of the Performance section,
   and the benchmark comparison when `LENS_BENCHMARK` is set.
+- Review: the review signals, described in "Review signals" above.
 - Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the chart on the left stays in view while the table on the right scrolls. Tabs switch the
   chart between treemap and the 20 largest.

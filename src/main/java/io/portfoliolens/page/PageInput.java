@@ -11,6 +11,7 @@ import io.portfoliolens.core.CompositionRequestBudget;
 import io.portfoliolens.core.FundOverlap;
 import io.portfoliolens.core.LookThroughResult;
 import io.portfoliolens.core.Money;
+import io.portfoliolens.core.ReviewSignals;
 
 /**
  * Everything the page shows, collected by one run. It holds no token, key or file path, so
@@ -20,7 +21,8 @@ public record PageInput(Instant generatedAt, ZoneId zone, String fileLabel, Look
                 CompanyEnrichmentService.Snapshot attributes, LookThroughDataStatus.Model dataStatus,
                 Optional<LookThroughBanner.Kind> banner, ProviderState provider, FundOverlap overlap, Money accountCash,
                 List<String> unsupportedHoldingTypes, int pendingLookups, Optional<Instant> nextAttempt, String version,
-                Optional<CompositionRequestBudget.Usage> budget, PerformanceInput performance)
+                Optional<CompositionRequestBudget.Usage> budget, PerformanceInput performance,
+                ReviewSignals.Result signals)
 {
     /** Whether provider data is used, and if not, why. */
     public enum ProviderState
@@ -50,5 +52,6 @@ public record PageInput(Instant generatedAt, ZoneId zone, String fileLabel, Look
         Objects.requireNonNull(version);
         Objects.requireNonNull(budget);
         Objects.requireNonNull(performance);
+        Objects.requireNonNull(signals);
     }
 }

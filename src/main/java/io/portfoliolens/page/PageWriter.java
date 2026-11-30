@@ -55,7 +55,7 @@ public final class PageWriter
 
     /** The page sections in their order: element id and heading. */
     private static final String[][] SECTIONS = { { PerformanceSection.ID, Texts.PerformanceHeading },
-                    { "exposure", "Exposure" }, { "funds", "Funds" },
+                    { ReviewSection.ID, Texts.ReviewHeading }, { "exposure", "Exposure" }, { "funds", "Funds" },
                     { "quality", "Data quality" } };
 
     /** Settings named on the page; their values never appear. */
@@ -154,9 +154,10 @@ public final class PageWriter
         var quality = DataQuality.of(unconfirmed ? List.of() : statusRows, company);
         header(company);
         banner();
-        var performance = new PerformanceSection(input.performance());
+        var performance = new PerformanceSection(input.performance(), input.signals());
         add(performance.html());
-        add("<section id=\"exposure\" class=\"page-section\"><h2>", SECTIONS[1][1], "</h2>\n");
+        add(new ReviewSection(input.signals(), input.performance().reportingCurrency()).html());
+        add("<section id=\"exposure\" class=\"page-section\"><h2>", SECTIONS[2][1], "</h2>\n");
         summary(company, quality);
         var companyNotices = noticeLines(company);
         for (var model : models.values())
@@ -175,7 +176,7 @@ public final class PageWriter
             view(entry.getKey(), entry.getValue(), companyNotices);
         add("</div>\n</main>\n</section>\n");
         funds(company, statusRows, unconfirmed);
-        add("<section id=\"quality\" class=\"page-section\"><h2>", SECTIONS[3][1], "</h2>\n");
+        add("<section id=\"quality\" class=\"page-section\"><h2>", SECTIONS[4][1], "</h2>\n");
         coverage(company);
         notices(company);
         dataStatus(company, statusRows, unconfirmed);
@@ -929,7 +930,7 @@ public final class PageWriter
     /** The Funds section: one row per held fund, largest first, and the overlap matrix of the funds. */
     private void funds(Model company, List<FundStatus> rows, boolean unconfirmed)
     {
-        add("<section id=\"funds\" class=\"page-section\"><h2>", SECTIONS[2][1], "</h2>\n");
+        add("<section id=\"funds\" class=\"page-section\"><h2>", SECTIONS[3][1], "</h2>\n");
         var funds = FundRows.funds(input.result(), company, rows);
         if (funds.isEmpty())
             add("<p class=\"empty\">No fund is held.</p>");
@@ -940,10 +941,19 @@ public final class PageWriter
                             "<th class=\"num\">", e(Texts.LookThroughStatusColumnShare), "</th><th class=\"retrieved\">",
                             e(Texts.LookThroughStatusColumnRetrieved), "</th><th class=\"state\">",
                             e(Texts.LookThroughStatusColumnStatus), "</th></tr></thead>");
+            var uuids = new java.util.HashMap<Map<String, String>, String>();
+            for (var contribution : input.result().contributions())
+                uuids.putIfAbsent(contribution.origin().security().asCompositionInstrument().identifiers(),
+                                contribution.origin().security().uuid());
             for (var fund : funds)
             {
                 var status = fund.status();
-                statusRow(status, unconfirmed, 7, "<td class=\"num\">" + e(fund.valueText()) + "</td><td class=\"num\">"
+                var uuid = uuids.get(status.reference().fund().identifiers());
+                var chips = new StringBuilder();
+                if (uuid != null)
+                    for (var chip : ReviewSection.chips(input.signals().signalsOfFund(uuid)))
+                        chips.append(PerformanceSection.chipHtml(chip));
+                statusRow(status, unconfirmed, 7, chips.toString(), "<td class=\"num\">" + e(fund.valueText()) + "</td><td class=\"num\">"
                                 + e(fund.shareText()) + "</td><td class=\"num\">" + e(unconfirmed ? "–" : fund.companiesText())
                                 + "</td><td class=\"num\">" + e(unconfirmed ? "–" : fund.lookedThroughText()) + "</td><td>"
                                 + e(unconfirmed ? "" : status.retrievedDateText().orElse("")) + "</td>");
@@ -1010,6 +1020,12 @@ public final class PageWriter
      */
     private void statusRow(FundStatus fund, boolean unconfirmed, int columns, String middleCells)
     {
+        statusRow(fund, unconfirmed, columns, "", middleCells);
+    }
+
+    /** As above, with signal chips after the name; they are links, so they stay outside the summary. */
+    private void statusRow(FundStatus fund, boolean unconfirmed, int columns, String nameSuffix, String middleCells)
+    {
         var health = unconfirmed ? Health.NONE : fund.health();
         var statusText = unconfirmed ? "Not looked up: local storage not confirmed"
                         : fund.statusText() + fund.netCashText().map(text -> ", " + Character.toLowerCase(text.charAt(0))
@@ -1042,7 +1058,7 @@ public final class PageWriter
             add(e(fund.fundLabel()));
         else
             add("<details><summary>", e(fund.fundLabel()), "</summary></details>");
-        add("</td>", middleCells, "<td class=\"health-", health.name().toLowerCase(Locale.ROOT), "\">", icon, " ",
+        add(nameSuffix, "</td>", middleCells, "<td class=\"health-", health.name().toLowerCase(Locale.ROOT), "\">", icon, " ",
                         e(statusText), "</td></tr>");
         if (!tooltip.isEmpty())
         {

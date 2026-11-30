@@ -211,6 +211,74 @@ public class PerformanceRunTest
     }
 
     @Test
+    public void testSignalsAddNoRequestsToPpOrProvider() throws Exception
+    {
+        assertEquals(LensRun.Result.WRITTEN, run(env(null)));
+
+        // the requests that performance and look-through need; the signal evaluation adds none
+        var known = List.of("/v1/version", "/v1/files", "/holdings", "/instruments", "/trades", "/performance",
+                        "/performance/instruments");
+        var ppPaths = pp.requests().stream().map(r -> r.path().split("\\?")[0]).toList();
+        assertTrue(ppPaths.stream().allMatch(path -> known.stream().anyMatch(path::endsWith)), ppPaths.toString());
+        assertEquals(1, ppRequests("/trades"));
+        assertEquals(3, ppRequests("/performance"));
+        assertEquals(3, ppRequests("/performance/instruments"));
+        assertTrue(pp.requests().stream().allMatch(r -> r.method().equals("GET")));
+        assertTrue(http.requests().stream().map(r -> r.uri().getHost())
+                        .allMatch(host -> host.equals("api.eulerpool.com") || host.equals("api.gleif.org")));
+        // no benchmark is configured, so no price request at all
+        assertTrue(http.requests().stream().noneMatch(r -> r.uri().getPath().contains("price")),
+                        http.requests().toString());
+    }
+
+    @Test
+    public void testStatusHasSignalsPerKindAndSkippedRunKeepsThem() throws Exception
+    {
+        run(env(null));
+
+        var signals = com.google.gson.JsonParser.parseString(statusText()).getAsJsonObject()
+                        .getAsJsonObject("signals");
+        assertEquals("ok", signals.get("state").getAsString());
+        var kinds = signals.getAsJsonObject("kinds");
+        assertEquals(8, kinds.size());
+        var benchmark = kinds.getAsJsonObject("behind-benchmark");
+        assertFalse(benchmark.get("evaluated").getAsBoolean());
+        assertEquals("no-benchmark", benchmark.get("reason").getAsString());
+        assertEquals(0, benchmark.get("count").getAsInt());
+        var small = kinds.getAsJsonObject("small-position");
+        assertTrue(small.get("evaluated").getAsBoolean());
+        assertFalse(small.has("reason"));
+        assertTrue(small.has("count"));
+        var before = signals.toString();
+
+        var text = statusText() + String.join("\n", logLines());
+        for (var secret : List.of("Zebra", "Yak", "Quokka", "00000000-0000", "1151", "0.0537", "1000"))
+            assertFalse(text.contains(secret), secret);
+        var lines = logLines().stream().filter(l -> l.contains("signals:")).toList();
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.get(0).startsWith("INFO signals: behind-benchmark 0 "), lines.get(0));
+        assertTrue(lines.get(0).endsWith(" kinds not evaluated"), lines.get(0));
+
+        now = now.plus(Duration.ofMinutes(5));
+        assertEquals(LensRun.Result.SKIPPED, run(env(null)));
+        assertEquals(before, com.google.gson.JsonParser.parseString(statusText()).getAsJsonObject()
+                        .getAsJsonObject("signals").toString());
+    }
+
+    @Test
+    public void testFailedPerformanceStillListsAllKindsAsNotEvaluated() throws Exception
+    {
+        pp.answerPath(FILE + "/performance", 500, "{}");
+
+        run(env(null));
+
+        var kinds = com.google.gson.JsonParser.parseString(statusText()).getAsJsonObject().getAsJsonObject("signals")
+                        .getAsJsonObject("kinds");
+        assertEquals(8, kinds.size());
+        assertEquals("no-trades", kinds.getAsJsonObject("lot-at-loss").get("reason").getAsString());
+    }
+
+    @Test
     public void testSkippedRunSendsNoPerformanceOrTradeRequest() throws Exception
     {
         run(env(null));

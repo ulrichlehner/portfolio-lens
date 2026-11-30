@@ -109,7 +109,7 @@ from GLEIF is kept.
 
 ### Benchmark
 
-The Performance section of the page shows, for year to date, 1 year, 3 years and since the first
+The Performance and Overview views of the page show, for year to date, 1 year, 3 years and since the first
 trade, the time-weighted and money-weighted return of the portfolio, the change in value, and the
 contribution of each instrument. With `LENS_BENCHMARK` it also shows the benchmark return and the
 difference to it per period, per instrument and per open lot.
@@ -209,11 +209,18 @@ Overlapping runs are safe: a run that finds another one active exits without cha
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
 
-The page has five sections (Performance, Review, Exposure, Funds, Data quality), and a bar that stays at the top links to them and holds the grouping,
-the company search and the generation time.
+The page has six views (Overview, Performance, Review, Exposure, Funds, Data quality). A bar that
+stays at the top holds one tab per view, with the number of signals on the Review tab, and the
+generation time. One view is shown at a time, and the view is kept in the page address. Controls
+that belong to one view are in its toolbar below the bar: the grouping and the company search in
+Exposure, the period tabs in Performance.
 
-- Performance: the returns, value change and instrument contributions of the Performance section,
-  and the benchmark comparison when `LENS_BENCHMARK` is set.
+- Overview: the securities value, the return of the selected period and its excess over the
+  benchmark, the number of signals, the largest contributors, the first five signals, the five
+  largest companies and the data quality line. Each part leads to its view.
+- Performance: the key figures and the instrument table of the selected period, and tabs for the
+  value bridge, the contributions by instrument kind and, with `LENS_BENCHMARK`, the open lots
+  against the benchmark.
 - Review: the review signals, described in "Review signals" above.
 - Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the chart on the left stays in view while the table on the right scrolls. Tabs switch the
@@ -221,6 +228,9 @@ the company search and the generation time.
 - Funds: a table of the held funds with value, share, number of companies, looked-through share,
   composition date and status, and the overlap matrix of the funds.
 - Data quality: the coverage bar, the notes on the calculation and the data status.
+
+Switching a view, period or tab does not move table columns, because every period is rendered into
+the page and the tables have fixed column widths.
 
 The data quality line shows a warning only when a lookup failed, a composition was rejected, a fund
 has no composition, a security has no valuation or value is unresolved.
@@ -234,7 +244,7 @@ treemap level are kept in the page address.
 
 The page holds every company once, in its embedded data, and renders the 200 largest rows; further
 rows, the companies of a group, search results and treemap levels are built on demand. Without
-scripts it shows the Company grouping with both charts below each other, and the other sections. For 4,000 companies
+scripts it shows all views below each other, the Company grouping with both charts below each other, and the 1 year figures. For 4,000 companies
 it is about 1.6 MB, about 0.3 MB compressed. Serve it compressed, for example with Caddy:
 
 ```

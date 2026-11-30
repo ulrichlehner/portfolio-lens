@@ -1,5 +1,7 @@
 package io.portfoliolens.job;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -75,8 +77,10 @@ public class LargePortfolioTest
         }
         assertTrue(page.contains("Invented Company 1 Inc."));
         // the Performance section holds all four periods of the 200 instruments, within the same budget
-        assertTrue(page.contains("id=\"perf-data\""));
+        assertFalse(page.contains("id=\"perf-data\""));
         assertTrue(page.contains("data-id=\"instruments\""));
+        // four periods of key figures with instruments, bridge, kinds and the Overview, and the open lots once
+        assertEquals(4 * 4 + 1, Pattern.compile("<div class=\"variant").matcher(page).results().count());
         assertTrue(page.contains("data-period=\"THREE_YEARS\""));
         // the Review section holds the signals of 200 instruments and 30 funds, within the same budget
         var review = page.substring(page.indexOf("<section id=\"review\""), page.indexOf("<section id=\"exposure\""));

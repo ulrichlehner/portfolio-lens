@@ -14,9 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-
 import io.portfoliolens.core.BenchmarkComparison.InstrumentBenchmark;
 import io.portfoliolens.core.BenchmarkComparison.OpenLotBenchmark;
 import io.portfoliolens.core.BenchmarkComparison.PeriodBenchmark;
@@ -31,14 +28,17 @@ import io.portfoliolens.core.ReviewSignals;
 import io.portfoliolens.page.PerformanceInput.State;
 
 /**
- * The Performance section (design D7). All formatting happens here once: the figures of each period become
- * small tables of finished text with a sort key per cell. The server writes the default period as HTML, and
- * the embedded JSON holds every period in the same shape, so the script only builds elements from it, switches
- * periods and sorts. Signs are text ({@code +} and the minus sign); colour is not used for them.
+ * The Performance view (design D7). All formatting happens here once: the figures of each period become small
+ * tables of finished text with a sort key per cell. The server writes every available period as a variant of one
+ * stacked panel, so the script only switches which variant is visible and sorts rows. Signs are text ({@code +}
+ * and the minus sign); colour is not used for them.
  */
 final class PerformanceSection
 {
     static final String ID = "performance";
+    static final String SUB_BRIDGE = "bridge";
+    static final String SUB_KINDS = "kinds";
+    static final String SUB_LOTS = "lots";
     private static final String MINUS = "−";
     private static final String NONE = "–";
     private static final DecimalFormatSymbols SYMBOLS = DecimalFormatSymbols.getInstance(Locale.ENGLISH);
@@ -66,8 +66,41 @@ final class PerformanceSection
         }
     }
 
-    record Col(String label, boolean numeric, boolean sortable)
+    /**
+     * The kind of a column. It decides the fixed width of the column (design D5): the widths are {@code ch} values
+     * in {@code Style}, resolved at the weight and size of the header, so they do not depend on the cells. The name
+     * column takes the rest of the width.
+     */
+    enum Fit
     {
+        NAME("name", false, "--w-name"), RANK("rank", false, "--w-rank"), COUNT("cnt", true, "--w-cnt"),
+        AMOUNT("amt", true, "--w-amt"), AMOUNT_MARKED("amtm", true, "--w-amtm"), PERCENT("pct", true, "--w-pct"),
+        POINTS("pp", true, "--w-pp"), DATE("date", false, "--w-date"), CHIPS("chips", false, "--w-chips");
+
+        final String css;
+        final boolean numeric;
+        final String width;
+
+        Fit(String css, boolean numeric, String width)
+        {
+            this.css = css;
+            this.numeric = numeric;
+            this.width = width;
+        }
+    }
+
+    record Col(String label, Fit fit, boolean sortable)
+    {
+        boolean numeric()
+        {
+            return fit.numeric;
+        }
+
+        /** The class list of the header and the cells of the column. */
+        String classes()
+        {
+            return fit.numeric ? "num " + fit.css : fit.css;
+        }
     }
 
     /** A row; {@code cls} may be empty. */
@@ -80,9 +113,11 @@ final class PerformanceSection
      *            rows that stay below the others when the table is sorted
      * @param sortCol
      *            the column the rows are ordered by, or -1
+     * @param chips
+     *            whether the chips of the first cell go into a column of their own after the first column
      */
     record Table(String id, String title, String hint, String unit, String empty, List<Col> cols, List<Row> rows,
-                    List<Row> fixed, int sortCol, String sortDir)
+                    List<Row> fixed, int sortCol, String sortDir, boolean chips)
     {
     }
 
@@ -90,7 +125,12 @@ final class PerformanceSection
     {
     }
 
-    record Panel(Kind kind, String label, String range, List<Item> items, String notice, List<Table> tables)
+    /**
+     * One period. The instrument table belongs to the Performance view, the bridge and the kinds to its sub-tabs and
+     * the rankings to the Overview.
+     */
+    record Panel(Kind kind, String label, String range, List<Item> items, String notice, Table instruments,
+                    Table bridge, Table kinds, List<Table> rankings)
     {
     }
 
@@ -233,15 +273,13 @@ final class PerformanceSection
         }
         else
             notice = benchmarkNotice(benchmark.isPresent());
-        var tables = new ArrayList<Table>();
-        tables.add(bridge(result));
-        tables.add(instruments(result, benchmarkReturn.isPresent() ? benchmark : Optional.empty()));
-        tables.add(contributors(result));
         var withBenchmark = benchmarkReturn.isPresent() ? benchmark : Optional.<PeriodBenchmark>empty();
-        withBenchmark.ifPresent(b -> tables.add(excessRanking(result, b)));
-        tables.add(kinds(result, withBenchmark));
+        var rankings = new ArrayList<Table>();
+        rankings.add(contributors(result));
+        withBenchmark.ifPresent(b -> rankings.add(excessRanking(result, b)));
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
-        return new Panel(kind, LABELS.get(kind), range, items, notice, tables);
+        return new Panel(kind, LABELS.get(kind), range, items, notice, instruments(result, withBenchmark),
+                        bridge(result), kinds(result, withBenchmark), rankings);
     }
 
     private String benchmarkNotice(boolean comparisonExists)
@@ -287,9 +325,9 @@ final class PerformanceSection
                         Values.Date.format(result.performance().closingDate())), amount(b.closingValue(), false)));
         return new Table("bridge", Texts.PerformanceBridgeTitle, Texts.PerformanceBridgeHint,
                         unit(input.reportingCurrency()), "",
-                        List.of(new Col(Texts.PerformanceBridgeItem, false, false),
-                                        new Col(Texts.PerformanceBridgeAmount, true, false)),
-                        rows, List.of(), -1, "");
+                        List.of(new Col(Texts.PerformanceBridgeItem, Fit.NAME, false),
+                                        new Col(Texts.PerformanceBridgeAmount, Fit.AMOUNT, false)),
+                        rows, List.of(), -1, "", false);
     }
 
     private static Row row(String cls, String label, String amount)
@@ -312,17 +350,18 @@ final class PerformanceSection
         var withBenchmark = benchmark.isPresent();
         var byUuid = new LinkedHashMap<String, InstrumentBenchmark>();
         benchmark.ifPresent(b -> b.instruments().forEach(i -> byUuid.put(i.uuid(), i)));
-        var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColInstrument, false, true),
-                        new Col(Texts.PerformanceColReturn, true, true),
-                        new Col(Texts.PerformanceColContribution, true, true),
-                        new Col(Texts.PerformanceColCurrency, true, true),
-                        new Col(Texts.PerformanceColDividends, true, true), new Col(Texts.PerformanceColCosts, true, true),
-                        new Col(Texts.PerformanceColVolatility, true, true),
-                        new Col(Texts.PerformanceColDrawdown, true, true)));
+        var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColInstrument, Fit.NAME, true),
+                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true),
+                        new Col(Texts.PerformanceColContribution, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColCurrency, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColDividends, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColCosts, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColVolatility, Fit.PERCENT, true),
+                        new Col(Texts.PerformanceColDrawdown, Fit.PERCENT, true)));
         if (withBenchmark)
-            cols.addAll(List.of(new Col(Texts.PerformanceColBenchmark, true, true),
-                            new Col(Texts.PerformanceColExcess, true, true),
-                            new Col(Texts.PerformanceColMoneyExcess, true, true)));
+            cols.addAll(List.of(new Col(Texts.PerformanceColBenchmark, Fit.PERCENT, true),
+                            new Col(Texts.PerformanceColExcess, Fit.POINTS, true),
+                            new Col(Texts.PerformanceColMoneyExcess, Fit.AMOUNT_MARKED, true)));
         var sorted = result.instruments().stream()
                         .sorted(Comparator.comparing(InstrumentResult::contribution).reversed()).toList();
         var rows = new ArrayList<Row>();
@@ -367,7 +406,7 @@ final class PerformanceSection
                                         cols.size(), benchmark.flatMap(PeriodBenchmark::benchmarkReturn),
                                         benchmark.flatMap(PeriodBenchmark::excess))));
         return new Table("instruments", Texts.PerformanceInstrumentsTitle, Texts.PerformanceInstrumentsHint,
-                        unit(input.reportingCurrency()), "", cols, rows, fixed, 2, "desc");
+                        unit(input.reportingCurrency()), "", cols, rows, fixed, 2, "desc", true);
     }
 
     /** The "Cash and other" and total rows: name, return, contribution, then empty cells and the benchmark. */
@@ -430,10 +469,11 @@ final class PerformanceSection
             rows.add(new Row("", cells));
         }
         return new Table(id, title, hint, unit(input.reportingCurrency()), empty,
-                        List.of(new Col(Texts.PerformanceColRank, false, false), new Col(gains, false, false),
-                                        new Col(Texts.PerformanceColAmount, true, false), new Col(losses, false, false),
-                                        new Col(Texts.PerformanceColAmount, true, false)),
-                        rows, List.of(), -1, "");
+                        List.of(new Col(Texts.PerformanceColRank, Fit.RANK, false), new Col(gains, Fit.NAME, false),
+                                        new Col(Texts.PerformanceColAmount, Fit.AMOUNT, false),
+                                        new Col(losses, Fit.NAME, false),
+                                        new Col(Texts.PerformanceColAmount, Fit.AMOUNT, false)),
+                        rows, List.of(), -1, "", false);
     }
 
     private static void addRanked(List<Cell> cells, Optional<InstrumentResult> item,
@@ -448,12 +488,12 @@ final class PerformanceSection
         var withBenchmark = benchmark.isPresent();
         var byUuid = new LinkedHashMap<String, InstrumentBenchmark>();
         benchmark.ifPresent(b -> b.instruments().forEach(i -> byUuid.put(i.uuid(), i)));
-        var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColKind, false, false),
-                        new Col(Texts.PerformanceColCount, true, false),
-                        new Col(Texts.PerformanceColContribution, true, false),
-                        new Col(Texts.PerformanceColCurrency, true, false)));
+        var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColKind, Fit.NAME, false),
+                        new Col(Texts.PerformanceColCount, Fit.COUNT, false),
+                        new Col(Texts.PerformanceColContribution, Fit.AMOUNT, false),
+                        new Col(Texts.PerformanceColCurrency, Fit.AMOUNT, false)));
         if (withBenchmark)
-            cols.add(new Col(Texts.PerformanceColMoneyExcess, true, false));
+            cols.add(new Col(Texts.PerformanceColMoneyExcess, Fit.AMOUNT_MARKED, false));
         var rows = new ArrayList<Row>();
         for (var total : result.kinds())
         {
@@ -488,7 +528,7 @@ final class PerformanceSection
         fixed.add(new Row("", kindTail(Texts.PerformanceCashAndOther, result.cashAndOther(), cols.size())));
         fixed.add(new Row("total", kindTail(Texts.PerformanceTotal, result.performanceChange(), cols.size())));
         return new Table("kinds", Texts.PerformanceKindsTitle, Texts.PerformanceKindsHint,
-                        unit(input.reportingCurrency()), "", cols, rows, fixed, -1, "");
+                        unit(input.reportingCurrency()), "", cols, rows, fixed, -1, "", false);
     }
 
     private static List<Cell> kindTail(String name, BigDecimal contribution, int width)
@@ -514,13 +554,13 @@ final class PerformanceSection
 
     private Table lotsTable()
     {
-        var cols = List.of(new Col(Texts.PerformanceColInstrument, false, true),
-                        new Col(Texts.PerformanceColPurchased, false, true),
-                        new Col(Texts.PerformanceColEntry, true, true),
-                        new Col(Texts.PerformanceColCurrentValue, true, true),
-                        new Col(Texts.PerformanceColReturn, true, true),
-                        new Col(Texts.PerformanceColBenchmarkSince, true, true),
-                        new Col(Texts.PerformanceColDifference, true, true));
+        var cols = List.of(new Col(Texts.PerformanceColInstrument, Fit.NAME, true),
+                        new Col(Texts.PerformanceColPurchased, Fit.DATE, true),
+                        new Col(Texts.PerformanceColEntry, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColCurrentValue, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true),
+                        new Col(Texts.PerformanceColBenchmarkSince, Fit.PERCENT, true),
+                        new Col(Texts.PerformanceColDifference, Fit.AMOUNT, true));
         var sorted = input.openLots().stream()
                         .sorted(Comparator.comparing((OpenLotBenchmark l) -> l.moneyDifference().isEmpty())
                                         .thenComparing(l -> l.moneyDifference().orElse(BigDecimal.ZERO)))
@@ -543,7 +583,7 @@ final class PerformanceSection
             rows.add(new Row("", cells));
         }
         return new Table("lots", Texts.PerformanceLotsTitle, Texts.PerformanceLotsHint,
-                        unit(input.reportingCurrency()), Texts.PerformanceLotsNone, cols, rows, List.of(), 6, "asc");
+                        unit(input.reportingCurrency()), Texts.PerformanceLotsNone, cols, rows, List.of(), 6, "asc", true);
     }
 
     // ---- HTML
@@ -553,10 +593,10 @@ final class PerformanceSection
         return Html.escape(text);
     }
 
-    /** The section: heading, period tabs, the default period, the open lots and the data status. */
+    /** The view: heading, the period toolbar, every period as a stacked variant, the open lots and the data status. */
     String html()
     {
-        var out = new StringBuilder(64 * 1024);
+        var out = new StringBuilder(256 * 1024);
         out.append("<section id=\"").append(ID).append("\" class=\"page-section\"><h2>")
                         .append(e(Texts.PerformanceHeading)).append("</h2>\n");
         switch (input.state())
@@ -577,7 +617,8 @@ final class PerformanceSection
             out.append("<p class=\"empty\">").append(e(Texts.PerformanceNoPeriod)).append("</p>\n");
             return;
         }
-        out.append("<div class=\"tabs needs-js\" id=\"perf-tabs\" role=\"tablist\" aria-label=\"Period\">");
+        // the period tabs are the toolbar of the view (design D9)
+        out.append("<div class=\"toolbar needs-js\"><div class=\"tabs\" id=\"perf-tabs\" role=\"tablist\" aria-label=\"Period\">");
         var unavailable = new ArrayList<String>();
         for (var period : input.periods())
         {
@@ -595,16 +636,60 @@ final class PerformanceSection
             }
             out.append(">").append(e(LABELS.get(period.kind()))).append("</button>");
         }
-        out.append("</div>\n");
+        out.append("</div></div>\n");
         if (!unavailable.isEmpty())
             out.append("<p class=\"view-notice\">").append(e(String.join(" ", unavailable))).append("</p>\n");
-        var shown = panels.stream().filter(p -> p.kind() == defaultKind).findFirst().orElseThrow();
-        out.append("<div id=\"perf-panel\" role=\"tabpanel\" aria-labelledby=\"perf-tab-")
-                        .append(shown.kind().name()).append("\">");
-        panelHtml(out, shown);
+        // key figures and instrument table: every available period is rendered; the panel keeps the height of the
+        // tallest variant (design D3, D4)
+        out.append("<div id=\"perf-panel\" class=\"stack\" role=\"tabpanel\" aria-labelledby=\"perf-tab-")
+                        .append(defaultKind.name()).append("\">");
+        for (var panel : panels)
+        {
+            out.append("<div class=\"variant").append(panel.kind() == defaultKind ? " current" : "")
+                            .append("\" data-period=\"").append(panel.kind().name()).append("\">");
+            panelHtml(out, panel);
+            out.append("</div>");
+        }
         out.append("</div>\n");
-        lots.ifPresent(t -> tableHtml(out, t));
+        subTabs(out);
         status(out);
+    }
+
+    /** The sub-tabs: value bridge, kinds and, with a benchmark, the open lots. One is shown, whatever the period. */
+    private void subTabs(StringBuilder out)
+    {
+        var subs = new ArrayList<String[]>();
+        subs.add(new String[] { SUB_BRIDGE, Texts.PerformanceSubBridge });
+        subs.add(new String[] { SUB_KINDS, Texts.PerformanceSubKinds });
+        lots.ifPresent(t -> subs.add(new String[] { SUB_LOTS, Texts.PerformanceSubLots }));
+        out.append("<div class=\"tabs needs-js\" id=\"perf-subtabs\" role=\"tablist\" aria-label=\"Detail\">");
+        for (int i = 0; i < subs.size(); i++)
+            out.append("<button type=\"button\" role=\"tab\" id=\"perf-sub-").append(subs.get(i)[0])
+                            .append("\" data-sub=\"").append(subs.get(i)[0])
+                            .append("\" aria-controls=\"perf-subpanel\" aria-selected=\"").append(i == 0)
+                            .append("\" tabindex=\"").append(i == 0 ? "0" : "-1").append("\">")
+                            .append(e(subs.get(i)[1])).append("</button>");
+        out.append("</div>\n<div id=\"perf-subpanel\" class=\"stack\" role=\"tabpanel\" aria-labelledby=\"perf-sub-")
+                        .append(SUB_BRIDGE).append("\">");
+        // without scripts the variants of the default period and the open lots follow each other
+        for (var panel : panels)
+            subVariant(out, SUB_BRIDGE, panel, panel.bridge());
+        for (var panel : panels)
+            subVariant(out, SUB_KINDS, panel, panel.kinds());
+        lots.ifPresent(t -> {
+            out.append("<div class=\"variant current\" data-sub=\"").append(SUB_LOTS).append("\">");
+            tableHtml(out, t, "");
+            out.append("</div>");
+        });
+        out.append("</div>\n");
+    }
+
+    private void subVariant(StringBuilder out, String sub, Panel panel, Table table)
+    {
+        out.append("<div class=\"variant").append(panel.kind() == defaultKind ? " current" : "").append("\" data-sub=\"")
+                        .append(sub).append("\" data-period=\"").append(panel.kind().name()).append("\">");
+        tableHtml(out, table, panel.kind().name() + "-");
+        out.append("</div>");
     }
 
     private static void panelHtml(StringBuilder out, Panel panel)
@@ -620,14 +705,35 @@ final class PerformanceSection
         out.append("</dl></div>");
         if (!panel.notice().isEmpty())
             out.append("<p class=\"view-notice\">").append(e(panel.notice())).append("</p>");
-        for (var table : panel.tables())
-            tableHtml(out, table);
+        tableHtml(out, panel.instruments(), panel.kind().name() + "-");
     }
 
-    private static void tableHtml(StringBuilder out, Table t)
+    /**
+     * The minimum width of a table: its columns at their fixed widths and the name columns at a minimum. A table
+     * that is narrower than this scrolls sideways instead of squeezing the name.
+     */
+    private static String minWidth(Table t)
     {
-        out.append("<div class=\"perf-block\" id=\"perf-").append(t.id()).append("\"><h3>").append(e(t.title()))
-                        .append(t.hint().isEmpty() ? "" : PageWriter.hint(t.hint())).append("</h3>");
+        var parts = new ArrayList<String>();
+        if (t.chips())
+            parts.add("var(" + Fit.CHIPS.width + ")");
+        for (var col : t.cols())
+            parts.add("var(" + col.fit().width + ")");
+        return "calc(" + String.join(" + ", parts) + ")";
+    }
+
+    private static void tableHtml(StringBuilder out, Table t, String idPrefix)
+    {
+        tableHtml(out, t, idPrefix, "");
+    }
+
+    /** As above; with a view the title is a link to it. */
+    static void tableHtml(StringBuilder out, Table t, String idPrefix, String view)
+    {
+        var title = view.isEmpty() ? e(t.title())
+                        : "<a href=\"#" + view + "\" data-view=\"" + view + "\">" + e(t.title()) + "</a>";
+        out.append("<div class=\"perf-block\" id=\"perf-").append(idPrefix).append(t.id()).append("\"><h3>")
+                        .append(title).append(t.hint().isEmpty() ? "" : PageWriter.hint(t.hint())).append("</h3>");
         if (t.rows().isEmpty() && t.fixed().isEmpty() && !t.empty().isEmpty())
         {
             out.append("<p class=\"empty\">").append(e(t.empty())).append("</p></div>");
@@ -635,21 +741,24 @@ final class PerformanceSection
         }
         if (!t.unit().isEmpty())
             out.append("<p class=\"table-unit\">").append(e(t.unit())).append("</p>");
-        out.append("<div class=\"perf-scroll\"><table class=\"perf\" data-id=\"").append(t.id()).append("\"><thead><tr>");
+        out.append("<div class=\"perf-scroll\"><table class=\"perf\" data-id=\"").append(t.id())
+                        .append("\" style=\"min-width:").append(minWidth(t)).append("\"><thead><tr>");
         for (int i = 0; i < t.cols().size(); i++)
         {
             var col = t.cols().get(i);
-            out.append("<th");
-            if (col.numeric())
-                out.append(" class=\"num\"");
+            out.append("<th class=\"").append(col.classes()).append("\" title=\"").append(e(col.label())).append("\"");
             if (col.sortable())
             {
+                // the number is the column's place among the data columns, so it does not depend on the chip column
                 out.append(" data-sort=\"").append(i).append("\" tabindex=\"0\"");
                 if (i == t.sortCol())
                     out.append(" data-dir=\"").append(t.sortDir()).append("\" aria-sort=\"")
                                     .append(t.sortDir().equals("asc") ? "ascending" : "descending").append("\"");
             }
             out.append(">").append(e(col.label())).append("</th>");
+            if (i == 0 && t.chips())
+                out.append("<th class=\"").append(Fit.CHIPS.css).append("\">").append(e(Texts.PerformanceColSignals))
+                                .append("</th>");
         }
         out.append("</tr></thead><tbody>");
         rowsHtml(out, t, t.rows());
@@ -672,27 +781,32 @@ final class PerformanceSection
             {
                 var col = t.cols().get(i);
                 var cell = row.cells().get(i);
-                out.append("<td");
-                if (col.numeric())
-                    out.append(" class=\"num\"");
+                out.append("<td class=\"").append(col.classes()).append("\"");
                 if (col.sortable() && cell.sort() != null)
                     out.append(" data-v=\"").append(e(cell.sort())).append("\"");
-                out.append(">").append(e(cell.text()));
-                for (var mark : cell.marks())
-                    out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
-                for (var chip : cell.chips())
-                    out.append(chipHtml(chip));
+                if (col.fit() == Fit.NAME)
+                    out.append(" title=\"").append(e(cell.text())).append("\"");
+                out.append(">");
+                if (col.fit() == Fit.NAME && !cell.marks().isEmpty())
+                {
+                    // the name truncates with an ellipsis, its markers stay visible
+                    out.append("<div class=\"nm\"><span class=\"t\">").append(e(cell.text())).append("</span>");
+                    for (var mark : cell.marks())
+                        out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
+                    out.append("</div>");
+                }
+                else
+                {
+                    out.append(e(cell.text()));
+                    for (var mark : cell.marks())
+                        out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
+                }
                 out.append("</td>");
+                if (i == 0 && t.chips())
+                    out.append(ReviewSection.chipCell(cell.chips()));
             }
             out.append("</tr>");
         }
-    }
-
-    /** A chip that links to its signal in the Review section. */
-    static String chipHtml(ReviewSection.Chip chip)
-    {
-        return "<a class=\"chip\" href=\"#" + e(chip.anchor()) + "\" data-signal=\"" + e(chip.anchor()) + "\">"
-                        + e(chip.label()) + "</a>";
     }
 
     private void status(StringBuilder out)
@@ -715,117 +829,18 @@ final class PerformanceSection
         out.append("</div>\n");
     }
 
-    // ---- JSON
-
-    /** The data of every period for the script, or empty when the section has no periods. */
-    Optional<JsonObject> json()
+    /** The period the page opens with. */
+    Kind defaultPeriod()
     {
-        if (panels.isEmpty())
-            return Optional.empty();
-        var json = new JsonObject();
-        json.addProperty("def", defaultKind.name());
-        var periods = new JsonObject();
-        for (var panel : panels)
-        {
-            var p = new JsonObject();
-            p.addProperty("label", panel.label());
-            p.addProperty("range", panel.range());
-            p.addProperty("notice", panel.notice());
-            var items = new JsonArray();
-            for (var item : panel.items())
-            {
-                var a = new JsonArray();
-                a.add(item.label());
-                a.add(item.value());
-                a.add(item.note());
-                a.add(item.hint());
-                items.add(a);
-            }
-            p.add("items", items);
-            var tables = new JsonArray();
-            for (var table : panel.tables())
-                tables.add(tableJson(table));
-            p.add("tables", tables);
-            periods.add(panel.kind().name(), p);
-        }
-        json.add("periods", periods);
-        return Optional.of(json);
+        return defaultKind;
     }
 
-    private static JsonObject tableJson(Table t)
+    PerformanceInput input()
     {
-        var json = new JsonObject();
-        json.addProperty("id", t.id());
-        json.addProperty("title", t.title());
-        json.addProperty("hint", t.hint());
-        json.addProperty("unit", t.unit());
-        json.addProperty("empty", t.empty());
-        var cols = new JsonArray();
-        for (var col : t.cols())
-        {
-            var a = new JsonArray();
-            a.add(col.label());
-            a.add(col.numeric() ? 1 : 0);
-            a.add(col.sortable() ? 1 : 0);
-            cols.add(a);
-        }
-        json.add("cols", cols);
-        json.add("rows", rowsJson(t, t.rows()));
-        json.add("fixed", rowsJson(t, t.fixed()));
-        if (t.sortCol() >= 0)
-        {
-            var sort = new JsonArray();
-            sort.add(t.sortCol());
-            sort.add(t.sortDir());
-            json.add("sort", sort);
-        }
-        return json;
+        return input;
     }
 
-    private static JsonArray rowsJson(Table t, List<Row> rows)
-    {
-        var out = new JsonArray();
-        for (var row : rows)
-        {
-            var r = new JsonArray();
-            r.add(row.cls());
-            var cells = new JsonArray();
-            for (int i = 0; i < row.cells().size(); i++)
-            {
-                var cell = row.cells().get(i);
-                var c = new JsonArray();
-                c.add(cell.text());
-                if (t.cols().get(i).sortable() && cell.sort() != null)
-                    c.add(cell.sort());
-                else
-                    c.add(com.google.gson.JsonNull.INSTANCE);
-                if (!cell.marks().isEmpty() || !cell.chips().isEmpty())
-                {
-                    var marks = new JsonArray();
-                    cell.marks().forEach(marks::add);
-                    c.add(marks);
-                }
-                if (!cell.chips().isEmpty())
-                {
-                    var chips = new JsonArray();
-                    for (var chip : cell.chips())
-                    {
-                        var item = new JsonArray();
-                        item.add(chip.label());
-                        item.add(chip.anchor());
-                        chips.add(item);
-                    }
-                    c.add(chips);
-                }
-                cells.add(c);
-            }
-            r.add(cells);
-            out.add(r);
-        }
-        return out;
-    }
-
-    /** The reporting currency and state, for tests. */
+    /** The panels, one per available period. */
     List<Panel> panels()
     {
         return List.copyOf(panels);

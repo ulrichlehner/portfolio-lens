@@ -75,7 +75,7 @@ final class Style
                     .sections a:hover{color:var(--fg);background:var(--line)}
                     .page-section{scroll-margin-top:calc(var(--bar-h) + 8px);margin-top:24px;padding-top:14px;
                     border-top:1px solid var(--line)}
-                    #exposure{margin-top:0;padding-top:0;border-top:0}
+                    #performance{margin-top:0;padding-top:0;border-top:0}
                     .page-section>h2{font-size:15px;margin:0 0 10px}
                     .meta{color:var(--muted);margin:2px 0 0;height:22px;line-height:22px;white-space:nowrap;overflow:hidden;
                     text-overflow:ellipsis;font-size:12px}
@@ -220,6 +220,18 @@ final class Style
                     table.funds th.num{width:10em}table.funds th.retrieved{width:13em}table.funds th.state{width:24%}
                     table.funds tr.top>td:nth-child(6){white-space:nowrap}table.securities th.state{width:60%}
                     .health-ok{color:var(--cov-companies)}.health-warning{color:var(--warn-line)}.health-error{color:var(--cov-unresolved)}
+                    .tabs button:disabled{opacity:.45;cursor:not-allowed}.tabs button:disabled:hover{color:var(--muted)}
+                    .perf-period{font-size:14px;margin:0 0 8px}.perf-range{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
+                    .perf-summary{margin:0 0 8px}
+                    .perf-block{margin:16px 0 0}.perf-block>h3{font-size:14px;margin:0 0 4px}.perf-block .hint{position:relative}
+                    .perf-scroll{overflow-x:auto}
+                    table.perf{table-layout:auto;margin:0 0 8px}
+                    table.perf th.num{width:auto}table.perf th:first-child,table.perf td:first-child{min-width:12em;overflow-wrap:normal}
+                    table.perf th[data-sort]:focus-visible{outline-offset:-2px}
+                    table.perf tr.sub td,table.perf tr.total td{font-weight:600;color:var(--fg)}
+                    table.perf tr.split td{border-top:2px solid var(--line)}
+                    .mark{display:inline-block;margin-left:6px;padding:0 6px;font-size:12px;font-weight:400;color:var(--muted);
+                    background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}
                     footer{border-top:1px solid var(--line);margin-top:24px;padding-top:8px;color:var(--muted);font-size:12px}
                     @container (max-width:640px){table.breakdown tr.top>td:nth-child(3),table.breakdown tr.top>td:nth-child(4),
                     table.breakdown tr.child>td:nth-child(3),table.breakdown tr.child>td:nth-child(4),

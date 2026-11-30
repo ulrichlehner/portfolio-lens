@@ -185,6 +185,28 @@ public class PageLogicTest
     }
 
     @Test
+    public void testPerformanceStateInTheAddress() throws Exception
+    {
+        var a = address("#grouping=SECTOR&period=THREE_YEARS&psort=instruments.3.desc&zoom=3.1");
+        assertAddress(a, "SECTOR", "3", 1, "treemap");
+        assertEquals("THREE_YEARS", a.get("period").getAsString());
+        assertEquals("instruments.3.desc", a.get("psort").getAsString());
+        // addresses of earlier pages have none of it, and malformed values are ignored
+        assertTrue(address("#grouping=SECTOR").get("period").isJsonNull());
+        assertTrue(address("#period=three&psort=x").get("period").isJsonNull());
+        assertTrue(address("#period=three&psort=x").get("psort").isJsonNull());
+
+        var state = new JsonObject();
+        state.addProperty("g", "SECTOR");
+        state.addProperty("chart", "treemap");
+        state.addProperty("period", "YEAR_TO_DATE");
+        state.addProperty("psort", "instruments.2.asc");
+        var hash = call("formatAddress", state).getAsString();
+        assertEquals("#grouping=SECTOR&period=YEAR_TO_DATE&psort=instruments.2.asc", hash);
+        assertEquals("YEAR_TO_DATE", address(hash).get("period").getAsString());
+    }
+
+    @Test
     public void testFormatAddress() throws Exception
     {
         var state = new JsonObject();

@@ -40,6 +40,7 @@ public final class FakePpServer implements AutoCloseable
     private final HttpServer server;
     private final String token;
     private final Map<String, Answer> answers = new HashMap<>();
+    private final Map<String, Answer> pathAnswers = new HashMap<>();
     private final List<Request> requests = new ArrayList<>();
 
     public FakePpServer(String token) throws IOException
@@ -64,6 +65,13 @@ public final class FakePpServer implements AutoCloseable
     public synchronized FakePpServer answer(String path, int status, String body)
     {
         answers.put(path, new Answer(status, body));
+        return this;
+    }
+
+    /** Answers GET of any query on {@code path} (the path without its query) when no exact answer is set. */
+    public synchronized FakePpServer answerPath(String path, int status, String body)
+    {
+        pathAnswers.put(path, new Answer(status, body));
         return this;
     }
 
@@ -104,7 +112,8 @@ public final class FakePpServer implements AutoCloseable
             else if (!"/v1/version".equals(path) && !("Bearer " + token).equals(authorization))
                 answer = new Answer(401, Fixtures.read("pp/problem-401.json"));
             else
-                answer = answers.getOrDefault(path, problem(404, "not-found"));
+                answer = answers.getOrDefault(path,
+                                pathAnswers.getOrDefault(exchange.getRequestURI().getRawPath(), problem(404, "not-found")));
         }
         var bytes = answer.body().getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type",

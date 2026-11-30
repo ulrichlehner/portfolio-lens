@@ -173,10 +173,12 @@ public class PageSmokeTest
     public void testSectionsAndNavigation() throws Exception
     {
         var page = render();
+        var performance = page.indexOf("<section id=\"performance\" class=\"page-section\"><h2>");
         var exposure = page.indexOf("<section id=\"exposure\" class=\"page-section\"><h2>");
         var funds = page.indexOf("<section id=\"funds\" class=\"page-section\"><h2>");
         var quality = page.indexOf("<section id=\"quality\" class=\"page-section\"><h2>");
-        assertTrue(exposure >= 0 && exposure < funds && funds < quality, "order of the three sections");
+        assertTrue(performance >= 0 && performance < exposure && exposure < funds && funds < quality,
+                        "order of the four sections");
         var nav = Pattern.compile("<nav class=\"sections\"[^>]*>([\\s\\S]*?)</nav>").matcher(page);
         assertTrue(nav.find());
         var links = Pattern.compile("<a href=\"#([a-z]+)\" data-section=\"\\1\">").matcher(nav.group(1));
@@ -186,7 +188,8 @@ public class PageSmokeTest
             count++;
             assertTrue(page.contains("<section id=\"" + links.group(1) + "\""), "target of " + links.group(1));
         }
-        assertEquals(3, count);
+        assertEquals(4, count);
+        assertTrue(nav.group(1).matches("(?s).*Performance.*Exposure.*Funds.*Data quality.*"), nav.group(1));
     }
 
     @Test

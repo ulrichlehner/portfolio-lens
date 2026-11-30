@@ -1,0 +1,194 @@
+# Spec Delta
+
+## Purpose
+
+Flags positions, lots and fund pairs that meet fixed, documented rules over the portfolio's measured performance,
+benchmark comparison, fund overlap and look-through, and states why each flag fires, without recommending any
+action.
+
+## ADDED Requirements
+
+### Requirement: Signals are measurements, not advice
+Every signal SHALL state its subject, the measured values, the threshold of its rule and the periods or windows it
+was measured over. Signal texts SHALL NOT recommend buying, selling, holding or switching anything, and SHALL NOT
+rate a subject as good or bad.
+
+#### Scenario: Reason stated
+- **WHEN** an instrument fires `behind-benchmark` with excess returns of -4.1 and -6.0 percentage points in two windows
+- **THEN** the signal shows both values with their windows and the rule "below the benchmark in at least 2 windows", and no suggested action.
+
+### Requirement: Fixed thresholds
+The signal kinds and thresholds SHALL be: `behind-benchmark` 2 windows, `behind-portfolio` 2 periods,
+`return-for-risk` a window of at least 1 year, `fund-duplication` 50 % overlap, `held-via-funds` 1 % of the
+portfolio, `small-position` 0.5 % of the securities value, `lot-at-loss` a loss of 10 %, `costs-vs-result` 25 %
+of the gross result. The thresholds SHALL NOT be configurable, and the page SHALL state the threshold of each kind.
+
+#### Scenario: Threshold on the page
+- **WHEN** the Review section is shown
+- **THEN** every signal kind is listed with its rule and threshold, including kinds that did not fire.
+
+### Requirement: Short holdings and incomplete data excluded
+An instrument whose holding window in the evaluated period is shorter than 30 days, an open lot held for less than
+30 days, and an instrument with trade warnings from PP SHALL NOT fire a signal that depends on its performance or
+lots. The Review section SHALL state how many instruments were left out for each reason.
+
+#### Scenario: Recent purchase with a loss
+- **WHEN** a lot bought 12 days before the valuation date is down 15 %
+- **THEN** it does not fire `lot-at-loss` and is counted as a short holding left out.
+
+#### Scenario: Instrument with trade warnings
+- **WHEN** PP reports a trade warning for an instrument that trails the benchmark in every period
+- **THEN** it fires neither `behind-benchmark` nor `lot-at-loss`, and is counted as left out because of incomplete lot data.
+
+### Requirement: Behind the benchmark
+An instrument SHALL fire `behind-benchmark` when its excess return over the benchmark is below zero in at least 2
+of its holding windows in the periods 1 year, 3 years and since the first trade. Periods in which the instrument
+has the same holding window SHALL count once. The excess SHALL be the one defined by the benchmark comparison.
+
+#### Scenario: Two distinct windows behind
+- **WHEN** an instrument held for 4 years has an excess of -2.0 pp over 1 year, -3.5 pp over 3 years and +1.0 pp since the first trade
+- **THEN** it fires `behind-benchmark` in 2 of 3 windows.
+
+#### Scenario: Same window counted once
+- **WHEN** an instrument was first bought 14 months before the valuation date and trails the benchmark over 1 year and over the identical 3-year and since-first-trade windows
+- **THEN** it is behind in 2 distinct windows and fires.
+
+#### Scenario: Only one window
+- **WHEN** an instrument was first bought 8 months before the valuation date
+- **THEN** all its periods share one window and it does not fire.
+
+### Requirement: Behind the portfolio
+An instrument SHALL fire `behind-portfolio` when its time-weighted return is below the portfolio's time-weighted
+return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for
+the whole period. A holding window counts as the whole period when it starts at most 7 days after the period opens
+and ends at the closing date.
+
+#### Scenario: Held for two full periods
+- **WHEN** an instrument held for 5 years returned 3 % over 1 year and 10 % over 3 years, and the portfolio returned 8 % and 21 %
+- **THEN** it fires `behind-portfolio` in 2 periods.
+
+#### Scenario: Bought during the period
+- **WHEN** an instrument was first bought 2 years before the valuation date
+- **THEN** only the 1-year period counts for it and it does not fire.
+
+### Requirement: Return for the risk taken
+An instrument SHALL fire `return-for-risk` when, over the longest period of at least 1 year in which it was held
+for the whole period, its time-weighted return is lower than the benchmark's and its maximum drawdown is larger
+than the benchmark's over the same window. The benchmark's maximum drawdown SHALL be measured from its daily prices
+in the reporting currency.
+
+#### Scenario: Lower return, deeper drawdown
+- **WHEN** over 3 years an instrument returned 12 % with a maximum drawdown of 35 %, and the benchmark returned 25 % with a maximum drawdown of 20 %
+- **THEN** it fires `return-for-risk` and shows all four values.
+
+#### Scenario: Lower return, smaller drawdown
+- **WHEN** over 3 years an instrument returned 12 % with a maximum drawdown of 10 %, and the benchmark returned 25 % with a maximum drawdown of 20 %
+- **THEN** it does not fire `return-for-risk`.
+
+### Requirement: Fund duplication
+A pair of decomposed funds SHALL fire `fund-duplication` when their overlap, as defined by the fund overlap, is
+50 % or more. The signal SHALL name both funds, the overlap and the number of shared companies. Funds that are not
+decomposed SHALL NOT fire it.
+
+#### Scenario: Two world funds
+- **WHEN** two held funds overlap by 72 % with 1,350 shared companies
+- **THEN** one `fund-duplication` signal names both funds, 72 % and 1,350 shared companies.
+
+### Requirement: Company held directly and through funds
+A company SHALL fire `held-via-funds` when the portfolio holds it directly and its exposure through funds is 1 % or
+more of the portfolio's look-through total. The signal SHALL show the direct exposure, the exposure through funds,
+the funds that contribute most, and the look-through coverage of the portfolio.
+
+#### Scenario: Share also in world funds
+- **WHEN** a share is held directly at 4 % of the portfolio and two funds hold the same company at 1.6 % of the portfolio together
+- **THEN** it fires `held-via-funds` with 4 % direct, 1.6 % through funds and the two funds.
+
+#### Scenario: Small exposure through funds
+- **WHEN** a directly held company is held through funds at 0.3 % of the portfolio
+- **THEN** it does not fire.
+
+### Requirement: Small position
+A held instrument SHALL fire `small-position` when its value is below 0.5 % of the portfolio's securities value on
+the valuation date.
+
+#### Scenario: Leftover position
+- **WHEN** a position held for 2 years is 0.2 % of the securities value
+- **THEN** it fires `small-position` with 0.2 % and the threshold 0.5 %.
+
+### Requirement: Open lot at a loss
+An open lot SHALL fire `lot-at-loss` when its return since purchase, as reported by PP, is -10 % or lower. The
+signal SHALL show the purchase date, the entry amount, the current value and the return, and, when a benchmark is
+available, the benchmark return since the purchase day.
+
+#### Scenario: Lot down 18 percent
+- **WHEN** an open lot bought 9 months ago for 2,000 is worth 1,640
+- **THEN** it fires `lot-at-loss` with -18 %.
+
+### Requirement: Costs against the result
+An instrument SHALL fire `costs-vs-result` when, over the 1-year period, its fees and taxes are 25 % or more of its
+gross result, which is its money contribution plus its fees and taxes, and that gross result is positive. The
+signal SHALL state that fund running costs are not included.
+
+#### Scenario: Costs take a third of the gain
+- **WHEN** an instrument's gross result over 1 year is 300 and its fees and taxes are 100
+- **THEN** it fires `costs-vs-result` with 33 % and states that running costs are not included.
+
+#### Scenario: Negative gross result
+- **WHEN** an instrument's gross result over 1 year is -200 and its fees are 20
+- **THEN** it does not fire `costs-vs-result`.
+
+### Requirement: Signal kinds that cannot be evaluated
+A signal kind whose input is missing SHALL be listed as not evaluated with the reason: no benchmark configured or
+available for `behind-benchmark` and `return-for-risk`, fewer than two decomposed funds for `fund-duplication`, no
+look-through for `held-via-funds`, and no trades for the performance and lot kinds.
+
+#### Scenario: No benchmark
+- **WHEN** `LENS_BENCHMARK` is not set
+- **THEN** `behind-benchmark` and `return-for-risk` are listed as not evaluated because no benchmark is configured, and the other kinds are evaluated.
+
+### Requirement: No additional requests
+Signal evaluation SHALL use only data the run has already read or computed and SHALL NOT send requests to PP or the
+provider.
+
+#### Scenario: Run with signals
+- **WHEN** a run evaluates signals
+- **THEN** the number of PP and provider requests is the same as without signal evaluation.
+
+### Requirement: Review section
+The Review section SHALL list the signals grouped by kind in the order of the kinds in the fixed thresholds
+requirement, and within a kind by the subject's value on the valuation date, descending. It SHALL state that the
+signals are measurements against fixed rules and not recommendations. Without scripts the full list SHALL be shown.
+
+#### Scenario: No signal fires
+- **WHEN** no signal fires
+- **THEN** the section states that no position meets any rule and still lists the kinds with their thresholds.
+
+#### Scenario: Scripts disabled
+- **WHEN** the page is opened with scripts disabled
+- **THEN** all signals with their reasons are shown.
+
+### Requirement: Signal chips on rows
+A row of the Performance instrument table, the open lot table or the Funds table whose subject has a signal SHALL
+show a chip per signal kind that links to the signal in the Review section. Chips SHALL use the page's chip
+building block and SHALL NOT use chart colours.
+
+#### Scenario: Instrument with two signals
+- **WHEN** an instrument fires `behind-benchmark` and `small-position`
+- **THEN** its row in the instrument table shows two chips, each linking to its signal.
+
+### Requirement: Signals in the status file
+The status file SHALL contain a `signals` object with the state and, for each signal kind identifier, whether it
+was evaluated, the reason when it was not, and the number of signals that fired. It SHALL NOT contain names,
+identifiers of instruments or companies, amounts or returns.
+
+#### Scenario: Status without benchmark
+- **WHEN** a run without benchmark finds three small positions
+- **THEN** the status file reports `small-position` evaluated with count 3, and `behind-benchmark` not evaluated with the reason that no benchmark is configured.
+
+### Requirement: Signals in the log
+A run that evaluates signals SHALL log one INFO line with the number of signals per kind, without names, amounts
+or returns.
+
+#### Scenario: Normal run
+- **WHEN** a run evaluates signals
+- **THEN** the log contains one line with the count per kind and no figure of the portfolio.

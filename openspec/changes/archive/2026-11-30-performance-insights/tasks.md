@@ -55,8 +55,8 @@
 - [x] 9.2 Run `scripts/dev.sh check` and `scripts/dev.sh run` against the local PP with a benchmark and inspect the page with `scripts/dev.sh page`; record run time and request counts in design.md without portfolio figures
 - [x] 9.3 Run `scripts/openspec validate performance-insights --strict`; verify it passes
 - [x] 9.4 Scan the full diff for personal data (amounts, holdings, real ISINs other than public benchmark examples, keys, tokens) and verify none is present
-- [ ] 9.5 Commit as `feat(performance): ...` with Conventional Commits, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
-- [ ] 9.6 Run `scripts/dev.sh clean`; verify `target/` is gone
+- [x] 9.5 Commit as `feat(performance): ...` with Conventional Commits, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
+- [x] 9.6 Run `scripts/dev.sh clean`; verify `target/` is gone
 
 ## Workflow follow-up
 

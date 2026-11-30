@@ -1,0 +1,120 @@
+# page-views Specification
+
+## Purpose
+
+Organises the Lens page into separate views with an Overview as the entry point, so each view has its own layout
+and controls, and keeps the layout stable while the user switches views, periods and tabs.
+
+## Requirements
+
+### Requirement: Views
+The page SHALL present its content as the views Overview, Performance, Review, Exposure, Funds and Data quality,
+in this order. With scripts one view SHALL be shown at a time, and Overview SHALL be shown when the address names
+no view.
+
+#### Scenario: First opening
+- **WHEN** the page is opened without an address fragment
+- **THEN** the Overview view is shown and no other view is visible.
+
+### Requirement: View navigation
+The top bar SHALL offer one tab per view, operable by keyboard, exposing the selected tab to assistive
+technology. The Review tab SHALL show the number of signals that fired. Every link on the page that leads to
+content of another view SHALL switch to that view and bring the target into view below the top bar.
+
+#### Scenario: Follow the data quality line
+- **WHEN** the user activates the data quality line in the Overview view
+- **THEN** the Data quality view is shown with its heading visible below the top bar.
+
+#### Scenario: Signal chip
+- **WHEN** the user activates a signal chip in the Performance instrument table
+- **THEN** the Review view is shown and the signal is in view and marked as selected.
+
+### Requirement: View in the page address
+The selected view SHALL be kept in the page address together with the existing address state, so that reloading
+or sharing the address shows the same view. An address without a view part SHALL open Exposure when it names a
+grouping, chart kind or treemap level, Performance when it names a period or performance sort, and Overview
+otherwise.
+
+#### Scenario: Reload
+- **WHEN** the user reloads the page while the Funds view is shown
+- **THEN** the Funds view is shown again.
+
+#### Scenario: Address of an earlier page
+- **WHEN** the page is opened with an address that names the Sector grouping and no view
+- **THEN** the Exposure view is shown with the Sector grouping.
+
+### Requirement: Views without scripts
+Without scripts all views SHALL be shown one below the other in their order, each with its heading, and the view
+tabs SHALL work as links to the headings.
+
+#### Scenario: Scripts disabled
+- **WHEN** the page is opened with scripts disabled
+- **THEN** all six views are shown below each other and activating the Funds tab scrolls to the Funds heading.
+
+### Requirement: View toolbars
+Controls that affect only one view SHALL be shown in that view's toolbar below the top bar: "Breakdown by" and
+the company search in Exposure, the period tabs in Performance. The top bar SHALL NOT contain them.
+
+#### Scenario: Performance view
+- **WHEN** the Performance view is shown
+- **THEN** its toolbar shows the period tabs and neither the grouping selector nor the company search is visible.
+
+### Requirement: Overview content
+The Overview view SHALL show a key figure row with the securities value, the time-weighted return of the selected
+period, the excess over the benchmark when available and the number of signals; then the five largest positive
+and negative contributors, the first five signals in the order of the Review view, the five largest company
+exposures and the data quality line. Each part SHALL lead to its view. It SHALL use only data the page has.
+
+#### Scenario: Without benchmark
+- **WHEN** no benchmark is configured
+- **THEN** the key figure row shows no excess figure and states how to set a benchmark, and the other parts are shown.
+
+#### Scenario: No trades
+- **WHEN** the file contains no trade
+- **THEN** the Overview shows the securities value, the largest exposures and the data quality line, and states that there is no performance yet.
+
+### Requirement: Performance sub-tabs
+The Performance view SHALL show its key figures and the instrument table, followed by sub-tabs for the value
+bridge, the contributions by instrument kind and, when available, the open lots. One sub-tab SHALL be shown at a
+time and the selection SHALL apply to every period.
+
+#### Scenario: Switch sub-tab
+- **WHEN** the user selects the open lots sub-tab and then the 3-year period
+- **THEN** the open lots sub-tab stays selected and shows the open lots.
+
+### Requirement: Chip column keeps row height
+Signal chips in table rows SHALL be shown in a column of fixed width, so that a row with chips has the same
+height as a row without chips. When a row has more chips than fit, the column SHALL show the count of the rest.
+
+#### Scenario: Row with three signals
+- **WHEN** an instrument fires three signal kinds and only two chips fit
+- **THEN** its row shows two chips and "+1", has the height of the other rows, and the Review view lists all three.
+
+### Requirement: Stable layout across views
+Switching views, periods or sub-tabs, sorting a table and opening a row SHALL NOT change the position or width of
+table columns and SHALL NOT move content above the element the user acted on. A tab panel SHALL keep the height
+of its tallest variant. Showing or hiding the scrollbar SHALL NOT shift the page horizontally.
+
+#### Scenario: Period switch
+- **WHEN** the user switches the Performance view from 1 year to 3 years
+- **THEN** every column of the instrument table keeps its position and width, and the toolbar and key figures do not move.
+
+#### Scenario: View switch
+- **WHEN** the user switches from Overview, which fits the viewport, to Exposure, which scrolls
+- **THEN** the top bar and the view tabs keep their horizontal positions.
+
+### Requirement: Figures with equal digit widths
+Numbers in tables and key figures SHALL use digits of equal width, so that values in a column align and a changed
+value does not change the width of its cell.
+
+#### Scenario: Sorted amounts
+- **WHEN** the instrument table is sorted by contribution
+- **THEN** the decimal positions of the amounts in the contribution column are aligned.
+
+### Requirement: Views use the design system
+Views, toolbars, tabs and the key figure row SHALL use the page's existing tokens and building blocks, in the
+light and the dark theme, and SHALL add no colour, radius, control height or shadow value.
+
+#### Scenario: Dark theme
+- **WHEN** the page is shown in the dark theme
+- **THEN** the view tabs, toolbars and key figures use the dark values of the existing tokens.

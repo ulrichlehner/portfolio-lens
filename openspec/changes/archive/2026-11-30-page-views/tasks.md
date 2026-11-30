@@ -38,7 +38,7 @@
 - [x] 6.4 Run `scripts/openspec validate page-views --strict`; verify it passes
 - [x] 6.5 Scan the full diff for personal data and verify none is present
 - [x] 6.6 Commit as `feat(page): ...`, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
-- [ ] 6.7 Run `scripts/dev.sh clean`; verify `target/` is gone
+- [x] 6.7 Run `scripts/dev.sh clean`; verify `target/` is gone
 
 ## Workflow follow-up
 

@@ -1,0 +1,191 @@
+package io.portfoliolens.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import io.portfoliolens.core.PerformancePeriods.Kind;
+import io.portfoliolens.core.PerformancePeriods.Period;
+import io.portfoliolens.source.PpModel.InstrumentGains;
+import io.portfoliolens.source.PpModel.InstrumentPerformance;
+import io.portfoliolens.source.PpModel.InstrumentPerformances;
+import io.portfoliolens.source.PpModel.InstrumentTimeWeighted;
+import io.portfoliolens.source.PpModel.InstrumentValuation;
+import io.portfoliolens.source.PpModel.Performance;
+import io.portfoliolens.source.PpModel.PerformanceBreakdown;
+import io.portfoliolens.source.PpModel.Trade;
+import io.portfoliolens.source.PpModel.Trades;
+
+/** The scenarios of the benchmark-comparison spec on invented figures. */
+public class BenchmarkComparisonTest
+{
+    private static final LocalDate OPENING = LocalDate.of(2025, 12, 31);
+    private static final LocalDate CLOSING = LocalDate.of(2026, 5, 20);
+    private static final Period YTD = new Period(Kind.YEAR_TO_DATE, OPENING, CLOSING, true);
+
+    private static BigDecimal d(String value)
+    {
+        return new BigDecimal(value);
+    }
+
+    private static void assertNumber(String expected, Optional<BigDecimal> actual)
+    {
+        assertTrue(actual.isPresent());
+        assertEquals(0, d(expected).compareTo(actual.get()), actual.get().toPlainString());
+    }
+
+    private static BenchmarkPrices prices(Map<LocalDate, BigDecimal> series)
+    {
+        return new BenchmarkPrices(series, "EUR", "EUR", Map.of());
+    }
+
+    private static Performance performance(String ttwror)
+    {
+        var zero = d("0");
+        return new Performance(OPENING, CLOSING, "EUR", Optional.of(d(ttwror)), Optional.empty(),
+                        new PerformanceBreakdown(d("10000"), zero, zero, zero, zero, zero, zero, zero, d("10000")));
+    }
+
+    private static InstrumentPerformance item(String uuid, String unrealized, String ttwror)
+    {
+        var zero = d("0");
+        return new InstrumentPerformance(uuid, "Name " + uuid, "EUR",
+                        Optional.of(new InstrumentValuation(d("50"), zero, d("5300"), zero)),
+                        Optional.of(new InstrumentGains(zero, zero, d(unrealized), zero)), Optional.empty(),
+                        Optional.empty(), Optional.empty(),
+                        Optional.of(new InstrumentTimeWeighted(Optional.of(d(ttwror)), Optional.empty())),
+                        Optional.empty());
+    }
+
+    private static Trade lot(String uuid, String start, String entry, String exit)
+    {
+        return new Trade("open", "long", uuid, "Name " + uuid, LocalDate.parse(start).atStartOfDay(),
+                        Optional.empty(), d("50"), Optional.ofNullable(entry).map(BigDecimal::new),
+                        Optional.ofNullable(exit).map(BigDecimal::new), Optional.empty(), Optional.empty(), 0);
+    }
+
+    private static PerformanceAnalysis.PeriodResult analyse(String ttwror, InstrumentPerformance item, Trade... lots)
+    {
+        return PerformanceAnalysis.analyse(YTD, performance(ttwror),
+                        new InstrumentPerformances(OPENING, CLOSING, "EUR", List.of(item)),
+                        new Trades("EUR", CLOSING, List.of(lots), List.of()), uuid -> InstrumentKind.OTHER);
+    }
+
+    @Test
+    public void testPortfolioAheadBy1Point5Points()
+    {
+        var series = prices(Map.of(OPENING, d("100"), CLOSING, d("107.5")));
+        var result = BenchmarkComparison.compare(analyse("0.09", item("u-1", "0", "0.09"),
+                        lot("u-1", "2026-02-10", "5000", "5300")), series);
+        assertNumber("0.075", result.benchmarkReturn());
+        assertNumber("0.015", result.excess());
+    }
+
+    @Test
+    public void testPositionBoughtDuringThePeriodUsesTheDayBeforeThePurchase()
+    {
+        var series = prices(Map.of(OPENING, d("50"), LocalDate.of(2026, 2, 9), d("100"),
+                        LocalDate.of(2026, 2, 10), d("101"), CLOSING, d("109")));
+        var result = BenchmarkComparison.compare(analyse("0.05", item("u-1", "300", "0.06"),
+                        lot("u-1", "2026-02-10", "5000", "5300")), series);
+        var instrument = result.instruments().get(0);
+        // from 2026-02-09, not from the start of the year
+        assertNumber("0.09", instrument.benchmarkReturn());
+        assertNumber("-0.03", instrument.excessReturn());
+        // 300 earned, 5000 x 9 % = 450 in the benchmark
+        assertNumber("-150", instrument.moneyExcess());
+        assertFalse(instrument.partial());
+    }
+
+    @Test
+    public void testLotCarriedIntoThePeriodStartsAtTheOpeningDate()
+    {
+        var series = prices(Map.of(OPENING, d("100"), CLOSING, d("110")));
+        var carried = new Trade("open", "long", "u-1", "n", LocalDateTime.of(2025, 6, 1, 0, 0), Optional.empty(),
+                        d("50"), Optional.of(d("4000")), Optional.of(d("5300")), Optional.empty(), Optional.empty(), 0);
+        var instrument = item("u-1", "300", "0.06");
+        var result = BenchmarkComparison.compare(analyse("0.05", instrument, carried), series);
+        assertNumber("0.1", result.instruments().get(0).benchmarkReturn());
+        // capital is the opening value, which the invented item reports as 0: 300 - 0 x 10 %
+        assertNumber("300", result.instruments().get(0).moneyExcess());
+    }
+
+    @Test
+    public void testWindowBeforeHistoryIsNotAvailableAndNeverZero()
+    {
+        var series = prices(Map.of(LocalDate.of(2026, 3, 2), d("100"), CLOSING, d("110")));
+        var result = BenchmarkComparison.compare(analyse("0.05", item("u-1", "300", "0.06"),
+                        lot("u-1", "2026-02-10", "5000", "5300")), series);
+        assertEquals(Optional.empty(), result.benchmarkReturn());
+        assertEquals(Optional.empty(), result.excess());
+        assertEquals(Optional.empty(), result.instruments().get(0).benchmarkReturn());
+        assertEquals(Optional.empty(), result.instruments().get(0).moneyExcess());
+    }
+
+    @Test
+    public void testOneUndefinedLotMakesTheMoneyExcessPartial()
+    {
+        // the first lot starts before the history, the second inside it
+        var series = prices(Map.of(LocalDate.of(2026, 2, 20), d("100"), CLOSING, d("110")));
+        var result = BenchmarkComparison.compare(analyse("0.05", item("u-1", "300", "0.06"),
+                        lot("u-1", "2026-02-10", "5000", "5300"), lot("u-1", "2026-02-25", "1000", "1100")), series);
+        var instrument = result.instruments().get(0);
+        assertTrue(instrument.partial());
+        // only the second lot is compared: 300 - 1000 x 10 %
+        assertNumber("200", instrument.moneyExcess());
+    }
+
+    @Test
+    public void testOpenLotBehindTheBenchmark()
+    {
+        var series = prices(Map.of(LocalDate.of(2026, 1, 1), d("100"), CLOSING, d("131")));
+        var lots = BenchmarkComparison.openLots(
+                        new Trades("EUR", CLOSING, List.of(lot("u-1", "2026-01-02", "1000", "1140")), List.of()),
+                        series, CLOSING);
+        assertEquals(1, lots.size());
+        var lot = lots.get(0);
+        assertNumber("0.14", Optional.of(lot.lotReturn()));
+        assertNumber("0.31", lot.benchmarkReturn());
+        assertNumber("-0.17", lot.excessReturn());
+        assertNumber("-170", lot.moneyDifference());
+        assertFalse(lot.shortHolding());
+    }
+
+    @Test
+    public void testShortHoldingAndLeftOutLots()
+    {
+        var series = prices(Map.of(LocalDate.of(2026, 5, 1), d("100"), CLOSING, d("101")));
+        var closed = new Trade("closed", "long", "u-2", "n", LocalDateTime.of(2026, 1, 5, 0, 0),
+                        Optional.of(LocalDateTime.of(2026, 3, 5, 0, 0)), d("1"), Optional.of(d("10")),
+                        Optional.of(d("11")), Optional.empty(), Optional.empty(), 0);
+        var shortTrade = new Trade("open", "short", "u-3", "n", LocalDateTime.of(2026, 5, 5, 0, 0), Optional.empty(),
+                        d("1"), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), 0);
+        var noEntry = lot("u-4", "2026-05-05", null, "100");
+        var recent = lot("u-1", "2026-05-10", "1000", "1010");
+        var lots = BenchmarkComparison.openLots(
+                        new Trades("EUR", CLOSING, List.of(closed, shortTrade, noEntry, recent), List.of()), series,
+                        CLOSING);
+        assertEquals(1, lots.size());
+        assertTrue(lots.get(0).shortHolding());
+    }
+
+    @Test
+    public void testOpenLotWithoutBenchmarkReturn()
+    {
+        var series = prices(Map.of());
+        var lot = BenchmarkComparison.openLots(
+                        new Trades("EUR", CLOSING, List.of(lot("u-1", "2026-01-02", "1000", "1140")), List.of()),
+                        series, CLOSING).get(0);
+        assertEquals(Optional.empty(), lot.benchmarkReturn());
+        assertEquals(Optional.empty(), lot.moneyDifference());
+    }
+}

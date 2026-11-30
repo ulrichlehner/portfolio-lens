@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 
+import io.portfoliolens.core.Isin;
 import io.portfoliolens.provider.CompositionCredentials;
 import io.portfoliolens.source.PpClient;
 
@@ -31,6 +32,7 @@ public final class LensConfig
     public static final String REPORTING_CURRENCY = "LENS_REPORTING_CURRENCY";
     public static final String EULERPOOL_API_KEY = "LENS_EULERPOOL_API_KEY";
     public static final String LOCAL_STORAGE_CONFIRMED = "LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED";
+    public static final String BENCHMARK = "LENS_BENCHMARK";
     public static final String REGISTER_LOOKUP = "LENS_REGISTER_LOOKUP";
     public static final String REQUEST_BUDGET = "LENS_REQUEST_BUDGET";
     public static final String RUN_TIMEOUT = "LENS_RUN_TIMEOUT";
@@ -55,7 +57,7 @@ public final class LensConfig
     public record Settings(URI ppUrl, Optional<String> ppToken, Optional<String> ppFile,
                     Optional<String> reportingCurrency, Optional<String> eulerpoolKey, boolean localStorageConfirmed,
                     boolean registerLookup, long requestBudget, Duration runTimeout, Path cacheDir,
-                    Optional<Path> outputDir)
+                    Optional<Path> outputDir, Optional<String> benchmark)
     {
         /** A key is set but the confirmation is not: provider data is not used (design D6). */
         public boolean unconfirmedKey()
@@ -74,7 +76,7 @@ public final class LensConfig
         {
             return String.join("|", ppUrl.toString(), ppFile.orElse(""), reportingCurrency.orElse(""),
                             String.valueOf(eulerpoolKey.isPresent()), String.valueOf(localStorageConfirmed),
-                            String.valueOf(registerLookup), String.valueOf(requestBudget));
+                            String.valueOf(registerLookup), String.valueOf(requestBudget), benchmark.orElse(""));
         }
 
         @Override
@@ -205,12 +207,18 @@ public final class LensConfig
 
         var cacheDir = text(CACHE_DIR).map(Path::of).orElseGet(() -> text("XDG_CACHE_HOME").map(Path::of)
                         .orElse(home.resolve(".cache")).resolve("portfolio-lens"));
+        var benchmark = text(BENCHMARK).map(String::trim);
+        if (benchmark.isPresent() && !Isin.isValid(benchmark.get()))
+        {
+            errors.add(new Error(BENCHMARK, "must be an ISIN: 12 characters with a valid check digit"));
+            benchmark = Optional.empty();
+        }
         var outputDir = text(OUTPUT_DIR).map(Path::of);
         if (requireOutput && outputDir.isEmpty())
             errors.add(new Error(OUTPUT_DIR, "is required: the directory where index.html is written"));
 
         return new Settings(ppUrl, token, text(PP_FILE).map(String::trim), currency, key, confirmed, register, budget,
-                        timeout, cacheDir, outputDir);
+                        timeout, cacheDir, outputDir, benchmark);
     }
 
     private Optional<String> text(String name)

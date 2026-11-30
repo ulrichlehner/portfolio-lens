@@ -84,15 +84,19 @@ final class Script
                     // ---- page logic without DOM: address, treemap levels, breadcrumb, search
                     // #grouping=<NAME>[&zoom=<key>.<depth>][&chart=bars], parts in any order, unknown parts ignored;
                     // chart=overlap of earlier pages gives the treemap, the matrix is in the Funds section
-                    function parseAddress(hash){var r={g:null,zoom:null,chart:'treemap'};
+                    // period=<KIND> and psort=<table>.<column>.<asc|desc> belong to the Performance section
+                    function parseAddress(hash){var r={g:null,zoom:null,chart:'treemap',period:null,psort:null};
                       String(hash||'').replace(/^#/,'').split('&').forEach(function(p){
                         var i=p.indexOf('='),k=i<0?p:p.substring(0,i),v=i<0?'':p.substring(i+1);
-                        if(k==='grouping'){if(/^[A-Z_]+$/.test(v))r.g=v;}
+                        if(k==='period'){if(/^[A-Z_]+$/.test(v))r.period=v;}
+                        else if(k==='psort'){if(/^[a-z]+[.][0-9]+[.](asc|desc)$/.test(v))r.psort=v;}
+                        else if(k==='grouping'){if(/^[A-Z_]+$/.test(v))r.g=v;}
                         else if(k==='chart'){if(v==='bars'||v==='treemap')r.chart=v;}
                         else if(k==='zoom'){var m=/^(all|[0-9]+)[.]([0-9]+)$/.exec(v);if(m)r.zoom={key:m[1],depth:+m[2]};}});
                       return r;}
                     function formatAddress(s){return '#grouping='+s.g+(s.zoom?'&zoom='+s.zoom.key+'.'+s.zoom.depth:'')
-                      +(s.chart&&s.chart!=='treemap'?'&chart='+s.chart:'');}
+                      +(s.chart&&s.chart!=='treemap'?'&chart='+s.chart:'')
+                      +(s.period?'&period='+s.period:'')+(s.psort?'&psort='+s.psort:'');}
                     function total(D,i){return D.c[i][2]+D.c[i][3];}
                     function member(D,i,f){var t0=total(D,i),t=t0*f;
                       return t>0?{idx:i,w:t,d:Math.max(0,Math.min(1,D.c[i][2]/t0))}:null;}
@@ -194,8 +198,8 @@ final class Script
                     var SVG='http://www.w3.org/2000/svg',AREA={x:0,y:0,w:D.chartWidth,h:D.chartHeight};
                     var zoom=null,current='COMPANY',tab='treemap',overview={},crumbList=[];
                     var query='',matches=[],shown=0;
-                    function writeHash(){history.replaceState(null,'',Lens.formatAddress(
-                      {g:current,zoom:zoom&&zoom.g===current?zoom:null,chart:tab}));}
+                    function writeHash(){var a=Lens.parseAddress(location.hash);history.replaceState(null,'',Lens.formatAddress(
+                      {g:current,zoom:zoom&&zoom.g===current?zoom:null,chart:tab,period:a.period,psort:a.psort}));}
                     // ---- treemap levels
                     function node(tag,attrs){var e=document.createElementNS(SVG,tag);
                       for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
@@ -360,5 +364,5 @@ final class Script
                       var age=hours<48?hours+(hours===1?' hour':' hours'):Math.floor(hours/24)+' days';
                       s.textContent='This page is '+age+' old. The Portfolio Lens job may not be running.';s.hidden=false;}
                     })();
-                    """;
+                    """ + PerformanceScript.JS;
 }

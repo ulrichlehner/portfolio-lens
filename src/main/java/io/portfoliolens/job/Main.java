@@ -142,6 +142,7 @@ public final class Main
         out.println("Eulerpool API key: " + (settings.eulerpoolKey().isPresent() ? "set" : "not set"));
         out.println(LensConfig.LOCAL_STORAGE_CONFIRMED + ": " + settings.localStorageConfirmed());
         out.println("Register lookups (GLEIF): " + (settings.registerLookup() ? "on" : "off"));
+        reportBenchmark(settings, out);
         if (settings.unconfirmedKey())
         {
             log.severe(LensRun.unconfirmedWarning());
@@ -151,6 +152,20 @@ public final class Main
         if (status == ExitStatus.OK)
             out.println("check passed");
         return status;
+    }
+
+    /** Whether a benchmark is configured and usable; no provider request (the ISIN is validated on load). */
+    private static void reportBenchmark(LensConfig.Settings settings, PrintStream out)
+    {
+        if (settings.benchmark().isEmpty())
+        {
+            out.println("Benchmark: not configured");
+            return;
+        }
+        out.println("Benchmark: configured, ISIN well-formed");
+        if (settings.eulerpoolKey().isEmpty() || !settings.localStorageConfirmed())
+            out.println("The benchmark needs a provider key and " + LensConfig.LOCAL_STORAGE_CONFIRMED
+                            + "=true; without both it is not used.");
     }
 
     private static void sleep(long millis) throws java.io.InterruptedIOException

@@ -173,4 +173,36 @@ public class LensConfigTest
         assertTrue(text.contains(LensConfig.RUN_TIMEOUT), text);
         assertTrue(text.contains(LensConfig.REPORTING_CURRENCY), text);
     }
+
+    @Test
+    public void testBenchmarkUnsetValidAndMalformed()
+    {
+        assertEquals(Optional.empty(), load(minimal()).settings().orElseThrow().benchmark());
+
+        var env = minimal();
+        env.put(LensConfig.BENCHMARK, " IE00BK5BQT80 ");
+        var settings = load(env).settings().orElseThrow();
+        assertEquals(Optional.of("IE00BK5BQT80"), settings.benchmark());
+
+        env.put(LensConfig.BENCHMARK, "ACWI");
+        var malformed = load(env);
+        assertTrue(malformed.settings().isEmpty());
+        assertTrue(errors(malformed).contains(LensConfig.BENCHMARK), errors(malformed));
+
+        env.put(LensConfig.BENCHMARK, "IE00BK5BQT8" + "1");
+        assertTrue(errors(load(env)).contains(LensConfig.BENCHMARK));
+    }
+
+    @Test
+    public void testBenchmarkChangesTheFingerprintPart()
+    {
+        var env = minimal();
+        var without = load(env).settings().orElseThrow().fingerprintPart();
+        env.put(LensConfig.BENCHMARK, "IE00BK5BQT80");
+        var with = load(env).settings().orElseThrow().fingerprintPart();
+        env.put(LensConfig.BENCHMARK, "IE00B4L5Y983");
+        var other = load(env).settings().orElseThrow().fingerprintPart();
+        assertFalse(without.equals(with));
+        assertFalse(with.equals(other));
+    }
 }

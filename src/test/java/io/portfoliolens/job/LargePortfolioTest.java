@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import io.portfoliolens.page.PageWriter;
 import io.portfoliolens.testing.FakePpServer;
+import io.portfoliolens.testing.SyntheticPerformance;
 import io.portfoliolens.testing.SyntheticUniverse;
 
 /** A generated portfolio of about 4,000 companies: page size and element budget. */
@@ -45,16 +46,19 @@ public class LargePortfolioTest
         {
             pp.answer("/v1/files/" + FakePpServer.FILE_ID + "/holdings", 200, universe.holdingsJson());
             pp.answer("/v1/files/" + FakePpServer.FILE_ID + "/instruments", 200, universe.instrumentsJson());
+            // four periods of performance data for 200 instruments and a benchmark
+            SyntheticPerformance.serve(pp, 200);
             var env = new HashMap<String, String>();
             env.put(LensConfig.PP_URL, pp.baseUrl().toString());
             env.put(LensConfig.PP_TOKEN, TOKEN);
             env.put(LensConfig.EULERPOOL_API_KEY, "synthetic-key");
             env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
             env.put(LensConfig.RUN_TIMEOUT, "PT5M");
+            env.put(LensConfig.BENCHMARK, "IE00BK5BQT80");
             env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
             env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
             var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
-            new LensRun(settings, new LensRun.Environment(universe,
+            new LensRun(settings, new LensRun.Environment(SyntheticPerformance.withBenchmark(universe, "IE00BK5BQT80"),
                             Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                             })).run();
         }
@@ -70,6 +74,10 @@ public class LargePortfolioTest
             Files.writeString(Path.of(demo).resolve("large.html"), page);
         }
         assertTrue(page.contains("Invented Company 1 Inc."));
+        // the Performance section holds all four periods of the 200 instruments, within the same budget
+        assertTrue(page.contains("id=\"perf-data\""));
+        assertTrue(page.contains("data-id=\"instruments\""));
+        assertTrue(page.contains("data-period=\"THREE_YEARS\""));
         // a few MB at most for about 4,000 companies (finding of the first real run: 21.8 MB)
         assertTrue(bytes < 3_000_000, "page size " + bytes);
         assertTrue(elements < 30_000, "elements " + elements);

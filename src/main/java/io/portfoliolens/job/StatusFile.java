@@ -5,14 +5,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import io.portfoliolens.core.BenchmarkState;
+import io.portfoliolens.core.PerformancePeriods.Kind;
+import io.portfoliolens.core.PerformancePeriods.Period;
 import io.portfoliolens.page.PageInput.ProviderState;
+import io.portfoliolens.page.PerformanceInput;
 
 /**
  * {@code status.json} beside the page, for monitoring: when the page was generated, when the job
@@ -87,6 +93,55 @@ public final class StatusFile
         budget.addProperty("exhausted", usage.exhausted());
         usage.oldestExpiresAt().ifPresent(at -> budget.addProperty("nextUnitsFreeAt", at.toString()));
         json.add("budget", budget);
+    }
+
+    /** The state and the available periods of the performance part; no figures, names or identifiers. */
+    public void performance(PerformanceInput input)
+    {
+        var performance = new JsonObject();
+        performance.addProperty("state", input.state().name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        input.failure().ifPresent(reason -> performance.addProperty("reason", reason));
+        var periods = new JsonArray();
+        input.periods().stream().filter(Period::available).map(period -> periodId(period.kind()))
+                        .forEach(periods::add);
+        performance.add("periods", periods);
+        performance.addProperty("tradeWarnings", input.tradeWarnings());
+        json.add("performance", performance);
+    }
+
+    /** The benchmark state, the reason when it is not usable and the newest price day; never the ISIN. */
+    public void benchmark(BenchmarkState state, Optional<LocalDate> lastPriceDate)
+    {
+        var benchmark = new JsonObject();
+        benchmark.addProperty("state", state.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        if (state != BenchmarkState.OK && state != BenchmarkState.NOT_CONFIGURED)
+            benchmark.addProperty("reason", reason(state));
+        lastPriceDate.ifPresent(date -> benchmark.addProperty("lastPriceDate", date.toString()));
+        json.add("benchmark", benchmark);
+    }
+
+    static String periodId(Kind kind)
+    {
+        return switch (kind)
+        {
+            case YEAR_TO_DATE -> "ytd";
+            case ONE_YEAR -> "1y";
+            case THREE_YEARS -> "3y";
+            case SINCE_FIRST_TRADE -> "max";
+        };
+    }
+
+    private static String reason(BenchmarkState state)
+    {
+        return switch (state)
+        {
+            case NO_KEY -> "no provider key";
+            case NOT_CONFIRMED -> "local storage not confirmed";
+            case UNKNOWN_CURRENCY -> "unknown currency";
+            case UNAVAILABLE -> "prices unavailable";
+            case STALE -> "prices not current, cached prices used";
+            case OK, NOT_CONFIGURED -> "";
+        };
     }
 
     public void failed(Instant at, String message, ProviderState provider)

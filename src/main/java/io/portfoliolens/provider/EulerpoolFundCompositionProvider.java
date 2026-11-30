@@ -751,6 +751,12 @@ public final class EulerpoolFundCompositionProvider implements FundCompositionPr
 
     private Optional<Instant> retryAfter(Optional<String> header)
     {
+        return retryAfter(header, clock);
+    }
+
+    /** The time a Retry-After header names, as seconds or as a date; empty when absent or malformed. */
+    static Optional<Instant> retryAfter(Optional<String> header, Clock clock)
+    {
         if (header.isEmpty())
             return Optional.empty();
         try

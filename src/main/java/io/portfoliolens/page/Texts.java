@@ -415,4 +415,196 @@ public final class Texts
     public static final String PrefEulerpoolPersistenceReasonPolicyUnverified = "Provider data is not used until local storage is confirmed (LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true).";
 
     public static final String PrefEulerpoolPersistenceReasonUserOptOut = "Provider data is not used because retention is turned off.";
+
+    // ---- Performance section
+
+    public static final String PerformanceHeading = "Performance";
+
+    public static final String PerformanceNoTrades = "There is no performance to show yet: the file contains no trade.";
+
+    public static final String PerformanceFailed = "Performance could not be shown. {0}";
+
+    public static final String PerformanceNoPeriod = "No period is available yet.";
+
+    public static final String PerformancePeriodUnavailable = "{0}: not available, the period would start before the first trade.";
+
+    public static final String PerformanceNotAvailable = "not available";
+
+    public static final String PerformanceTtwror = "Time-weighted return";
+
+    public static final String PerformanceTtwrorHint = "The return of the portfolio without the effect of deposits and withdrawals.";
+
+    public static final String PerformanceIrr = "Money-weighted return";
+
+    public static final String PerformanceIrrHint = "The internal rate of return. It takes the timing and size of deposits and withdrawals into account.";
+
+    public static final String PerformanceChange = "Performance-driven change";
+
+    public static final String PerformanceChangeHint = "The closing value less the opening value and the net deposits.";
+
+    public static final String PerformanceBenchmarkReturn = "Benchmark return";
+
+    public static final String PerformanceBenchmarkPrices = "prices end {0}";
+
+    public static final String PerformanceExcessReturn = "Excess return";
+
+    public static final String PerformanceExcessNote = "portfolio less benchmark";
+
+    public static final String PerformanceBenchmarkCaveat = "The benchmark is measured by price only, so a distributing ETF understates its return. An accumulating ETF is recommended as the benchmark.";
+
+    public static final String PerformanceBenchmarkNotConfigured = "No benchmark is set. Set LENS_BENCHMARK to the ISIN of an ETF to compare the portfolio with it.";
+
+    public static final String PerformanceBenchmarkNoKey = "No benchmark is shown: it needs an Eulerpool API key (LENS_EULERPOOL_API_KEY).";
+
+    public static final String PerformanceBenchmarkNotConfirmed = "No benchmark is shown: provider data is used only after LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true is set.";
+
+    public static final String PerformanceBenchmarkUnknownCurrency = "No benchmark is shown: the provider does not state the currency of the price series.";
+
+    public static final String PerformanceBenchmarkUnavailable = "No benchmark is shown: its prices could not be loaded and none are stored.";
+
+    public static final String PerformanceBenchmarkStale = "No benchmark is shown for this period: the stored prices end on {0} and do not cover it.";
+
+    public static final String PerformanceBenchmarkNotCovered = "No benchmark is shown for this period: the benchmark prices do not cover it.";
+
+    public static final String PerformanceBridgeTitle = "Value bridge";
+
+    public static final String PerformanceBridgeHint = "How the opening value became the closing value. Net deposits are not part of the performance.";
+
+    public static final String PerformanceBridgeItem = "Item";
+
+    public static final String PerformanceBridgeAmount = "Amount";
+
+    public static final String PerformanceBridgeOpening = "Opening value, {0}";
+
+    public static final String PerformanceBridgeUnrealized = "Unrealized gains";
+
+    public static final String PerformanceBridgeRealized = "Realized gains";
+
+    public static final String PerformanceBridgeIncome = "Income";
+
+    public static final String PerformanceBridgeFees = "Fees";
+
+    public static final String PerformanceBridgeTaxes = "Taxes";
+
+    public static final String PerformanceBridgeCurrency = "Currency effect";
+
+    public static final String PerformanceBridgeOther = "Not itemised";
+
+    public static final String PerformanceBridgeDeposits = "Net deposits (not performance)";
+
+    public static final String PerformanceBridgeClosing = "Closing value, {0}";
+
+    public static final String PerformanceInstrumentsTitle = "Instruments";
+
+    public static final String PerformanceInstrumentsHint = "Return: the time-weighted return of the instrument in the period.\n"
+                    + "Contribution: realized and unrealized gains plus dividends less fees and taxes.\n"
+                    + "Currency part: the share of the gains that comes from exchange rate changes.\n"
+                    + "Costs: fees and taxes.\n"
+                    + "Benchmark: the benchmark return over the time the instrument was held in the period.\n"
+                    + "Excess: the return less the benchmark return, in percentage points.\n"
+                    + "Money excess: the contribution less what the benchmark would have earned on the same capital over the same time.\n"
+                    + "Sold: the position was closed in the period.\n"
+                    + "Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.\n"
+                    + "Incomplete lot data: Portfolio Performance reported a trade warning, so figures based on lots are missing.\n"
+                    + "Partial: some lots could not be compared with the benchmark, so the money excess covers only part of the contribution.";
+
+    public static final String PerformanceColInstrument = "Instrument";
+
+    public static final String PerformanceColReturn = "Return";
+
+    public static final String PerformanceColContribution = "Contribution";
+
+    public static final String PerformanceColCurrency = "Currency part";
+
+    public static final String PerformanceColDividends = "Dividends";
+
+    public static final String PerformanceColCosts = "Costs";
+
+    public static final String PerformanceColVolatility = "Volatility";
+
+    public static final String PerformanceColDrawdown = "Max drawdown";
+
+    public static final String PerformanceColBenchmark = "Benchmark";
+
+    public static final String PerformanceColExcess = "Excess";
+
+    public static final String PerformanceColMoneyExcess = "Money excess";
+
+    public static final String PerformanceMarkSold = "sold";
+
+    public static final String PerformanceMarkShort = "short holding";
+
+    public static final String PerformanceMarkIncomplete = "incomplete lot data";
+
+    public static final String PerformanceMarkPartial = "partial";
+
+    public static final String PerformanceCashAndOther = "Cash and other";
+
+    public static final String PerformanceTotal = "Total";
+
+    public static final String PerformanceAmountsIn = "Amounts in {0}";
+
+    public static final String PerformanceContributorsTitle = "Largest contributors";
+
+    public static final String PerformanceContributorsHint = "The five largest gains and losses by contribution. Short holdings are not ranked.";
+
+    public static final String PerformanceContributorsNone = "No instrument has a gain or a loss to rank.";
+
+    public static final String PerformanceExcessTitle = "Largest differences from the benchmark";
+
+    public static final String PerformanceExcessHint = "The five instruments furthest ahead of and furthest behind the benchmark by money excess. Short holdings are not ranked.";
+
+    public static final String PerformanceExcessNone = "No instrument has a money excess to rank.";
+
+    public static final String PerformanceColRank = "#";
+
+    public static final String PerformanceColGains = "Largest gains";
+
+    public static final String PerformanceColLosses = "Largest losses";
+
+    public static final String PerformanceColAhead = "Furthest ahead";
+
+    public static final String PerformanceColBehind = "Furthest behind";
+
+    public static final String PerformanceColAmount = "Amount";
+
+    public static final String PerformanceKindsTitle = "By instrument kind";
+
+    public static final String PerformanceKindsHint = "The contributions of the instruments added up by kind. With the cash and other row they add up to the total.";
+
+    public static final String PerformanceKindFund = "Funds";
+
+    public static final String PerformanceKindShare = "Shares";
+
+    public static final String PerformanceKindOther = "Other instruments";
+
+    public static final String PerformanceColKind = "Kind";
+
+    public static final String PerformanceColCount = "Instruments";
+
+    public static final String PerformanceLotsTitle = "Open lots against the benchmark";
+
+    public static final String PerformanceLotsHint = "Each open lot with the benchmark return since the purchase day. The difference is the current value less the entry amount grown by the benchmark return.";
+
+    public static final String PerformanceColPurchased = "Purchased";
+
+    public static final String PerformanceColEntry = "Entry";
+
+    public static final String PerformanceColCurrentValue = "Current value";
+
+    public static final String PerformanceColBenchmarkSince = "Benchmark since purchase";
+
+    public static final String PerformanceColDifference = "Difference";
+
+    public static final String PerformanceLotsNone = "No lot is open.";
+
+    public static final String PerformanceStatusValuation = "Valuation date {0}";
+
+    public static final String PerformanceStatusCostBasis = "Cost basis: FIFO, taxes and fees are excluded from it";
+
+    public static final String PerformanceStatusLastPrice = "Last benchmark price {0}";
+
+    public static final String PerformanceStatusWarnings = "Trade warnings: {0}";
+
+    public static final String PerformanceWarningRows = "{0,choice,1#1 instrument has|1<{0} instruments have} incomplete lot data; the rows concerned are marked.";
 }

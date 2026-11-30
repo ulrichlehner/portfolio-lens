@@ -15,7 +15,10 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,13 +27,17 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import io.portfoliolens.Version;
+import io.portfoliolens.core.BenchmarkComparison;
+import io.portfoliolens.core.BenchmarkState;
 import io.portfoliolens.core.CompanyEnrichmentCache;
 import io.portfoliolens.core.CompanyEnrichmentService;
 import io.portfoliolens.core.CompositionInstrument;
@@ -38,9 +45,16 @@ import io.portfoliolens.core.CompositionPersistencePolicy;
 import io.portfoliolens.core.CompositionPersistencePolicy.StorageMode;
 import io.portfoliolens.core.CompositionRefreshCoordinator.Disposition;
 import io.portfoliolens.core.CompositionRefreshCoordinator.Refresh;
+import io.portfoliolens.core.CompositionRequestBudget;
 import io.portfoliolens.core.CompositionStore;
 import io.portfoliolens.core.CompositionValidator;
 import io.portfoliolens.core.FundOverlap;
+import io.portfoliolens.core.InstrumentEvidence;
+import io.portfoliolens.core.InstrumentEvidence.AssetType;
+import io.portfoliolens.core.InstrumentKind;
+import io.portfoliolens.core.PerformanceAnalysis;
+import io.portfoliolens.core.PerformanceAnalysis.PeriodResult;
+import io.portfoliolens.core.PerformancePeriods;
 import io.portfoliolens.core.ProviderAccount;
 import io.portfoliolens.http.HttpGet;
 import io.portfoliolens.page.LookThroughBanner;
@@ -48,7 +62,10 @@ import io.portfoliolens.page.LookThroughDataStatus;
 import io.portfoliolens.page.PageInput;
 import io.portfoliolens.page.PageInput.ProviderState;
 import io.portfoliolens.page.PageWriter;
+import io.portfoliolens.page.PerformanceInput;
+import io.portfoliolens.page.PerformanceInput.State;
 import io.portfoliolens.provider.CompositionCredentials;
+import io.portfoliolens.provider.EulerpoolBenchmarkSource;
 import io.portfoliolens.provider.EulerpoolFundCompositionProvider;
 import io.portfoliolens.provider.GleifCompanyRegister;
 import io.portfoliolens.source.PpClient;
@@ -176,17 +193,6 @@ public final class LensRun
         }
         var scope = new RestValuationAdapter().value(model.holdings(), model.instruments());
 
-        // skip when nothing changed and no provider work is due
-        var fingerprint = fingerprint(model);
-        if (state.fingerprint().equals(Optional.of(fingerprint)) && state.nextDueAt().filter(started::isBefore).isPresent()
-                        && Files.exists(settings.outputDir().orElseThrow().resolve(PageWriter.PAGE)))
-        {
-            LOG.info("inputs unchanged and no provider work due; page left as it is");
-            status.checked(started, providerState());
-            writeStatus(status);
-            return Result.SKIPPED;
-        }
-
         var executor = Executors.newFixedThreadPool(2, daemon("lens-provider"));
         var enrichmentExecutor = Executors.newFixedThreadPool(2, daemon("lens-enrichment"));
         try
@@ -204,6 +210,37 @@ public final class LensRun
                             LensConfig.CACHE_DIR), clock);
             var session = new LookThroughSession(provider, provider, credentials, clock, executor, store,
                             settings.requestBudget());
+            session.budget().restore(state.budget());
+
+            // the benchmark first: a new price day changes the fingerprint and so recalculates the page
+            var benchmarkCache = new BenchmarkCache(createPrivateDirectory(settings.cacheDir().resolve("benchmark"),
+                            LensConfig.CACHE_DIR));
+            var benchmark = refreshBenchmark(model.holdings().reportingCurrency(), benchmarkCache, session.budget(),
+                            providerHttp, executor, deadline);
+            var fingerprint = fingerprint(model, settings.benchmark()
+                            .flatMap(isin -> benchmarkCache.latestDay(isin, model.holdings().reportingCurrency())));
+
+            // skip when nothing changed and no provider work is due
+            if (state.fingerprint().equals(Optional.of(fingerprint)) && state.nextDueAt().filter(started::isBefore).isPresent()
+                            && Files.exists(settings.outputDir().orElseThrow().resolve(PageWriter.PAGE)))
+            {
+                LOG.info("inputs unchanged and no provider work due; page left as it is");
+                status.checked(started, providerState());
+                status.benchmark(benchmark.state(), benchmark.lastPriceDate());
+                writeStatus(status);
+                // a benchmark request of this run counts against the budget of the next one
+                state.setBudget(session.budget().snapshot());
+                try
+                {
+                    state.write(settings.cacheDir(), ACCOUNT);
+                }
+                catch (IOException e)
+                {
+                    LOG.warning("the run state could not be saved; the next run starts with an empty state");
+                }
+                return Result.SKIPPED;
+            }
+
             var companies = new CompanyEnrichmentCache(createPrivateDirectory(settings.cacheDir().resolve("companies"),
                             LensConfig.CACHE_DIR), clock);
             var policy = provider.getPersistencePolicy(ACCOUNT);
@@ -213,7 +250,6 @@ public final class LensRun
             companies.configure(policy, preference);
             companies.preload();
 
-            session.budget().restore(state.budget());
             // Under older validation rules, an attempt that ended without a usable composition may
             // have been rejected by a rule that no longer applies: it is not restored, so that fund
             // is requested and evaluated again now instead of after its 24-hour cadence.
@@ -311,10 +347,24 @@ public final class LensRun
                             .filter(r -> r.disposition() == Disposition.DEFERRED || r.disposition() == Disposition.BUSY)
                             .count() + attributes.pending() + catchUp.due();
 
+            PerformanceInput performance;
+            try
+            {
+                performance = readPerformance(model, kindOf(model, session.classifications()), benchmark);
+            }
+            catch (PpException e)
+            {
+                // authentication and compatibility errors keep their exit status (design D8)
+                status.failed(started, e.getMessage(), providerState());
+                writeStatus(status);
+                throw new Failure(ExitStatus.UNAVAILABLE, e.getMessage());
+            }
+            status.performance(performance);
+            status.benchmark(benchmark.state(), benchmark.lastPriceDate());
             var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), result, attributes,
                             dataStatus, banner, providerState(), FundOverlap.of(result), scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
-                            settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty());
+                            settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance);
             try
             {
                 PageWriter.write(settings.outputDir().orElseThrow(), input);
@@ -365,6 +415,117 @@ public final class LensRun
         {
             executor.shutdownNow();
             enrichmentExecutor.shutdownNow();
+        }
+    }
+
+    /**
+     * Brings the benchmark prices up to date within the run time limit and the shared request budget. The
+     * refresher decides by its own day rule whether it requests anything; it never throws.
+     */
+    private BenchmarkRefresher.Outcome refreshBenchmark(String reportingCurrency, BenchmarkCache cache,
+                    CompositionRequestBudget budget, CountingHttpGet http, ExecutorService executor, Instant deadline)
+    {
+        var source = new EulerpoolBenchmarkSource(ACCOUNT, this::key,
+                        EulerpoolFundCompositionProvider.transport(http), environment.clock(),
+                        settings::localStorageConfirmed, budget);
+        var refresher = new BenchmarkRefresher(source, cache, environment.clock());
+        var work = executor.submit(() -> refresher.refresh(settings.benchmark(), reportingCurrency,
+                        settings.eulerpoolKey().isPresent(), settings.localStorageConfirmed()));
+        try
+        {
+            return work.get(Math.max(0, Duration.between(Instant.now(), deadline).toMillis()), TimeUnit.MILLISECONDS);
+        }
+        catch (TimeoutException e)
+        {
+            LOG.info("run time limit reached; the benchmark prices are not refreshed");
+        }
+        catch (ExecutionException e)
+        {
+            LOG.log(Level.FINE, "the benchmark refresh failed", e.getCause().getClass().getSimpleName());
+        }
+        catch (InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
+        }
+        work.cancel(true);
+        // fall back to what is cached, as the refresher does after a failed request
+        var cached = settings.benchmark().flatMap(isin -> cache.load(isin, reportingCurrency));
+        return cached.map(data -> new BenchmarkRefresher.Outcome(BenchmarkState.STALE, data.lastPriceDate(),
+                        Optional.of(data.toPrices())))
+                        .orElseGet(() -> new BenchmarkRefresher.Outcome(BenchmarkState.UNAVAILABLE, Optional.empty(),
+                                        Optional.empty()));
+    }
+
+    /** Asset types by ISIN from the provider classification; held instruments without one are other. */
+    private static Function<String, InstrumentKind> kindOf(PpModel model, List<InstrumentEvidence> evidence)
+    {
+        var typeByIsin = new HashMap<String, AssetType>();
+        for (var item : evidence)
+        {
+            var isin = item.identifiers().get(RestValuationAdapter.ISIN);
+            if (isin != null && item.classification().isPresent())
+                typeByIsin.putIfAbsent(isin, item.classification().get().value());
+        }
+        var isinByUuid = new HashMap<String, String>();
+        for (var instrument : model.instruments())
+            instrument.isin().ifPresent(isin -> isinByUuid.put(instrument.uuid(), isin));
+        return uuid -> InstrumentKind.of(Optional.ofNullable(isinByUuid.get(uuid)).map(typeByIsin::get));
+    }
+
+    /**
+     * Reads the trades and, for each available period, the portfolio and instrument performance, and
+     * compares with the benchmark when prices exist. A PP error other than authentication or compatibility
+     * ends in a failed performance state with a short reason, never in a failed run (design D8).
+     */
+    private PerformanceInput readPerformance(PpModel model, Function<String, InstrumentKind> kindOf,
+                    BenchmarkRefresher.Outcome benchmark) throws PpException
+    {
+        var currency = model.holdings().reportingCurrency();
+        var date = model.holdings().date();
+        var client = new PpClient(settings.ppUrl(), settings.ppToken().orElseThrow(), environment.http());
+        try
+        {
+            var trades = client.trades(model.file().id(), currency);
+            var periods = PerformancePeriods.of(date, PerformanceAnalysis.firstTradeDate(trades));
+            if (periods.isEmpty())
+            {
+                LOG.info("performance: no trades in the file, no period evaluated");
+                return PerformanceInput.without(State.NO_TRADES, Optional.empty(), currency, benchmark.state(),
+                                benchmark.lastPriceDate());
+            }
+            var results = new ArrayList<PeriodResult>();
+            for (var period : periods)
+            {
+                if (!period.available())
+                    continue;
+                var performance = client.performance(model.file().id(), period.opening(), period.closing(),
+                                Optional.of(currency));
+                var instruments = client.instrumentPerformance(model.file().id(), period.opening(), period.closing(),
+                                currency);
+                results.add(PerformanceAnalysis.analyse(period, performance, instruments, trades, kindOf));
+            }
+            var comparisons = benchmark.prices().map(prices -> results.stream()
+                            .map(result -> BenchmarkComparison.compare(result, prices)).toList()).orElse(List.of());
+            var openLots = benchmark.prices().map(prices -> BenchmarkComparison.openLots(trades, prices, date))
+                            .orElse(List.of());
+            var input = new PerformanceInput(State.OK, Optional.empty(), currency, periods, results,
+                            benchmark.state(), benchmark.lastPriceDate(), comparisons, openLots,
+                            trades.warnings().size());
+            LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
+                            + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
+                            + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
+            return input;
+        }
+        catch (PpException e)
+        {
+            if (e.kind() == PpException.Kind.UNAUTHORIZED || e.kind() == PpException.Kind.FORBIDDEN
+                            || e.kind() == PpException.Kind.INCOMPATIBLE)
+                throw e;
+            var reason = "Portfolio Performance could not deliver the performance data ("
+                            + e.kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-') + ")";
+            LOG.warning("performance: " + reason);
+            return PerformanceInput.without(State.FAILED, Optional.of(reason), currency, benchmark.state(),
+                            benchmark.lastPriceDate());
         }
     }
 
@@ -463,6 +624,15 @@ public final class LensRun
      */
     String fingerprint(PpModel model)
     {
+        return fingerprint(model, Optional.empty());
+    }
+
+    /**
+     * @param benchmarkDay
+     *            the newest cached benchmark price day, so a new benchmark price recalculates the page
+     */
+    String fingerprint(PpModel model, Optional<LocalDate> benchmarkDay)
+    {
         var text = new StringBuilder();
         var holdings = model.holdings();
         text.append(holdings.date()).append('|').append(holdings.reportingCurrency()).append('|')
@@ -480,7 +650,8 @@ public final class LensRun
         model.instruments().stream().sorted(Comparator.comparing(Instrument::uuid)).forEach(i -> text.append(i.uuid())
                         .append('|').append(i.name()).append('|').append(i.isin().orElse("")).append('|')
                         .append(i.currencyCode().orElse("")).append('\n'));
-        text.append(settings.fingerprintPart()).append('|').append(Version.get()).append("|rules ")
+        text.append(settings.fingerprintPart()).append('|').append(holdings.reportingCurrency()).append('|')
+                        .append(benchmarkDay.map(Object::toString).orElse("")).append('|').append(Version.get()).append("|rules ")
                         .append(CompositionValidator.RULES_VERSION);
         try
         {

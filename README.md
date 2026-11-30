@@ -80,6 +80,7 @@ the page or the status file.
 | `LENS_REPORTING_CURRENCY` | the file's base currency | currency of all amounts |
 | `LENS_EULERPOOL_API_KEY` / `LENS_EULERPOOL_API_KEY_FILE` | none | your Eulerpool API key |
 | `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED` | `false` | `true` confirms that your Eulerpool plan allows storing its data locally; the key has no effect without it |
+| `LENS_BENCHMARK` | none | ISIN of an ETF to compare the portfolio with; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
@@ -105,6 +106,22 @@ left in its cache, and shows the holdings without a breakdown. This state does n
 
 Turning the confirmation off later deletes the stored provider data on the next run. Register data
 from GLEIF is kept.
+
+### Benchmark
+
+The Performance section of the page shows, for year to date, 1 year, 3 years and since the first
+trade, the time-weighted and money-weighted return of the portfolio, the change in value, and the
+contribution of each instrument. With `LENS_BENCHMARK` it also shows the benchmark return and the
+difference to it per period, per instrument and per open lot.
+
+- Prices come from Eulerpool and start in 2020; a window that opens earlier has no benchmark
+  return. They are converted to the reporting currency with the provider's FX rates.
+- The benchmark costs one to three provider requests per day (three on the first fill), counted
+  against `LENS_REQUEST_BUDGET`. Lens stores the prices in `LENS_CACHE_DIR`.
+- The benchmark is measured by price only, so a distributing ETF understates its return. An
+  accumulating broad index ETF is recommended, for example an MSCI ACWI or FTSE All-World
+  accumulating ETF.
+- `status.json` has a `performance` object and a `benchmark` object with the state of each part.
 
 ## Commands and exit statuses
 
@@ -160,9 +177,11 @@ Overlapping runs are safe: a run that finds another one active exits without cha
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
 
-The page has three sections, and a bar that stays at the top links to them and holds the grouping,
+The page has four sections, and a bar that stays at the top links to them and holds the grouping,
 the company search and the generation time.
 
+- Performance: the returns, value change and instrument contributions of the Performance section,
+  and the benchmark comparison when `LENS_BENCHMARK` is set.
 - Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the chart on the left stays in view while the table on the right scrolls. Tabs switch the
   chart between treemap and the 20 largest.

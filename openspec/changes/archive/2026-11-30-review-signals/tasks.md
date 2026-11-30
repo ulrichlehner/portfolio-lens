@@ -27,7 +27,7 @@
 - [x] 4.2 Add signal chips with anchors to the Performance instrument table, the open lot table and the Funds table; verify with a page test that an instrument with two signals shows two chips linking to existing anchors
 - [x] 4.3 Update the top bar and section order to five sections; verify with the page section tests updated for the new order and the no-performance scenario
 - [x] 4.4 Extend the page size test with signals for 200 instruments and 10 funds (the size limit is defined for ten funds), with all 45 fund pairs firing `fund-duplication` and at least 30 `held-via-funds` signals; verify the file stays below 3 MB and 30,000 elements
-- [ ] 4.5 Review all new texts for recommendation or rating wording; verify by reading the `page/Texts` changes against the spec "Signals are measurements, not advice" and check the section without scripts and in light and dark theme in the browser
+- [x] 4.5 Review all new texts for recommendation or rating wording; verify by reading the `page/Texts` changes against the spec "Signals are measurements, not advice" and check the section without scripts and in light and dark theme in the browser
 
 ## 5. Documentation
 
@@ -39,8 +39,8 @@
 - [x] 6.2 Run `scripts/dev.sh run` against the local PP and inspect the Review section with `scripts/dev.sh page`; record only the signal counts per kind in design.md, no portfolio figures or names
 - [x] 6.3 Run `scripts/openspec validate review-signals --strict`; verify it passes
 - [x] 6.4 Scan the full diff for personal data (amounts, holdings, real ISINs, names, keys, tokens) and verify none is present
-- [ ] 6.5 Commit as `feat(review): ...` with Conventional Commits, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
-- [ ] 6.6 Run `scripts/dev.sh clean`; verify `target/` is gone
+- [x] 6.5 Commit as `feat(review): ...` with Conventional Commits, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
+- [x] 6.6 Run `scripts/dev.sh clean`; verify `target/` is gone
 
 ## Workflow follow-up
 

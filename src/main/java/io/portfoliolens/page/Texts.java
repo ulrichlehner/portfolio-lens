@@ -416,6 +416,22 @@ public final class Texts
 
     public static final String PrefEulerpoolPersistenceReasonUserOptOut = "Provider data is not used because retention is turned off.";
 
+    // ---- Views
+
+    public static final String OverviewHeading = "Overview";
+
+    public static final String ViewsLabel = "Views";
+
+    public static final String OverviewSignalsTitle = "Signals";
+
+    public static final String OverviewExposuresTitle = "Largest companies";
+
+    public static final String OverviewCompanyColumn = "Company";
+
+    public static final String OverviewShareColumn = "Share";
+
+    public static final String OverviewSignalsShown = "{0} of {1} signals, in the order of the Review view.";
+
     // ---- Performance section
 
     public static final String PerformanceHeading = "Performance";
@@ -509,6 +525,14 @@ public final class Texts
                     + "Partial: some lots could not be compared with the benchmark, so the money excess covers only part of the contribution.";
 
     public static final String PerformanceColInstrument = "Instrument";
+
+    public static final String PerformanceColSignals = "Signals";
+
+    public static final String PerformanceSubBridge = "Value bridge";
+
+    public static final String PerformanceSubKinds = "By instrument kind";
+
+    public static final String PerformanceSubLots = "Open lots";
 
     public static final String PerformanceColReturn = "Return";
 

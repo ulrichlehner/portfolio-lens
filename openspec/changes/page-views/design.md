@@ -54,8 +54,9 @@ would remain two implementations of the same table, and the no-script page needs
 ### D4 Stacked variants keep the tallest height
 Variants of one tab panel are placed in the same grid cell (`display:grid` with every variant at
 `grid-area:1/1`), and inactive variants get `visibility:hidden`. The panel then has the height of its tallest
-variant without measuring, and hidden variants are hidden from assistive technology. Without scripts the variants
-are shown one below the other with their period headings, as the 1-year view is today.
+variant without measuring, and hidden variants are hidden from assistive technology. Without scripts only the 1-year
+variant is shown, as the spec "Performance section without scripts" requires. The other variants stay in the
+HTML with `display:none`.
 
 ### D5 Fixed column widths everywhere
 Performance, open lot, Review and Overview tables switch to `table-layout:fixed` with `ch`-based widths per column
@@ -101,3 +102,16 @@ controls have no toolbar row.
 
 No data migration. The next run writes the new page because the Lens version is part of the input fingerprint.
 Rollback is the previous release.
+
+## Verification notes (tasks 4.4 and 6.2)
+
+- Page size test (4,000 companies, 200 instruments, four periods, signals): 2,473,383 bytes and 29,656 elements,
+  below the limits of 3 MB and 30,000 elements. The element margin is small; a later change that adds markup per
+  period must reduce elements elsewhere or change the test with a reason.
+- Browser check of the synthetic sample page on 2026-11-30 (light theme; the preview renders local files only
+  in light): on a period switch and on sorting, all 12 instrument table columns keep position and width; the
+  performance panel keeps its top and height; all rows, with and without chips, are 29.3 px high; sub-tab panels
+  keep one height; view tabs keep their positions between a short and a long view; a chip switches to Review and
+  selects the signal; every address change keeps the other parts; no console errors. At 800 px the Overview's
+  two-column tables scroll inside their container, and the page has no horizontal scrollbar. The dark theme was
+  not checked in the browser.

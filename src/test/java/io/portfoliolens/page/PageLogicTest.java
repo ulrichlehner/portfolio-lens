@@ -207,6 +207,149 @@ public class PageLogicTest
     }
 
     @Test
+    public void testViewInTheAddress() throws Exception
+    {
+        assertEquals("funds", address("#view=funds").get("view").getAsString());
+        assertEquals("exposure", address("#view=exposure&grouping=SECTOR").get("view").getAsString());
+        // unknown views and bare ids that are no view are ignored
+        assertTrue(address("#view=nonsense").get("view").isJsonNull());
+        assertTrue(address("#c123").get("view").isJsonNull());
+        // a bare view id is the link of a page without scripts
+        assertEquals("quality", address("#quality").get("view").getAsString());
+        var state = new JsonObject();
+        state.addProperty("view", "review");
+        state.addProperty("g", "SECTOR");
+        state.addProperty("chart", "bars");
+        state.addProperty("period", "THREE_YEARS");
+        assertEquals("#view=review&grouping=SECTOR&chart=bars&period=THREE_YEARS",
+                        call("formatAddress", state).getAsString());
+        var viewOnly = new JsonObject();
+        viewOnly.addProperty("view", "funds");
+        assertEquals("#view=funds", call("formatAddress", viewOnly).getAsString());
+    }
+
+    @Test
+    public void testAddressWithoutViewMapsToTheViewThatHoldsIt() throws Exception
+    {
+        // grouping, chart kind or treemap level: Exposure
+        assertEquals("exposure", call("viewOfHash", "#grouping=SECTOR").getAsString());
+        assertEquals("exposure", call("viewOfHash", "#grouping=COMPANY&zoom=all.1").getAsString());
+        assertEquals("exposure", call("viewOfHash", "#zoom=3.0").getAsString());
+        assertEquals("exposure", call("viewOfHash", "#chart=bars").getAsString());
+        assertEquals("exposure", call("viewOfHash", "#chart=treemap").getAsString());
+        assertEquals("exposure", call("viewOfHash", "#chart=overlap&grouping=COMPANY").getAsString());
+        // period or performance sort: Performance
+        assertEquals("performance", call("viewOfHash", "#period=THREE_YEARS").getAsString());
+        assertEquals("performance", call("viewOfHash", "#psort=instruments.2.desc").getAsString());
+        // the grouping wins when an address names both
+        assertEquals("exposure", call("viewOfHash", "#grouping=SECTOR&period=YEAR_TO_DATE").getAsString());
+        // nothing named: Overview
+        assertEquals("overview", call("viewOfHash", "").getAsString());
+        assertEquals("overview", call("viewOfHash", "#").getAsString());
+        assertEquals("overview", call("viewOfHash", "#nonsense").getAsString());
+        assertEquals("overview", call("viewOfHash", "#period=three&psort=x").getAsString());
+        assertEquals("performance", call("viewOfHash", "#sub=kinds").getAsString());
+        // a view in the address always wins
+        assertEquals("funds", call("viewOfHash", "#view=funds&grouping=SECTOR").getAsString());
+        assertEquals("quality", call("viewOfHash", "#quality").getAsString());
+        assertEquals("performance", call("viewOfHash", "#view=performance").getAsString());
+    }
+
+    @Test
+    public void testSwitchingTheViewKeepsTheRestOfTheAddress() throws Exception
+    {
+        // a chip or a tab changes the view and nothing else, so the grouping is not reset
+        assertEquals("#view=review&grouping=SECTOR&zoom=3.1&chart=bars",
+                        call("withView", "#grouping=SECTOR&zoom=3.1&chart=bars", "review").getAsString());
+        assertEquals("#view=performance&grouping=SECTOR&period=THREE_YEARS&psort=instruments.2.asc",
+                        call("withView", "#view=exposure&grouping=SECTOR&period=THREE_YEARS&psort=instruments.2.asc",
+                                        "performance").getAsString());
+        assertEquals("#view=funds", call("withView", "", "funds").getAsString());
+        // an unknown view leaves the address as it is
+        assertEquals("#grouping=SECTOR", call("withView", "#grouping=SECTOR", "nonsense").getAsString());
+        // the result opens the view and the grouping
+        var back = address(call("withView", "#grouping=COUNTRY", "review").getAsString());
+        assertEquals("review", back.get("view").getAsString());
+        assertEquals("COUNTRY", back.get("g").getAsString());
+    }
+
+    @Test
+    public void testSubTabInTheAddress() throws Exception
+    {
+        assertEquals("lots", address("#view=performance&period=THREE_YEARS&sub=lots").get("sub").getAsString());
+        assertTrue(address("#sub=Lots1").get("sub").isJsonNull());
+        assertTrue(address("#grouping=SECTOR").get("sub").isJsonNull());
+        var state = new JsonObject();
+        state.addProperty("view", "performance");
+        state.addProperty("period", "YEAR_TO_DATE");
+        state.addProperty("sub", "kinds");
+        assertEquals("#view=performance&period=YEAR_TO_DATE&sub=kinds", call("formatAddress", state).getAsString());
+        // a view switch keeps the sub-tab
+        assertTrue(call("withView", "#period=THREE_YEARS&sub=lots", "review").getAsString().contains("&sub=lots"));
+    }
+
+    @Test
+    public void testNoPeriodInTheAddressSelectsTheDefaultInEveryStack() throws Exception
+    {
+        var periods = List.of("YEAR_TO_DATE", "ONE_YEAR", "THREE_YEARS", "SINCE_FIRST_TRADE");
+        // the address names no period, an unknown one, or one the page does not have: the default is selected
+        assertEquals("ONE_YEAR", call("pick", null, periods, "ONE_YEAR").getAsString());
+        assertEquals("ONE_YEAR", call("pick", address("#view=overview&grouping=COMPANY&chart=bars").get("period")
+                        .isJsonNull() ? null : "x", periods, "ONE_YEAR").getAsString());
+        assertEquals("ONE_YEAR", call("pick", "NEXT_YEAR", periods, "ONE_YEAR").getAsString());
+        assertEquals("THREE_YEARS", call("pick", "THREE_YEARS", periods, "ONE_YEAR").getAsString());
+        // with the default shown, exactly one variant of each period stack is current: the key figures of the
+        // Performance view and the Overview have a period only; the sub-tab stack has both or the sub-tab only
+        int current = 0;
+        for (var p : periods)
+            if (call("variantOn", p, null, "ONE_YEAR", "bridge").getAsBoolean())
+                current++;
+        assertEquals(1, current);
+        int sub = 0;
+        for (var p : periods)
+            if (call("variantOn", p, "bridge", "ONE_YEAR", "bridge").getAsBoolean())
+                sub++;
+        assertEquals(1, sub);
+        assertFalse(call("variantOn", "ONE_YEAR", "kinds", "ONE_YEAR", "bridge").getAsBoolean());
+        // the open lots have no period and follow the sub-tab alone
+        assertTrue(call("variantOn", null, "lots", "THREE_YEARS", "lots").getAsBoolean());
+        assertFalse(call("variantOn", null, "lots", "THREE_YEARS", "bridge").getAsBoolean());
+    }
+
+    @Test
+    public void testChangesOfViewAndSubTabKeepEveryOtherPart() throws Exception
+    {
+        var all = "#view=exposure&grouping=COMPANY&zoom=all.1&chart=bars&period=THREE_YEARS&sub=kinds&psort=instruments.2.asc";
+        var patch = new JsonObject();
+        patch.addProperty("view", "performance");
+        patch.addProperty("sub", "lots");
+        assertEquals("#view=performance&grouping=COMPANY&zoom=all.1&chart=bars&period=THREE_YEARS&sub=lots"
+                        + "&psort=instruments.2.asc", call("withState", all, patch).getAsString());
+        // the example of the bug: chart and the rest survive a view and a sub-tab change
+        var chart = new JsonObject();
+        chart.addProperty("view", "performance");
+        assertEquals("#view=performance&grouping=COMPANY&chart=bars",
+                        call("withState", "#view=exposure&grouping=COMPANY&chart=bars", chart).getAsString());
+        assertEquals("#view=review&grouping=COMPANY&zoom=all.1&chart=bars&period=THREE_YEARS&sub=kinds"
+                        + "&psort=instruments.2.asc", call("withView", all, "review").getAsString());
+        // null (the script) or an empty value removes a part: back on the default period and sub-tab
+        var clear = new JsonObject();
+        clear.addProperty("period", "");
+        clear.addProperty("sub", "");
+        assertEquals("#view=exposure&grouping=COMPANY&zoom=all.1&chart=bars&psort=instruments.2.asc",
+                        call("withState", all, clear).getAsString());
+    }
+
+    @Test
+    public void testViewsOfTheScriptAreThoseOfTheServer() throws Exception
+    {
+        var views = new ArrayList<String>();
+        call("viewList").getAsJsonArray().forEach(e -> views.add(e.getAsString()));
+        assertEquals(List.of("overview", "performance", "review", "exposure", "funds", "quality"), views);
+        assertEquals(Views.ALL.stream().map(Views.View::id).toList(), views);
+    }
+
+    @Test
     public void testFormatAddress() throws Exception
     {
         var state = new JsonObject();

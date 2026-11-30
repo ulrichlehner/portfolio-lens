@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -152,12 +153,22 @@ public class PageSmokeTest
     }
 
     @Test
-    public void testHeaderEndsWithSectionLinks() throws Exception
+    public void testTopBarHoldsTheViewTabsAndNothingOfOneView() throws Exception
     {
         var page = render();
         var header = page.substring(page.indexOf("<header"), page.indexOf("</header>"));
-        assertTrue(Pattern.compile("<input type=\"search\"[^>]*>\\s*<nav class=\"sections\"[^>]*>(<a [^>]*>[^<]*</a>)+</nav>\\s*</div>")
-                        .matcher(header).find(), "the section links are directly followed by the end of the bar line");
+        assertTrue(Pattern.compile("<h1 id=\"heading\">[^<]*</h1><nav class=\"sections\"[^>]*>(<a [^>]*>[^<]*(<span[^>]*>[^<]*</span>)?</a>)+</nav></div>")
+                        .matcher(header).find(), "the view tabs follow the heading and end the bar line");
+        // controls of one view are in its toolbar (design D9), not in the bar
+        assertFalse(header.contains("<select") || header.contains("type=\"search\"") || header.contains("perf-tabs"),
+                        header);
+        var exposure = section(page, "exposure");
+        var toolbar = exposure.substring(exposure.indexOf("<div class=\"toolbar"), exposure.indexOf("</div>",
+                        exposure.indexOf("<div class=\"toolbar")));
+        assertTrue(toolbar.contains("<select id=\"grouping\" disabled>") && toolbar.contains("id=\"search\"")
+                        && toolbar.contains("<label for=\"grouping\">"), toolbar);
+        // the toolbar comes right after the heading of its view and needs the script
+        assertTrue(exposure.contains("</h2>\n<div class=\"toolbar needs-js\">"));
     }
 
     /** The text of a section: from its opening tag to the next top-level section or the end of the page. */
@@ -173,24 +184,85 @@ public class PageSmokeTest
     public void testSectionsAndNavigation() throws Exception
     {
         var page = render();
-        var performance = page.indexOf("<section id=\"performance\" class=\"page-section\"><h2>");
-        var review = page.indexOf("<section id=\"review\" class=\"page-section\"><h2>");
-        var exposure = page.indexOf("<section id=\"exposure\" class=\"page-section\"><h2>");
-        var funds = page.indexOf("<section id=\"funds\" class=\"page-section\"><h2>");
-        var quality = page.indexOf("<section id=\"quality\" class=\"page-section\"><h2>");
-        assertTrue(performance >= 0 && performance < review && review < exposure && exposure < funds
-                        && funds < quality, "order of the five sections");
+        var order = List.of("overview", "performance", "review", "exposure", "funds", "quality");
+        int at = -1;
+        for (var id : order)
+        {
+            var next = page.indexOf("<section id=\"" + id + "\" class=\"page-section\"><h2>");
+            assertTrue(next > at, "order of the six views at " + id);
+            at = next;
+        }
+        assertEquals(order.size(), occurrences(page, "class=\"page-section\""));
+        assertTrue(page.contains("<h2>Overview</h2>\n<div id=\"overview-body\">"));
         var nav = Pattern.compile("<nav class=\"sections\"[^>]*>([\\s\\S]*?)</nav>").matcher(page);
         assertTrue(nav.find());
-        var links = Pattern.compile("<a href=\"#([a-z]+)\" data-section=\"\\1\">").matcher(nav.group(1));
-        int count = 0;
+        // the tabs are links to the headings, so they work without scripts
+        var links = Pattern.compile("<a href=\"#([a-z]+)\" data-view=\"\\1\">").matcher(nav.group(1));
+        var ids = new java.util.ArrayList<String>();
         while (links.find())
         {
-            count++;
+            ids.add(links.group(1));
             assertTrue(page.contains("<section id=\"" + links.group(1) + "\""), "target of " + links.group(1));
         }
-        assertEquals(5, count);
-        assertTrue(nav.group(1).matches("(?s).*Performance.*Review.*Exposure.*Funds.*Data quality.*"), nav.group(1));
+        assertEquals(order, ids);
+        assertTrue(nav.group(1).matches("(?s).*Overview.*Performance.*Review.*Exposure.*Funds.*Data quality.*"),
+                        nav.group(1));
+        // the Review tab shows the number of signals that fired
+        var signals = occurrences(section(page, "review"), "<li class=\"signal\"");
+        assertTrue(nav.group(1).contains("Review<span class=\"count\">" + signals + "</span></a>"), nav.group(1));
+        assertEquals(1, occurrences(nav.group(1), "class=\"count\""));
+    }
+
+    @Test
+    public void testPageWithoutScriptsShowsEveryView() throws Exception
+    {
+        var page = render();
+        // the root element gets its view and the js class from the script only
+        assertTrue(page.startsWith("<!doctype html>\n<html lang=\"en\">"));
+        var noScript = page.replaceAll("(?s)<script.*?</script>", "");
+        assertFalse(noScript.contains("data-view=\"overview\"></html") || noScript.contains("<html lang=\"en\" "));
+        for (var id : List.of("overview", "performance", "review", "exposure", "funds", "quality"))
+            assertTrue(noScript.contains("<section id=\"" + id + "\" class=\"page-section\">"), id);
+        // no section is hidden or switched off by the markup; the style hides views only when a script has set one
+        assertFalse(Pattern.compile("<section id=\"(overview|performance|review|exposure|funds|quality)\"[^>]*(hidden|current)")
+                        .matcher(noScript).find());
+        var css = css(page);
+        assertTrue(css.contains("html[data-view] .page-section:not(.current)"));
+        // without the js class nothing hides a view
+        assertFalse(Pattern.compile("(^|\\})[^{}]*page-section[^{}]*\\{display:none").matcher(css.replace(
+                        "html[data-view] .page-section:not(.current),.js:not([data-view]) .page-section:not(#overview){display:none}",
+                        "")).find());
+        // the toolbars need the script, the tabs do not
+        assertEquals(1, occurrences(noScript, "class=\"toolbar needs-js\""), "the Exposure toolbar; this page has no performance");
+        assertTrue(css.contains("html:not(.js) .needs-js{display:none}"));
+    }
+
+    @Test
+    public void testStyleKeepsTheLayoutStable() throws Exception
+    {
+        var css = css(render());
+        assertTrue(css.contains("html{scrollbar-gutter:stable}"));
+        assertTrue(css.contains("table,.summary dd{font-variant-numeric:tabular-nums}"));
+        assertTrue(css.contains("table.perf{table-layout:fixed;"));
+        assertFalse(css.contains("table-layout:auto"));
+        // the column widths are tokens in ch, resolved at the header
+        for (var token : List.of("--w-name", "--w-amt", "--w-pct", "--w-pp", "--w-date", "--w-chips"))
+            assertTrue(css.contains(token + ":"), token);
+        assertTrue(css.contains("table.perf th.amt{width:var(--w-amt)}"));
+        // the rules of the views, toolbars and tabs use tokens only
+        var rules = Pattern.compile("(?s)(\\.toolbar[^{]*|\\.sections[^{]*|\\.stack[^{]*|td \\.chip[^{]*|\\.nm[^{]*)\\{([^}]*)\\}")
+                        .matcher(css);
+        int checked = 0;
+        while (rules.find())
+        {
+            checked++;
+            var body = rules.group(2);
+            assertFalse(Pattern.compile("#[0-9a-fA-F]{3}|rgb|hsl|box-shadow").matcher(body).find(), rules.group(0));
+            assertFalse(Pattern.compile("border-radius:\\d").matcher(body).find(), rules.group(0));
+        }
+        assertTrue(checked > 8, "rules checked " + checked);
+        // every colour token has a dark value where it has a light one (the page defines --accent for both)
+        assertTrue(css.contains("--accent:#2563a8") && css.contains("--accent:#8db8f2"));
     }
 
     @Test
@@ -200,7 +272,8 @@ public class PageSmokeTest
         var line = Pattern.compile("<a class=\"chip quality-line([^\"]*)\" href=\"#quality\"[^>]*>([\\s\\S]*?)</a>")
                         .matcher(page);
         assertTrue(line.find());
-        assertEquals(1, occurrences(page, "quality-line"));
+        // the Overview and the Exposure summary each lead to the Data quality view
+        assertEquals(2, occurrences(page, "quality-line"));
         assertTrue(line.group(2).contains("<span>Looked through 93.25% \u00b7 2 of 2 funds</span>"), line.group(2));
         // the synthetic portfolio keeps an unresolved value, which is the first problem
         assertEquals(" attention", line.group(1));
@@ -237,7 +310,8 @@ public class PageSmokeTest
         assertEquals(2, occurrences(funds, "<tbody><tr class=\"top\""));
         for (var name : names)
             assertEquals(1, occurrences(funds, ">" + name + "</summary>"), name);
-        assertTrue(funds.contains("<tr class=\"detail\"") && funds.contains("colspan=\"7\""));
+        assertTrue(funds.contains("<tr class=\"detail\"") && funds.contains("colspan=\"8\""));
+        assertTrue(funds.contains("<th class=\"chips\">Signals</th>") && occurrences(funds, "<td class=\"chips\">") == 2);
 
         // the data status lists no fund row and no fund table
         var quality = section(page, "quality");
@@ -262,6 +336,12 @@ public class PageSmokeTest
         var delegate = new SyntheticProviders();
         return (uri, headers) -> uri.getPath().startsWith("/api/1/etf/holdings/")
                         ? io.portfoliolens.testing.RecordingHttp.json(500, "") : delegate.get(uri, headers);
+    }
+
+    /** The style sheet of the page. */
+    private static String css(String page)
+    {
+        return page.substring(page.indexOf("<style>") + 7, page.indexOf("</style>"));
     }
 
     private static int occurrences(String text, String part)

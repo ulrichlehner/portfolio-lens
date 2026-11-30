@@ -21,9 +21,6 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-
 import io.portfoliolens.http.HttpGet;
 import io.portfoliolens.page.PageWriter;
 import io.portfoliolens.page.Texts;
@@ -80,14 +77,89 @@ public class PerformancePageTest
         return text.substring(start, end < 0 ? text.length() : end);
     }
 
+    private static String review(String page)
+    {
+        return between(page, "<section id=\"review\"", "<section id=\"exposure\"");
+    }
+
     private static String performance(String page)
     {
         return between(page, "<section id=\"performance\"", "<section id=\"review\"");
     }
 
+    private static final List<String> PERIODS = List.of("YEAR_TO_DATE", "ONE_YEAR", "THREE_YEARS", "SINCE_FIRST_TRADE");
+
+    /** The style sheet of the page. */
+    private static String css(String page)
+    {
+        return page.substring(page.indexOf("<style>") + 7, page.indexOf("</style>"));
+    }
+
+    private static int occurrences(String text, String part)
+    {
+        int count = 0;
+        for (int at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + part.length()))
+            count++;
+        return count;
+    }
+
+    /** One period's variant of the stacked panel. */
+    private static String variant(String section, String kind)
+    {
+        var start = Pattern.compile("<div class=\"variant( current)?\" data-period=\"" + kind + "\">").matcher(section);
+        assertTrue(start.find(), kind);
+        var next = section.indexOf("<div class=\"variant", start.end());
+        return section.substring(start.start(), next >= 0 ? next : section.length());
+    }
+
+    /** One variant of a sub-tab: the period given, or the open lots, which have none. */
+    private static String sub(String section, String sub, String kind)
+    {
+        var start = Pattern.compile("<div class=\"variant( current)?\" data-sub=\"" + sub + "\""
+                        + (sub.equals("lots") ? ">" : " data-period=\"" + kind + "\">")).matcher(section);
+        assertTrue(start.find(), sub + " " + kind);
+        var next = section.indexOf("<div class=\"variant", start.end());
+        return section.substring(start.start(), next >= 0 ? next : section.length());
+    }
+
+    /** The Overview view. */
+    private static String overview(String page)
+    {
+        return between(page, "<section id=\"overview\"", "<section id=\"performance\"");
+    }
+
+    /** A table of the 1 year variant, the default; the open lots do not depend on a period. */
     private static String table(String section, String id)
     {
-        return between(section, "<table class=\"perf\" data-id=\"" + id + "\">", "</table>");
+        return switch (id)
+        {
+            case "lots" -> table(section, id, true);
+            case "bridge", "kinds" -> table(sub(section, id, "ONE_YEAR"), id, true);
+            default -> table(variant(section, "ONE_YEAR"), id, true);
+        };
+    }
+
+    private static String table(String text, String id, boolean ignored)
+    {
+        return between(text, "<table class=\"perf\" data-id=\"" + id + "\"", "</table>");
+    }
+
+    /** The rows of the value bridge: class, label and amount. */
+    private static List<List<String>> bridgeRows(String bridge)
+    {
+        var rows = new ArrayList<List<String>>();
+        var tr = Pattern.compile("<tr( class=\"([a-z]+)\")?>([\\s\\S]*?)</tr>").matcher(bridge);
+        while (tr.find())
+        {
+            var cells = new ArrayList<String>();
+            cells.add(tr.group(2) == null ? "" : tr.group(2));
+            var td = Pattern.compile("<td[^>]*>([\\s\\S]*?)</td>").matcher(tr.group(3));
+            while (td.find())
+                cells.add(td.group(1).replaceAll("<[^>]*>", "").trim());
+            if (cells.size() > 1)
+                rows.add(cells);
+        }
+        return rows;
     }
 
     private static List<List<String>> rows(String table)
@@ -111,32 +183,30 @@ public class PerformancePageTest
         return new BigDecimal(text.replace("−", "-").replace("+", "").replace(",", ""));
     }
 
-    private static JsonObject data(String page)
-    {
-        var start = page.indexOf("<script type=\"application/json\" id=\"perf-data\">");
-        assertTrue(start >= 0, "embedded performance data");
-        return JsonParser.parseString(page.substring(page.indexOf('>', start) + 1, page.indexOf("</script>", start))
-                        .replace("\\u003c", "<").replace("\\u003e", ">").replace("\\u0026", "&")).getAsJsonObject();
-    }
-
     @Test
     public void testSectionOrderAndTopBar() throws Exception
     {
         var page = page(12, true);
+        var overview = page.indexOf("<section id=\"overview\"");
         var performance = page.indexOf("<section id=\"performance\" class=\"page-section\"><h2>Performance</h2>");
         var review = page.indexOf("<section id=\"review\"");
         var exposure = page.indexOf("<section id=\"exposure\"");
         var funds = page.indexOf("<section id=\"funds\"");
         var quality = page.indexOf("<section id=\"quality\"");
-        assertTrue(performance > 0 && performance < review && review < exposure && exposure < funds
-                        && funds < quality);
+        assertTrue(overview > 0 && overview < performance && performance < review && review < exposure
+                        && exposure < funds && funds < quality);
         var nav = between(page, "<nav class=\"sections\"", "</nav>");
-        var links = Pattern.compile("data-section=\"([a-z]+)\"").matcher(nav);
+        var links = Pattern.compile("data-view=\"([a-z]+)\"").matcher(nav);
         var ids = new ArrayList<String>();
         while (links.find())
             ids.add(links.group(1));
-        assertEquals(List.of("performance", "review", "exposure", "funds", "quality"), ids);
+        assertEquals(List.of("overview", "performance", "review", "exposure", "funds", "quality"), ids);
         assertEquals(1, page.split("<section id=\"performance\"").length - 1);
+        // the period tabs are the toolbar of the Performance view, not of the bar
+        var header = between(page, "<header", "</header>");
+        assertFalse(header.contains("perf-tabs") || header.contains("role=\"tab\""));
+        assertTrue(performance(page).contains("</h2>\n<div class=\"toolbar needs-js\"><div class=\"tabs\" id=\"perf-tabs\""));
+        assertFalse(performance(page).contains("id=\"grouping\"") || performance(page).contains("id=\"search\""));
     }
 
     @Test
@@ -158,16 +228,21 @@ public class PerformancePageTest
         var visible = performance(noScript);
         assertTrue(visible.contains("<h3 class=\"perf-period\">1 year<span class=\"perf-range\">2025-07-20 to 2026-07-20"),
                         visible);
-        assertTrue(visible.contains("<dt>Time-weighted return</dt><dd><span>+5.37%</span>"), visible);
-        assertTrue(visible.contains("<dt>Money-weighted return</dt><dd><span>+6.10%</span>"), visible);
+        assertTrue(variant(visible, "ONE_YEAR").contains("<dt>Time-weighted return</dt><dd><span>+5.37%</span>"), visible);
+        // the 1 year variant is the visible default; the others are stacked below it in the same cell
+        assertTrue(visible.contains("<div class=\"variant current\" data-period=\"ONE_YEAR\">"));
+        // without scripts the sub-tab contents follow each other: the 1 year bridge and kinds and the open lots
+        assertEquals(4, visible.split("class=\"variant current\"").length - 1);
+        assertTrue(visible.contains("<div id=\"perf-panel\" class=\"stack\" role=\"tabpanel\""));
+        assertTrue(variant(visible, "ONE_YEAR").contains("<dt>Money-weighted return</dt><dd><span>+6.10%</span>"), visible);
         assertTrue(visible.contains("<dt>Performance-driven change</dt>"));
         assertTrue(visible.contains("<dt>Benchmark return</dt>"));
         assertTrue(visible.contains("<dt>Excess return</dt>"));
         assertTrue(visible.contains(" pp</span>"));
         assertTrue(visible.contains("data-id=\"bridge\""));
         assertTrue(visible.contains("data-id=\"instruments\""));
-        assertTrue(visible.contains("data-id=\"contributors\""));
-        assertTrue(visible.contains("data-id=\"excess\""));
+        // the rankings are in the Overview
+        assertFalse(visible.contains("data-id=\"contributors\"") || visible.contains("data-id=\"excess\""));
         assertTrue(visible.contains("data-id=\"kinds\""));
         assertTrue(visible.contains("data-id=\"lots\""));
         assertTrue(visible.contains("Synthetic Holding 7"));
@@ -189,15 +264,25 @@ public class PerformancePageTest
         var heads = new ArrayList<String>();
         while (head.find())
             heads.add(head.group(1));
-        assertEquals(List.of("Instrument", "Return", "Contribution", "Currency part", "Dividends", "Costs", "Volatility",
-                        "Max drawdown", "Benchmark", "Excess", "Money excess"), heads);
-        assertTrue(instruments.contains("<th class=\"num\" data-sort=\"2\" tabindex=\"0\" data-dir=\"desc\""
-                        + " aria-sort=\"descending\">Contribution</th>"));
+        // the signal chips have a column of their own after the name
+        assertEquals(List.of("Instrument", "Signals", "Return", "Contribution", "Currency part", "Dividends", "Costs",
+                        "Volatility", "Max drawdown", "Benchmark", "Excess", "Money excess"), heads);
+        // the sort number counts the data columns, so earlier addresses keep their meaning
+        assertTrue(instruments.contains("<th class=\"num amt\" title=\"Contribution\" data-sort=\"2\" tabindex=\"0\""
+                        + " data-dir=\"desc\" aria-sort=\"descending\">Contribution</th>"), instruments);
+        // fixed layout: a width class per column kind, the name column takes the rest
+        assertTrue(instruments.startsWith("<table class=\"perf\" data-id=\"instruments\" style=\"min-width:calc("));
+        var classes = Pattern.compile("<th class=\"([^\"]*)\"").matcher(instruments);
+        var kinds = new ArrayList<String>();
+        while (classes.find())
+            kinds.add(classes.group(1));
+        assertEquals(List.of("name", "chips", "num pct", "num amt", "num amt", "num amt", "num amt", "num pct", "num pct",
+                        "num pct", "num pp", "num amtm"), kinds);
 
         var main = between(instruments, "<tbody>", "</tbody>");
         var contributions = new ArrayList<BigDecimal>();
         for (var row : rows(main))
-            contributions.add(number(row.get(2)));
+            contributions.add(number(row.get(3)));
         assertEquals(40, contributions.size());
         for (int i = 1; i < contributions.size(); i++)
             assertTrue(contributions.get(i - 1).compareTo(contributions.get(i)) >= 0, "descending at " + i);
@@ -208,7 +293,10 @@ public class PerformancePageTest
         // the total equals the performance-driven change shown in the summary
         var bridge = rows(table(section, "bridge"));
         var change = bridge.stream().filter(r -> r.get(0).equals("Performance-driven change")).findFirst().orElseThrow();
-        assertEquals(number(change.get(1)), number(fixed.get(1).get(2)));
+        assertEquals(number(change.get(1)), number(fixed.get(1).get(3)));
+        // every row has a chip cell, so the columns line up
+        assertEquals(40, occurrences(main, "<td class=\"chips\">"));
+        assertEquals(2, occurrences(between(instruments, "<tbody class=\"fixed\">", "</tbody>"), "<td class=\"chips\"></td>"));
 
         // markers: sold, short holding, incomplete lot data
         for (var mark : List.of("sold", "short holding", "incomplete lot data"))
@@ -218,21 +306,16 @@ public class PerformancePageTest
     @Test
     public void testValueBridgeAddsUpInEveryPeriod() throws Exception
     {
-        var page = page(30, true);
-        var periods = data(page).getAsJsonObject("periods");
-        assertEquals(List.of("YEAR_TO_DATE", "ONE_YEAR", "THREE_YEARS", "SINCE_FIRST_TRADE"),
-                        new ArrayList<>(periods.keySet()));
-        for (var kind : periods.keySet())
+        var section = performance(page(30, true));
+        for (var kind : PERIODS)
         {
-            var bridge = periods.getAsJsonObject(kind).getAsJsonArray("tables").get(0).getAsJsonObject();
-            assertEquals("bridge", bridge.get("id").getAsString());
+            var bridge = bridgeRows(table(sub(section, "bridge", kind), "bridge", true));
             BigDecimal opening = null, closing = null, deposits = null, change = null, parts = BigDecimal.ZERO;
-            for (var row : bridge.getAsJsonArray("rows"))
+            for (var row : bridge)
             {
-                var cells = row.getAsJsonArray().get(1).getAsJsonArray();
-                var label = cells.get(0).getAsJsonArray().get(0).getAsString();
-                var value = number(cells.get(1).getAsJsonArray().get(0).getAsString());
-                var cls = row.getAsJsonArray().get(0).getAsString();
+                var cls = row.get(0);
+                var label = row.get(1);
+                var value = number(row.get(2));
                 if (label.startsWith("Opening value"))
                     opening = value;
                 else if (label.startsWith("Closing value"))
@@ -250,10 +333,156 @@ public class PerformancePageTest
     }
 
     @Test
+    public void testEveryPeriodIsRenderedOnTheServer() throws Exception
+    {
+        var page = page(30, true);
+        var section = performance(page);
+        // no embedded period data and no script that builds tables: the script only switches and sorts
+        assertFalse(page.contains("id=\"perf-data\""));
+        assertFalse(page.contains("createElement('table')") || page.contains("createElement('tbody')"));
+        // key figures with instruments, bridge and kinds: four periods each, and the open lots once
+        assertEquals(4 + 4 + 4 + 1, occurrences(section, "<div class=\"variant"));
+        var ids = new ArrayList<String>();
+        var withTable = Pattern.compile("id=\"perf-([A-Z_]+)-instruments\"").matcher(section);
+        while (withTable.find())
+            ids.add(withTable.group(1));
+        assertEquals(PERIODS, ids);
+        for (var kind : PERIODS)
+        {
+            var variant = variant(section, kind);
+            assertTrue(variant.startsWith("<div class=\"variant" + (kind.equals("ONE_YEAR") ? " current" : "")
+                            + "\" data-period=\"" + kind + "\">"), kind);
+            // key figures, instrument rows and the sub-tab tables of the period are all in the static page
+            assertTrue(variant.contains("<dt>Time-weighted return</dt>"), kind);
+            assertTrue(rows(between(table(variant, "instruments", true), "<tbody>", "</tbody>")).size() > 0, kind);
+            assertTrue(sub(section, "bridge", kind).contains("data-id=\"bridge\""), kind);
+            assertTrue(sub(section, "kinds", kind).contains("data-id=\"kinds\""), kind);
+            // the contributors and the differences are in the Overview, one variant per period
+            var ov = variant(overview(page), kind);
+            assertTrue(ov.contains("data-id=\"contributors\"") && ov.contains("data-id=\"excess\""), kind);
+        }
+        // the labels of the periods differ, so each variant carries its own heading
+        assertTrue(variant(section, "THREE_YEARS").contains("<h3 class=\"perf-period\">3 years<span"));
+        assertEquals(1, occurrences(section, "id=\"perf-lots\""));
+        // the sub-tabs, the selection of which applies to every period
+        assertTrue(section.contains("<div class=\"tabs needs-js\" id=\"perf-subtabs\" role=\"tablist\""));
+        assertTrue(section.contains("id=\"perf-sub-bridge\" data-sub=\"bridge\" aria-controls=\"perf-subpanel\" aria-selected=\"true\""));
+        for (var name : List.of("kinds", "lots"))
+            assertTrue(section.contains("id=\"perf-sub-" + name + "\" data-sub=\"" + name + "\""), name);
+        // the stack keeps the height of its tallest variant: one grid cell, inactive variants hidden
+        var css = css(page);
+        assertTrue(css.contains(".stack>.variant{grid-area:1/1;min-width:0;visibility:hidden}"));
+        assertTrue(css.contains(".stack>.variant.current{visibility:visible}"));
+    }
+
+    @Test
+    public void testOverviewShowsFiguresContributorsSignalsAndExposures() throws Exception
+    {
+        var page = page(40, true);
+        var ov = overview(page);
+        // key figures: the securities value, the return and excess of the period, the number of signals; each is a link
+        var one = variant(ov, "ONE_YEAR");
+        assertTrue(one.contains("<h3 class=\"perf-period\">1 year<span class=\"perf-range\">"), one);
+        assertTrue(one.contains("<dt><a href=\"#exposure\" data-view=\"exposure\">Securities value</a></dt>"), one);
+        assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Time-weighted return</a></dt>"));
+        assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Excess return</a></dt>"));
+        var signals = occurrences(review(page), "<li class=\"signal\"");
+        assertTrue(one.contains("<dt><a href=\"#review\" data-view=\"review\">Signals</a></dt><dd><span>" + signals + "</span>"), one);
+        // the five largest positive and negative contributors and, with a benchmark, the differences
+        for (var kind : PERIODS)
+        {
+            var v = variant(ov, kind);
+            var contributors = table(v, "contributors", true);
+            assertTrue(rows(contributors).size() >= 1 && rows(contributors).size() <= 5, kind);
+            assertTrue(v.contains("<a href=\"#performance\" data-view=\"performance\">Largest contributors</a>"), kind);
+            assertTrue(v.contains("data-id=\"excess\""), kind);
+        }
+        // the first five signals lead to their signals in the Review view
+        var list = between(ov, "<ul class=\"signals\">", "</ul>");
+        var n = occurrences(list, "<li>");
+        assertTrue(n >= 1 && n <= 5, list);
+        assertEquals(n, occurrences(list, "data-signal=\""));
+        assertTrue(ov.contains("<a href=\"#review\" data-view=\"review\">Signals</a></h3>"));
+        // the five largest exposures and the data quality line, each leading to its view
+        var exposures = table(ov, "exposures", true);
+        assertTrue(rows(exposures).size() >= 1 && rows(exposures).size() <= 5);
+        assertTrue(ov.contains("<a href=\"#exposure\" data-view=\"exposure\">Largest companies</a>"));
+        assertTrue(ov.contains("<a class=\"chip quality-line") && ov.contains("data-view=\"quality\""));
+        assertTrue(exposures.startsWith("<table class=\"perf\" data-id=\"exposures\" style=\"min-width:calc("));
+        assertTrue(exposures.contains("<th class=\"name\"") && exposures.contains("<th class=\"num amt\"")
+                        && exposures.contains("<th class=\"num pct\""));
+    }
+
+    @Test
+    public void testOverviewWithoutBenchmarkStatesHowToSetOne() throws Exception
+    {
+        var ov = overview(page(12, false));
+        var one = variant(ov, "ONE_YEAR");
+        assertFalse(one.contains("Excess return") || one.contains("data-id=\"excess\""), one);
+        assertTrue(one.contains("<p class=\"view-notice\">No benchmark is set. Set LENS_BENCHMARK"), one);
+        assertTrue(one.contains("data-id=\"contributors\"") && ov.contains("data-id=\"exposures\""));
+    }
+
+    @Test
+    public void testSubTabsAreNotInTheAddressWithoutScriptsAndOnlyOnePeriodShows() throws Exception
+    {
+        var page = page(12, false);
+        var section = performance(page);
+        // no benchmark: no open lots sub-tab and no lots variant
+        assertFalse(section.contains("data-sub=\"lots\""));
+        assertTrue(section.contains("data-sub=\"bridge\"") && section.contains("data-sub=\"kinds\""));
+        // the contributor lists are gone from the Performance view
+        assertFalse(section.contains("data-id=\"contributors\""));
+        var css = css(page);
+        assertTrue(css.contains("html:not(.js) .stack>.variant:not(.current){display:none}"));
+    }
+
+    @Test
+    public void testEveryIdOfThePageIsUnique() throws Exception
+    {
+        // benchmark, all four periods and signals: the variants of a period must not repeat ids
+        var page = page(40, true).replaceAll("(?s)<script.*?</script>", "").replaceAll("(?s)<style.*?</style>", "");
+        var seen = new java.util.HashSet<String>();
+        var duplicates = new ArrayList<String>();
+        var ids = Pattern.compile("\\sid=\"([^\"]*)\"").matcher(page);
+        int count = 0;
+        while (ids.find())
+        {
+            count++;
+            if (!seen.add(ids.group(1)))
+                duplicates.add(ids.group(1));
+        }
+        assertTrue(count > 100, "ids " + count);
+        assertEquals(List.of(), duplicates);
+        // the ids that the links and the script target exist exactly once
+        for (var kind : PERIODS)
+            for (var id : List.of("perf-" + kind + "-instruments", "perf-" + kind + "-bridge", "perf-" + kind + "-kinds",
+                            "perf-ov-" + kind + "-contributors", "perf-ov-" + kind + "-excess"))
+                assertTrue(seen.contains(id), id);
+    }
+
+    @Test
+    public void testNamesTruncateWithTheFullNameInTheTitle() throws Exception
+    {
+        var page = page(40, true);
+        var section = performance(page);
+        var instruments = table(section, "instruments");
+        var main = between(instruments, "<tbody>", "</tbody>");
+        assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\">\\1</td>").matcher(main).find());
+        // a name with markers keeps them outside the truncated part
+        assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\"><div class=\"nm\"><span class=\"t\">\\1</span>"
+                        + "<span class=\"mark\">").matcher(main).find());
+        var css = css(page);
+        assertTrue(css.contains(".nm .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"));
+        assertTrue(css.contains("table.perf td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"));
+    }
+
+    @Test
     public void testLargestContributorsDoNotRankShortHoldings() throws Exception
     {
-        var section = performance(page(40, true));
-        var instruments = rows(between(table(section, "instruments"), "<tbody>", "</tbody>"));
+        var page = page(40, true);
+        var section = overview(page);
+        var instruments = rows(between(table(performance(page), "instruments"), "<tbody>", "</tbody>"));
         var shortHoldings = instruments.stream().filter(r -> r.get(0).contains("short holding")).map(r -> r.get(0)
                         .replace("short holding", "").replace("sold", "").trim()).toList();
         assertFalse(shortHoldings.isEmpty());
@@ -302,8 +531,8 @@ public class PerformancePageTest
         assertTrue(lots.contains("data-dir=\"asc\""));
         var differences = new ArrayList<BigDecimal>();
         for (var row : rows(lots))
-            if (!row.get(6).equals("not available"))
-                differences.add(number(row.get(6)));
+            if (!row.get(7).equals("not available"))
+                differences.add(number(row.get(7)));
         assertTrue(differences.size() > 5);
         for (int i = 1; i < differences.size(); i++)
             assertTrue(differences.get(i - 1).compareTo(differences.get(i)) <= 0, "ascending at " + i);
@@ -318,9 +547,10 @@ public class PerformancePageTest
         assertFalse(section.contains("Excess return"));
         assertFalse(section.contains("data-id=\"lots\""));
         assertFalse(section.contains("data-id=\"excess\""));
+        assertTrue(table(section, "instruments").contains("<th class=\"num pct\" title=\"Max drawdown\""));
         assertTrue(section.contains("<p class=\"view-notice\">No benchmark is set. Set LENS_BENCHMARK to the ISIN of an ETF"),
                         section);
-        assertFalse(section.contains("<th class=\"num\" data-sort=\"8\""));
+        assertFalse(section.contains("data-sort=\"8\""));
         assertFalse(section.contains("measured by price only"));
         assertTrue(section.contains("data-id=\"instruments\""));
     }
@@ -336,6 +566,11 @@ public class PerformancePageTest
             var section = performance(page);
             assertTrue(section.contains("<p class=\"empty\">There is no performance to show yet: the file contains no trade.</p>"));
             assertFalse(section.contains("role=\"tablist\""));
+            // the Overview states it, and still shows the value, the largest exposures and the data quality line
+            var ov = overview(page);
+            assertTrue(ov.contains("<p class=\"empty\">There is no performance to show yet: the file contains no trade.</p>"));
+            assertFalse(ov.contains("class=\"stack\""));
+            assertTrue(ov.contains("Securities value") && ov.contains("data-id=\"exposures\"") && ov.contains("quality-line"));
             assertFalse(page.contains("id=\"perf-data\""));
             // the Review section lists the performance and lot kinds as not evaluated
             var review = between(page, "<section id=\"review\"", "<section id=\"exposure\"");
@@ -447,7 +682,8 @@ public class PerformancePageTest
         while (matcher.find())
             elements++;
         System.out.println("PERFORMANCE PAGE: bytes=" + bytes + " elements=" + elements);
-        assertEquals(4, data(page).getAsJsonObject("periods").size());
+        assertEquals(4 + 4 + 4 + 1, occurrences(performance(page), "<div class=\"variant"));
+        assertEquals(4, occurrences(overview(page), "<div class=\"variant"));
         assertTrue(bytes < 3_000_000, "page size " + bytes);
         assertTrue(elements < 30_000, "elements " + elements);
         assertTrue(rows(between(table(performance(page), "instruments"), "<tbody>", "</tbody>")).size() == 200);
@@ -461,6 +697,6 @@ public class PerformancePageTest
         var scratch = Path.of("scratch");
         if (Files.isDirectory(scratch))
             Files.writeString(scratch.resolve("perf-sample.html"), page);
-        assertTrue(page.contains("id=\"perf-data\""));
+        assertTrue(page.contains("class=\"stack\""));
     }
 }

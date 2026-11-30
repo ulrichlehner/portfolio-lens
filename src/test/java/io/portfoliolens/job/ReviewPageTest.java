@@ -127,8 +127,9 @@ public class ReviewPageTest
             assertFalse(li.group(3).isBlank(), li.group(1));
         }
         assertFalse(anchors.isEmpty(), "the synthetic portfolio fires signals");
-        // every chip of the page links to an existing signal, in the table and in the data of the other periods
-        var chips = Pattern.compile("<a class=\"chip\" href=\"#([^\"]+)\" data-signal=\"\\1\">([^<]+)</a>").matcher(page);
+        // every chip of the page links to an existing signal, in the tables of every period
+        var chips = Pattern.compile("<a class=\"chip(?: more)?\" href=\"#([^\"]+)\" data-signal=\"\\1\" title=\"[^\"]*\">([^<]+)</a>")
+                        .matcher(page);
         int count = 0;
         while (chips.find())
         {
@@ -136,17 +137,22 @@ public class ReviewPageTest
             assertTrue(anchors.contains(chips.group(1)), chips.group(1));
         }
         assertTrue(count > 0, "rows carry chips");
-        var data = between(page, "<script type=\"application/json\" id=\"perf-data\">", "</script>");
-        // the tables of the other periods are built by the script from the same chips
-        var chipsInData = Pattern.compile("\\[\"(?:Behind benchmark|Behind portfolio|Return for risk|Fund duplication|Held via funds|"
-                        + "Small position|Lot at loss|Costs vs result)\",\"([^\"]+)\"\\]").matcher(data);
-        int inData = 0;
-        while (chipsInData.find())
+        // the tables of the other periods are rendered by the server with the same chips
+        var performance = between(page, "<section id=\"performance\"", "<section id=\"review\"");
+        for (var kind : List.of("YEAR_TO_DATE", "ONE_YEAR", "SINCE_FIRST_TRADE"))
         {
-            inData++;
-            assertTrue(anchors.contains(chipsInData.group(1)), chipsInData.group(1));
+            var start = performance.indexOf("data-period=\"" + kind + "\">");
+            var end = performance.indexOf("<div class=\"variant", start);
+            var variant = performance.substring(start, end < 0 ? performance.length() : end);
+            var inVariant = Pattern.compile("<td class=\"chips\"><a class=\"chip\" href=\"#([^\"]+)\"").matcher(variant);
+            int n = 0;
+            while (inVariant.find())
+            {
+                n++;
+                assertTrue(anchors.contains(inVariant.group(1)), inVariant.group(1));
+            }
+            assertTrue(n > 0, "chips in the variant of " + kind);
         }
-        assertTrue(inData > 0, "chips in the embedded data");
     }
 
     @Test

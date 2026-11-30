@@ -180,7 +180,7 @@ final class ReviewSection
                         .orElse(Texts.PerformanceNotAvailable);
     }
 
-    private static String subject(Signal signal)
+    static String subject(Signal signal)
     {
         return switch (signal.subject())
         {
@@ -287,6 +287,36 @@ final class ReviewSection
         for (var signal : signals)
             byKind.putIfAbsent(signal.kind(), new Chip(label(signal.kind()), signal.anchor()));
         return List.copyOf(byKind.values());
+    }
+
+    /** The chips that fit into the chip column of a table row: the others are counted. */
+    static final int CHIPS_PER_ROW = 2;
+
+    /**
+     * The chip column of a table row: at most {@link #CHIPS_PER_ROW} chips and, for the rest, "+n" that leads to the
+     * first signal of the row. The column has a fixed width, so a row with chips is as high as a row without.
+     */
+    static String chipCell(List<Chip> chips)
+    {
+        var out = new StringBuilder("<td class=\"chips\">");
+        for (int i = 0; i < Math.min(chips.size(), CHIPS_PER_ROW); i++)
+            out.append(chipHtml(chips.get(i)));
+        var rest = chips.size() - CHIPS_PER_ROW;
+        if (rest > 0)
+        {
+            var first = chips.get(0).anchor();
+            out.append("<a class=\"chip more\" href=\"#").append(e(first)).append("\" data-signal=\"").append(e(first))
+                            .append("\" title=\"").append(e(rest + " more " + (rest == 1 ? "signal" : "signals")))
+                            .append("\">+").append(rest).append("</a>");
+        }
+        return out.append("</td>").toString();
+    }
+
+    /** A chip that links to its signal in the Review view. */
+    static String chipHtml(Chip chip)
+    {
+        return "<a class=\"chip\" href=\"#" + e(chip.anchor()) + "\" data-signal=\"" + e(chip.anchor())
+                        + "\" title=\"" + e(chip.label()) + "\">" + e(chip.label()) + "</a>";
     }
 
     // ---- HTML

@@ -5,7 +5,8 @@ package io.portfoliolens.page;
  * table rows from it on demand: more rows of the company table, the companies of an expanded
  * group, search results, and the row of a selected chart tile. It also switches the grouping and
  * the chart tab, draws the levels of the treemap (all three kept in the address), sorts, and shows
- * the staleness notice. The page works without it.
+ * the staleness notice. {@link ViewScript} switches the views and {@link PerformanceScript} the periods. The page
+ * works without it.
  */
 final class Script
 {
@@ -20,9 +21,10 @@ final class Script
      * {@code PageWriter.mergedLabel} and {@link ChartColors} step by step, so a zoomed level in the
      * page looks exactly as the server would draw it. A test runs both on the same input.
      */
-    static final String LAYOUT = """
+    private static final String LAYOUT_TEXT = """
                     var Lens=(function(){
                     'use strict';
+                    var VIEWS=@VIEWS@;
                     function ratio(sum,max,min,side){if(sum<=0||min<=0||side<=0)return Number.MAX_VALUE;
                       var ss=side*side,su=sum*sum;return Math.max(ss*max/su,su/(ss*min));}
                     function worst(row,rowArea,scale,side){var max=0,min=Number.MAX_VALUE;
@@ -82,21 +84,46 @@ final class Script
                       for(var i=0;i<3;i++){var v=Math.round(a[i]+(b[i]-a[i])*f);s+=(v<16?'0':'')+v.toString(16).toUpperCase();}
                       return s;}
                     // ---- page logic without DOM: address, treemap levels, breadcrumb, search
-                    // #grouping=<NAME>[&zoom=<key>.<depth>][&chart=bars], parts in any order, unknown parts ignored;
-                    // chart=overlap of earlier pages gives the treemap, the matrix is in the Funds section
-                    // period=<KIND> and psort=<table>.<column>.<asc|desc> belong to the Performance section
-                    function parseAddress(hash){var r={g:null,zoom:null,chart:'treemap',period:null,psort:null};
+                    // #view=<id>&grouping=<NAME>[&zoom=<key>.<depth>][&chart=bars], parts in any order, unknown parts ignored;
+                    // chart=overlap of earlier pages gives the treemap, the matrix is in the Funds view
+                    // period=<KIND>, sub=<tab> and psort=<table>.<column>.<asc|desc> belong to the Performance view
+                    // view=<id> names the view; a bare <id> (the link of a page without scripts) does the same
+                    function parseAddress(hash){var r={view:null,g:null,zoom:null,chart:'treemap',period:null,psort:null,sub:null,
+                        chartNamed:false};
                       String(hash||'').replace(/^#/,'').split('&').forEach(function(p){
                         var i=p.indexOf('='),k=i<0?p:p.substring(0,i),v=i<0?'':p.substring(i+1);
-                        if(k==='period'){if(/^[A-Z_]+$/.test(v))r.period=v;}
+                        if(i<0){if(VIEWS.indexOf(k)>=0)r.view=k;}
+                        else if(k==='view'){if(VIEWS.indexOf(v)>=0)r.view=v;}
+                        else if(k==='period'){if(/^[A-Z_]+$/.test(v))r.period=v;}
+                        else if(k==='sub'){if(/^[a-z]+$/.test(v))r.sub=v;}
                         else if(k==='psort'){if(/^[a-z]+[.][0-9]+[.](asc|desc)$/.test(v))r.psort=v;}
                         else if(k==='grouping'){if(/^[A-Z_]+$/.test(v))r.g=v;}
-                        else if(k==='chart'){if(v==='bars'||v==='treemap')r.chart=v;}
+                        else if(k==='chart'){if(v==='bars'||v==='treemap')r.chart=v;if(v==='bars'||v==='treemap'||v==='overlap')r.chartNamed=true;}
                         else if(k==='zoom'){var m=/^(all|[0-9]+)[.]([0-9]+)$/.exec(v);if(m)r.zoom={key:m[1],depth:+m[2]};}});
                       return r;}
-                    function formatAddress(s){return '#grouping='+s.g+(s.zoom?'&zoom='+s.zoom.key+'.'+s.zoom.depth:'')
-                      +(s.chart&&s.chart!=='treemap'?'&chart='+s.chart:'')
-                      +(s.period?'&period='+s.period:'')+(s.psort?'&psort='+s.psort:'');}
+                    function formatAddress(s){var p=[];if(s.view)p.push('view='+s.view);if(s.g)p.push('grouping='+s.g);
+                      if(s.zoom)p.push('zoom='+s.zoom.key+'.'+s.zoom.depth);
+                      if(s.chart&&s.chart!=='treemap')p.push('chart='+s.chart);
+                      if(s.period)p.push('period='+s.period);if(s.sub)p.push('sub='+s.sub);if(s.psort)p.push('psort='+s.psort);
+                      return '#'+p.join('&');}
+                    // The view an address shows. An address without a view of an earlier page opens the view that holds
+                    // what it names: grouping, chart or treemap level the Exposure view, period or sort the Performance view.
+                    function viewOf(a){if(a.view)return a.view;
+                      if(a.g||a.zoom||a.chartNamed)return 'exposure';
+                      if(a.period||a.psort||a.sub)return 'performance';
+                      return VIEWS[0];}
+                    function viewOfHash(hash){return viewOf(parseAddress(hash));}
+                    // The address after a switch to a view: it keeps the rest of the state, such as the grouping.
+                    function withView(hash,view){return withState(hash,VIEWS.indexOf(view)>=0?{view:view}:{});}
+                    // The address with some parts replaced (null removes one); every other part stays.
+                    function withState(hash,patch){var a=parseAddress(hash);
+                      for(var k in patch)if(Object.prototype.hasOwnProperty.call(patch,k))a[k]=patch[k];
+                      return formatAddress(a);}
+                    // The requested value when the page has it, else the default.
+                    function pick(requested,available,def){return requested&&available.indexOf(requested)>=0?requested:def;}
+                    // Whether a variant of a period and/or a sub-tab is the one shown; a missing part matches any.
+                    function variantOn(period,sub,shownPeriod,shownSub){
+                      return (!period||period===shownPeriod)&&(!sub||sub===shownSub);}
                     function total(D,i){return D.c[i][2]+D.c[i][3];}
                     function member(D,i,f){var t0=total(D,i),t=t0*f;
                       return t>0?{idx:i,w:t,d:Math.max(0,Math.min(1,D.c[i][2]/t0))}:null;}
@@ -124,11 +151,14 @@ final class Script
                       for(var i=0;i<D.c.length;i++)if(String(D.c[i][1]).toLowerCase().indexOf(q)>=0)out.push(i);
                       return out;}
                     return {squarify:squarify,merge:merge,label:label,upperPercent:upperPercent,tileColor:tileColor,
-                      parseAddress:parseAddress,formatAddress:formatAddress,levelMembers:levelMembers,crumbs:crumbs,search:search};
+                      parseAddress:parseAddress,formatAddress:formatAddress,viewOf:viewOf,viewOfHash:viewOfHash,withView:withView,withState:withState,pick:pick,variantOn:variantOn,
+                      views:VIEWS,viewList:function(){return VIEWS.slice();},levelMembers:levelMembers,crumbs:crumbs,search:search};
                     })();
                     """;
 
-    static final String JS = LAYOUT + """
+    static final String LAYOUT = LAYOUT_TEXT.replace("@VIEWS@", Views.idsJs());
+
+    static final String JS = LAYOUT + ViewScript.JS + """
                     (function(){
                     'use strict';
                     var D=JSON.parse(document.getElementById('lens-data').textContent);
@@ -199,7 +229,7 @@ final class Script
                     var zoom=null,current='COMPANY',tab='treemap',overview={},crumbList=[];
                     var query='',matches=[],shown=0;
                     function writeHash(){var a=Lens.parseAddress(location.hash);history.replaceState(null,'',Lens.formatAddress(
-                      {g:current,zoom:zoom&&zoom.g===current?zoom:null,chart:tab,period:a.period,psort:a.psort}));}
+                      {view:'exposure',g:current,zoom:zoom&&zoom.g===current?zoom:null,chart:tab,period:a.period,psort:a.psort}));}
                     // ---- treemap levels
                     function node(tag,attrs){var e=document.createElementNS(SVG,tag);
                       for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
@@ -257,7 +287,7 @@ final class Script
                     function enter(m){var depth=+(m.dataset.depth||0)+1;
                       setZoom({g:m.closest('svg').dataset.grouping,key:m.dataset.zoom,depth:depth},true);}
                     // ---- chart tabs
-                    var tabs=Array.prototype.slice.call(document.querySelectorAll('.tabs [role=tab]'));
+                    var tabs=Array.prototype.slice.call(document.querySelectorAll('.chart-pane .tabs [role=tab]'));
                     function setTab(name,focus){if(name!=='bars')name='treemap';
                       tab=name;pane.dataset.tab=name;
                       tabs.forEach(function(b){var on=b.dataset.chart===name;b.setAttribute('aria-selected',on?'true':'false');
@@ -321,14 +351,8 @@ final class Script
                       var d=row.querySelector('details');if(d)d.open=true;
                       row.classList.add('selected');row.scrollIntoView({block:'nearest'});mark(id);}
                     document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;
-                      // section links scroll; the address keeps the state of the view
-                      var sec=t.closest('a[data-section]');
-                      if(sec){var to=document.getElementById(sec.dataset.section);
-                        if(to){ev.preventDefault();to.scrollIntoView({block:'start'});}return;}
-                      // chips lead to their signal; the address keeps the state of the view
-                      var chip=t.closest('a.chip[data-signal]');
-                      if(chip){var sig=document.getElementById(chip.dataset.signal);
-                        if(sig){ev.preventDefault();clearSelection();sig.classList.add('selected');sig.scrollIntoView({block:'start'});}return;}
+                      // links to another view (tabs, data quality line, chips) are handled by the view script
+                      if(t.closest('a[data-view],a[data-signal]'))return;
                       document.querySelectorAll('details.hint[open]').forEach(function(h){if(!h.contains(t))h.open=false;});
                       var m=t.closest('g.tm-merged[role=button]');if(m){ev.preventDefault();enter(m);return;}
                       var z=t.closest('a.tm-zoom');

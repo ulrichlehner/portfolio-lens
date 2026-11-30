@@ -19,6 +19,9 @@ package io.portfoliolens.page;
  * <li>Cards: a panel surface with a line border and the large radius (summary figures, notices,
  * explanations).</li>
  * <li>Chips: a rounded one-line label for a state (coverage notice, staleness) or a signal kind on a table row.</li>
+ * <li>Views and toolbars: the top bar holds the view tabs; controls of one view sit in its toolbar, a row of
+ * {@code --tool-h} that sticks below the bar. Column widths of the fixed tables are tokens {@code --w-*} in {@code ch},
+ * resolved at the size and weight of the header.</li>
  * <li>Type: 14 pixels for text, 12 for labels and secondary text, 17 to 19 for the heading and
  * the summary figures; numbers use tabular figures.</li>
  * </ul>
@@ -35,7 +38,11 @@ final class Style
                     --cov-companies:#7b5ea7;--cov-ungrouped:#a3b84a;--cov-cash:#9aa1a8;--cov-unverified:#e0a43a;
                     --cov-unresolved:#c4473a;--warn-bg:#fff4dc;--warn-line:#d79a1e;--info-bg:#eef4fb;--target:#fff1b8;
                     --mx-0:#eef3f8;--mx-1:#1f4e89;--bar-h:68px;
-                    --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18)}
+                    --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18);
+                    --tool-h:40px;--stick:var(--bar-h);
+                    --w-name:16em;--w-rank:calc(4ch + 16px);--w-cnt:calc(7ch + 16px);--w-amt:calc(16ch + 16px);
+                    --w-amtm:calc(27ch + 16px);--w-pct:calc(12ch + 16px);--w-pp:calc(11ch + 16px);
+                    --w-date:calc(12ch + 16px);--w-chips:calc(34ch + 16px)}
                     @media (prefers-color-scheme:dark){:root{--bg:#15181b;--fg:#e6e8ea;--muted:#a1a8af;--line:#33393f;
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
@@ -47,6 +54,7 @@ final class Style
                     font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
                     h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
                     h2{font-size:15px;margin:0 0 6px}
+                    table,.summary dd{font-variant-numeric:tabular-nums}
                     [hidden]{display:none!important}
                     html:not(.js) .needs-js{display:none}
                     :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -55,8 +63,6 @@ final class Style
                     .bar-main{display:flex;align-items:center;gap:10px;height:32px}
                     .bar-main h1{flex:0 1 auto;min-width:0;margin-right:8px}
                     .js .bar-main h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-                    .bar-main label{font-size:17px;font-weight:600;white-space:nowrap}
-                    html:not(.js) .bar-main label,html:not(.js) #grouping{display:none}
                     select,input[type=search],.back,.show-more{font:inherit;height:var(--ctl-h);padding:0 10px;
                     color:var(--fg);background-color:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
                     select,.back,.show-more{cursor:pointer}
@@ -69,13 +75,32 @@ final class Style
                     background-repeat:no-repeat}
                     .back,.show-more{height:22px;padding:0 8px;font-size:12px}
                     #search{flex:0 1 240px;min-width:90px}
-                    .sections{display:flex;gap:2px;margin-left:auto;white-space:nowrap}
-                    .sections a{display:inline-flex;align-items:center;height:var(--ctl-h);padding:0 10px;border-radius:var(--r);
-                    color:var(--muted);text-decoration:none}
+                    .sections{display:flex;gap:2px;margin-left:auto;min-width:0;white-space:nowrap;overflow-x:auto;
+                    scrollbar-width:none}
+                    .js .sections{margin-left:0}
+                    .sections a{display:inline-flex;align-items:center;gap:6px;flex:none;height:var(--ctl-h);padding:0 10px;
+                    border-bottom:2px solid transparent;border-radius:var(--r);color:var(--muted);text-decoration:none}
                     .sections a:hover{color:var(--fg);background:var(--line)}
+                    .sections a[aria-selected=true]{color:var(--fg);background:var(--line);border-bottom-color:var(--accent)}
+                    .sections a:focus-visible{outline-offset:-2px}
+                    .sections .count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
                     .page-section{scroll-margin-top:calc(var(--bar-h) + 8px);margin-top:24px;padding-top:14px;
                     border-top:1px solid var(--line)}
-                    #performance{margin-top:0;padding-top:0;border-top:0}
+                    #overview{margin-top:0;padding-top:0;border-top:0}
+                    html[data-view] .page-section:not(.current),.js:not([data-view]) .page-section:not(#overview){display:none}
+                    .js .page-section{margin-top:0;padding-top:0;border-top:0}
+                    .toolbar{position:sticky;top:var(--bar-h);z-index:19;display:flex;align-items:center;gap:10px;
+                    height:var(--tool-h);margin:0 -16px 12px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+                    .toolbar label{color:var(--muted);white-space:nowrap}
+                    .toolbar .tabs{align-self:stretch;margin:0;border-bottom:0}
+                    .toolbar .tabs button{height:calc(var(--tool-h) - 1px);margin:0}
+                    .js #exposure{--stick:calc(var(--bar-h) + var(--tool-h))}
+                    .stack{display:grid}
+                    .stack>.variant{grid-area:1/1;min-width:0;visibility:hidden}
+                    .stack>.variant.current{visibility:visible}
+                    html:not(.js) .stack{display:block}
+                    html:not(.js) .stack>.variant{visibility:visible}
+                    html:not(.js) .stack>.variant:not(.current){display:none}
                     .page-section>h2{font-size:15px;margin:0 0 10px}
                     .meta{color:var(--muted);margin:2px 0 0;height:22px;line-height:22px;white-space:nowrap;overflow:hidden;
                     text-overflow:ellipsis;font-size:12px}
@@ -126,8 +151,8 @@ final class Style
                     .chart-pane,.table-pane{min-width:0}
                     .table-pane{container-type:inline-size}
                     @media (min-width:1100px){main.panes{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
-                    .js .chart-pane{position:sticky;top:calc(var(--bar-h) + 12px);
-                    max-height:calc(100vh - var(--bar-h) - 20px);overflow:auto}}
+                    .js .chart-pane{position:sticky;top:calc(var(--stick) + 12px);
+                    max-height:calc(100vh - var(--stick) - 20px);overflow:auto}}
                     .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}
                     .tabs button{font:inherit;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;
                     padding:5px 12px;margin-bottom:-1px;cursor:pointer}
@@ -178,13 +203,13 @@ final class Style
                     th,td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;
                     overflow-wrap:anywhere}
                     th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-                    table.breakdown thead th{position:sticky;top:var(--bar-h);background:var(--bg);z-index:5}
+                    table.breakdown thead th{position:sticky;top:var(--stick);background:var(--bg);z-index:5}
                     th[data-sort]{cursor:pointer}th[data-sort]:hover{color:var(--fg)}
                     th[data-dir=asc]::after{content:" \\25B4"}th[data-dir=desc]::after{content:" \\25BE"}
                     .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
                     th.rank{width:calc(4ch + 16px)}th.num{width:calc(12ch + 16px)}th.num.share{width:calc(7ch + 16px)}
                     td.rank{color:var(--muted);white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
-                    table.breakdown tr.top,table.breakdown tr.child{scroll-margin-top:calc(var(--bar-h) + 34px);scroll-margin-bottom:110px}
+                    table.breakdown tr.top,table.breakdown tr.child{scroll-margin-top:calc(var(--stick) + 34px);scroll-margin-bottom:110px}
                     tr:target,tr.selected{background:var(--target)}
                     tbody.fixed td{color:var(--muted)}
                     details>summary{cursor:pointer}
@@ -218,21 +243,35 @@ final class Style
                     .status-explanation{white-space:pre-line}
                     .status-warning{background:var(--warn-bg);padding:6px 10px;border-radius:var(--r);margin:6px 0}
                     table.funds th.num{width:10em}table.funds th.retrieved{width:13em}table.funds th.state{width:24%}
-                    table.funds tr.top>td:nth-child(6){white-space:nowrap}table.securities th.state{width:60%}
+                    table.funds tr.top>td:nth-child(7){white-space:nowrap}table.securities th.state{width:60%}
                     .health-ok{color:var(--cov-companies)}.health-warning{color:var(--warn-line)}.health-error{color:var(--cov-unresolved)}
                     .tabs button:disabled{opacity:.45;cursor:not-allowed}.tabs button:disabled:hover{color:var(--muted)}
                     .perf-period{font-size:14px;margin:0 0 8px}.perf-range{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
                     .perf-summary{margin:0 0 8px}
+                    .perf-block>h3 a,ul.signals a{color:var(--accent);text-decoration:none}
+                    .summary dt a{color:inherit;text-decoration:none}
+                    .perf-block>h3 a:hover,ul.signals a:hover,.summary dt a:hover{text-decoration:underline}
                     .perf-block{margin:16px 0 0}.perf-block>h3{font-size:14px;margin:0 0 4px}.perf-block .hint{position:relative}
                     .perf-scroll{overflow-x:auto}
-                    table.perf{table-layout:auto;margin:0 0 8px}
-                    table.perf th.num{width:auto}table.perf th:first-child,table.perf td:first-child{min-width:12em;overflow-wrap:normal}
+                    table.perf{table-layout:fixed;margin:0 0 8px}
+                    th.chips{width:var(--w-chips)}
+                    table.perf th.rank{width:var(--w-rank)}table.perf th.cnt{width:var(--w-cnt)}
+                    table.perf th.amt{width:var(--w-amt)}table.perf th.amtm{width:var(--w-amtm)}
+                    table.perf th.pct{width:var(--w-pct)}table.perf th.pp{width:var(--w-pp)}
+                    table.perf th.date{width:var(--w-date)}
+                    table.perf td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+                    td.chips{white-space:nowrap;overflow:hidden}
+                    .nm{display:flex;align-items:center;min-width:0}
+                    .nm .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    .nm .mark{flex:none}
                     table.perf th[data-sort]:focus-visible{outline-offset:-2px}
                     table.perf tr.sub td,table.perf tr.total td{font-weight:600;color:var(--fg)}
                     table.perf tr.split td{border-top:2px solid var(--line)}
                     .mark{display:inline-block;margin-left:6px;padding:0 6px;font-size:12px;font-weight:400;color:var(--muted);
                     background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}
-                    td .chip{margin:0 0 0 6px;padding:0 6px;white-space:nowrap;vertical-align:baseline}
+                    td .chip{display:inline-block;max-width:13ch;margin:0 4px 0 0;padding:0 6px;overflow:hidden;
+                    text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+                    td .chip.more{max-width:none}
                     ul.signals{margin:0 0 8px;padding:0 0 0 18px}
                     li.signal{margin:0 0 4px;padding:2px 4px;scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
                     li.signal small{display:block;color:var(--muted);font-size:12px}
@@ -245,12 +284,13 @@ final class Style
                     @media (max-width:700px){:root{--bar-h:98px}.topbar{padding-top:6px}
                     .bar-main{flex-wrap:wrap;height:62px;gap:4px 8px;align-content:flex-start}
                     .bar-main h1{flex:1 1 60%;height:26px;line-height:26px;margin:0}
-                    #grouping{order:2;flex:0 1 auto;min-width:0}#search{order:3;flex:1 1 90px}
+                    .js{--bar-h:68px}.js .bar-main{height:32px}
+                    .toolbar label{display:none}#grouping{flex:0 1 auto;min-width:0}#search{flex:1 1 90px}
                     .summary dd{font-size:16px}th,td{padding:4px}.contrib.sums li>.num{padding-right:4px}th.rank{width:calc(4ch + 8px)}
-                    table.funds th.num{width:5.5em}table.funds th:nth-child(5){width:8em}table.funds th.state{width:5.5em}
-                    table.funds th:nth-child(2),table.funds th:nth-child(4),table.funds th:nth-child(6),
-                    table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(4),table.funds tr.top>td:nth-child(6){width:0;
-                    padding:0;font-size:0;overflow:hidden;visibility:hidden}
-                    .js .bar-main label{display:none}.sections{order:1;margin-left:0;flex:1 1 60%}.sections a{padding:0 8px}}
+                    table.funds th.num{width:5.5em}table.funds th:nth-child(6){width:8em}table.funds th.state{width:5.5em}
+                    table.funds th:nth-child(2),table.funds th:nth-child(3),table.funds th:nth-child(5),table.funds th:nth-child(7),
+                    table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(3),table.funds tr.top>td:nth-child(5),
+                    table.funds tr.top>td:nth-child(7){width:0;padding:0;font-size:0;overflow:hidden;visibility:hidden}
+                    .sections{order:1;margin-left:0;flex:1 1 100%}.sections a{padding:0 8px}}
                     """;
 }

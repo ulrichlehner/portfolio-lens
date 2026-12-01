@@ -157,7 +157,7 @@ public final class PageWriter
         add(new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality)).html());
         add(performance.html());
         add(new ReviewSection(input.signals(), input.performance().reportingCurrency(),
-                        input.performance().benchmarkState()).html());
+                        input.performance().benchmarkState(), performance.soldDates()).html());
         add("<section id=\"", Views.EXPOSURE, "\" class=\"page-section\"><h2>", Views.heading(Views.EXPOSURE), "</h2>\n");
         exposureToolbar();
         summary(company, quality);

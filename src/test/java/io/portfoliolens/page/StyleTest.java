@@ -150,4 +150,17 @@ public class StyleTest
         assertTrue(Style.CSS.contains(".perf-block,#funds>.perf-scroll,figure.funds-overlap,#quality>.coverage,#quality>.status,.lead{"
                         + "margin:var(--sp-3) 0 0;padding:var(--sp-3);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l)}"));
     }
+
+    @Test
+    public void testReviewRowsAndTallExposureAndOverlap()
+    {
+        // the value follows the subject and the chart takes the rest; opened rows keep their line breaks
+        assertTrue(Style.CSS.contains("grid-template-columns:minmax(14em,26em) var(--w-pct) minmax(300px,1fr) 16px"));
+        assertTrue(Style.CSS.contains("color:var(--muted);white-space:pre-line}"));
+        assertTrue(Style.CSS.contains(".sigs>details>summary{align-items:baseline;"));
+        // a tall window shows both Exposure charts without tabs
+        assertTrue(Style.CSS.contains("@media (min-height:960px) and (min-width:1100px){.js .chart-pane .tabs{display:none}"));
+        // the overlap matrix keeps its own aspect, so its labels keep their size
+        assertTrue(Style.CSS.contains(".funds-overlap .chart-box{aspect-ratio:auto}"));
+    }
 }

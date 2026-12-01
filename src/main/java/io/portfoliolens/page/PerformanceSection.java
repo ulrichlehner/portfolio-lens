@@ -476,6 +476,17 @@ final class PerformanceSection
                         .map(v -> v.shares().signum() == 0 && v.closingValue().signum() == 0).orElse(false);
     }
 
+    /** The day each instrument sold in any period was closed, by instrument, for the Review rows. */
+    Map<String, java.time.LocalDate> soldDates()
+    {
+        var out = new java.util.HashMap<String, java.time.LocalDate>();
+        for (var result : input.results())
+            for (var item : result.instruments())
+                if (sold(item))
+                    soldOn(item).ifPresent(d -> out.merge(item.uuid(), d, (x, y) -> x.isAfter(y) ? x : y));
+        return out;
+    }
+
     /** The day a sold position was closed: the end of its last lot, else of its holding window. */
     private static Optional<java.time.LocalDate> soldOn(InstrumentResult item)
     {

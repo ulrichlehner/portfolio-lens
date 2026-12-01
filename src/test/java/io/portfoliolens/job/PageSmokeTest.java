@@ -352,7 +352,7 @@ public class PageSmokeTest
         // the other columns have fixed widths; the minimum width of the table leaves room for the name
         var css = css(page);
         assertTrue(funds.contains("<div class=\"perf-scroll\"><table class=\"funds\">"));
-        assertTrue(css.contains("table.funds{min-width:90em}"));
+        assertTrue(css.contains("table.funds{min-width:78em}"));
         assertFalse(css.contains("table.funds th.state{width:24%}"));
         assertTrue(css.contains("table.funds tr.top>td:first-child,table.funds td:first-child summary{white-space:nowrap;"));
     }

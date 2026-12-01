@@ -335,6 +335,12 @@ public class ReviewPageTest
                     // the far end is labelled; a label close to another (an end next to the threshold) is left out
                     assertTrue(axis.contains("<span class=\"hi\" style=\"--x:1.0000\">"), id + " " + axis);
                     assertTrue(axis.split("<span").length - 1 >= 2, id + " " + axis);
+                    // zero is always labelled where the scale holds it; amounts carry the currency
+                    if (axis.contains("style=\"--x:") && !id.equals("fund-duplication") && !id.equals("held-via-funds")
+                                    && !id.equals("small-position"))
+                        assertTrue(Pattern.compile(">(0|0 pp|0%|EUR 0)</span>").matcher(axis).find(), id + " " + axis);
+                    if (id.equals("costs-vs-result"))
+                        assertTrue(axis.contains(">EUR "), axis);
                     assertFalse(block.contains("class=\"chart-key\""), id);
                 }
                 inCard += n;
@@ -347,5 +353,27 @@ public class ReviewPageTest
         var periods = block(review, "behind-benchmark");
         if (signals(periods) > 0)
             assertTrue(periods.contains("data-tracks=\"1Y\n3Y\nMax\""), periods);
+    }
+
+    @Test
+    public void testOpenedRowsShowOneValuePerLineAndTheLeftOutListHasNoZeros() throws Exception
+    {
+        var review = review(page(40, true));
+        // the measured values one per line and the reason on its own line, as text
+        var m = Pattern.compile("</summary>([^<]*)</details>").matcher(review);
+        int checked = 0;
+        while (m.find())
+        {
+            var text = m.group(1);
+            var lines = text.split("\n");
+            assertTrue(lines.length >= 2, text);
+            assertTrue(lines[lines.length - 1].startsWith("Why it fires: "), text);
+            checked++;
+        }
+        assertTrue(checked > 0);
+        // only reasons that left something out are listed
+        var leftOut = between(review, "id=\"review-left-out\"", "</div>");
+        assertFalse(leftOut.contains(": 0</li>"), leftOut);
+        assertTrue(leftOut.contains("<li>") || leftOut.contains("Nothing was left out of the evaluation."), leftOut);
     }
 }

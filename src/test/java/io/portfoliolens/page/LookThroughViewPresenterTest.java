@@ -721,7 +721,7 @@ public class LookThroughViewPresenterTest
         assertTrue(summary.valueText().contains(Values.Money.format(Money.of("EUR", 23000))));
         assertTrue(summary.indicatorText().contains(model.scopeText()));
         assertTrue(summary.indicatorText().contains(model.denominatorText().orElseThrow()));
-        assertTrue(summary.indicatorText().contains(Texts.LookThroughLabelPartial));
+        assertTrue(summary.indicatorText().contains(Texts.LookThroughNoticePartial));
         assertTrue(summary.asOfText().contains(Values.Date.format(VALUATION_DATE)));
 
         amount("12000", segment(model, SegmentKind.COMPANIES).value());

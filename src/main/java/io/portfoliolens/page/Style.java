@@ -5,37 +5,22 @@ package io.portfoliolens.page;
  * bar that stays at the top, and two panes on wide screens. Rules under {@code .js} apply only
  * when scripts run; without them the charts are shown below each other and nothing is sticky.
  * <p>
- * The page has a small design system, and new elements use it instead of own values:
+ * The rules of the page's design are the guide {@code openspec/specs/page-design/spec.md}: one alignment line per
+ * card with controls and markers in the gutter, three emphasis levels, the type scale, the spacing groups, and
+ * tokens before values. This comment only names where things are:
  * <ul>
- * <li>Tokens on {@code :root}: surfaces {@code --bg}, {@code --panel}, {@code --line}; text
- * {@code --fg}, {@code --muted}; {@code --accent} for everything interactive (focus ring,
- * selected tab, text links); corner radius {@code --r} for controls, {@code --r-l} for cards and
- * {@code --r-pill} for chips;
- * {@code --ctl-h} for the height of a control; {@code --shadow} for anything laid over the page.
- * Chart colours ({@code --c-*}, {@code --tm-*}, {@code --cov-*}, {@code --mx-*}) are data colours
- * and are not used for controls: {@code --c-pos} and {@code --c-neg} for the sign of a value (blue and orange, told
- * apart with red-green colour blindness), {@code --c-bench} for the benchmark, {@code --c-share} and
- * {@code --c-share-2} for shares, {@code --c-cost} for fees and taxes. Within one view a colour has one meaning.
- * {@code --hover} is the background of a row under the pointer.</li>
- * <li>Disclosure: everything that opens in place (table rows, grouped rows, status lists, Review rows) uses one
- * chevron drawn with two borders, turning when open, a {@code --hover} background on the clickable row and the
- * focus ring. The browser's own marker and text triangles are not used. The info hint (&#9432;) opens a popover and
- * stays as it is.</li>
- * <li>Small charts ({@code Charts}): a bar in a table cell is a background of the cell ({@code td.bar} with
- * {@code --z}, {@code --a}, {@code --b}, {@code --bc}), a Review chart is a stack of background layers on one
- * element ({@code .sc}). Neither adds an element. The value stays as text beside or above the bar.</li>
- * <li>Tiles: a key figure is a card with a 12 pixel label, the figure and at most one line of context
- * ({@code .summary dl>div}, {@code a.tile}).</li>
- * <li>Controls: select, search field and buttons share height, border, radius, hover and focus.
- * Small buttons inside a line of text are 22 pixels high.</li>
- * <li>Cards: a panel surface with a line border and the large radius (summary figures, notices,
- * explanations).</li>
- * <li>Chips: a rounded one-line label for a state (coverage notice, staleness) or a signal kind on a table row.</li>
- * <li>Views and toolbars: the top bar holds the view tabs; controls of one view sit in its toolbar, a row of
- * {@code --tool-h} that sticks below the bar. Column widths of the fixed tables are tokens {@code --w-*} in {@code ch},
- * resolved at the size and weight of the header.</li>
- * <li>Type: 14 pixels for text, 12 for labels and secondary text, 17 to 19 for the heading and
- * the summary figures; numbers use tabular figures.</li>
+ * <li>Tokens on {@code :root}, each with a light and a dark value:
+ * <ul>
+ * <li>surfaces {@code --bg}, {@code --panel}, {@code --line}, {@code --hover}</li>
+ * <li>text by emphasis: {@code --fg}, {@code --muted}, {@code --faint}</li>
+ * <li>{@code --accent} for everything interactive, {@code --on-accent} on it</li>
+ * <li>type {@code --fs-*}, spacing {@code --sp-*}, radii {@code --r}, {@code --r-l}, {@code --r-pill}, control height
+ * {@code --ctl-h}, {@code --shadow}, column widths {@code --w-*}</li>
+ * <li>data colours {@code --c-*}, {@code --tm-*}, {@code --cov-*}, {@code --mx-*}, never used for controls</li>
+ * </ul>
+ * </li>
+ * <li>Building blocks: controls, cards, chips, tabs, tiles, disclosure (one chevron), small charts as backgrounds of
+ * one element ({@code Charts}).</li>
  * </ul>
  */
 final class Style
@@ -49,7 +34,7 @@ final class Style
                     --c-direct:#2CA02C;--c-indirect:#1F77B4;--tm-bg:#1F77B4;--tm-label:#ffffff;--tm-other:#7d9bb8;
                     --cov-companies:#7b5ea7;--cov-ungrouped:#a3b84a;--cov-cash:#9aa1a8;--cov-unverified:#e0a43a;
                     --cov-unresolved:#c4473a;--warn-bg:#fff4dc;--warn-line:#d79a1e;--info-bg:#eef4fb;--target:#fff1b8;
-                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--on-accent:#ffffff;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--c-share:#1d9e75;--c-share-2:#9fd8c3;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
+                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--on-accent:#ffffff;--faint:#6d747a;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--c-share:#1d9e75;--c-share-2:#9fd8c3;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
                     --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18);
                     --tool-h:40px;--stick:var(--bar-h);
                     --fs-s:12px;--fs-m:14px;--fs-l:17px;--fs-xl:22px;--sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:32px;
@@ -60,7 +45,7 @@ final class Style
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
                     --cov-unresolved:#e0675a;--warn-bg:#3a2e12;--warn-line:#d79a1e;--info-bg:#1c2b3b;--target:#4a4214;
-                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--c-share:#4cc59a;--c-share-2:#2f6f5a;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
+                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--faint:#858c93;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--c-share:#4cc59a;--c-share-2:#2f6f5a;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
                     *{box-sizing:border-box}
                     html{scrollbar-gutter:stable}
                     body{margin:0 auto;max-width:1680px;padding:0 16px 16px;background:var(--bg);color:var(--fg);
@@ -121,7 +106,7 @@ final class Style
                     html:not(.js) .stack>.variant{visibility:visible}
                     html:not(.js) .stack>.variant:not(.current){display:none}
                     .page-section>h2{font-size:var(--fs-xl);line-height:1.25;margin:var(--sp-2) 0 var(--sp-3)}
-                    .meta{color:var(--muted);margin:2px 0 0;height:22px;line-height:22px;white-space:nowrap;overflow:hidden;
+                    .meta{color:var(--faint);margin:2px 0 0;height:22px;line-height:22px;white-space:nowrap;overflow:hidden;
                     text-overflow:ellipsis;font-size:var(--fs-s)}
                     .stale{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--r-pill);color:var(--fg);padding:0 8px;
                     margin-right:8px}
@@ -151,7 +136,7 @@ final class Style
                     a.chip:hover{border-color:var(--muted)}
                     .chip.attention{color:var(--fg);background:var(--warn-bg);border-color:var(--warn-line)}
                     .card-mark{color:var(--warn-line);margin-right:4px}
-                    .notices{margin:10px 0 0;padding:8px 12px 8px 28px;max-width:900px;font-size:var(--fs-s);color:var(--muted);
+                    .notices{margin:10px 0 0;padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-3);list-style-position:outside;max-width:900px;font-size:var(--fs-s);color:var(--muted);
                     background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l)}
                     .notices li{margin:2px 0}
                     .coverage{margin-top:0}.coverage h3{font-size:var(--fs-l);font-weight:600;margin:0 0 var(--sp-2)}
@@ -195,7 +180,7 @@ final class Style
                     .chart-box .empty{padding:24px 0}
                     .chart-legend{margin:6px 0 0;height:20px;overflow:hidden;font-size:var(--fs-s);color:var(--fg);display:flex;
                     align-items:center;gap:6px;white-space:nowrap}
-                    .chart-note{margin:2px 0 0;height:18px;overflow:hidden;font-size:var(--fs-s);color:var(--muted);white-space:nowrap;
+                    .chart-note{margin:2px 0 0;height:18px;overflow:hidden;font-size:var(--fs-s);color:var(--faint);white-space:nowrap;
                     text-overflow:ellipsis}
                     .coverage .chart-note{height:auto;white-space:normal}
                     .legend-caption{color:var(--muted)}.gradient{display:inline-block;width:120px;height:11px;border-radius:2px}
@@ -249,6 +234,9 @@ final class Style
                     td>details>summary::-webkit-details-marker,.status details:not(.hint)>summary::-webkit-details-marker,
                     .sigs>details>summary::-webkit-details-marker{display:none}
                     td>details>summary,.toggle,.status details:not(.hint)>summary{position:relative;padding-left:16px}
+                    td:first-child>details>summary,#quality>.status>details:not(.hint)>summary{position:static;padding-left:0}
+                    td:first-child>details,#quality>.status>details:not(.hint){position:relative}
+                    table.perf td.name:has(>details),table.funds tr.top>td:first-child{overflow:visible}
                     td>details>summary::before,.toggle::before,.status details:not(.hint)>summary::before,.sigs>details>summary::after{
                     content:"";box-sizing:border-box;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;
                     transition:transform .15s ease}
@@ -258,6 +246,10 @@ final class Style
                     .status details:not(.hint)[open]>summary::before{transform:rotate(45deg)}
                     @media (prefers-reduced-motion:reduce){td>details>summary::before,.toggle::before,
                     .status details:not(.hint)>summary::before,.sigs>details>summary::after{transition:none}}
+                    td:first-child>details>summary::before,#quality>.status>details:not(.hint)>summary::before{left:-14px}
+                    /* a scroll container clips its overflow, so in a card it reaches into the gutter to keep the chevrons */
+                    .perf-block .perf-scroll{margin-left:calc(-1 * var(--sp-3));padding-left:var(--sp-3)}
+                    tr:has(>td:first-child>details>summary):hover>td:first-child{box-shadow:calc(-1 * var(--sp-3)) 0 0 var(--hover)}
                     tr:has(>td>details>summary):hover>td,tr:has(>td>.toggle):hover>td,.status details:not(.hint)>summary:hover,
                     .sigs>details>summary:hover{background:var(--hover)}
                     .show-more{margin-left:8px}
@@ -266,11 +258,11 @@ final class Style
                     tbody.result.info td{color:var(--muted)}
                     .view-notice{color:var(--muted);margin:0 0 8px}.empty{color:var(--muted)}
                     .status{margin-top:var(--sp-3)}
-                    .table-unit{margin:0 0 4px;font-size:var(--fs-s);color:var(--muted);height:18px}
+                    .table-unit{margin:0 0 4px;font-size:var(--fs-s);color:var(--faint);height:18px}
                     .funds-overlap{max-width:720px}.funds-overlap .chart-box{aspect-ratio:auto}.funds-overlap .chart-box svg{height:auto}
                     .status summary{font-weight:600;padding:4px 0}.status #data-status>summary.warning{color:var(--warn-line)}
-                    .status table summary{font-weight:400;padding:0 0 0 16px}
-                    .status-line,.status-explanation{color:var(--muted);margin:6px 0}
+                    .status table summary{font-weight:400}
+                    .status-line,.status-explanation{color:var(--faint);font-size:var(--fs-s);margin:6px 0}
                     .status-explanation{white-space:pre-line}
                     .status-warning{background:var(--warn-bg);padding:6px 10px;border-radius:var(--r);margin:6px 0}
                     table.funds th.num{width:10em}table.funds th.retrieved{width:13em}
@@ -282,7 +274,7 @@ final class Style
                     table.funds tr.top>td:nth-child(7){white-space:nowrap}table.securities th.state{width:60%}
                     .health-ok{color:var(--cov-companies)}.health-warning{color:var(--warn-line)}.health-error{color:var(--cov-unresolved)}
                     .tabs button:disabled{opacity:.45;cursor:not-allowed}.tabs button:disabled:hover{color:var(--muted)}
-                    .perf-period{font-size:var(--fs-m);margin:0 0 var(--sp-2)}.perf-range{margin-left:8px;font-size:var(--fs-s);font-weight:400;color:var(--muted)}
+                    .perf-period{font-size:var(--fs-m);margin:0 0 var(--sp-2)}.perf-range{margin-left:8px;font-size:var(--fs-s);font-weight:400;color:var(--faint)}
                     .perf-summary{margin:0}
                     ul.signals a{color:var(--fg);text-decoration:none}
                     .summary dt a{color:inherit;text-decoration:none}
@@ -290,13 +282,19 @@ final class Style
                     .perf-block>h3{display:flex;align-items:baseline;gap:var(--sp-2);font-size:var(--fs-l);margin:0 0 var(--sp-1)}.perf-block .hint{position:relative}
                     .perf-block,#funds>.perf-scroll,figure.funds-overlap,#quality>.coverage,#quality>.status,.lead{margin:var(--sp-3) 0 0;padding:var(--sp-3);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l)}
                     .perf-block table.perf,.perf-block .table-unit{margin-bottom:0}
+                    /* one alignment line per card (guide "One alignment line per card"): the outer cells of a table in a card
+                       have no outer padding, so text starts on the card's content edge and figures end on the other */
+                    .perf-block table th:first-child,.perf-block table td:first-child,#funds>.perf-scroll table th:first-child,
+                    #funds>.perf-scroll table td:first-child,.table-pane table th:first-child,.table-pane table td:first-child{padding-left:0}
+                    .perf-block table th:last-child,.perf-block table td:last-child,#funds>.perf-scroll table th:last-child,
+                    #funds>.perf-scroll table td:last-child,.table-pane table th:last-child,.table-pane table td:last-child{padding-right:0}
                     a.to-view{margin-left:auto;font-size:var(--fs-s);font-weight:400;color:var(--accent);text-decoration:none;white-space:nowrap}
                     a.to-view::after{content:" \\203A"}a.to-view:hover{text-decoration:underline}
                     /* the period is chosen in the Performance view, so the Overview keeps only the shown period in the layout */
                     #overview-periods>.variant:not(.current){display:none}
                     .lead{margin-top:0}.verdict{margin:0;font-size:var(--fs-xl);font-weight:600;line-height:1.25}.verdict .hint{position:relative}
                     .lead.pos .verdict{color:var(--c-pos)}.lead.neg .verdict{color:var(--c-neg)}
-                    .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s)}
+                    .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
                     .ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}
                     .ov-pair>.perf-block,.ov-pair>.chip{margin-top:0}
@@ -319,7 +317,7 @@ final class Style
                     td.chips{white-space:nowrap;overflow:hidden}
                     table.perf td.name .mark,table.perf td.name .chip.count{float:right;margin:0 0 0 6px}
                     table.perf td.name>details>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-                    table.perf td.dtext{white-space:pre-line;padding:0 8px var(--sp-2) 24px;font-size:var(--fs-s);color:var(--muted)}
+                    table.perf td.dtext{white-space:pre-line;padding:0 0 var(--sp-2);font-size:var(--fs-s);color:var(--muted)}
                     table.perf tbody.sold td{color:var(--muted)}
                     table.perf tbody.sold tr.group td{padding-top:var(--sp-3);font-size:var(--fs-s);font-weight:600;color:var(--fg)}
                     table.perf th[data-sort]:focus-visible{outline-offset:-2px}
@@ -361,7 +359,7 @@ final class Style
                     .empty-kinds{margin:8px 0 4px;padding:6px 0 0;border-top:1px solid var(--line);font-size:var(--fs-s);color:var(--muted)}
                     .sigs{--gut:56px;margin:0;overflow-x:auto}
                     .axis,.sigs>details>summary{display:grid;grid-template-columns:minmax(14em,26em) var(--w-pct) minmax(300px,1fr) 16px;gap:12px}
-                    .axis{min-width:600px;height:20px;padding:0 4px;font-size:var(--fs-s);color:var(--muted)}
+                    .axis{min-width:600px;height:20px;padding:0;font-size:var(--fs-s);color:var(--faint)}
                     .axis>b{grid-column:3;position:relative;font-weight:400}
                     .axis>b>span{position:absolute;top:4px;white-space:nowrap;transform:translateX(-50%);
                     left:calc(var(--gut) + (100% - var(--gut)) * var(--x))}
@@ -370,12 +368,12 @@ final class Style
                     .axis>b>span.hi{transform:translateX(-100%)}.axis>b>span.hi::before{left:auto;right:0}
                     .sigs>details{min-width:600px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar-h) + 8px);
                     font-size:var(--fs-s);color:var(--muted);white-space:pre-line}
-                    .sigs>details>summary{align-items:baseline;padding:6px 4px;font-size:var(--fs-m);line-height:18px;font-weight:600;
+                    .sigs>details>summary{align-items:baseline;padding:6px 0;font-size:var(--fs-m);line-height:18px;font-weight:600;
                     color:var(--fg);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
                     .sigs .sc,.sigs>details>summary::after{align-self:center}
                     .sigs>details>summary::after{justify-self:center;transform:rotate(45deg)}
                     .sigs>details[open]>summary::after{transform:rotate(225deg)}
-                    .sigs>details[open]{padding:0 4px 8px}.sigs>details[open]>summary{margin:0 -4px}
+                    .sigs>details[open]{padding:0 0 8px}
                     .sigs>details:target,.sigs>details.selected{background:var(--target)}
                     .sigs .n{font-weight:400;text-align:left;overflow:hidden;text-overflow:ellipsis;line-height:18px}
                     .sigs .n[data-sub]::after{content:attr(data-sub);display:block;font-size:var(--fs-s);color:var(--muted);
@@ -384,13 +382,13 @@ final class Style
                     background-origin:content-box;background-clip:content-box}
                     .sigs .sc[data-tracks]::before{content:attr(data-tracks);position:absolute;left:0;top:0;width:calc(var(--gut) - 8px);
                     white-space:pre;font-size:var(--fs-s);font-weight:400;line-height:11px;color:var(--muted);text-align:left}
-                    .sigs>p.group{margin:0;padding:10px 4px 2px;font-weight:600;border-top:1px solid var(--line)}
+                    .sigs>p.group{margin:0;padding:10px 0 2px;font-weight:600;border-top:1px solid var(--line)}
                     .chip .cov{display:inline-block;width:80px;height:8px;border-radius:2px;flex:none}
-                    ul.signals{margin:0 0 8px;padding:0 0 0 18px}
+                    ul.signals{margin:0 0 8px;padding:0;list-style:none}
                     li.signal{margin:0 0 4px;padding:2px 4px;scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
                     li.signal small{display:block;color:var(--muted);font-size:var(--fs-s)}
                     li.signal:target,li.signal.selected{background:var(--target)}
-                    footer{border-top:1px solid var(--line);margin-top:var(--sp-4);padding-top:8px;color:var(--muted);font-size:var(--fs-s)}
+                    footer{border-top:1px solid var(--line);margin-top:var(--sp-4);padding-top:8px;color:var(--faint);font-size:var(--fs-s)}
                     @container (max-width:640px){table.breakdown tr.top>td:nth-child(3),table.breakdown tr.top>td:nth-child(4),
                     table.breakdown tr.child>td:nth-child(3),table.breakdown tr.child>td:nth-child(4),
                     table.breakdown th:nth-child(3),table.breakdown th:nth-child(4){width:0;padding:0;font-size:0;

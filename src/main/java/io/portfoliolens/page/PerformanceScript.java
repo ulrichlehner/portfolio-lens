@@ -29,8 +29,11 @@ final class PerformanceScript
                     var periods=variants.map(function(v){return v.dataset.period;}).filter(Boolean);
                     var subs=subTabs.map(function(b){return b.dataset.sub;});
                     var shown=def,sub=defSub,sorts={};
+                    // variants of another sub-tab leave the stack, so its height is that of the tallest period of the
+                    // shown sub-tab and not that of the longest sub-tab
                     function apply(){variants.forEach(function(v){
-                      v.classList.toggle('current',Lens.variantOn(v.dataset.period,v.dataset.sub,shown,sub));});}
+                      v.classList.toggle('current',Lens.variantOn(v.dataset.period,v.dataset.sub,shown,sub));
+                      v.hidden=!!v.dataset.sub&&v.dataset.sub!==sub;});}
                     function setPeriod(kind,focus){kind=Lens.pick(kind,periods,def);shown=kind;apply();
                       panel.setAttribute('aria-labelledby','perf-tab-'+kind);
                       tabs.forEach(function(b){var on=b.dataset.period===kind;b.setAttribute('aria-selected',on?'true':'false');

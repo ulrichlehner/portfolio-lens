@@ -178,16 +178,16 @@ public class PerformanceRunTest
     {
         assertEquals(LensRun.Result.WRITTEN, run(env(BENCHMARK_ISIN)));
 
-        // the first trade is in 2024: year to date, 1 year and since first trade, but not 3 years
+        // the first trade is in 2024: year to date, 1 year, 2 years and since first trade, but not 3, 5 or 10 years
         assertEquals(1, ppRequests("/trades"));
-        assertEquals(3, ppRequests("/performance"));
-        assertEquals(3, ppRequests("/performance/instruments"));
+        assertEquals(4, ppRequests("/performance"));
+        assertEquals(4, ppRequests("/performance/instruments"));
         assertTrue(Files.isDirectory(temp.resolve("cache/benchmark")));
 
         var status = com.google.gson.JsonParser.parseString(statusText()).getAsJsonObject();
         var performance = status.getAsJsonObject("performance");
         assertEquals("ok", performance.get("state").getAsString());
-        assertEquals("[\"ytd\",\"1y\",\"max\"]", performance.getAsJsonArray("periods").toString());
+        assertEquals("[\"ytd\",\"1y\",\"2y\",\"max\"]", performance.getAsJsonArray("periods").toString());
         assertEquals(1, performance.get("tradeWarnings").getAsInt());
         var benchmark = status.getAsJsonObject("benchmark");
         assertEquals("unavailable", benchmark.get("state").getAsString());
@@ -195,7 +195,7 @@ public class PerformanceRunTest
         assertEquals("written", status.get("result").getAsString());
 
         var lines = logLines().stream().filter(l -> l.contains("performance:")).toList();
-        assertEquals(List.of("INFO performance: 3 periods evaluated, 2 instruments, 1 trade warnings, benchmark unavailable"),
+        assertEquals(List.of("INFO performance: 4 periods evaluated, 2 instruments, 1 trade warnings, benchmark unavailable"),
                         lines);
     }
 
@@ -221,8 +221,8 @@ public class PerformanceRunTest
         var ppPaths = pp.requests().stream().map(r -> r.path().split("\\?")[0]).toList();
         assertTrue(ppPaths.stream().allMatch(path -> known.stream().anyMatch(path::endsWith)), ppPaths.toString());
         assertEquals(1, ppRequests("/trades"));
-        assertEquals(3, ppRequests("/performance"));
-        assertEquals(3, ppRequests("/performance/instruments"));
+        assertEquals(4, ppRequests("/performance"));
+        assertEquals(4, ppRequests("/performance/instruments"));
         assertTrue(pp.requests().stream().allMatch(r -> r.method().equals("GET")));
         assertTrue(http.requests().stream().map(r -> r.uri().getHost())
                         .allMatch(host -> host.equals("api.eulerpool.com") || host.equals("api.gleif.org")));

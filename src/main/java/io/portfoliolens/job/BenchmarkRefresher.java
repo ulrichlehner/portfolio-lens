@@ -46,11 +46,12 @@ public final class BenchmarkRefresher
      * @param lastPriceDate
      *            the newest price day, for the page and the status
      */
-    public record Outcome(BenchmarkState state, Optional<LocalDate> lastPriceDate, Optional<BenchmarkPrices> prices)
+    public record Outcome(BenchmarkState state, Optional<LocalDate> lastPriceDate, Optional<BenchmarkPrices> prices,
+                    Optional<String> name)
     {
         static Outcome without(BenchmarkState state)
         {
-            return new Outcome(state, Optional.empty(), Optional.empty());
+            return new Outcome(state, Optional.empty(), Optional.empty(), Optional.empty());
         }
 
         public boolean hasPrices()
@@ -121,7 +122,7 @@ public final class BenchmarkRefresher
 
     private static Outcome outcome(BenchmarkState state, BenchmarkCache.Data data)
     {
-        return new Outcome(state, data.lastPriceDate(), Optional.of(data.toPrices()));
+        return new Outcome(state, data.lastPriceDate(), Optional.of(data.toPrices()), data.name().filter(n -> !n.isEmpty()));
     }
 
     private BenchmarkCache.Data fetch(String isin, String reportingCurrency, Optional<BenchmarkCache.Data> cached,
@@ -144,7 +145,8 @@ public final class BenchmarkRefresher
     private BenchmarkCache.Data full(String isin, String reportingCurrency, LocalDate today, boolean alreadyWarned)
                     throws BenchmarkFailure
     {
-        var priceCurrency = source.priceCurrency(isin);
+        var profile = source.profile(isin);
+        var priceCurrency = profile.currency();
         var prices = new TreeMap<>(source.quotes(isin, HISTORY_START, today));
         if (prices.isEmpty())
             throw new BenchmarkFailure(BenchmarkSource.Reason.MALFORMED);
@@ -153,7 +155,9 @@ public final class BenchmarkRefresher
             rates.putAll(source.fx(priceCurrency, reportingCurrency, FxRange.MAX));
         if (!alreadyWarned && jumpAfter(prices, Optional.empty()))
             LOG.warning("a benchmark price changed by more than 40 % between two days in the provider's history");
-        return new BenchmarkCache.Data(isin, reportingCurrency, priceCurrency, prices, rates, today, today);
+        // an empty name records that the profile was asked and gave none, so it is not asked again daily
+        return new BenchmarkCache.Data(isin, reportingCurrency, priceCurrency, prices, rates, today, today,
+                        Optional.of(profile.name().orElse("")));
     }
 
     /** The updated data, or empty when a price jump asks for a full refetch. */
@@ -171,8 +175,21 @@ public final class BenchmarkRefresher
             var missing = rates.isEmpty() ? Long.MAX_VALUE : ChronoUnit.DAYS.between(rates.lastKey(), today);
             rates.putAll(source.fx(cached.priceCurrency(), cached.reportingCurrency(), FxRange.covering(missing)));
         }
+        // a cache of an earlier release has no name: one profile request, once (change more-periods, design D7)
+        var name = cached.name();
+        if (name.isEmpty())
+        {
+            try
+            {
+                name = Optional.of(source.profile(cached.isin()).name().orElse(""));
+            }
+            catch (BenchmarkFailure e)
+            {
+                name = Optional.empty();
+            }
+        }
         return Optional.of(new BenchmarkCache.Data(cached.isin(), cached.reportingCurrency(),
-                        cached.priceCurrency(), prices, rates, cached.fullFetch(), today));
+                        cached.priceCurrency(), prices, rates, cached.fullFetch(), today, name));
     }
 
     /** A change of more than 40 % between two neighbouring prices on or after the given day. */

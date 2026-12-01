@@ -110,10 +110,16 @@ from GLEIF is kept.
 
 ### Benchmark
 
-The Performance and Overview views of the page show, for year to date, 1 year, 3 years and since the first
-trade, the time-weighted and money-weighted return of the portfolio, the change in value, and the
-contribution of each instrument. With the Eulerpool key and the local storage confirmation it also
-shows the benchmark return and the difference to it per period, per instrument and per open lot.
+The Performance and Overview views of the page show, for year to date, 1, 2, 3, 5 and 10 years and
+since the first trade, the time-weighted and money-weighted return of the portfolio, the change in
+value, and the contribution of each instrument. Both views have the period tabs, and a period picked in
+one applies to both. A period that would start before the first trade is shown as not available. The
+page holds the default period as markup and the others as data its script builds on first use, so
+more periods add little to its size; without scripts it shows the 1-year figures. With the Eulerpool
+key and the local storage confirmation it also shows the benchmark return and the difference to it per
+period, per instrument and per open lot, and names the benchmark with the name its provider gives it.
+Every period shows the same key figures; a figure a period cannot show reads "not available" with the
+reason.
 
 - Without `LENS_BENCHMARK`, the benchmark is the Vanguard FTSE All-World UCITS ETF (USD)
   Accumulating, `IE00BK5BQT80`: a broad world equity ETF that reinvests its dividends. Set

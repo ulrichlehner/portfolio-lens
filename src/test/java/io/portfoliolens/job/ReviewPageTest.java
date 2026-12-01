@@ -155,22 +155,23 @@ public class ReviewPageTest
             assertTrue(anchors.contains(chips.group(1)), chips.group(1));
         }
         assertTrue(count > 0, "rows carry chips");
-        // the tables of the other periods are rendered by the server with the same chips
+        // the default period's table carries the chips as markup, the other periods as data for the script (D2)
         var performance = between(page, "<section id=\"performance\"", "<section id=\"review\"");
-        for (var kind : List.of("YEAR_TO_DATE", "ONE_YEAR", "SINCE_FIRST_TRADE"))
+        var start = performance.indexOf("data-period=\"ONE_YEAR\">");
+        var end = performance.indexOf("<div class=\"variant", start);
+        var variant = performance.substring(start, end < 0 ? performance.length() : end);
+        var inVariant = Pattern.compile("<td class=\"name\"[^>]*><a class=\"chip count\" href=\"#([^\"]+)\"").matcher(variant);
+        int n = 0;
+        while (inVariant.find())
         {
-            var start = performance.indexOf("data-period=\"" + kind + "\">");
-            var end = performance.indexOf("<div class=\"variant", start);
-            var variant = performance.substring(start, end < 0 ? performance.length() : end);
-            var inVariant = Pattern.compile("<td class=\"name\"[^>]*><a class=\"chip count\" href=\"#([^\"]+)\"").matcher(variant);
-            int n = 0;
-            while (inVariant.find())
-            {
-                n++;
-                assertTrue(anchors.contains(inVariant.group(1)), inVariant.group(1));
-            }
-            assertTrue(n > 0, "chips in the variant of " + kind);
+            n++;
+            assertTrue(anchors.contains(inVariant.group(1)), inVariant.group(1));
         }
+        assertTrue(n > 0, "chips in the default period");
+        var data = between(page, "<script type=\"application/json\" id=\"perf-data\">", "</script>");
+        for (var kind : List.of("YEAR_TO_DATE", "SINCE_FIRST_TRADE"))
+            assertTrue(com.google.gson.JsonParser.parseString(data.substring(data.indexOf('>') + 1)).getAsJsonObject()
+                            .getAsJsonObject(kind).toString().contains("chip count"), kind);
     }
 
     @Test

@@ -11,7 +11,7 @@ import io.portfoliolens.http.HttpGet;
 
 /**
  * Invented Portfolio Performance answers for the performance section: trades, performance and instrument
- * performance for four periods, and a benchmark price series. Amounts, names and dates are invented.
+ * performance for five available periods, and a benchmark price series. Amounts, names and dates are invented.
  */
 public final class SyntheticPerformance
 {
@@ -19,9 +19,12 @@ public final class SyntheticPerformance
     public static final LocalDate FIRST_TRADE = LocalDate.of(2023, 3, 6);
     private static final String FILE = "/v1/files/" + FakePpServer.FILE_ID;
 
-    /** Opening date and the scale of the figures for each period: year to date, 1 year, 3 years, since first trade. */
-    private static final String[] OPENINGS = { "2025-12-31", "2025-07-20", "2023-07-20", "2023-03-05" };
-    private static final double[] SCALES = { 0.4, 1.0, 2.2, 2.6 };
+    /**
+     * Opening date and the scale of the figures for each available period: year to date, 1 year, 2 years, 3 years,
+     * since first trade. 5 and 10 years would start before the first trade and are not available.
+     */
+    private static final String[] OPENINGS = { "2025-12-31", "2025-07-20", "2024-07-20", "2023-07-20", "2023-03-05" };
+    private static final double[] SCALES = { 0.4, 1.0, 1.6, 2.2, 2.6 };
 
     private SyntheticPerformance()
     {

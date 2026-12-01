@@ -17,7 +17,7 @@ public final class PerformancePeriods
 
     public enum Kind
     {
-        YEAR_TO_DATE, ONE_YEAR, THREE_YEARS, SINCE_FIRST_TRADE
+        YEAR_TO_DATE, ONE_YEAR, TWO_YEARS, THREE_YEARS, FIVE_YEARS, TEN_YEARS, SINCE_FIRST_TRADE
     }
 
     /**
@@ -37,7 +37,7 @@ public final class PerformancePeriods
     }
 
     /**
-     * The four periods in display order, or an empty list for a file without trades.
+     * The seven periods in display order, or an empty list for a file without trades (change more-periods, D1).
      *
      * @param firstTrade
      *            the date of the earliest trade start, empty when the file has no trade
@@ -53,7 +53,10 @@ public final class PerformancePeriods
                         period(Kind.YEAR_TO_DATE, LocalDate.of(valuationDate.getYear() - 1, 12, 31), valuationDate,
                                         dayBeforeFirst), //
                         period(Kind.ONE_YEAR, valuationDate.minusYears(1), valuationDate, dayBeforeFirst), //
+                        period(Kind.TWO_YEARS, valuationDate.minusYears(2), valuationDate, dayBeforeFirst), //
                         period(Kind.THREE_YEARS, valuationDate.minusYears(3), valuationDate, dayBeforeFirst), //
+                        period(Kind.FIVE_YEARS, valuationDate.minusYears(5), valuationDate, dayBeforeFirst), //
+                        period(Kind.TEN_YEARS, valuationDate.minusYears(10), valuationDate, dayBeforeFirst), //
                         period(Kind.SINCE_FIRST_TRADE, dayBeforeFirst, valuationDate, dayBeforeFirst));
     }
 

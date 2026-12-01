@@ -519,6 +519,7 @@ public final class Texts
     public static final String PerformanceBenchmarkStale = "No benchmark is shown for this period: the stored prices end on {0} and do not cover it.";
 
     public static final String PerformanceBenchmarkNotCovered = "No benchmark is shown for this period: the benchmark prices do not cover it.";
+    public static final String PerformanceBenchmarkNotCoveredShort = "prices do not cover this period";
 
     public static final String PerformanceBridgeTitle = "Value bridge";
 

@@ -464,9 +464,9 @@ public final class LensRun
         // fall back to what is cached, as the refresher does after a failed request
         var cached = settings.benchmark().flatMap(isin -> cache.load(isin, reportingCurrency));
         return cached.map(data -> new BenchmarkRefresher.Outcome(BenchmarkState.STALE, data.lastPriceDate(),
-                        Optional.of(data.toPrices())))
+                        Optional.of(data.toPrices()), data.name().filter(n -> !n.isEmpty())))
                         .orElseGet(() -> new BenchmarkRefresher.Outcome(BenchmarkState.UNAVAILABLE, Optional.empty(),
-                                        Optional.empty()));
+                                        Optional.empty(), Optional.empty()));
     }
 
     /** Asset types by ISIN from the provider classification; held instruments without one are other. */
@@ -504,7 +504,7 @@ public final class LensRun
             {
                 LOG.info("performance: no trades in the file, no period evaluated");
                 return new PerformanceRead(PerformanceInput.without(State.NO_TRADES, Optional.empty(), currency,
-                                benchmark.state(), benchmark.lastPriceDate(), settings.benchmark()), trades);
+                                benchmark.state(), benchmark.lastPriceDate(), settings.benchmark(), benchmark.name()), trades);
             }
             var results = new ArrayList<PeriodResult>();
             for (var period : periods)
@@ -523,7 +523,7 @@ public final class LensRun
                             .orElse(List.of());
             var input = new PerformanceInput(State.OK, Optional.empty(), currency, periods, results,
                             benchmark.state(), benchmark.lastPriceDate(), comparisons, openLots,
-                            trades.warnings().size(), settings.benchmark(),
+                            trades.warnings().size(), settings.benchmark(), benchmark.name(),
                             io.portfoliolens.core.TaxRate.of(settings.taxRate(), results.stream()
                                             .filter(r -> r.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
                                             .findFirst()));
@@ -541,7 +541,7 @@ public final class LensRun
                             + e.kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-') + ")";
             LOG.warning("performance: " + reason);
             return new PerformanceRead(PerformanceInput.without(State.FAILED, Optional.of(reason), currency,
-                            benchmark.state(), benchmark.lastPriceDate(), settings.benchmark()),
+                            benchmark.state(), benchmark.lastPriceDate(), settings.benchmark(), benchmark.name()),
                             new Trades(currency, date, List.of(), List.of()));
         }
     }

@@ -66,7 +66,11 @@ final class OverviewSection
     {
         var out = new StringBuilder(16 * 1024);
         out.append("<section id=\"").append(ID).append("\" class=\"page-section\"><h2>")
-                        .append(e(Texts.OverviewHeading)).append("</h2>\n<div id=\"overview-body\">");
+                        .append(e(Texts.OverviewHeading)).append("</h2>\n");
+        // the period tabs, one selection with the Performance view (change more-periods, design D4)
+        if (!performance.panels().isEmpty())
+            performance.periodTabs(out, "ov", "overview-periods");
+        out.append("<div id=\"overview-body\">");
         figuresAndContributors(out);
         out.append("<div class=\"ov-pair\">");
         signalsHtml(out);
@@ -92,14 +96,34 @@ final class OverviewSection
             })).append("</p>");
             return;
         }
+        // only the default period is markup; the others are data the script builds from (design D2)
         out.append("<div class=\"stack\" id=\"overview-periods\">");
+        var data = new com.google.gson.JsonObject();
         for (var panel : panels)
         {
             var kind = panel.kind().name();
-            out.append("<div class=\"variant").append(panel.kind() == performance.defaultPeriod() ? " current" : "")
-                            .append("\" data-period=\"").append(kind).append("\"><h3 class=\"perf-period\">")
-                            .append(e(panel.label())).append("<span class=\"perf-range\">").append(e(panel.range()))
-                            .append("</span></h3>");
+            var isDefault = panel.kind() == performance.defaultPeriod();
+            out.append("<div class=\"variant").append(isDefault ? " current" : "").append("\" data-period=\"")
+                            .append(kind).append(isDefault ? "\">" : "\" data-lazy=\"ov\">");
+            var inner = new StringBuilder();
+            variant(inner, panel);
+            if (isDefault)
+                out.append(inner);
+            else
+                data.addProperty(kind, inner.toString());
+            out.append("</div>");
+        }
+        out.append("</div><script type=\"application/json\" id=\"ov-data\">").append(Html.scriptJson(data.toString()))
+                        .append("</script>");
+    }
+
+    /** One period of the Overview: heading, lead card, key figures, rankings and the returns per period. */
+    private void variant(StringBuilder out, Panel panel)
+    {
+        var kind = panel.kind().name();
+        {
+            out.append("<h3 class=\"perf-period\">").append(e(panel.label())).append("<span class=\"perf-range\">")
+                            .append(e(panel.range())).append("</span></h3>");
             lead(out, panel);
             row(out, panel);
             // the first ranking (lift and drag with a benchmark, else the contributors) next to the returns per period
@@ -111,9 +135,7 @@ final class OverviewSection
             out.append("</div>");
             for (var table : rankings.subList(Math.min(1, rankings.size()), rankings.size()))
                 PerformanceSection.tableHtml(out, table, "ov-" + kind + "-", PerformanceSection.ID);
-            out.append("</div>");
         }
-        out.append("</div>");
     }
 
     /**
@@ -167,7 +189,7 @@ final class OverviewSection
             if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
                 out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
                                 PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
-            performance.input().benchmarkId().ifPresent(id -> out.append(" \u00b7 ")
+            performance.input().benchmarkLabel().ifPresent(id -> out.append(" \u00b7 ")
                             .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
             out.append("</p>");
             // the other basis as a second line: before taxes with a rate, how to get one without
@@ -198,7 +220,7 @@ final class OverviewSection
                                             PerformanceSection.percent(c.portfolio().get(), true),
                                             PerformanceSection.percent(c.benchmark().get(), true))))
                             .append(" \u00b7 ").append(e(Texts.OverviewAfterTaxBasis));
-            performance.input().benchmarkId().ifPresent(id -> out.append(" \u00b7 ")
+            performance.input().benchmarkLabel().ifPresent(id -> out.append(" \u00b7 ")
                             .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
             out.append("</p>");
         }

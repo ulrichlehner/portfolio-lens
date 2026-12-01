@@ -14,6 +14,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
 import io.portfoliolens.core.BenchmarkComparison.InstrumentBenchmark;
 import io.portfoliolens.core.BenchmarkComparison.OpenLotBenchmark;
 import io.portfoliolens.core.BenchmarkComparison;
@@ -46,7 +49,8 @@ final class PerformanceSection
     private static final int RANKED = 5;
     /** Tab labels in period order. */
     private static final Map<Kind, String> LABELS = Map.of(Kind.YEAR_TO_DATE, "YTD", Kind.ONE_YEAR, "1 year",
-                    Kind.THREE_YEARS, "3 years", Kind.SINCE_FIRST_TRADE, "Since first trade");
+                    Kind.TWO_YEARS, "2 years", Kind.THREE_YEARS, "3 years", Kind.FIVE_YEARS, "5 years", Kind.TEN_YEARS,
+                    "10 years", Kind.SINCE_FIRST_TRADE, "Since first trade");
 
     /** A finished cell: its text, a sort key (a plain number, or text for text columns), markers and signal chips. */
     record Cell(String text, String sort, List<String> marks, List<ReviewSection.Chip> chips, String bar)
@@ -297,7 +301,7 @@ final class PerformanceSection
         if (benchmarkReturn.isPresent())
         {
             // the benchmark is named, with the kind of its return (spec "Performance summary")
-            var named = input.benchmarkId().map(id -> MessageFormat.format(Texts.PerformanceBenchmarkNamed, id))
+            var named = input.benchmarkLabel().map(id -> MessageFormat.format(Texts.PerformanceBenchmarkNamed, id))
                             .orElse("");
             var stale = input.benchmarkState() == BenchmarkState.STALE
                             ? input.benchmarkLastPriceDate()
@@ -315,6 +319,15 @@ final class PerformanceSection
                             benchmark.flatMap(PeriodBenchmark::excess).map(PerformanceSection::points)
                                             .orElse(Texts.PerformanceNotAvailable),
                             vs, Texts.PerformanceExcessReturnHint));
+        }
+        else if (!input.benchmarks().isEmpty())
+        {
+            // the benchmark has prices, but not for this period: the same tiles as in every other period, muted, with
+            // the reason, so switching periods moves nothing (spec "Same key figures in every period")
+            var reason = input.benchmarkState() == BenchmarkState.OK ? Texts.PerformanceBenchmarkNotCoveredShort
+                            : benchmarkNotice(true);
+            items.add(new Item(Texts.PerformanceBenchmarkReturn, Texts.PerformanceNotAvailable, reason, ""));
+            items.add(new Item(Texts.PerformanceExcessReturn, Texts.PerformanceNotAvailable, "", ""));
         }
         else
             notice = benchmarkNotice(benchmark.isPresent());
@@ -774,15 +787,46 @@ final class PerformanceSection
             return;
         }
         // the period tabs are the toolbar of the view (design D9)
-        out.append("<div class=\"toolbar needs-js\"><div class=\"tabs\" id=\"perf-tabs\" role=\"tablist\" aria-label=\"Period\">");
+        var unavailable = periodTabs(out, "perf", "perf-panel");
+        if (!unavailable.isEmpty())
+            out.append("<p class=\"view-notice\">").append(e(String.join(" ", unavailable))).append("</p>\n");
+        // key figures and instrument table: every available period is rendered; the panel keeps the height of the
+        // tallest variant (design D3, D4)
+        out.append("<div id=\"perf-panel\" class=\"stack\" role=\"tabpanel\" aria-labelledby=\"perf-tab-")
+                        .append(defaultKind.name()).append("\">");
+        // only the default period is markup; the script builds the others from perf-data (design D2)
+        for (var panel : panels)
+        {
+            var isDefault = panel.kind() == defaultKind;
+            out.append("<div class=\"variant").append(isDefault ? " current" : "").append("\" data-period=\"")
+                            .append(panel.kind().name()).append(isDefault ? "\">" : "\" data-lazy=\"perf\">");
+            if (isDefault)
+                panelHtml(out, panel);
+            out.append("</div>");
+        }
+        out.append("</div>\n");
+        subTabs(out);
+        out.append(periodData());
+        status(out);
+    }
+
+    /**
+     * The period tabs as the toolbar of a view: {@code perf} in the Performance view, {@code ov} in the Overview (change
+     * more-periods, design D4); both lists change one selection. Returns the reasons of the periods not available.
+     */
+    List<String> periodTabs(StringBuilder out, String prefix, String controls)
+    {
+        out.append("<div class=\"toolbar needs-js\"><div class=\"tabs\" id=\"").append(prefix)
+                        .append("-tabs\" role=\"tablist\" aria-label=\"Period\">");
         var unavailable = new ArrayList<String>();
         for (var period : input.periods())
         {
             var available = panels.stream().anyMatch(p -> p.kind() == period.kind());
             var selected = available && period.kind() == defaultKind;
             var reason = MessageFormat.format(Texts.PerformancePeriodUnavailable, LABELS.get(period.kind()));
-            out.append("<button type=\"button\" role=\"tab\" id=\"perf-tab-").append(period.kind().name())
-                            .append("\" data-period=\"").append(period.kind().name()).append("\" aria-controls=\"perf-panel\"")
+            out.append("<button type=\"button\" role=\"tab\" id=\"").append(prefix).append("-tab-")
+                            .append(period.kind().name()).append("\" data-period=\"").append(period.kind().name())
+                            .append("\" aria-controls=\"").append(controls).append("\"")
                             .append(" aria-selected=\"").append(selected).append("\" tabindex=\"")
                             .append(selected ? "0" : "-1").append("\"");
             if (!available)
@@ -793,22 +837,7 @@ final class PerformanceSection
             out.append(">").append(e(LABELS.get(period.kind()))).append("</button>");
         }
         out.append("</div></div>\n");
-        if (!unavailable.isEmpty())
-            out.append("<p class=\"view-notice\">").append(e(String.join(" ", unavailable))).append("</p>\n");
-        // key figures and instrument table: every available period is rendered; the panel keeps the height of the
-        // tallest variant (design D3, D4)
-        out.append("<div id=\"perf-panel\" class=\"stack\" role=\"tabpanel\" aria-labelledby=\"perf-tab-")
-                        .append(defaultKind.name()).append("\">");
-        for (var panel : panels)
-        {
-            out.append("<div class=\"variant").append(panel.kind() == defaultKind ? " current" : "")
-                            .append("\" data-period=\"").append(panel.kind().name()).append("\">");
-            panelHtml(out, panel);
-            out.append("</div>");
-        }
-        out.append("</div>\n");
-        subTabs(out);
-        status(out);
+        return unavailable;
     }
 
     /** The sub-tabs: value bridge, kinds and, with a benchmark, the open lots. One is shown, whatever the period. */
@@ -842,26 +871,64 @@ final class PerformanceSection
 
     private void subVariant(StringBuilder out, String sub, Panel panel, Table table)
     {
-        out.append("<div class=\"variant").append(panel.kind() == defaultKind ? " current" : "").append("\" data-sub=\"")
-                        .append(sub).append("\" data-period=\"").append(panel.kind().name()).append("\">");
-        tableHtml(out, table, panel.kind().name() + "-");
+        var isDefault = panel.kind() == defaultKind;
+        out.append("<div class=\"variant").append(isDefault ? " current" : "").append("\" data-sub=\"").append(sub)
+                        .append("\" data-period=\"").append(panel.kind().name())
+                        .append(isDefault ? "\">" : "\" data-lazy=\"" + sub + "\">");
+        if (isDefault)
+            tableHtml(out, table, panel.kind().name() + "-");
         out.append("</div>");
     }
 
     private static void panelHtml(StringBuilder out, Panel panel)
     {
+        panelHead(out, panel);
+        tableHtml(out, panel.instruments(), panel.kind().name() + "-");
+    }
+
+    /** The period heading, its key figures and its notice. */
+    private static void panelHead(StringBuilder out, Panel panel)
+    {
         out.append("<h3 class=\"perf-period\">").append(e(panel.label())).append("<span class=\"perf-range\">")
                         .append(e(panel.range())).append("</span></h3>");
         out.append("<div class=\"summary perf-summary\"><dl>");
         for (var item : panel.items())
-            out.append("<div><dt>").append(e(item.label())).append("</dt><dd><span>").append(figure(item.value()))
+            out.append(item.value().equals(Texts.PerformanceNotAvailable) ? "<div class=\"na\"><dt>" : "<div><dt>")
+                            .append(e(item.label())).append("</dt><dd><span>").append(figure(item.value()))
                             .append("</span>").append(item.hint().isEmpty() ? "" : PageWriter.hint(item.hint()))
                             .append(item.note().isEmpty() ? "" : "<small>" + e(item.note()) + "</small>")
                             .append("</dd></div>");
         out.append("</dl></div>");
         if (!panel.notice().isEmpty())
             out.append("<p class=\"view-notice\">").append(e(panel.notice())).append("</p>");
-        tableHtml(out, panel.instruments(), panel.kind().name() + "-");
+    }
+
+    /**
+     * The periods other than the default as data for the script (design D2): per period the finished head, the
+     * instrument table as data, and the bridge and kinds tables as finished markup.
+     */
+    private String periodData()
+    {
+        var data = new JsonObject();
+        for (var panel : panels)
+        {
+            if (panel.kind() == defaultKind)
+                continue;
+            var kind = panel.kind().name();
+            var d = new JsonObject();
+            var head = new StringBuilder();
+            panelHead(head, panel);
+            d.addProperty("head", head.toString());
+            d.add("table", tableData(panel.instruments(), kind + "-"));
+            var bridge = new StringBuilder();
+            tableHtml(bridge, panel.bridge(), kind + "-");
+            d.addProperty("bridge", bridge.toString());
+            var kinds = new StringBuilder();
+            tableHtml(kinds, panel.kinds(), kind + "-");
+            d.addProperty("kinds", kinds.toString());
+            data.add(kind, d);
+        }
+        return "<script type=\"application/json\" id=\"perf-data\">" + Html.scriptJson(data.toString()) + "</script>\n";
     }
 
     /**
@@ -899,6 +966,17 @@ final class PerformanceSection
     /** As above; with a view the heading line ends with a link to it. */
     static void tableHtml(StringBuilder out, Table t, String idPrefix, String view)
     {
+        if (!tableHead(out, t, idPrefix, view))
+            return;
+        tableBody(out, t);
+    }
+
+    /**
+     * The block of a table up to and with its header row; false when the table is empty and its message closed the
+     * block instead.
+     */
+    private static boolean tableHead(StringBuilder out, Table t, String idPrefix, String view)
+    {
         // the heading is text; the link to its view is a control of its own at the end of the heading line
         out.append("<div class=\"perf-block\" id=\"perf-").append(idPrefix).append(t.id()).append("\"><h3>")
                         .append(e(t.title())).append(t.hint().isEmpty() ? "" : PageWriter.hint(t.hint()))
@@ -906,7 +984,7 @@ final class PerformanceSection
         if (t.rows().isEmpty() && t.fixed().isEmpty() && !t.empty().isEmpty())
         {
             out.append("<p class=\"empty\">").append(e(t.empty())).append("</p></div>");
-            return;
+            return false;
         }
         if (!t.unit().isEmpty())
             out.append("<p class=\"table-unit\">").append(e(t.unit())).append("</p>");
@@ -926,7 +1004,14 @@ final class PerformanceSection
             }
             out.append(">").append(e(col.label())).append("</th>");
         }
-        out.append("</tr></thead><tbody>");
+        out.append("</tr></thead>");
+        return true;
+    }
+
+    /** The bodies of a table and the end of its block; the script's {@code Lens.perfTable} writes the same. */
+    private static void tableBody(StringBuilder out, Table t)
+    {
+        out.append("<tbody>");
         rowsHtml(out, t, t.rows());
         out.append("</tbody>");
         // sold instruments: a group of their own, sorted within it (design D7)
@@ -944,6 +1029,65 @@ final class PerformanceSection
             out.append("</tbody>");
         }
         out.append("</table></div></div>");
+    }
+
+    /**
+     * A table as data for the script, which writes the same markup as {@link #tableBody} (change more-periods,
+     * design D2): the finished head, the column classes and every cell as text, sort key, markers, chip and bar.
+     */
+    static JsonObject tableData(Table t, String idPrefix)
+    {
+        var out = new JsonObject();
+        var head = new StringBuilder();
+        if (!tableHead(head, t, idPrefix, ""))
+        {
+            out.addProperty("html", head.toString());
+            return out;
+        }
+        out.addProperty("head", head.toString());
+        var cols = new JsonArray();
+        for (var col : t.cols())
+        {
+            var c = new JsonArray();
+            c.add(col.classes());
+            c.add(col.sortable());
+            c.add(col.fit() == Fit.NAME);
+            cols.add(c);
+        }
+        out.add("cols", cols);
+        out.addProperty("chips", t.chips());
+        out.add("rows", rowsData(t, t.rows()));
+        out.add("sold", rowsData(t, t.sold()));
+        out.addProperty("soldLabel", Texts.PerformanceSoldGroup);
+        out.add("fixed", rowsData(t, t.fixed()));
+        return out;
+    }
+
+    private static JsonArray rowsData(Table t, List<Row> rows)
+    {
+        var out = new JsonArray();
+        for (var row : rows)
+        {
+            var r = new JsonArray();
+            r.add(row.cls());
+            r.add(row.detail());
+            var cells = new JsonArray();
+            for (var cell : row.cells())
+            {
+                var c = new JsonArray();
+                c.add(cell.text());
+                c.add(cell.sort());
+                var marks = new JsonArray();
+                cell.marks().forEach(marks::add);
+                c.add(marks);
+                c.add(t.chips() ? ReviewSection.countChip(cell.chips()) : "");
+                c.add(cell.bar());
+                cells.add(c);
+            }
+            r.add(cells);
+            out.add(r);
+        }
+        return out;
     }
 
     private static void rowsHtml(StringBuilder out, Table t, List<Row> rows)

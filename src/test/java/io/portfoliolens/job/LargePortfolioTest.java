@@ -76,11 +76,14 @@ public class LargePortfolioTest
             Files.writeString(Path.of(demo).resolve("large.html"), page);
         }
         assertTrue(page.contains("Invented Company 1 Inc."));
-        // the Performance section holds all four periods of the 200 instruments, within the same budget
-        assertFalse(page.contains("id=\"perf-data\""));
+        // the default period is markup and the others are data the script builds from (change more-periods, D2), so
+        // every available period of the 200 instruments fits the same budget
+        assertTrue(page.contains("id=\"perf-data\""));
         assertTrue(page.contains("data-id=\"instruments\""));
-        // four periods of key figures with instruments, bridge, kinds and the Overview, and the open lots once
-        assertEquals(4 * 4 + 1, Pattern.compile("<div class=\"variant").matcher(page).results().count());
+        var available = Pattern.compile("id=\"perf-tab-[A-Z_]+\"[^>]*aria-selected=\"(true|false)\" tabindex=\"-?[01]\">")
+                        .matcher(page).results().count();
+        // per available period: key figures with instruments, bridge, kinds and the Overview; and the open lots once
+        assertEquals(available * 4 + 1, Pattern.compile("<div class=\"variant").matcher(page).results().count());
         assertTrue(page.contains("data-period=\"THREE_YEARS\""));
         // the Review section holds the signals of 200 instruments and 30 funds, within the same budget
         var review = page.substring(page.indexOf("<section id=\"review\""), page.indexOf("<section id=\"exposure\""));

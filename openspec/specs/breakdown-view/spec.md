@@ -148,11 +148,13 @@ The table SHALL show a rank column first for top-level company or group rows by 
 - **THEN** the first column is the rank, the second reads "Sector / company", sectors carry ranks 1, 2, 3 by total, and Unknown, Pending and coverage category rows carry no rank.
 
 ### Requirement: Grouping selector
-The page SHALL offer a "Breakdown by" selector with Company, Country, Region, Sector, Industry, Currency and Revenue region. Company SHALL be the default. The selection SHALL be kept in the page address, so that reloading or sharing the address keeps it, and the page heading and title SHALL name the selected grouping.
+The Exposure view SHALL offer a "Group by" selector with Company, Country, Region, Sector, Industry, Currency and
+Revenue region. Company SHALL be the default. The selection SHALL be kept in the page address, so that reloading
+or sharing the address keeps it, and the view heading and the page title SHALL name the selected grouping.
 
 #### Scenario: Switch to country
 - **WHEN** the user selects Country
-- **THEN** the table, treemap and bar chart show countries, using the data embedded in the page only, and the heading and the page title read "Breakdown by Country (headquarters)".
+- **THEN** the table, treemap and bar chart show countries, using the data embedded in the page only, and the heading and the page title name "Exposure by Country (headquarters)".
 
 #### Scenario: Reload
 - **WHEN** the user reloads the page after selecting Sector
@@ -206,7 +208,10 @@ The "Breakdown by" selector SHALL offer "Revenue region". It SHALL show the expo
 - **THEN** both groupings keep the same total, and the labels make clear that one shows headquarters and the other revenue.
 
 ### Requirement: Overlap chart
-The Funds section SHALL show an overlap matrix with each pair of decomposed funds once, as the lower triangle of a fund matrix. Each cell SHALL show the overlap percentage and the number of shared companies, shaded by size. Its tooltip SHALL name both funds, these two values and the five largest shared companies. With fewer than two decomposed funds, the section SHALL show a short message instead. The matrix SHALL NOT depend on the selected grouping.
+The Funds section SHALL show an overlap matrix with each pair of decomposed funds once, as the lower triangle of a
+fund matrix. Each cell SHALL show the overlap percentage and the number of shared companies, shaded by size. Its
+tooltip SHALL name both funds, these two values and the five largest shared companies. With fewer than two decomposed funds, the section SHALL show a short
+message instead. The matrix SHALL NOT depend on the selected grouping.
 
 #### Scenario: Two decomposed funds
 - **WHEN** the portfolio holds two decomposed funds
@@ -219,6 +224,14 @@ The Funds section SHALL show an overlap matrix with each pair of decomposed fund
 #### Scenario: Grouping change
 - **WHEN** the user changes the grouping from Company to Sector
 - **THEN** the overlap matrix is unchanged.
+
+### Requirement: Readable overlap matrix
+The text of an overlap cell SHALL use a colour readable on its shade, in the light and the dark theme. The matrix
+SHALL be shown at its own aspect, so that its fund labels are not shrunk to fit a fixed chart box.
+
+#### Scenario: Dark cell
+- **WHEN** two funds overlap so much that their cell is shaded dark
+- **THEN** the cell's percentage and count are drawn in the contrast colour without a halo.
 
 ### Requirement: Concentration summary
 The summary SHALL show the spread as "like N equal companies", where N is one divided by the sum of the squared company shares, with the number of companies it is based on. Its explanation SHALL describe the calculation with an example and say that smaller means more concentrated. The summary SHALL also show the largest company and its share, and SHALL mark that figure when the company exceeds 10 percent of the portfolio value.
@@ -410,7 +423,11 @@ The page SHALL show a bar that stays at the top of the viewport while scrolling.
 - **THEN** the bar contains neither the grouping selector, the company search nor the period tabs.
 
 ### Requirement: Chart tabs
-The chart pane SHALL offer the chart kinds Treemap and Top 20 as tabs and SHALL show one of them at a time, Treemap first. The selected chart kind SHALL be kept when the grouping changes and SHALL be kept in the page address. The tabs SHALL be operable by keyboard and SHALL expose which one is selected to assistive technology. A page address that names the overlap chart kind SHALL show the Treemap tab.
+The chart pane SHALL offer the chart kinds Treemap and Top 20 as tabs and SHALL show one of them at a time, Treemap
+first. On a window at least 960 CSS pixels high and 1100 wide it SHALL instead show both charts below each other
+without tabs. The selected chart kind SHALL be kept when the grouping changes and in the page address. The tabs
+SHALL be operable by keyboard and expose which one is selected. An address that names the overlap chart kind SHALL
+show the Treemap tab.
 
 #### Scenario: Switch to the overlap matrix
 - **WHEN** the user looks for the overlap matrix in the chart pane
@@ -427,6 +444,10 @@ The chart pane SHALL offer the chart kinds Treemap and Top 20 as tabs and SHALL 
 #### Scenario: Address of an earlier page
 - **WHEN** the page is opened with an address that names the overlap chart kind
 - **THEN** the chart pane shows the Treemap tab of the grouping in the address.
+
+#### Scenario: Tall window
+- **WHEN** the Exposure view is shown in a window 1440 by 1000 pixels
+- **THEN** the chart pane shows the treemap and the Top 20 chart below each other, no tabs, and stays in view while the table scrolls.
 
 ### Requirement: Treemap group zoom
 In every grouping except Company, activating a group in the treemap SHALL show the companies of that group as a treemap of their own over the whole chart, with the companies below the minimum tile area merged into one tile. Activating a company tile on that level SHALL select the company. Tile areas on a zoomed level SHALL stay proportional to the values within that group.
@@ -542,7 +563,11 @@ The Exposure section SHALL show one line below the summary that states the looke
 - **THEN** the page shows the Data quality section with its heading visible below the bar.
 
 ### Requirement: Data quality warning
-The state of the data quality line SHALL be a warning only when a lookup failed, a composition was rejected, a held fund has no usable composition, a held security cannot be valued in the reporting currency, or the unresolved value is not zero. The warning SHALL name the first of these that applies. Compositions whose weights are not validated SHALL NOT raise a warning by themselves.
+The state of the data quality line SHALL be a warning only when a lookup failed, a composition was rejected, a held
+fund has no usable composition, a held security cannot be valued in the reporting currency, or the unresolved value
+is 1 percent of the securities value or more. An unresolved value above zero and below 1 percent SHALL be a note
+without the warning marker. The warning SHALL name the first case that applies. Unvalidated weights SHALL NOT raise a
+warning by themselves.
 
 #### Scenario: Unvalidated weights only
 - **WHEN** every held fund is looked through, nothing failed, the unresolved value is zero and the provider weights are not validated
@@ -554,6 +579,10 @@ The state of the data quality line SHALL be a warning only when a lookup failed,
 
 #### Scenario: Unresolved value
 - **WHEN** no lookup failed and 0.5 percent of the securities value is unresolved
+- **THEN** the line carries no warning marker and names the unresolved value as a note.
+
+#### Scenario: Large unresolved value
+- **WHEN** no lookup failed and 2 percent of the securities value is unresolved
 - **THEN** the line carries a warning marker and names the unresolved value.
 
 ### Requirement: Plain labels

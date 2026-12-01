@@ -146,9 +146,10 @@ light and the dark theme, and SHALL add no colour, radius, control height or sha
 
 ### Requirement: Disclosure control
 Every element of the page that opens and closes in place SHALL use one disclosure control of the design system: a
-drawn chevron at a fixed position of the row that turns when the element is open, a hover background on the whole
-clickable row and a visible focus ring for the keyboard. It SHALL work without scripts where the element is a
-native disclosure, and SHALL use the existing tokens in the light and the dark theme.
+drawn chevron that turns when the element is open, a hover background on the whole clickable row and a visible
+focus ring for the keyboard, placed as the design guide's "Controls and markers in the gutter" requires. It SHALL
+work without scripts where the element is a native disclosure, and SHALL use the existing tokens in the light and
+the dark theme.
 
 #### Scenario: Review row and table row
 - **WHEN** the user moves the pointer over a Review signal row and then over an expandable row of the Funds table
@@ -157,6 +158,10 @@ native disclosure, and SHALL use the existing tokens in the light and the dark t
 #### Scenario: Keyboard
 - **WHEN** the user reaches a disclosure with the Tab key
 - **THEN** it shows the focus ring and opens with Enter or Space.
+
+#### Scenario: Chevron in the gutter
+- **WHEN** the Funds table shows an expandable fund row
+- **THEN** its chevron is left of the card's alignment line and the fund name starts on it.
 
 ### Requirement: Type scale
 The page SHALL use four font sizes, for labels, body text, headings and figures, and two font weights. A view

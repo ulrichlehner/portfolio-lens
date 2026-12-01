@@ -1,7 +1,10 @@
 package io.portfoliolens.page;
 
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -319,6 +322,169 @@ final class ReviewSection
                         + "\" title=\"" + e(chip.label()) + "\">" + e(chip.label()) + "</a>";
     }
 
+    // ---- groups and charts
+
+    /** The signal groups of the tiles, each with its kinds in the order of the fixed thresholds. */
+    record Group(String label, List<SignalKind> kinds)
+    {
+    }
+
+    static final List<Group> GROUPS = List.of(
+                    new Group(Texts.ReviewGroupPerformance,
+                                    List.of(SignalKind.BEHIND_BENCHMARK, SignalKind.BEHIND_PORTFOLIO,
+                                                    SignalKind.RETURN_FOR_RISK)),
+                    new Group(Texts.ReviewGroupStructure,
+                                    List.of(SignalKind.FUND_DUPLICATION, SignalKind.HELD_VIA_FUNDS,
+                                                    SignalKind.SMALL_POSITION)),
+                    new Group(Texts.ReviewGroupLots, List.of(SignalKind.LOT_AT_LOSS)),
+                    new Group(Texts.ReviewGroupCosts, List.of(SignalKind.COSTS_VS_RESULT)));
+
+    private static String key(SignalKind kind)
+    {
+        return switch (kind)
+        {
+            case BEHIND_BENCHMARK -> Texts.ReviewKeyBehindBenchmark;
+            case BEHIND_PORTFOLIO -> Texts.ReviewKeyBehindPortfolio;
+            case RETURN_FOR_RISK -> Texts.ReviewKeyReturnForRisk;
+            case FUND_DUPLICATION -> Texts.ReviewKeyFundDuplication;
+            case HELD_VIA_FUNDS -> Texts.ReviewKeyHeldViaFunds;
+            case SMALL_POSITION -> Texts.ReviewKeySmallPosition;
+            case LOT_AT_LOSS -> Texts.ReviewKeyLotAtLoss;
+            case COSTS_VS_RESULT -> Texts.ReviewKeyCostsVsResult;
+        };
+    }
+
+    /** The row of a period in the charts with one row per period. */
+    private static int track(Measure measure, int index)
+    {
+        return measure.period().map(kind -> switch (kind)
+        {
+            case ONE_YEAR -> 0;
+            case THREE_YEARS -> 1;
+            case SINCE_FIRST_TRADE -> 2;
+            case YEAR_TO_DATE -> Math.min(index, Charts.TRACKS - 1);
+        }).orElse(Math.min(index, Charts.TRACKS - 1));
+    }
+
+    private static double v(Signal signal, Metric metric)
+    {
+        return first(signal, metric).map(m -> Charts.d(m.value())).orElse(0d);
+    }
+
+    private static boolean has(Signal signal, Metric metric)
+    {
+        return first(signal, metric).isPresent();
+    }
+
+    /** The values a kind's chart shows, so every row of a kind has the same scale (design D4). */
+    private static List<Double> extent(Signal signal)
+    {
+        var values = new ArrayList<Double>();
+        var threshold = Charts.d(signal.kind().threshold());
+        switch (signal.kind())
+        {
+            case BEHIND_BENCHMARK -> all(signal, Metric.EXCESS_RETURN).forEach(m -> values.add(Charts.d(m.value())));
+            case BEHIND_PORTFOLIO -> {
+                all(signal, Metric.RETURN).forEach(m -> values.add(Charts.d(m.value())));
+                all(signal, Metric.PORTFOLIO_RETURN).forEach(m -> values.add(Charts.d(m.value())));
+            }
+            case RETURN_FOR_RISK -> {
+                values.add(v(signal, Metric.RETURN));
+                values.add(v(signal, Metric.BENCHMARK_RETURN));
+                values.add(-Math.abs(v(signal, Metric.MAX_DRAWDOWN)));
+                values.add(-Math.abs(v(signal, Metric.BENCHMARK_MAX_DRAWDOWN)));
+            }
+            case FUND_DUPLICATION -> values.add(1d);
+            case HELD_VIA_FUNDS -> {
+                values.add(v(signal, Metric.FUND_SHARE) + v(signal, Metric.DIRECT_SHARE));
+                values.add(threshold * 2);
+            }
+            case SMALL_POSITION -> {
+                values.add(v(signal, Metric.VALUE_SHARE));
+                values.add(threshold * 2);
+            }
+            case LOT_AT_LOSS -> {
+                values.add(v(signal, Metric.LOT_RETURN));
+                values.add(v(signal, Metric.BENCHMARK_RETURN));
+                values.add(-threshold * 1.5);
+            }
+            case COSTS_VS_RESULT -> {
+                values.add(v(signal, Metric.GROSS_RESULT));
+                values.add(Math.abs(v(signal, Metric.COSTS)));
+            }
+        }
+        return values;
+    }
+
+    /** The background layers of a signal's chart (design D2). */
+    static String chart(Signal signal, Charts.Domain domain)
+    {
+        var layers = new Charts.Layers(domain);
+        var threshold = Charts.d(signal.kind().threshold());
+        switch (signal.kind())
+        {
+            case BEHIND_BENCHMARK -> {
+                layers.zero();
+                var gaps = all(signal, Metric.EXCESS_RETURN);
+                for (int i = 0; i < gaps.size(); i++)
+                    layers.bar(track(gaps.get(i), i), Charts.d(gaps.get(i).value()));
+            }
+            case BEHIND_PORTFOLIO -> {
+                layers.zero();
+                var returns = all(signal, Metric.RETURN);
+                var portfolio = all(signal, Metric.PORTFOLIO_RETURN);
+                for (int i = 0; i < returns.size(); i++)
+                    layers.bar(track(returns.get(i), i), Charts.d(returns.get(i).value()));
+                for (int i = 0; i < portfolio.size(); i++)
+                    layers.dot(track(portfolio.get(i), i), Charts.d(portfolio.get(i).value()), Charts.BENCH);
+            }
+            case RETURN_FOR_RISK -> {
+                layers.zero().bar(0, v(signal, Metric.RETURN))
+                                .bar(1, -Math.abs(v(signal, Metric.MAX_DRAWDOWN)));
+                if (has(signal, Metric.BENCHMARK_RETURN))
+                    layers.dot(0, v(signal, Metric.BENCHMARK_RETURN), Charts.BENCH);
+                if (has(signal, Metric.BENCHMARK_MAX_DRAWDOWN))
+                    layers.dot(1, -Math.abs(v(signal, Metric.BENCHMARK_MAX_DRAWDOWN)), Charts.BENCH);
+            }
+            case FUND_DUPLICATION -> layers.threshold(threshold).bar(1, 0, v(signal, Metric.OVERLAP), Charts.INDIRECT);
+            case HELD_VIA_FUNDS -> {
+                var funds = v(signal, Metric.FUND_SHARE);
+                layers.threshold(threshold).bar(1, 0, funds, Charts.INDIRECT).bar(1, funds,
+                                funds + v(signal, Metric.DIRECT_SHARE), Charts.DIRECT);
+            }
+            case SMALL_POSITION -> layers.threshold(threshold).bar(1, 0, v(signal, Metric.VALUE_SHARE), Charts.INDIRECT);
+            case LOT_AT_LOSS -> {
+                layers.zero().threshold(-threshold).bar(1, v(signal, Metric.LOT_RETURN));
+                if (has(signal, Metric.BENCHMARK_RETURN))
+                    layers.dot(1, v(signal, Metric.BENCHMARK_RETURN), Charts.BENCH);
+            }
+            case COSTS_VS_RESULT -> {
+                var gross = v(signal, Metric.GROSS_RESULT);
+                layers.threshold(gross * threshold).bar(0, 0, gross, Charts.POS).bar(1, 0,
+                                Math.abs(v(signal, Metric.COSTS)), Charts.NEG);
+            }
+        }
+        return layers.style();
+    }
+
+    /** The one short value of a row; the details hold the others. */
+    private static String shortValue(Signal signal)
+    {
+        return switch (signal.kind())
+        {
+            case BEHIND_BENCHMARK -> MessageFormat.format(Texts.ReviewShortWindows,
+                            all(signal, Metric.EXCESS_RETURN).stream().filter(m -> m.value().signum() < 0).count());
+            case BEHIND_PORTFOLIO -> MessageFormat.format(Texts.ReviewShortPeriods, all(signal, Metric.RETURN).size());
+            case RETURN_FOR_RISK -> MessageFormat.format(Texts.ReviewShortDrawdown, share(signal, Metric.MAX_DRAWDOWN));
+            case FUND_DUPLICATION -> share(signal, Metric.OVERLAP);
+            case HELD_VIA_FUNDS -> MessageFormat.format(Texts.ReviewShortThroughFunds, share(signal, Metric.FUND_SHARE));
+            case SMALL_POSITION -> share(signal, Metric.VALUE_SHARE);
+            case LOT_AT_LOSS -> first(signal, Metric.LOT_RETURN).map(m -> PerformanceSection.percent(m.value(), true))
+                            .orElse(Texts.PerformanceNotAvailable);
+            case COSTS_VS_RESULT -> MessageFormat.format(Texts.ReviewShortOfResult, share(signal, Metric.COSTS_SHARE));
+        };
+    }
+
     // ---- HTML
 
     String html()
@@ -327,6 +493,7 @@ final class ReviewSection
         out.append("<section id=\"").append(ID).append("\" class=\"page-section\"><h2>")
                         .append(e(Texts.ReviewHeading)).append("</h2>\n");
         out.append("<p class=\"view-notice\">").append(e(Texts.ReviewStatement)).append("</p>\n");
+        tiles(out);
         if (signals.signals().isEmpty())
             out.append("<p class=\"empty\">").append(e(Texts.ReviewNoSignalAtAll)).append("</p>\n");
         for (var result : signals.kinds())
@@ -335,7 +502,8 @@ final class ReviewSection
             out.append("<div class=\"perf-block review-kind\" id=\"review-").append(kind.id()).append("\"><h3>")
                             .append(e(label(kind))).append("<span class=\"perf-range\">")
                             .append(e(Texts.ReviewThreshold.replace("{0}", thresholdText(kind))))
-                            .append("</span></h3><p class=\"view-notice\">").append(e(rule(kind))).append("</p>");
+                            .append("</span></h3><details class=\"rule\"><summary>").append(e(Texts.ReviewRuleSummary))
+                            .append("</summary>").append(e(rule(kind))).append("</details>");
             if (!result.evaluated())
                 out.append("<p class=\"empty\">")
                                 .append(e(Texts.ReviewNotEvaluated.replace("{0}", reason(result.reason().get()))))
@@ -343,20 +511,101 @@ final class ReviewSection
             else if (result.signals().isEmpty())
                 out.append("<p class=\"empty\">").append(e(Texts.ReviewNoSignal)).append("</p>");
             else
-            {
-                out.append("<ul class=\"signals\">");
-                for (var signal : result.signals().stream()
-                                .sorted(java.util.Comparator.comparing(Signal::ordering).reversed()).toList())
-                    out.append("<li class=\"signal\" id=\"").append(e(signal.anchor())).append("\"><b>")
-                                    .append(e(subject(signal))).append("</b> <span>").append(e(measured(signal)))
-                                    .append("</span> <small>")
-                                    .append(e(Texts.ReviewWhy.replace("{0}", why(signal)))).append("</small></li>");
-                out.append("</ul>");
-            }
+                signalList(out, kind, result.signals());
             out.append("</div>\n");
         }
         leftOut(out);
         return out.append("</section>\n").toString();
+    }
+
+    /** One tile per group with the number of its signals and of each kind; a tile leads to its group. */
+    private void tiles(StringBuilder out)
+    {
+        out.append("<div class=\"tiles\" id=\"review-tiles\">");
+        for (var group : GROUPS)
+        {
+            var count = 0;
+            var parts = new ArrayList<String>();
+            for (var kind : group.kinds())
+            {
+                var result = signals.kinds().stream().filter(r -> r.kind() == kind).findFirst();
+                if (result.isEmpty())
+                    continue;
+                if (!result.get().evaluated())
+                    parts.add(MessageFormat.format(Texts.ReviewTileNotEvaluated, label(kind)));
+                else if (!result.get().signals().isEmpty())
+                {
+                    count += result.get().signals().size();
+                    parts.add(label(kind) + " " + result.get().signals().size());
+                }
+            }
+            var target = "review-" + group.kinds().get(0).id();
+            out.append("<a class=\"tile").append(count == 0 ? " muted" : "").append("\" href=\"#").append(target)
+                            .append("\" data-view=\"").append(ID).append("\" data-target=\"").append(target)
+                            .append("\"><span class=\"l\">").append(e(group.label())).append("</span><span class=\"f\">")
+                            .append(count).append("</span><small>")
+                            .append(e(parts.isEmpty() ? Texts.ReviewTileNone : String.join(" · ", parts)))
+                            .append("</small></a>");
+        }
+        out.append("</div>\n");
+    }
+
+    /** The signals of a kind as chart rows on one scale; lots grouped per instrument. */
+    private void signalList(StringBuilder out, SignalKind kind, List<Signal> list)
+    {
+        var values = new ArrayList<Double>();
+        list.forEach(signal -> values.addAll(extent(signal)));
+        // a margin keeps a dot at the end of the range whole
+        var domain = Charts.Domain.of(values).padded(0.03);
+        out.append("<p class=\"chart-key\">").append(e(key(kind))).append("</p><div class=\"sigs\">");
+        if (kind == SignalKind.LOT_AT_LOSS)
+            lots(out, list, domain);
+        else
+            for (var signal : list.stream().sorted(Comparator.comparing(Signal::ordering).reversed()).toList())
+                rowHtml(out, signal, subject(signal), domain);
+        out.append("</div>");
+    }
+
+    /**
+     * Lot signals per instrument (spec "Review section"): the instruments by the summed value of their listed lots,
+     * descending, each with its number of lots, and its lots by return, ascending.
+     */
+    private void lots(StringBuilder out, List<Signal> list, Charts.Domain domain)
+    {
+        var groups = new LinkedHashMap<String, List<Signal>>();
+        for (var signal : list)
+            if (signal.subject() instanceof LotSubject lot)
+                groups.computeIfAbsent(lot.instrumentUuid(), k -> new ArrayList<>()).add(signal);
+        var ordered = groups.values().stream().sorted(Comparator.comparing(
+                        (List<Signal> g) -> g.stream().map(Signal::ordering).reduce(BigDecimal.ZERO, BigDecimal::add))
+                        .reversed()).toList();
+        for (var group : ordered)
+        {
+            var name = ((LotSubject) group.get(0).subject()).instrumentName();
+            out.append("<p class=\"group\">").append(e(name + " · " + MessageFormat.format(Texts.ReviewLotCount,
+                            group.size()))).append("</p>");
+            for (var signal : group.stream().sorted(Comparator.comparing(s -> v(s, Metric.LOT_RETURN))).toList())
+            {
+                var lot = (LotSubject) signal.subject();
+                rowHtml(out, signal, MessageFormat.format(Texts.ReviewLotLabel, plain(lot.shares()),
+                                Values.Date.format(lot.start())), domain);
+            }
+        }
+    }
+
+    /**
+     * A signal row: a disclosure whose summary is the subject, the chart and the short value, and which opens the
+     * measured values and the reason below it. It costs as many elements as the list item it replaces.
+     */
+    private void rowHtml(StringBuilder out, Signal signal, String name, Charts.Domain domain)
+    {
+        var measured = measured(signal);
+        out.append("<details class=\"signal\" id=\"").append(e(signal.anchor())).append("\"><summary><span class=\"n\" title=\"")
+                        .append(e(subject(signal))).append("\">").append(e(name))
+                        .append("</span><span class=\"sc\" role=\"img\" aria-label=\"").append(e(measured))
+                        .append("\" style=\"").append(chart(signal, domain)).append("\"></span>")
+                        .append(e(shortValue(signal))).append("</summary>").append(e(measured)).append(". ")
+                        .append(e(Texts.ReviewWhy.replace("{0}", why(signal)))).append("</details>");
     }
 
     private void leftOut(StringBuilder out)

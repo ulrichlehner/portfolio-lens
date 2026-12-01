@@ -91,7 +91,7 @@ public class ReviewPageTest
         {
             var block = kind(review, id);
             assertTrue(block.contains("<span class=\"perf-range\">Threshold: "), id);
-            assertTrue(block.contains("<p class=\"view-notice\">"), id);
+            assertTrue(block.contains("<details class=\"rule\"><summary>Rule</summary>"), id);
         }
         assertTrue(kind(review, "behind-benchmark").contains("Threshold: 2 windows below the benchmark"));
         assertTrue(kind(review, "fund-duplication").contains("Threshold: 50% overlap"));
@@ -118,13 +118,17 @@ public class ReviewPageTest
         var page = page(40, true);
         var review = review(page);
         var anchors = new HashSet<String>();
-        var li = Pattern.compile("<li class=\"signal\" id=\"([^\"]+)\"><b>([^<]*)</b> <span>([^<]*)</span> <small>([^<]*)</small>")
-                        .matcher(review);
+        // a row is a disclosure: subject, chart with its text equivalent and short value; the reason opens below
+        var li = Pattern.compile("<details class=\"signal\" id=\"([^\"]+)\"><summary><span class=\"n\" title=\"[^\"]*\">"
+                        + "([^<]*)</span><span class=\"sc\" role=\"img\" aria-label=\"([^\"]*)\" style=\"([^\"]*)\"></span>"
+                        + "([^<]*)</summary>([^<]*)</details>").matcher(review);
         while (li.find())
         {
             anchors.add(li.group(1));
-            assertTrue(li.group(4).startsWith("Why it fires: "), li.group(4));
+            assertTrue(li.group(6).contains("Why it fires: "), li.group(6));
             assertFalse(li.group(3).isBlank(), li.group(1));
+            assertTrue(li.group(4).startsWith("background-image:"), li.group(4));
+            assertFalse(li.group(5).isBlank(), li.group(1));
         }
         assertFalse(anchors.isEmpty(), "the synthetic portfolio fires signals");
         // every chip of the page links to an existing signal, in the tables of every period
@@ -198,5 +202,110 @@ public class ReviewPageTest
         if (Files.isDirectory(scratch))
             Files.writeString(scratch.resolve("review-sample.html"), page);
         assertTrue(review(page).contains("class=\"signal\""));
+    }
+
+    private static final List<List<String>> GROUP_KINDS = List.of(
+                    List.of("behind-benchmark", "behind-portfolio", "return-for-risk"),
+                    List.of("fund-duplication", "held-via-funds", "small-position"), List.of("lot-at-loss"),
+                    List.of("costs-vs-result"));
+    private static final List<String> GROUP_LABELS = List.of("Performance", "Structure", "Lots", "Costs");
+
+    /** One kind block of the Review view, up to the next one. */
+    private static String block(String review, String id)
+    {
+        var start = review.indexOf("id=\"review-" + id + "\"");
+        assertTrue(start >= 0, id);
+        var next = review.indexOf("id=\"review-", start + 10);
+        return review.substring(start, next < 0 ? review.length() : next);
+    }
+
+    private static int signals(String text)
+    {
+        var m = Pattern.compile("<details class=\"signal\"").matcher(text);
+        int n = 0;
+        while (m.find())
+            n++;
+        return n;
+    }
+
+    private record Tile(String classes, String target, String label, int count, String small)
+    {
+    }
+
+    private static List<Tile> tiles(String review)
+    {
+        var tiles = new java.util.ArrayList<Tile>();
+        var m = Pattern.compile("<a class=\"(tile[^\"]*)\" href=\"#([^\"]+)\" data-view=\"review\" data-target=\"\\2\">"
+                        + "<span class=\"l\">([^<]*)</span><span class=\"f\">(\\d+)</span><small>([^<]*)</small></a>")
+                        .matcher(between(review, "<div class=\"tiles\" id=\"review-tiles\">", "</div>"));
+        while (m.find())
+            tiles.add(new Tile(m.group(1), m.group(2), m.group(3), Integer.parseInt(m.group(4)), m.group(5)));
+        return tiles;
+    }
+
+    @Test
+    public void testTilesFollowTheGroupsAndCountTheirSignals() throws Exception
+    {
+        var review = review(page(40, true));
+        var tiles = tiles(review);
+        assertEquals(GROUP_LABELS, tiles.stream().map(Tile::label).toList());
+        int total = 0;
+        for (int i = 0; i < tiles.size(); i++)
+        {
+            var tile = tiles.get(i);
+            assertEquals("review-" + GROUP_KINDS.get(i).get(0), tile.target());
+            int rows = 0;
+            for (var id : GROUP_KINDS.get(i))
+                rows += signals(block(review, id));
+            assertEquals(rows, tile.count(), tile.label());
+            assertEquals(rows == 0, tile.classes().equals("tile muted"), tile.label() + " " + tile.classes());
+            assertFalse(tile.small().isBlank());
+            if (rows == 0)
+                assertTrue(tile.small().equals("No signal") || tile.small().contains("not evaluated"), tile.small());
+            total += rows;
+        }
+        assertTrue(total > 0, "the synthetic portfolio fires signals");
+    }
+
+    @Test
+    public void testTileLineNamesNotEvaluatedKinds() throws Exception
+    {
+        var tiles = tiles(review(page(12, false)));
+        var performance = tiles.get(0);
+        assertEquals("Performance", performance.label());
+        assertTrue(performance.small().contains("Behind benchmark: not evaluated"), performance.small());
+        assertTrue(performance.small().contains("not evaluated"), performance.small());
+        // the other groups do not depend on a benchmark
+        assertFalse(tiles.get(1).small().contains("not evaluated"), tiles.get(1).small());
+    }
+
+    @Test
+    public void testEverySignalRowHasAChartAndEveryKindWithSignalsHasAKey() throws Exception
+    {
+        var review = review(page(40, true));
+        var row = Pattern.compile("<details class=\"signal\" id=\"[^\"]+\"><summary><span class=\"n\" title=\"[^\"]*\">"
+                        + "[^<]*</span><span class=\"sc\" role=\"img\" aria-label=\"([^\"]*)\" style=\"([^\"]*)\"></span>");
+        int rows = 0;
+        for (var id : KINDS)
+        {
+            var block = block(review, id);
+            var n = signals(block);
+            var m = row.matcher(block);
+            int matched = 0;
+            while (m.find())
+            {
+                matched++;
+                assertFalse(m.group(1).isBlank(), id);
+                assertTrue(m.group(2).startsWith("background-image:"), id + " " + m.group(2));
+            }
+            assertEquals(n, matched, id);
+            rows += n;
+            if (n > 0)
+            {
+                assertTrue(Pattern.compile("<p class=\"chart-key\">[^<]+</p>").matcher(block).find(), id);
+                assertTrue(block.contains("<div class=\"sigs\">"), id);
+            }
+        }
+        assertTrue(rows > 0);
     }
 }

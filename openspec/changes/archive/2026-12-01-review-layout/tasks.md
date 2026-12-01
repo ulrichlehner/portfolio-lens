@@ -37,4 +37,4 @@
 ## 6. Delivery
 
 - [x] 6.1 Scan the diff for personal data, commit as `feat(page): ...`, push `feature/review-layout` and open a pull request into `main` only after the user authorizes it
-- [ ] 6.2 Run `scripts/dev.sh clean`
+- [x] 6.2 Run `scripts/dev.sh clean`

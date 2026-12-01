@@ -523,7 +523,10 @@ public final class LensRun
                             .orElse(List.of());
             var input = new PerformanceInput(State.OK, Optional.empty(), currency, periods, results,
                             benchmark.state(), benchmark.lastPriceDate(), comparisons, openLots,
-                            trades.warnings().size(), settings.benchmark());
+                            trades.warnings().size(), settings.benchmark(),
+                            io.portfoliolens.core.TaxRate.of(settings.taxRate(), results.stream()
+                                            .filter(r -> r.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
+                                            .findFirst()));
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));

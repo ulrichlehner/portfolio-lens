@@ -123,27 +123,60 @@ final class OverviewSection
     private void lead(StringBuilder out, Panel panel)
     {
         var c = panel.compare();
-        // the fair comparison: before taxes, after fees, in money on the same capital and dates (change fair-benchmark)
+        // the fair comparison in money on the same capital and dates: after taxes on the liquidation basis when a
+        // tax rate is known (change after-tax-comparison), else before taxes (change fair-benchmark)
         if (c.beforeTax().isPresent())
         {
             var b = c.beforeTax().get();
-            var diff = b.difference().setScale(2, java.math.RoundingMode.HALF_UP);
+            var currency = performance.input().reportingCurrency();
+            var rate = performance.input().taxRate();
+            var after = rate.map(r -> b.afterTax(r.rate()));
+            var diff = after.map(a -> a.difference()).orElse(b.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
             var sign = diff.signum();
-            var money = performance.input().reportingCurrency() + " " + PerformanceSection.amount(diff.abs(), false);
+            var money = currency + " " + PerformanceSection.amount(diff.abs(), false);
+            String headline;
+            if (after.isPresent())
+                headline = MessageFormat.format(sign > 0 ? Texts.OverviewAheadAfterTax
+                                : sign < 0 ? Texts.OverviewBehindAfterTax : Texts.OverviewEvenAfterTax, money);
+            else
+                headline = MessageFormat.format(sign > 0 ? Texts.OverviewAheadBeforeTax
+                                : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax, money);
             out.append("<div class=\"lead").append(sign > 0 ? " pos" : sign < 0 ? " neg" : "")
-                            .append("\"><div class=\"verdict\">")
-                            .append(e(MessageFormat.format(sign > 0 ? Texts.OverviewAheadBeforeTax
-                                            : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax, money)))
-                            .append(PageWriter.hint(Texts.OverviewBeforeTaxHint)).append("</div><p class=\"vs\">")
-                            .append(e(MessageFormat.format(Texts.OverviewSameMoney,
-                                            PerformanceSection.percent(b.portfolioReturn(), true),
-                                            PerformanceSection.percent(b.benchmarkReturn(), true))));
+                            .append("\"><div class=\"verdict\">").append(e(headline))
+                            .append(PageWriter.hint(after.isPresent() ? Texts.OverviewAfterTaxHint : Texts.OverviewBeforeTaxHint))
+                            .append("</div><p class=\"vs\">");
+            if (after.isPresent())
+            {
+                var r = rate.get();
+                out.append(e(MessageFormat.format(Texts.OverviewAfterTaxLine,
+                                PerformanceSection.percent(after.get().portfolioReturn(), true),
+                                PerformanceSection.percent(after.get().benchmarkReturn(), true),
+                                PerformanceSection.percent(r.rate(), false),
+                                r.set() ? Texts.OverviewRateSet : Texts.OverviewRateInferred)));
+            }
+            else
+                out.append(e(MessageFormat.format(Texts.OverviewSameMoney,
+                                PerformanceSection.percent(b.portfolioReturn(), true),
+                                PerformanceSection.percent(b.benchmarkReturn(), true))));
             if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
                 out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
                                 PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
             performance.input().benchmarkId().ifPresent(id -> out.append(" \u00b7 ")
                             .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
-            out.append("</p></div>");
+            out.append("</p>");
+            // the other basis as a second line: before taxes with a rate, how to get one without
+            if (after.isPresent())
+            {
+                var before = b.difference().setScale(2, java.math.RoundingMode.HALF_UP);
+                out.append("<p class=\"vs alt\">").append(e(MessageFormat.format(Texts.OverviewBeforeTaxLine,
+                                before.signum() >= 0 ? Texts.OverviewAheadBy : Texts.OverviewBehindBy,
+                                currency + " " + PerformanceSection.amount(before.abs(), false),
+                                PerformanceSection.percent(b.portfolioReturn(), true),
+                                PerformanceSection.percent(b.benchmarkReturn(), true)))).append("</p>");
+            }
+            else
+                out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
+            out.append("</div>");
             return;
         }
         var excess = c.excess();

@@ -261,4 +261,46 @@ public class BenchmarkComparisonTest
                         lot("u-1", "2026-02-10", "5000", "5300")), series);
         assertEquals(Optional.empty(), result.beforeTax());
     }
+
+    @Test
+    public void testAfterTaxesOnTheLiquidationBasis()
+    {
+        // spec "Behind after taxes": 6,900 before taxes on 70,000, taxes paid 900, unrealized 3,000, benchmark 7,400, 25 %
+        var b = new BenchmarkComparison.BeforeTax(d("6900"), d("7400"), d("70000"), d("70000"), d("900"), d("3000"));
+        var a = b.afterTax(d("0.25"));
+        assertNumber("5250", Optional.of(a.portfolio()));
+        assertNumber("5550", Optional.of(a.benchmark()));
+        assertNumber("-300", Optional.of(a.difference()));
+        assertEquals(0.0750, a.portfolioReturn().doubleValue(), 0.00005);
+        assertEquals(0.0793, a.benchmarkReturn().doubleValue(), 0.00005);
+        // spec "Benchmark at a loss": no tax on its side
+        var loss = new BenchmarkComparison.BeforeTax(d("6900"), d("-200"), d("70000"), d("70000"), d("900"), d("3000"))
+                        .afterTax(d("0.25"));
+        assertNumber("-200", Optional.of(loss.benchmark()));
+    }
+
+    @Test
+    public void testTaxRateFromBookingsSetOrNone()
+    {
+        // spec "Rate from the bookings": taxes of 1,320 on realized gains and dividends of 5,000
+        var zero = d("0");
+        var item = new InstrumentPerformance("u-1", "Name u-1", "EUR", Optional.empty(),
+                        Optional.of(new InstrumentGains(d("4000"), zero, d("700"), zero)),
+                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentIncome(d("1000"), 4, Optional.empty())),
+                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentExpenses(zero, d("1320"))),
+                        Optional.empty(), Optional.empty(), Optional.empty());
+        var history = Optional.of(analyseAll(List.of(item)));
+        var inferred = TaxRate.of(Optional.empty(), history).orElseThrow();
+        assertEquals(0.264, inferred.rate().doubleValue(), 1e-9);
+        assertFalse(inferred.set());
+        // spec "Rate set"
+        var set = TaxRate.of(Optional.of(d("0.185")), history).orElseThrow();
+        assertNumber("0.185", Optional.of(set.rate()));
+        assertTrue(set.set());
+        // spec "No rate": nothing paid on positive gains
+        var untaxed = new InstrumentPerformance("u-2", "Name u-2", "EUR", Optional.empty(),
+                        Optional.of(new InstrumentGains(d("4000"), zero, zero, zero)), Optional.empty(), Optional.empty(),
+                        Optional.empty(), Optional.empty(), Optional.empty());
+        assertEquals(Optional.empty(), TaxRate.of(Optional.empty(), Optional.of(analyseAll(List.of(untaxed)))));
+    }
 }

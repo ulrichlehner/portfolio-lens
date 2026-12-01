@@ -48,16 +48,20 @@ public final class BenchmarkComparison
      *            what the benchmark would have earned on the compared lots
      * @param capital
      *            the capital of the compared lots
+     * @param taxes
+     *            the taxes the instrument paid in the period
+     * @param unrealized
+     *            the instrument's unrealized gains of the period, which a sale today would realize
      */
     public record InstrumentBenchmark(String uuid, Optional<BigDecimal> benchmarkReturn,
                     Optional<BigDecimal> excessReturn, Optional<BigDecimal> moneyExcess, boolean partial,
-                    BigDecimal beforeTax, BigDecimal earned, BigDecimal capital)
+                    BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal taxes, BigDecimal unrealized)
     {
         public InstrumentBenchmark(String uuid, Optional<BigDecimal> benchmarkReturn, Optional<BigDecimal> excessReturn,
                         Optional<BigDecimal> moneyExcess, boolean partial)
         {
             this(uuid, benchmarkReturn, excessReturn, moneyExcess, partial, BigDecimal.ZERO, BigDecimal.ZERO,
-                            BigDecimal.ZERO);
+                            BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
         }
 
         /** Whether every lot of the instrument was compared, so it counts for the portfolio comparison. */
@@ -79,9 +83,31 @@ public final class BenchmarkComparison
      *            the capital of their lots
      * @param totalCapital
      *            the capital of every lot of the period that has one, for the coverage
+     * @param taxesPaid
+     *            the taxes those instruments paid in the period
+     * @param unrealized
+     *            their unrealized gains of the period
      */
-    public record BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalCapital)
+    public record BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalCapital,
+                    BigDecimal taxesPaid, BigDecimal unrealized)
     {
+        public BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalCapital)
+        {
+            this(beforeTax, earned, capital, totalCapital, BigDecimal.ZERO, BigDecimal.ZERO);
+        }
+
+        /**
+         * Both sides as if sold on the valuation date (change after-tax-comparison, design D1): the portfolio's
+         * earnings before taxes less the taxes paid and the tax on its unrealized gains, against the benchmark's
+         * earnings less the tax on them. Losses offset gains within the period on each side.
+         */
+        public AfterTax afterTax(BigDecimal rate)
+        {
+            var portfolio = beforeTax.subtract(taxesPaid).subtract(rate.multiply(unrealized.max(BigDecimal.ZERO)));
+            var benchmark = earned.subtract(rate.multiply(earned.max(BigDecimal.ZERO)));
+            return new AfterTax(portfolio, benchmark, capital);
+        }
+
         public BigDecimal difference()
         {
             return beforeTax.subtract(earned);
@@ -164,22 +190,46 @@ public final class BenchmarkComparison
                         beforeTax(result, instruments));
     }
 
+    /** The portfolio and the benchmark after taxes on the liquidation basis, in money and on the same capital. */
+    public record AfterTax(BigDecimal portfolio, BigDecimal benchmark, BigDecimal capital)
+    {
+        public BigDecimal difference()
+        {
+            return portfolio.subtract(benchmark);
+        }
+
+        public BigDecimal portfolioReturn()
+        {
+            return portfolio.divide(capital, MathContext.DECIMAL64);
+        }
+
+        public BigDecimal benchmarkReturn()
+        {
+            return benchmark.divide(capital, MathContext.DECIMAL64);
+        }
+    }
+
     /** The sums over the instruments compared in full; empty when none is (design D2). */
     static Optional<BeforeTax> beforeTax(PeriodResult result, List<InstrumentBenchmark> instruments)
     {
         var beforeTax = BigDecimal.ZERO;
         var earned = BigDecimal.ZERO;
         var capital = BigDecimal.ZERO;
+        var taxes = BigDecimal.ZERO;
+        var unrealized = BigDecimal.ZERO;
         for (var i : instruments)
             if (i.comparedInFull())
             {
                 beforeTax = beforeTax.add(i.beforeTax());
                 earned = earned.add(i.earned());
                 capital = capital.add(i.capital());
+                taxes = taxes.add(i.taxes());
+                unrealized = unrealized.add(i.unrealized());
             }
         var total = result.instruments().stream().flatMap(i -> i.lots().stream()).map(l -> l.capital().orElse(BigDecimal.ZERO))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return capital.signum() > 0 ? Optional.of(new BeforeTax(beforeTax, earned, capital, total.max(capital)))
+        return capital.signum() > 0
+                        ? Optional.of(new BeforeTax(beforeTax, earned, capital, total.max(capital), taxes, unrealized))
                         : Optional.empty();
     }
 
@@ -217,8 +267,9 @@ public final class BenchmarkComparison
         var taxes = instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
         var beforeTax = instrument.contribution().add(taxes);
         var money = any ? Optional.of(beforeTax.subtract(earned)) : Optional.<BigDecimal>empty();
+        var unrealized = instrument.performance().gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
         return new InstrumentBenchmark(instrument.uuid(), benchmark, excessReturn, money, any && partial, beforeTax,
-                        earned, capital);
+                        earned, capital, taxes, unrealized);
     }
 
     /**

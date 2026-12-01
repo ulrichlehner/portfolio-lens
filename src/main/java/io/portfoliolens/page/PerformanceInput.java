@@ -37,11 +37,13 @@ import io.portfoliolens.core.PerformancePeriods.Period;
  *            the number of instruments PP could not reconcile in the trades
  * @param benchmarkId
  *            the identifier of the configured benchmark; empty when the benchmark is turned off
+ * @param taxRate
+ *            the rate of the comparison after taxes, set or inferred; empty when neither applies
  */
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
-                Optional<String> benchmarkId)
+                Optional<String> benchmarkId, Optional<io.portfoliolens.core.TaxRate> taxRate)
 {
     public enum State
     {
@@ -61,6 +63,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         Objects.requireNonNull(benchmarkState);
         Objects.requireNonNull(benchmarkLastPriceDate);
         Objects.requireNonNull(benchmarkId);
+        Objects.requireNonNull(taxRate);
         periods = List.copyOf(periods);
         results = List.copyOf(results);
         benchmarks = List.copyOf(benchmarks);
@@ -72,7 +75,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
                     BenchmarkState benchmarkState, Optional<LocalDate> lastPriceDate, Optional<String> benchmarkId)
     {
         return new PerformanceInput(state, failure, reportingCurrency, List.of(), List.of(), benchmarkState,
-                        lastPriceDate, List.of(), List.of(), 0, benchmarkId);
+                        lastPriceDate, List.of(), List.of(), 0, benchmarkId, Optional.empty());
     }
 
     /** The most instruments of any period, for the log. */

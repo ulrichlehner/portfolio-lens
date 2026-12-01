@@ -143,6 +143,7 @@ public final class Main
         out.println(LensConfig.LOCAL_STORAGE_CONFIRMED + ": " + settings.localStorageConfirmed());
         out.println("Register lookups (GLEIF): " + (settings.registerLookup() ? "on" : "off"));
         reportBenchmark(settings, out);
+        reportTaxRate(settings, out);
         if (settings.unconfirmedKey())
         {
             log.severe(LensRun.unconfirmedWarning());
@@ -152,6 +153,13 @@ public final class Main
         if (status == ExitStatus.OK)
             out.println("check passed");
         return status;
+    }
+
+    /** Where the tax rate of the comparison after taxes comes from; never the portfolio's values. */
+    private static void reportTaxRate(LensConfig.Settings settings, PrintStream out)
+    {
+        out.println(settings.taxRate().isPresent() ? "Tax rate: set with " + LensConfig.TAX_RATE
+                        : "Tax rate: inferred from the bookings (set " + LensConfig.TAX_RATE + " to override)");
     }
 
     /** Whether a benchmark is configured and usable; no provider request (the ISIN is validated on load). */

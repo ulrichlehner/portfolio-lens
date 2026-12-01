@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -991,7 +992,7 @@ public final class PageWriter
         else
         {
             fundTiles(company, funds);
-            add("<table class=\"funds\"><thead><tr><th class=\"name\">Fund</th><th class=\"chips\">",
+            add("<div class=\"perf-scroll\"><table class=\"funds\"><thead><tr><th class=\"name\">Fund</th><th class=\"chips\">",
                             e(Texts.PerformanceColSignals), "</th><th class=\"num\">Value (",
                             e(company.currencyCode()), ")</th><th class=\"num\">Share</th><th class=\"num\">Companies</th>",
                             "<th class=\"num\">", e(Texts.LookThroughStatusColumnShare), "</th><th class=\"retrieved\">",
@@ -1012,7 +1013,7 @@ public final class PageWriter
                                 + "</td><td class=\"num\">" + e(unconfirmed ? "–" : fund.lookedThroughText()) + "</td><td>"
                                 + e(unconfirmed ? "" : status.retrievedDateText().orElse("")) + "</td>");
             }
-            add("</table>\n");
+            add("</table></div>\n");
             overlap();
         }
         add("</section>\n");
@@ -1136,7 +1137,10 @@ public final class PageWriter
             case PENDING -> "&#8987;";
             case NONE -> "&#8211;";
         };
-        add("<tbody><tr class=\"top\" title=\"", e(String.join("\n", tooltip)), "\"><td>");
+        // the name cell is cut off with an ellipsis, so its own tooltip starts with the full name
+        add("<tbody><tr class=\"top\" title=\"", e(String.join("\n", tooltip)), "\"><td title=\"",
+                        e(String.join("\n", Stream.concat(Stream.of(fund.fundLabel()), tooltip.stream()).toList())),
+                        "\">");
         if (tooltip.isEmpty())
             add(e(fund.fundLabel()));
         else

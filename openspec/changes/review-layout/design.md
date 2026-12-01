@@ -38,7 +38,8 @@ chips keep their targets; a tile now targets its group card (`review-group-<grou
 ### D2. Tiles
 
 Each tile lists its kinds as `span` lines: "Behind portfolio 1", "Behind benchmark: not evaluated". Eight lines
-for the whole view. The group count stays the large figure.
+for the whole view. The group count stays the large figure. A dotted leader (a `::before` pseudo-element) runs from each label to
+its count, so the eye can follow a line, and a count of 0 or "not evaluated" is muted.
 
 ### D3. Rows without new elements
 

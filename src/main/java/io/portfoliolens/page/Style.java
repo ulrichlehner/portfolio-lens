@@ -306,9 +306,12 @@ final class Style
                     a.tile:hover{border-color:var(--muted)}
                     .tile .l{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
                     .tile .f{display:block;font-size:19px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
-                    .tile .k{display:flex;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
-                    .tile .k::after{content:attr(data-n);margin-left:auto;color:var(--fg);font-variant-numeric:tabular-nums}
-                    .tile .k.off::after{color:var(--muted)}
+                    .tile .k{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:20px;color:var(--muted);
+                    white-space:nowrap}
+                    .tile .k::before{content:"";order:1;flex:1;min-width:12px;border-bottom:1px dotted var(--line);
+                    transform:translateY(-3px)}
+                    .tile .k::after{content:attr(data-n);order:2;color:var(--fg);font-variant-numeric:tabular-nums}
+                    .tile .k.off::after,.tile .k[data-n="0"]::after{color:var(--muted)}
                     .tile.muted .f{color:var(--muted)}
                     .review-group{margin:12px 0 0;padding:8px 16px 4px;background:var(--panel);border:1px solid var(--line);
                     border-radius:var(--r-l);scroll-margin-top:calc(var(--bar-h) + 8px)}

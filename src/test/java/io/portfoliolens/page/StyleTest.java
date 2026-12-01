@@ -82,4 +82,13 @@ public class StyleTest
         // hover and focus use tokens: the focus ring is the page's one ring in the accent colour
         assertTrue(Style.CSS.contains(":focus-visible{outline:2px solid var(--accent)"));
     }
+
+    @Test
+    public void testTileLinesLeadFromLabelToCount()
+    {
+        // a dotted leader between the label and its count, as a pseudo-element, so a line adds no element
+        assertTrue(Style.CSS.contains(".tile .k::before{content:\"\";order:1;flex:1;"));
+        assertTrue(Style.CSS.contains("border-bottom:1px dotted var(--line)"));
+        assertTrue(Style.CSS.contains(".tile .k[data-n=\"0\"]::after{color:var(--muted)}"));
+    }
 }

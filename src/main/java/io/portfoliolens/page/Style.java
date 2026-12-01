@@ -296,7 +296,7 @@ final class Style
                     #overview-periods>.variant:not(.current){display:none}
                     .lead{margin-top:0}.verdict{margin:0;font-size:var(--fs-xl);font-weight:600;line-height:1.25}.verdict .hint{position:relative}
                     .lead.pos .verdict{color:var(--c-pos)}.lead.neg .verdict{color:var(--c-neg)}
-                    .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}
+                    .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
                     .ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}
                     .ov-pair>.perf-block,.ov-pair>.chip{margin-top:0}

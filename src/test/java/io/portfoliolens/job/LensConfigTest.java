@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -220,5 +221,22 @@ public class LensConfigTest
         var other = load(env).settings().orElseThrow().fingerprintPart();
         assertFalse(without.equals(with));
         assertFalse(with.equals(other));
+    }
+
+    @Test
+    public void testTaxRateSetting()
+    {
+        // spec "Tax rate setting": a percentage with a decimal point; absent means inferred
+        assertEquals(Optional.empty(), load(minimal()).settings().orElseThrow().taxRate());
+        var env = new java.util.HashMap<>(minimal());
+        env.put(LensConfig.TAX_RATE, "26.375");
+        assertEquals(0, new java.math.BigDecimal("0.26375").compareTo(load(env).settings().orElseThrow().taxRate().orElseThrow()));
+        for (var bad : List.of("26,4", "-1", "101", "abc"))
+        {
+            env.put(LensConfig.TAX_RATE, bad);
+            var result = load(env);
+            assertTrue(result.settings().isEmpty(), bad);
+            assertTrue(errors(result).contains(LensConfig.TAX_RATE), errors(result));
+        }
     }
 }

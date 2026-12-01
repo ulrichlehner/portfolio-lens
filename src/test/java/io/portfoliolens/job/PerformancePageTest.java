@@ -439,14 +439,22 @@ public class PerformancePageTest
         for (var kind : PERIODS)
         {
             var v = variant(ov, kind);
-            // the lead card comes first and compares before taxes, in money, on the same capital and dates
+            // the lead card comes first and compares in money on the same capital and dates: after taxes with a rate,
+            // else before taxes, and names the other basis on a second line
             var lead = between(v, "<div class=\"lead", "</p></div>");
             assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
-            assertTrue(Pattern.compile("^<div class=\"lead (pos|neg)\"><div class=\"verdict\">(Ahead of|Behind) the benchmark by "
-                            + "EUR [0-9,.]+ before taxes<details class=\"hint\">").matcher(lead).find(), lead);
-            assertTrue(Pattern.compile("<p class=\"vs\">[+\u2212][0-9.]+% vs [+\u2212][0-9.]+% on the same money and dates "
-                            + "\u00b7 before taxes, after fees( \u00b7 compares [0-9]+% of the invested capital)? \u00b7 Benchmark "
-                            + BENCHMARK + ", price return").matcher(lead).find(), lead);
+            var m = Pattern.compile("^<div class=\"lead (pos|neg)\"><div class=\"verdict\">(Ahead of|Behind) the benchmark by "
+                            + "EUR [0-9,.]+ (after|before) taxes<details class=\"hint\">").matcher(lead);
+            assertTrue(m.find(), lead);
+            if (m.group(3).equals("after"))
+            {
+                assertTrue(Pattern.compile("<p class=\"vs\">[+\u2212][0-9.]+% vs [+\u2212][0-9.]+% on the same money and dates, "
+                                + "after taxes at [0-9.]+% \\(([A-Za-z0-9% ]+, matched from your bookings|from your bookings|set with LENS_TAX_RATE)\\)").matcher(lead).find(), lead);
+                assertTrue(lead.contains("<p class=\"vs alt\">Before taxes: "), lead);
+            }
+            else
+                assertTrue(lead.contains("<p class=\"vs alt\">Before taxes. No tax rate could be taken from your bookings"), lead);
+            assertTrue(lead.contains("Benchmark " + BENCHMARK + ", price return"), lead);
             assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
         }
         // the Performance figures name their basis

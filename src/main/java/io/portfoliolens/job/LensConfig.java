@@ -42,6 +42,8 @@ public final class LensConfig
     public static final String RUN_TIMEOUT = "LENS_RUN_TIMEOUT";
     public static final String CACHE_DIR = "LENS_CACHE_DIR";
     public static final String OUTPUT_DIR = "LENS_OUTPUT_DIR";
+    /** A percentage from 0 to 100; without it the rate is inferred from the bookings (change after-tax-comparison). */
+    public static final String TAX_RATE = "LENS_TAX_RATE";
     public static final String FILE_SUFFIX = "_FILE";
 
     /** The exact setting to add when a provider key is configured without the confirmation. */
@@ -61,7 +63,7 @@ public final class LensConfig
     public record Settings(URI ppUrl, Optional<String> ppToken, Optional<String> ppFile,
                     Optional<String> reportingCurrency, Optional<String> eulerpoolKey, boolean localStorageConfirmed,
                     boolean registerLookup, long requestBudget, Duration runTimeout, Path cacheDir,
-                    Optional<Path> outputDir, Optional<String> benchmark)
+                    Optional<Path> outputDir, Optional<String> benchmark, Optional<java.math.BigDecimal> taxRate)
     {
         /** A key is set but the confirmation is not: provider data is not used (design D6). */
         public boolean unconfirmedKey()
@@ -225,12 +227,28 @@ public final class LensConfig
             errors.add(new Error(BENCHMARK, "must be an ISIN: 12 characters with a valid check digit, or none"));
             benchmark = Optional.empty();
         }
+        Optional<java.math.BigDecimal> taxRate = Optional.empty();
+        var taxText = text(TAX_RATE).map(String::trim).filter(t -> !t.isEmpty());
+        if (taxText.isPresent())
+        {
+            try
+            {
+                var percent = new java.math.BigDecimal(taxText.get());
+                if (percent.signum() < 0 || percent.compareTo(java.math.BigDecimal.valueOf(100)) > 0)
+                    throw new NumberFormatException("out of range");
+                taxRate = Optional.of(percent.movePointLeft(2));
+            }
+            catch (NumberFormatException e)
+            {
+                errors.add(new Error(TAX_RATE, "must be a percentage from 0 to 100 with a decimal point, such as 26.375"));
+            }
+        }
         var outputDir = text(OUTPUT_DIR).map(Path::of);
         if (requireOutput && outputDir.isEmpty())
             errors.add(new Error(OUTPUT_DIR, "is required: the directory where index.html is written"));
 
         return new Settings(ppUrl, token, text(PP_FILE).map(String::trim), currency, key, confirmed, register, budget,
-                        timeout, cacheDir, outputDir, benchmark);
+                        timeout, cacheDir, outputDir, benchmark, taxRate);
     }
 
     private Optional<String> text(String name)

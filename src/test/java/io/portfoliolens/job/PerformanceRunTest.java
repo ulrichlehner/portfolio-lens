@@ -377,6 +377,8 @@ public class PerformanceRunTest
         var out = new ByteArrayOutputStream();
         assertEquals(ExitStatus.OK, check(env, out));
         assertTrue(out.toString(StandardCharsets.UTF_8).contains("Benchmark: default " + LensConfig.DEFAULT_BENCHMARK));
+        // the tax rate's source, without values (spec "Tax rate setting")
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("Tax rate: inferred from the bookings"));
         assertTrue(http.requests().isEmpty(), "check makes no provider request");
     }
 

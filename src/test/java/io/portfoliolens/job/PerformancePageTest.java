@@ -177,6 +177,12 @@ public class PerformancePageTest
         return rows;
     }
 
+    /** The rows of a table without its opened detail rows and group headings. */
+    private static List<List<String>> dataRows(String table)
+    {
+        return rows(table.replaceAll("<tr class=\"(detail|group)\">[\\s\\S]*?</tr>", ""));
+    }
+
     private static BigDecimal number(String text)
     {
         return new BigDecimal(text.replace("−", "-").replace("+", "").replace(",", ""));
@@ -266,71 +272,80 @@ public class PerformancePageTest
         var heads = new ArrayList<String>();
         while (head.find())
             heads.add(head.group(1));
-        // the signal chips have a column of their own after the name
-        assertEquals(List.of("Instrument", "Signals", "Return", "Contribution", "Currency part", "Dividends", "Costs",
-                        "Volatility", "Max drawdown", "Benchmark", "Excess", "Money excess"), heads);
-        // the sort number counts the data columns, so earlier addresses keep their meaning
-        assertTrue(instruments.contains("<th class=\"num amt\" title=\"Contribution\" data-sort=\"2\" tabindex=\"0\""
+        // the figures a reader scans; the others are in the opened row (design D6)
+        assertEquals(List.of("Instrument", "Return", "vs benchmark", "Contribution", "Volatility", "Max drawdown"), heads);
+        assertTrue(instruments.contains("<th class=\"num bara\" title=\"Contribution\" data-sort=\"3\" tabindex=\"0\""
                         + " data-dir=\"desc\" aria-sort=\"descending\">Contribution</th>"), instruments);
-        // fixed layout: a width class per column kind, the name column takes the rest
         assertTrue(instruments.startsWith("<table class=\"perf\" data-id=\"instruments\" style=\"min-width:calc("));
         var classes = Pattern.compile("<th class=\"([^\"]*)\"").matcher(instruments);
         var kinds = new ArrayList<String>();
         while (classes.find())
             kinds.add(classes.group(1));
-        assertEquals(List.of("name", "chips", "num pct", "num amt", "num amt", "num amt", "num amt", "num pct", "num pct",
-                        "num pct", "num pp", "num amtm"), kinds);
+        assertEquals(List.of("name", "num pct", "num pp", "num bara", "num pct", "num pct"), kinds);
 
+        // held instruments, sorted by contribution; the sold ones in a group of their own, also sorted
         var main = between(instruments, "<tbody>", "</tbody>");
-        var contributions = new ArrayList<BigDecimal>();
-        for (var row : rows(main))
-            contributions.add(number(row.get(3)));
-        assertEquals(40, contributions.size());
-        for (int i = 1; i < contributions.size(); i++)
-            assertTrue(contributions.get(i - 1).compareTo(contributions.get(i)) >= 0, "descending at " + i);
+        var sold = between(instruments, "<tbody class=\"sold\">", "</tbody>");
+        assertTrue(sold.startsWith("<tbody class=\"sold\"><tr class=\"group\"><td colspan=\"6\">Sold in this period</td></tr>"), sold);
+        var held = dataRows(main);
+        var gone = dataRows(sold);
+        assertEquals(40, held.size() + gone.size());
+        assertFalse(gone.isEmpty());
+        for (var rows : List.of(held, gone))
+            for (int i = 1; i < rows.size(); i++)
+                assertTrue(number(rows.get(i - 1).get(3)).compareTo(number(rows.get(i).get(3))) >= 0, "descending at " + i);
+        for (var row : gone)
+            assertTrue(row.get(0).matches(".*sold( \\d{4}-\\d{2}-\\d{2})?.*"), row.get(0));
+        assertFalse(main.contains("<span class=\"mark\">sold"));
 
         var fixed = rows(between(instruments, "<tbody class=\"fixed\">", "</tbody>"));
         assertEquals(List.of("Cash and other", "Total"), fixed.stream().map(r -> r.get(0)).toList());
-
-        // the total equals the performance-driven change shown in the summary
+        // the total equals the performance-driven change of the bridge
         var bridge = rows(table(section, "bridge"));
         var change = bridge.stream().filter(r -> r.get(0).equals("Performance-driven change")).findFirst().orElseThrow();
         assertEquals(number(change.get(1)), number(fixed.get(1).get(3)));
-        // every row has a chip cell, so the columns line up
-        assertEquals(40, occurrences(main, "<td class=\"chips\">"));
-        assertEquals(2, occurrences(between(instruments, "<tbody class=\"fixed\">", "</tbody>"), "<td class=\"chips\"></td>"));
-
-        // markers: sold, short holding, incomplete lot data
-        for (var mark : List.of("sold", "short holding", "incomplete lot data"))
-            assertTrue(main.contains("<span class=\"mark\">" + mark + "</span>"), mark);
+        // every instrument row opens in place to the other figures, one per line
+        assertEquals(held.size(), occurrences(main, "<tr class=\"detail\"><td class=\"dtext\" colspan=\"6\">"));
+        var detail = between(main, "<td class=\"dtext\" colspan=\"6\">", "</td>");
+        for (var label : List.of("Currency part: ", "Dividends: ", "Costs: ", "Benchmark over the holding window: ", "Money excess: "))
+            assertTrue(detail.contains(label), label + detail);
+        assertEquals(4, detail.split("\n").length - 1, detail);
+        // markers: short holding, incomplete lot data; signals as one count chip in the name cell
+        for (var mark : List.of("short holding", "incomplete lot data"))
+            assertTrue(instruments.contains("<span class=\"mark\">" + mark + "</span>"), mark);
+        assertTrue(Pattern.compile("<td class=\"name\"[^>]*><a class=\"chip count\" [^>]*>[0-9]+ signals?</a>").matcher(instruments).find());
+        assertFalse(instruments.contains("class=\"chips\""));
     }
 
     @Test
     public void testValueBridgeAddsUpInEveryPeriod() throws Exception
     {
         var section = performance(page(30, true));
+        var line = Pattern.compile("<p class=\"table-unit\">EUR ([0-9,.]+) on (\\d{4}-\\d{2}-\\d{2}) \u2192 EUR ([0-9,.]+) on "
+                        + "(\\d{4}-\\d{2}-\\d{2})</p>");
         for (var kind : PERIODS)
         {
-            var bridge = bridgeRows(table(sub(section, "bridge", kind), "bridge", true));
-            BigDecimal opening = null, closing = null, deposits = null, change = null, parts = BigDecimal.ZERO;
-            for (var row : bridge)
+            var variant = sub(section, "bridge", kind);
+            // the heading line holds the opening and the closing value with their dates
+            var m = line.matcher(variant);
+            assertTrue(m.find(), variant);
+            var opening = number(m.group(1));
+            var closing = number(m.group(3));
+            BigDecimal deposits = null, change = null, valueChange = null, parts = BigDecimal.ZERO;
+            for (var row : bridgeRows(table(variant, "bridge", true)))
             {
-                var cls = row.get(0);
-                var label = row.get(1);
                 var value = number(row.get(2));
-                if (label.startsWith("Opening value"))
-                    opening = value;
-                else if (label.startsWith("Closing value"))
-                    closing = value;
-                else if (cls.equals("split"))
-                    deposits = value;
-                else if (cls.equals("sub"))
-                    change = value;
-                else
-                    parts = parts.add(value);
+                switch (row.get(0))
+                {
+                    case "split" -> deposits = value;
+                    case "sub" -> change = value;
+                    case "total" -> valueChange = value;
+                    default -> parts = parts.add(value);
+                }
             }
             assertEquals(0, change.compareTo(parts), kind + ": the parts add up to the performance-driven change");
-            assertEquals(0, opening.add(parts).add(deposits).compareTo(closing), kind + ": opening plus parts is closing");
+            assertEquals(0, change.add(deposits).compareTo(valueChange), kind + ": change and deposits are the change in value");
+            assertEquals(0, opening.add(valueChange).compareTo(closing), kind + ": opening plus the change in value is closing");
         }
     }
 
@@ -508,12 +523,14 @@ public class PerformancePageTest
         var section = performance(page);
         var instruments = table(section, "instruments");
         var main = between(instruments, "<tbody>", "</tbody>");
-        assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\">\\1</td>").matcher(main).find());
+        assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\"><details><summary>\\1</summary></details></td>")
+                        .matcher(main).find(), main);
         // a name with markers keeps them outside the truncated part
         assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\">(<span class=\"mark\">[^<]+</span>)+"
-                        + "\\1</td>").matcher(main).find());
+                        + "<details><summary>\\1</summary></details></td>").matcher(main).find());
         var css = css(page);
-        assertTrue(css.contains("table.perf td.name .mark{float:right;"));
+        assertTrue(css.contains("table.perf td.name .mark,table.perf td.name .chip.count{float:right;"));
+        assertTrue(css.contains("table.perf td.name>details>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"));
         assertTrue(css.contains("table.perf td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"));
     }
 
@@ -522,7 +539,7 @@ public class PerformancePageTest
     {
         var page = page(40, true);
         var section = overview(page);
-        var instruments = rows(between(table(performance(page), "instruments"), "<tbody>", "</tbody>"));
+        var instruments = dataRows(between(table(performance(page), "instruments"), "<tbody>", "</tbody>"));
         var shortHoldings = instruments.stream().filter(r -> r.get(0).contains("short holding")).map(r -> r.get(0)
                         .replace("short holding", "").replace("sold", "").trim()).toList();
         assertFalse(shortHoldings.isEmpty());
@@ -579,8 +596,8 @@ public class PerformancePageTest
         assertTrue(lots.contains("data-dir=\"asc\""));
         var differences = new ArrayList<BigDecimal>();
         for (var row : rows(lots))
-            if (!row.get(7).equals("not available"))
-                differences.add(number(row.get(7)));
+            if (!row.get(6).equals("not available"))
+                differences.add(number(row.get(6)));
         assertTrue(differences.size() > 5);
         for (int i = 1; i < differences.size(); i++)
             assertTrue(differences.get(i - 1).compareTo(differences.get(i)) <= 0, "ascending at " + i);
@@ -749,7 +766,9 @@ public class PerformancePageTest
         assertEquals(4, occurrences(overview(page), "<div class=\"variant"));
         assertTrue(bytes < 3_000_000, "page size " + bytes);
         assertTrue(elements < 30_000, "elements " + elements);
-        assertTrue(rows(between(table(performance(page), "instruments"), "<tbody>", "</tbody>")).size() == 200);
+        var instruments = table(performance(page), "instruments");
+        assertEquals(200, dataRows(between(instruments, "<tbody>", "</tbody>")).size()
+                        + (instruments.contains("<tbody class=\"sold\">") ? dataRows(between(instruments, "<tbody class=\"sold\">", "</tbody>")).size() : 0));
     }
 
     @Test
@@ -824,33 +843,29 @@ public class PerformancePageTest
         for (var kind : PERIODS)
         {
             var rows = trs(table(sub(section, "bridge", kind), "bridge", true));
-            assertTrue(rows.size() >= 5, kind);
-            var opening = rows.get(0).cells().get(1);
-            var closing = rows.get(rows.size() - 1).cells().get(1);
-            assertTrue(opening.style().contains("--bc:var(--muted)"), kind + " " + opening.style());
-            assertTrue(closing.style().contains("--bc:var(--muted)"), kind + " " + closing.style());
-            assertEquals("total", rows.get(rows.size() - 1).cls(), kind);
+            assertTrue(rows.size() >= 4, kind);
+            // the last row is the change in value from zero; opening and closing are not drawn
+            var last = rows.get(rows.size() - 1);
+            assertEquals("total", last.cls(), kind);
+            assertEquals("Change in value", last.cells().get(0).text(), kind);
             var changeAt = -1;
             for (int i = 0; i < rows.size(); i++)
                 if (rows.get(i).cls().equals("sub"))
                     changeAt = i;
-            assertTrue(changeAt > 1, kind);
+            assertTrue(changeAt >= 1, kind);
             assertEquals("split", rows.get(changeAt + 1).cls(), kind);
             assertTrue(rows.get(changeAt + 1).cells().get(1).style().contains("--bc:var(--muted)"), kind);
-
-            var end = centre(opening);
-            for (int i = 1; i < changeAt; i++)
-            {
-                var cell = rows.get(i).cells().get(1);
-                end = step(cell, end, kind + " part " + rows.get(i).cells().get(0).text());
-            }
-            // the change from performance spans from the opening to the sum of the parts
-            var change = rows.get(changeAt).cells().get(1);
-            var afterChange = step(change, centre(opening), kind + " change");
+            // every bar starts where the previous one ended, from the zero line
+            var zero = rows.get(0).cells().get(1).property("z");
+            assertTrue(zero != null, kind);
+            var end = zero;
+            for (int i = 0; i < changeAt; i++)
+                end = step(rows.get(i).cells().get(1), end, kind + " part " + rows.get(i).cells().get(0).text());
+            var afterChange = step(rows.get(changeAt).cells().get(1), zero, kind + " change");
             assertEquals(end, afterChange, 0.7, kind + " parts end where the change ends");
-            var deposits = rows.get(changeAt + 1).cells().get(1);
-            var afterDeposits = step(deposits, afterChange, kind + " deposits");
-            assertEquals(afterDeposits, centre(closing), 0.7, kind + " closing mark");
+            var afterDeposits = step(rows.get(changeAt + 1).cells().get(1), afterChange, kind + " deposits");
+            var valueChange = step(last.cells().get(1), zero, kind + " change in value");
+            assertEquals(afterDeposits, valueChange, 0.7, kind + " deposits end where the change in value ends");
         }
     }
 
@@ -873,12 +888,12 @@ public class PerformancePageTest
         for (var benchmark : List.of(true, false))
         {
             var instruments = table(performance(page(40, benchmark)), "instruments");
-            var main = trs(between(instruments, "<tbody>", "</tbody>"));
+            var main = trs(between(instruments, "<tbody>", "</tbody>").replaceAll("<tr class=\"detail\">[\\s\\S]*?</tr>", ""));
             assertFalse(main.isEmpty());
             int barred = 0;
             for (var row : main)
             {
-                var columns = benchmark ? List.of(3, 10) : List.of(3);
+                var columns = benchmark ? List.of(3) : List.of(2);
                 for (var column : columns)
                 {
                     var cell = row.cells().get(column);
@@ -894,8 +909,7 @@ public class PerformancePageTest
                     if (cell.value() != 0)
                         assertTrue(cell.style().endsWith("--bc:var(" + expected + ")"), cell.text() + " " + cell.style());
                 }
-                if (!benchmark)
-                    assertFalse(row.cells().get(2).bar());
+                assertFalse(row.cells().get(1).bar());
             }
             assertTrue(barred > 0);
             var fixed = trs(between(instruments, "<tbody class=\"fixed\">", "</tbody>"));

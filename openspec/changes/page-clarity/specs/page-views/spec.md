@@ -20,9 +20,10 @@ SHALL use only data the page has.
 - **THEN** the Overview shows the securities value, the largest exposures and the data quality line, and states that there is no performance yet.
 
 ### Requirement: Chip column keeps row height
-Signal chips in table rows SHALL be shown in a column of fixed width, so that a row with chips has the same
-height as a row without chips. A row with signals SHALL show one chip with the number of signals that leads to
-the first of them in the Review section and names the signal kinds in its title. No chip label SHALL be cut.
+A row of the Performance tables with signals SHALL show one chip with the number of signals at the end of its name
+cell, so that a row with a chip has the same height as a row without and needs no column of its own. The chip
+SHALL lead to the first signal in the Review section and name the signal kinds in its title. No chip label SHALL be
+cut.
 
 #### Scenario: Row with three signals
 - **WHEN** an instrument fires three signal kinds

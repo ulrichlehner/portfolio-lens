@@ -506,7 +506,6 @@ public final class Texts
 
     public static final String PerformanceBridgeAmount = "Amount";
 
-    public static final String PerformanceBridgeOpening = "Opening value, {0}";
 
     public static final String PerformanceBridgeUnrealized = "Unrealized gains";
 
@@ -524,7 +523,6 @@ public final class Texts
 
     public static final String PerformanceBridgeDeposits = "Net deposits (not performance)";
 
-    public static final String PerformanceBridgeClosing = "Closing value, {0}";
 
     public static final String PerformanceInstrumentsTitle = "Instruments";
 
@@ -564,13 +562,19 @@ public final class Texts
 
     public static final String PerformanceColDrawdown = "Max drawdown";
 
-    public static final String PerformanceColBenchmark = "Benchmark";
 
-    public static final String PerformanceColExcess = "Excess";
 
     public static final String PerformanceColMoneyExcess = "Money excess";
 
     public static final String PerformanceMarkSold = "sold";
+    public static final String PerformanceMarkSoldOn = "sold {0}";
+    public static final String PerformanceColVsBenchmark = "vs benchmark";
+    public static final String ChipSignals = "{0,choice,1#1 signal|1<{0,number,integer} signals}";
+    public static final String PerformanceBenchmarkNamed = "{0}, price return";
+    public static final String PerformanceDetailBenchmark = "Benchmark over the holding window";
+    public static final String PerformanceSoldGroup = "Sold in this period";
+    public static final String PerformanceBridgeValueChange = "Change in value";
+    public static final String PerformanceBridgeFromTo = "{0} {1} on {2} \u2192 {0} {3} on {4}";
 
     public static final String PerformanceMarkShort = "short holding";
 

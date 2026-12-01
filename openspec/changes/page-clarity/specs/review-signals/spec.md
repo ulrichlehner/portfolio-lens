@@ -36,6 +36,15 @@ its bar. Each group card SHALL have a legend with a colour sample for each colou
 - **WHEN** costs against the result are shown in EUR
 - **THEN** the axis labels read "EUR 0" and the end value with "EUR".
 
+### Requirement: Signal chips on rows
+A row of the Performance instrument table, the open lot table or the Funds table whose subject has a signal SHALL
+show one chip with the number of its signals that links to the first of them in the Review section and names the
+signal kinds in its title. Chips SHALL use the page's chip building block and SHALL NOT use chart colours.
+
+#### Scenario: Instrument with two signals
+- **WHEN** an instrument fires `behind-benchmark` and `small-position`
+- **THEN** its row in the instrument table shows one chip "2 signals" with both kinds in its title, linking to the first signal.
+
 ## ADDED Requirements
 
 ### Requirement: Left out only when something is

@@ -148,13 +148,13 @@ The table SHALL show a rank column first for top-level company or group rows by 
 - **THEN** the first column is the rank, the second reads "Sector / company", sectors carry ranks 1, 2, 3 by total, and Unknown, Pending and coverage category rows carry no rank.
 
 ### Requirement: Grouping selector
-The Exposure view SHALL offer a "Group by" selector with Company, Country, Region, Sector, Industry, Currency and
+The Breakdown view SHALL offer a "Group by" selector with Company, Country, Region, Sector, Industry, Currency and
 Revenue region. Company SHALL be the default. The selection SHALL be kept in the page address, so that reloading
 or sharing the address keeps it, and the view heading and the page title SHALL name the selected grouping.
 
 #### Scenario: Switch to country
 - **WHEN** the user selects Country
-- **THEN** the table, treemap and bar chart show countries, using the data embedded in the page only, and the heading and the page title name "Exposure by Country (headquarters)".
+- **THEN** the table, treemap and bar chart show countries, using the data embedded in the page only, and the heading and the page title name "Breakdown by Country (headquarters)".
 
 #### Scenario: Reload
 - **WHEN** the user reloads the page after selecting Sector

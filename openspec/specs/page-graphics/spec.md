@@ -50,12 +50,17 @@ or the view changes. Bars in tables SHALL be scaled to the largest absolute valu
 
 ### Requirement: Chart colours
 Charts SHALL use data colour tokens with a light and a dark value, one for positive values, one for negative values,
-one for the benchmark and the existing exposure colours, and SHALL NOT use the accent colour. Controls SHALL NOT use
-the data colours.
+one for the benchmark, one for shares, one for costs and the existing exposure colours, and SHALL NOT use the
+accent colour. Within one view a colour SHALL have one meaning: the colours for positive and negative values SHALL
+be used only for the sign of a value. Controls SHALL NOT use the data colours.
 
 #### Scenario: Dark theme
 - **WHEN** the page is shown in the dark theme
 - **THEN** every chart uses the dark values of the data colour tokens.
+
+#### Scenario: Shares in the Review view
+- **WHEN** the Review view shows a gain bar and a company held directly and through funds
+- **THEN** the gain bar uses the positive colour and the shares use the share colour, so no colour stands for two things.
 
 ### Requirement: Overview charts
 The Overview view SHALL show the largest positive and negative contributors of the selected period as bars on both

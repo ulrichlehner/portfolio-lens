@@ -20,4 +20,4 @@
 - [x] 4.1 Run `scripts/dev.sh test` and `scripts/openspec validate default-benchmark --strict`
 - [x] 4.2 Run `scripts/dev.sh run` without `LENS_BENCHMARK` against the local PP; verify the benchmark state is `ok` and both benchmark kinds are evaluated, and record the result in design.md
 - [x] 4.3 Scan the diff for personal data, commit as `feat(benchmark): ...`, push and open a pull request into `main` only after the user authorizes it
-- [ ] 4.4 Run `scripts/dev.sh clean`
+- [x] 4.4 Run `scripts/dev.sh clean`

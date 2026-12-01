@@ -36,15 +36,74 @@ public final class BenchmarkComparison
      * @param excessReturn
      *            the instrument's time-weighted return less the benchmark return
      * @param moneyExcess
-     *            contribution less what the benchmark would have earned on the capital of each lot over its
-     *            window, empty when no lot has a defined benchmark return or the instrument is incomplete
+     *            the money excess before taxes: the contribution with the instrument's taxes added back, less
+     *            what the benchmark would have earned on the capital of each lot over its window; empty when no lot
+     *            has a defined benchmark return or the instrument is incomplete (change fair-benchmark, D1)
      * @param partial
      *            some lot of the instrument could not be compared, so {@code moneyExcess} covers only
      *            part of the contribution
+     * @param beforeTax
+     *            the contribution with the instrument's taxes added back
+     * @param earned
+     *            what the benchmark would have earned on the compared lots
+     * @param capital
+     *            the capital of the compared lots
      */
     public record InstrumentBenchmark(String uuid, Optional<BigDecimal> benchmarkReturn,
-                    Optional<BigDecimal> excessReturn, Optional<BigDecimal> moneyExcess, boolean partial)
+                    Optional<BigDecimal> excessReturn, Optional<BigDecimal> moneyExcess, boolean partial,
+                    BigDecimal beforeTax, BigDecimal earned, BigDecimal capital)
     {
+        public InstrumentBenchmark(String uuid, Optional<BigDecimal> benchmarkReturn, Optional<BigDecimal> excessReturn,
+                        Optional<BigDecimal> moneyExcess, boolean partial)
+        {
+            this(uuid, benchmarkReturn, excessReturn, moneyExcess, partial, BigDecimal.ZERO, BigDecimal.ZERO,
+                            BigDecimal.ZERO);
+        }
+
+        /** Whether every lot of the instrument was compared, so it counts for the portfolio comparison. */
+        public boolean comparedInFull()
+        {
+            return moneyExcess.isPresent() && !partial;
+        }
+    }
+
+    /**
+     * The portfolio against the benchmark before taxes and after fees, in money, over the instruments compared in
+     * full (change fair-benchmark, D1, D2).
+     *
+     * @param beforeTax
+     *            what those instruments earned, with their taxes added back
+     * @param earned
+     *            what the same capital would have earned in the benchmark over the same lot windows
+     * @param capital
+     *            the capital of their lots
+     * @param totalCapital
+     *            the capital of every lot of the period that has one, for the coverage
+     */
+    public record BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalCapital)
+    {
+        public BigDecimal difference()
+        {
+            return beforeTax.subtract(earned);
+        }
+
+        /** The portfolio's earnings as a return on the compared capital. */
+        public BigDecimal portfolioReturn()
+        {
+            return beforeTax.divide(capital, MathContext.DECIMAL64);
+        }
+
+        /** The benchmark's earnings as a return on the same capital. */
+        public BigDecimal benchmarkReturn()
+        {
+            return earned.divide(capital, MathContext.DECIMAL64);
+        }
+
+        /** The compared share of the capital, from 0 to 1. */
+        public BigDecimal coverage()
+        {
+            return totalCapital.signum() == 0 ? BigDecimal.ONE : capital.divide(totalCapital, MathContext.DECIMAL64);
+        }
     }
 
     /**
@@ -55,11 +114,17 @@ public final class BenchmarkComparison
      */
     public record PeriodBenchmark(Period period, Optional<BigDecimal> portfolioReturn,
                     Optional<BigDecimal> benchmarkReturn, Optional<BigDecimal> excess,
-                    List<InstrumentBenchmark> instruments)
+                    List<InstrumentBenchmark> instruments, Optional<BeforeTax> beforeTax)
     {
         public PeriodBenchmark
         {
             instruments = List.copyOf(instruments);
+        }
+
+        public PeriodBenchmark(Period period, Optional<BigDecimal> portfolioReturn, Optional<BigDecimal> benchmarkReturn,
+                        Optional<BigDecimal> excess, List<InstrumentBenchmark> instruments)
+        {
+            this(period, portfolioReturn, benchmarkReturn, excess, instruments, Optional.empty());
         }
     }
 
@@ -95,7 +160,27 @@ public final class BenchmarkComparison
         var instruments = new ArrayList<InstrumentBenchmark>();
         for (var instrument : result.instruments())
             instruments.add(instrument(instrument, prices));
-        return new PeriodBenchmark(period, portfolio, benchmark, excess, instruments);
+        return new PeriodBenchmark(period, portfolio, benchmark, excess, instruments,
+                        beforeTax(result, instruments));
+    }
+
+    /** The sums over the instruments compared in full; empty when none is (design D2). */
+    static Optional<BeforeTax> beforeTax(PeriodResult result, List<InstrumentBenchmark> instruments)
+    {
+        var beforeTax = BigDecimal.ZERO;
+        var earned = BigDecimal.ZERO;
+        var capital = BigDecimal.ZERO;
+        for (var i : instruments)
+            if (i.comparedInFull())
+            {
+                beforeTax = beforeTax.add(i.beforeTax());
+                earned = earned.add(i.earned());
+                capital = capital.add(i.capital());
+            }
+        var total = result.instruments().stream().flatMap(i -> i.lots().stream()).map(l -> l.capital().orElse(BigDecimal.ZERO))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return capital.signum() > 0 ? Optional.of(new BeforeTax(beforeTax, earned, capital, total.max(capital)))
+                        : Optional.empty();
     }
 
     static InstrumentBenchmark instrument(InstrumentResult instrument, BenchmarkPrices prices)
@@ -113,6 +198,7 @@ public final class BenchmarkComparison
         var excessReturn = benchmark.flatMap(b -> own.map(o -> o.subtract(b)));
 
         var earned = BigDecimal.ZERO;
+        var capital = BigDecimal.ZERO;
         boolean any = false;
         boolean partial = instrument.lots().stream().anyMatch(l -> !l.included());
         for (var lot : included)
@@ -125,9 +211,14 @@ public final class BenchmarkComparison
             }
             any = true;
             earned = earned.add(lot.capital().orElseThrow().multiply(lotReturn.get()));
+            capital = capital.add(lot.capital().orElseThrow());
         }
-        var money = any ? Optional.of(instrument.contribution().subtract(earned)) : Optional.<BigDecimal>empty();
-        return new InstrumentBenchmark(instrument.uuid(), benchmark, excessReturn, money, any && partial);
+        // before taxes: the instrument's taxes are added back, fees stay in (change fair-benchmark, D1)
+        var taxes = instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
+        var beforeTax = instrument.contribution().add(taxes);
+        var money = any ? Optional.of(beforeTax.subtract(earned)) : Optional.<BigDecimal>empty();
+        return new InstrumentBenchmark(instrument.uuid(), benchmark, excessReturn, money, any && partial, beforeTax,
+                        earned, capital);
     }
 
     /**

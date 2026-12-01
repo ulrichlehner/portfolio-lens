@@ -307,7 +307,7 @@ public class PerformancePageTest
         // every instrument row opens in place to the other figures, one per line
         assertEquals(held.size(), occurrences(main, "<tr class=\"detail\"><td class=\"dtext\" colspan=\"6\">"));
         var detail = between(main, "<td class=\"dtext\" colspan=\"6\">", "</td>");
-        for (var label : List.of("Currency part: ", "Dividends: ", "Costs: ", "Benchmark over the holding window: ", "Money excess: "))
+        for (var label : List.of("Currency part: ", "Dividends: ", "Costs: ", "Benchmark over the holding window: ", "Money excess before taxes: "))
             assertTrue(detail.contains(label), label + detail);
         assertEquals(4, detail.split("\n").length - 1, detail);
         // markers: short holding, incomplete lot data; signals as one count chip in the name cell
@@ -439,15 +439,20 @@ public class PerformancePageTest
         for (var kind : PERIODS)
         {
             var v = variant(ov, kind);
-            // the lead card comes first: ahead or behind, by how many points, both returns and the benchmark
-            var lead = between(v, "<div class=\"lead", "</div>");
+            // the lead card comes first and compares before taxes, in money, on the same capital and dates
+            var lead = between(v, "<div class=\"lead", "</p></div>");
             assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
-            assertTrue(Pattern.compile("^<div class=\"lead (pos|neg)\"><p class=\"verdict\">(Ahead of|Behind) the benchmark by [0-9.]+ "
-                            + "<abbr title=\"percentage points\">pp</abbr></p><p class=\"vs\">Portfolio [+\u2212][0-9.]+% vs "
-                            + "benchmark [+\u2212][0-9.]+% \u00b7 Benchmark " + BENCHMARK + ", price return</p>$").matcher(lead).find(), lead);
-            // ahead is the gain colour, behind the loss colour
+            assertTrue(Pattern.compile("^<div class=\"lead (pos|neg)\"><div class=\"verdict\">(Ahead of|Behind) the benchmark by "
+                            + "EUR [0-9,.]+ before taxes<details class=\"hint\">").matcher(lead).find(), lead);
+            assertTrue(Pattern.compile("<p class=\"vs\">[+\u2212][0-9.]+% vs [+\u2212][0-9.]+% on the same money and dates "
+                            + "\u00b7 before taxes, after fees( \u00b7 compares [0-9]+% of the invested capital)? \u00b7 Benchmark "
+                            + BENCHMARK + ", price return").matcher(lead).find(), lead);
             assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
         }
+        // the Performance figures name their basis
+        var perf = variant(performance(page(40, true)), "ONE_YEAR");
+        assertTrue(perf.contains("<small>after taxes and fees</small>"), perf);
+        assertTrue(perf.contains(BENCHMARK + ", price, before taxes</small>"), perf);
     }
 
     @Test

@@ -422,13 +422,21 @@ public final class Texts
 
     public static final String OverviewHeading = "Overview";
     public static final String OverviewAhead = "Ahead of the benchmark by {0}";
+    public static final String OverviewAheadBeforeTax = "Ahead of the benchmark by {0} before taxes";
+    public static final String OverviewBehindBeforeTax = "Behind the benchmark by {0} before taxes";
+    public static final String OverviewEvenBeforeTax = "Even with the benchmark before taxes";
+    public static final String OverviewSameMoney = "{0} vs {1} on the same money and dates \u00b7 before taxes, after fees";
+    public static final String OverviewCoverage = "compares {0} of the invested capital";
+    public static final String OverviewBeforeTaxHint = "What your instruments earned with their taxes added back, against what the same money would have earned in the benchmark over the same dates. Taxes depend on when you sell and receive dividends, so they are left out; fees stay in. Cash and instruments that cannot be compared in full do not count. The time-weighted returns after taxes are in the Performance view.";
+    public static final String OverviewAfterTaxBasis = "time-weighted, after taxes and fees, against the benchmark price before taxes";
+    public static final String PerformanceAfterTaxes = "after taxes and fees";
     public static final String OverviewBehind = "Behind the benchmark by {0}";
     public static final String OverviewEven = "Even with the benchmark";
     public static final String OverviewLeadVs = "Portfolio {0} vs benchmark {1}";
     public static final String OverviewBenchmarkNamed = "Benchmark {0}, price return";
     public static final String OverviewReturnOnly = "Time-weighted return {0}";
     public static final String OverviewPeriodsTitle = "Returns per period";
-    public static final String OverviewPeriodsHint = "The time-weighted return of the portfolio and the price return of the benchmark in each period, on one scale.";
+    public static final String OverviewPeriodsHint = "The time-weighted return of the portfolio, after taxes and fees, and the price return of the benchmark, before taxes, in each period, on one scale. The card at the top compares before taxes.";
     public static final String OverviewPeriodAria = "{0}: portfolio {1}, benchmark {2}";
     public static final String OverviewLegendGain = "Portfolio, gain";
     public static final String OverviewLegendLoss = "Portfolio, loss";
@@ -463,7 +471,7 @@ public final class Texts
 
     public static final String PerformanceTtwror = "Time-weighted return";
 
-    public static final String PerformanceTtwrorHint = "The return of the portfolio without the effect of deposits and withdrawals.";
+    public static final String PerformanceTtwrorHint = "The return of the portfolio without the effect of deposits and withdrawals, after taxes and fees as Portfolio Performance books them.";
 
     public static final String PerformanceIrr = "Money-weighted return";
 
@@ -481,8 +489,7 @@ public final class Texts
 
     public static final String PerformanceVs = "{0} vs {1}";
     public static final String PercentagePoints = "percentage points";
-    public static final String PerformanceExcessReturnHint = "pp means percentage points: the time-weighted return of the "
-                    + "portfolio less the return of the benchmark. +11% against +14% is \u22123 pp.";
+    public static final String PerformanceExcessReturnHint = "pp means percentage points: the time-weighted return of the portfolio, after taxes and fees, less the price return of the benchmark, before taxes. +11% against +14% is \u22123 pp. The Overview compares before taxes, in money.";
 
     public static final String PerformanceBenchmarkCaveat = "The benchmark is measured by price only, so a distributing ETF understates its return. An accumulating ETF is recommended as the benchmark.";
 
@@ -566,14 +573,14 @@ public final class Texts
 
 
 
-    public static final String PerformanceColMoneyExcess = "Money excess";
+    public static final String PerformanceColMoneyExcess = "Money excess before taxes";
 
     public static final String PerformanceMarkSold = "sold";
     public static final String PerformanceMarkSoldOn = "sold {0}";
     public static final String ReviewNothingLeftOut = "Nothing was left out of the evaluation.";
     public static final String PerformanceColVsBenchmark = "vs benchmark";
     public static final String ChipSignals = "{0,choice,1#1 signal|1<{0,number,integer} signals}";
-    public static final String PerformanceBenchmarkNamed = "{0}, price return";
+    public static final String PerformanceBenchmarkNamed = "{0}, price, before taxes";
     public static final String PerformanceDetailBenchmark = "Benchmark over the holding window";
     public static final String PerformanceSoldGroup = "Sold in this period";
     public static final String PerformanceBridgeValueChange = "Change in value";
@@ -599,7 +606,7 @@ public final class Texts
 
     public static final String PerformanceExcessTitle = "What lifts and drags against the benchmark";
 
-    public static final String PerformanceExcessHint = "Money excess: the contribution of an instrument less what the benchmark would have earned on the same capital over the same time. The five largest each way. Short holdings are not ranked.";
+    public static final String PerformanceExcessHint = "Money excess before taxes: what an instrument earned with its taxes added back, less what the benchmark would have earned on the same capital over the same time. Fees stay in. The five largest each way. Short holdings are not ranked.";
 
     public static final String PerformanceExcessNone = "No instrument has a money excess to rank.";
 
@@ -754,7 +761,7 @@ public final class Texts
 
     public static final String ReviewLabelCostsVsResult = "Costs vs result";
 
-    public static final String ReviewRuleBehindBenchmark = "The return of an instrument is below the benchmark return in at least 2 of its holding windows in the periods 1 year, 3 years and since the first trade. Periods with the same holding window count once.";
+    public static final String ReviewRuleBehindBenchmark = "The return of an instrument is below the benchmark return in at least 2 of its holding windows in the periods 1 year, 3 years and since the first trade. Periods with the same holding window count once. The instrument's return is after taxes and fees, the benchmark's a price return before taxes.";
 
     public static final String ReviewRuleBehindPortfolio = "The time-weighted return of an instrument is below the portfolio return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for the whole period.";
 

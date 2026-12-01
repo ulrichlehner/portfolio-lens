@@ -582,10 +582,15 @@ public class PerformancePageTest
             assertFalse(page.contains("id=\"perf-data\""));
             // the Review section lists the performance and lot kinds as not evaluated
             var review = between(page, "<section id=\"review\"", "<section id=\"exposure\"");
-            for (var kind : List.of("behind-benchmark", "behind-portfolio", "return-for-risk", "lot-at-loss",
-                            "costs-vs-result"))
-                assertTrue(between(review, "id=\"review-" + kind + "\"", "</div>")
-                                .contains("Not evaluated: the file contains no trades."), kind);
+            for (var group : List.of("behind-benchmark", "lot-at-loss", "costs-vs-result"))
+            {
+                var card = between(review, "id=\"review-group-" + group + "\"", "</section>");
+                assertTrue(card.contains("<p class=\"empty-kinds\">") && card.contains(": the file contains no trades."),
+                                group + " " + card);
+            }
+            for (var label : List.of("Behind benchmark", "Behind portfolio", "Return for risk", "Lot at loss",
+                            "Costs vs result"))
+                assertTrue(review.contains(label), label);
             assertTrue(page.contains("<section id=\"exposure\"") && page.contains("<section id=\"funds\"")
                             && page.contains("<section id=\"quality\""));
         }

@@ -34,7 +34,7 @@ public class StyleTest
     @Test
     public void testDataColoursHaveALightAndADarkValue()
     {
-        for (var token : List.of("--c-pos", "--c-neg", "--c-bench"))
+        for (var token : List.of("--c-pos", "--c-neg", "--c-bench", "--c-share", "--c-share-2", "--c-cost", "--hover"))
         {
             var value = Pattern.compile(Pattern.quote(token) + ":#[0-9a-fA-F]{6}");
             assertTrue(value.matcher(light()).find(), token + " light");
@@ -45,7 +45,7 @@ public class StyleTest
     @Test
     public void testDarkValuesDifferFromLightValues()
     {
-        for (var token : List.of("--c-pos", "--c-neg", "--c-bench"))
+        for (var token : List.of("--c-pos", "--c-neg", "--c-bench", "--c-share", "--c-share-2", "--c-cost", "--hover"))
         {
             var m = Pattern.compile(Pattern.quote(token) + ":(#[0-9a-fA-F]{6})");
             var l = m.matcher(light());
@@ -66,5 +66,29 @@ public class StyleTest
         while (hex.find())
             found.add(css.substring(Math.max(0, hex.start() - 30), hex.end()));
         assertEquals(List.of(), found);
+    }
+
+    @Test
+    public void testOneDisclosureControlWithoutTextTriangles()
+    {
+        // the text triangles and the browser marker are gone; one chevron serves tables, status lists and Review rows
+        assertFalse(Style.CSS.contains("25B6") || Style.CSS.contains("25BC"));
+        for (var selector : List.of("td>details>summary::before", ".toggle::before", ".status details>summary::before",
+                        ".sigs>details>summary::after"))
+            assertTrue(Style.CSS.contains(selector), selector);
+        assertTrue(Style.CSS.contains("border:solid var(--muted);border-width:0 1.5px 1.5px 0"));
+        assertTrue(Style.CSS.contains(".sigs>details>summary:hover{background:var(--hover)}"));
+        assertTrue(Style.CSS.contains("@media (prefers-reduced-motion:reduce)"));
+        // hover and focus use tokens: the focus ring is the page's one ring in the accent colour
+        assertTrue(Style.CSS.contains(":focus-visible{outline:2px solid var(--accent)"));
+    }
+
+    @Test
+    public void testTileLinesLeadFromLabelToCount()
+    {
+        // a dotted leader between the label and its count, as a pseudo-element, so a line adds no element
+        assertTrue(Style.CSS.contains(".tile .k::before{content:\"\";order:1;flex:1;"));
+        assertTrue(Style.CSS.contains("border-bottom:1px dotted var(--line)"));
+        assertTrue(Style.CSS.contains(".tile .k[data-n=\"0\"]::after{color:var(--muted)}"));
     }
 }

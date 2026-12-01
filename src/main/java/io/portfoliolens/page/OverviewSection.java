@@ -79,6 +79,15 @@ final class OverviewSection
         return out.toString();
     }
 
+    /** The lead card of the period since the first trade, or empty when that period is not there (change strategy-check). */
+    String sinceFirstTradeLead()
+    {
+        var out = new StringBuilder();
+        performance.panels().stream().filter(p -> p.kind() == Kind.SINCE_FIRST_TRADE).findFirst()
+                        .ifPresent(p -> lead(out, p));
+        return out.toString();
+    }
+
     /** One variant per period: heading with the period, the key figure row and the rankings. */
     private void figuresAndContributors(StringBuilder out)
     {

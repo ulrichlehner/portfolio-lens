@@ -12,6 +12,7 @@ import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -373,11 +374,13 @@ public final class LensRun
                             Optional.of(overlap)));
             status.signals(signals);
             LOG.info(StatusFile.signalsSummary(signals));
+            var strategy = strategy(performanceRead, benchmark, kindOf(model, session.classifications()), model,
+                            session.budget(), providerHttp);
             var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), result, attributes,
                             dataStatus, banner, providerState(), overlap, scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
                             settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance,
-                            signals);
+                            signals, strategy);
             try
             {
                 PageWriter.write(settings.outputDir().orElseThrow(), input);
@@ -530,7 +533,30 @@ public final class LensRun
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
-            return new PerformanceRead(input, trades);
+            // one GET per complete calendar year since the first trade, only with benchmark prices to compare with; a
+            // year PP cannot deliver is left out
+            var years = new java.util.TreeMap<Integer, BigDecimal>();
+            var since = periods.stream().filter(p -> p.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
+                            .findFirst();
+            if (since.isPresent() && benchmark.prices().isPresent())
+                for (int y = since.get().opening().getYear() + 1; !LocalDate.of(y, 12, 31).isAfter(date); y++)
+                {
+                    var opening = LocalDate.of(y - 1, 12, 31);
+                    if (opening.isBefore(since.get().opening()))
+                        continue;
+                    try
+                    {
+                        var performance = client.performance(model.file().id(), opening, LocalDate.of(y, 12, 31),
+                                        Optional.of(currency));
+                        var year = y;
+                        performance.ttwror().ifPresent(r -> years.put(year, r));
+                    }
+                    catch (PpException e)
+                    {
+                        // the year is left out of the evidence
+                    }
+                }
+            return new PerformanceRead(input, trades, years);
         }
         catch (PpException e)
         {
@@ -547,8 +573,116 @@ public final class LensRun
     }
 
     /** The performance part with the trades it was built from; the trades are empty when none were read. */
-    private record PerformanceRead(PerformanceInput input, Trades trades)
+    /**
+     * @param years
+     *            the portfolio's time-weighted return per complete calendar year since the first trade, for the
+     *            strategy check (change strategy-check, design D3)
+     */
+    private record PerformanceRead(PerformanceInput input, Trades trades, java.util.SortedMap<Integer, BigDecimal> years)
     {
+        PerformanceRead(PerformanceInput input, Trades trades)
+        {
+            this(input, trades, new java.util.TreeMap<>());
+        }
+    }
+
+    /**
+     * The strategy check over the period since the first trade (change strategy-check): the TERs of the held funds
+     * and the benchmark from the provider profile, cached and asked again at most every 30 days, the yearly returns
+     * read with the performance and the benchmark prices. Empty without that period. It never fails the run.
+     */
+    private Optional<io.portfoliolens.core.StrategyCheck.Result> strategy(PerformanceRead read,
+                    BenchmarkRefresher.Outcome benchmark, Function<String, InstrumentKind> kindOf, PpModel model,
+                    CompositionRequestBudget budget, CountingHttpGet http)
+    {
+        var input = read.input();
+        var history = input.results().stream()
+                        .filter(r -> r.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
+                        .findFirst();
+        if (history.isEmpty())
+            return Optional.empty();
+        try
+        {
+            var isinByUuid = new HashMap<String, String>();
+            for (var instrument : model.instruments())
+                instrument.isin().ifPresent(isin -> isinByUuid.put(instrument.uuid(), isin));
+            var fundIsins = new HashMap<String, String>();
+            for (var item : history.get().instruments())
+                if (kindOf.apply(item.uuid()) == InstrumentKind.FUND && isinByUuid.containsKey(item.uuid()))
+                    fundIsins.put(item.uuid(), isinByUuid.get(item.uuid()));
+            var ters = fundCosts(new java.util.TreeSet<>(fundIsins.values()), budget, http);
+            var funds = new HashMap<String, Optional<BigDecimal>>();
+            fundIsins.forEach((uuid, isin) -> funds.put(uuid, Optional.ofNullable(ters.get(isin)).flatMap(e -> e.ter())));
+            var benchmarkTer = settings.benchmark().map(ters::get).flatMap(e -> e == null ? Optional.empty() : e.ter());
+            var years = new ArrayList<io.portfoliolens.core.StrategyCheck.YearReturn>();
+            read.years().forEach((year, r) -> years.add(new io.portfoliolens.core.StrategyCheck.YearReturn(year, r,
+                            benchmark.prices().flatMap(p -> p.returnBetween(LocalDate.of(year - 1, 12, 31),
+                                            LocalDate.of(year, 12, 31))))));
+            var value = history.get().instruments().stream()
+                            .map(i -> i.performance().valuation().map(v -> v.closingValue()).orElse(BigDecimal.ZERO))
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            return Optional.of(io.portfoliolens.core.StrategyCheck.evaluate(new io.portfoliolens.core.StrategyCheck.Input(
+                            history.get(), read.trades().items(), input.taxRate(), funds, benchmarkTer, years,
+                            benchmark.prices(), value)));
+        }
+        catch (RuntimeException e)
+        {
+            LOG.warning("strategy check: left out (" + e.getClass().getSimpleName() + ")");
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The TERs of the given funds and of the benchmark: from the cache when asked less than 30 days ago, else from the
+     * provider profile when a key and the local storage confirmation are set. Without the confirmation the cache is
+     * deleted, like the other provider data.
+     */
+    private Map<String, FundCostCache.Entry> fundCosts(java.util.Set<String> isins, CompositionRequestBudget budget,
+                    CountingHttpGet http)
+    {
+        var cache = new FundCostCache(settings.cacheDir());
+        if (!settings.localStorageConfirmed())
+        {
+            cache.delete();
+            return Map.of();
+        }
+        var entries = cache.load();
+        var wanted = new java.util.TreeSet<>(isins);
+        settings.benchmark().ifPresent(wanted::add);
+        var today = environment.clock().instant().atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        var changed = false;
+        if (settings.eulerpoolKey().isPresent())
+        {
+            var source = new EulerpoolBenchmarkSource(ACCOUNT, this::key, EulerpoolFundCompositionProvider.transport(http),
+                            environment.clock(), settings::localStorageConfirmed, budget);
+            for (var isin : wanted)
+            {
+                var known = entries.get(isin);
+                if (known != null && known.fresh(today))
+                    continue;
+                try
+                {
+                    entries.put(isin, new FundCostCache.Entry(source.profile(isin).ter(), today));
+                    changed = true;
+                }
+                catch (io.portfoliolens.core.BenchmarkSource.BenchmarkFailure e)
+                {
+                    // asked again with the next run; a known value stays in use
+                }
+            }
+        }
+        if (changed)
+        {
+            try
+            {
+                cache.store(entries);
+            }
+            catch (java.io.IOException e)
+            {
+                LOG.warning("fund costs: the cache could not be written");
+            }
+        }
+        return entries;
     }
 
     /** The warning for a key without the local storage confirmation (design D6). */

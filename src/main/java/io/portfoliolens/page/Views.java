@@ -23,7 +23,7 @@ final class Views
     static final String QUALITY = "quality";
 
     static final List<View> ALL = List.of(new View(OverviewSection.ID, Texts.OverviewHeading),
-                    new View(PerformanceSection.ID, Texts.PerformanceHeading),
+                    new View(PerformanceSection.ID, Texts.PerformanceHeading), new View(StrategySection.ID, Texts.StrategyHeading),
                     new View(ReviewSection.ID, Texts.ReviewHeading), new View(EXPOSURE, "Breakdown"),
                     new View(FUNDS, "Funds"), new View(QUALITY, "Data quality"));
 

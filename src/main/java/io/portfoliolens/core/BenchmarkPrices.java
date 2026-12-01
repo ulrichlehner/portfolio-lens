@@ -36,6 +36,12 @@ public final class BenchmarkPrices
         this.converted = !priceCurrency.equals(reportingCurrency);
     }
 
+    /** The oldest price day, empty without prices. */
+    public Optional<LocalDate> firstPriceDate()
+    {
+        return prices.isEmpty() ? Optional.empty() : Optional.of(prices.firstKey());
+    }
+
     /** The newest price day, empty without prices. */
     public Optional<LocalDate> lastPriceDate()
     {

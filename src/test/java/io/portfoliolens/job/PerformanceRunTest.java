@@ -180,6 +180,7 @@ public class PerformanceRunTest
 
         // the first trade is in 2024: year to date, 1 year, 2 years and since first trade, but not 3, 5 or 10 years
         assertEquals(1, ppRequests("/trades"));
+        // the benchmark is unavailable, so no yearly requests for the Strategy view
         assertEquals(4, ppRequests("/performance"));
         assertEquals(4, ppRequests("/performance/instruments"));
         assertTrue(Files.isDirectory(temp.resolve("cache/benchmark")));
@@ -221,6 +222,7 @@ public class PerformanceRunTest
         var ppPaths = pp.requests().stream().map(r -> r.path().split("\\?")[0]).toList();
         assertTrue(ppPaths.stream().allMatch(path -> known.stream().anyMatch(path::endsWith)), ppPaths.toString());
         assertEquals(1, ppRequests("/trades"));
+        // no benchmark, so no yearly requests for the Strategy view
         assertEquals(4, ppRequests("/performance"));
         assertEquals(4, ppRequests("/performance/instruments"));
         assertTrue(pp.requests().stream().allMatch(r -> r.method().equals("GET")));

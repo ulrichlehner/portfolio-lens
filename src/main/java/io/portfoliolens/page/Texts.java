@@ -822,4 +822,110 @@ public final class Texts
     public static final String ReviewWhyLotAtLoss = "the lot return since purchase is {0}, the rule is a loss of {1} or more.";
 
     public static final String ReviewWhyCostsVsResult = "fees and taxes are {0} of the gross result, the rule is {1} or more. Fund running costs are not included.";
+
+    // ---- Strategy view (change strategy-check)
+
+    public static final String StrategyHeading = "Strategy";
+
+    public static final String StrategyNotice = "Measurements and conditions from your own figures, not recommendations. Past returns say little about future ones.";
+
+    public static final String StrategyNone = "The Strategy view needs a benchmark and at least one trade.";
+
+    public static final String StrategyVerdictTitle = "Since the first trade";
+
+    public static final String StrategyCostTitle = "Cost of activity";
+
+    public static final String StrategyCostHint = "What the chosen way of investing costs per year compared with the same money in the benchmark: fees and taxes on realized gains per year since the first trade, and the yearly running costs of the funds above the benchmark's at today's values.";
+
+    public static final String StrategyCostBasis = "per year over {0} years";
+
+    public static final String StrategyCostFees = "Fees";
+
+    public static final String StrategyCostTaxes = "Taxes on realized gains";
+
+    public static final String StrategyCostRunning = "Fund running costs above the benchmark";
+
+    public static final String StrategyCostTotal = "Total, {0} of the securities value";
+
+    public static final String StrategyUnknownTer = "Running costs unknown, left out: {0}.";
+
+    public static final String StrategyColItem = "Part";
+
+    public static final String StrategyColPerYear = "Per year";
+
+    public static final String StrategyEvidenceTitle = "Excess per calendar year";
+
+    public static final String StrategyEvidenceHint = "The portfolio's time-weighted return from Portfolio Performance, after fees and taxes paid, less the benchmark's return, for each complete calendar year.";
+
+    public static final String StrategyEvidenceNone = "No complete calendar year with a benchmark return yet.";
+
+    public static final String StrategyColYear = "Year";
+
+    public static final String StrategyColPortfolio = "Portfolio";
+
+    public static final String StrategyColBenchmark = "Benchmark";
+
+    public static final String StrategyColExcess = "Excess";
+
+    public static final String StrategyHurdleTitle = "Luck and costs";
+
+    public static final String StrategyEvidenceShort = "The history is too short: at least three complete calendar years are needed to measure the excess.";
+
+    public static final String StrategyEvidenceMeasures = "Mean excess {0} a year, tracking error {1}, information ratio {2}. Telling this mean from zero at the 95% level takes {3} years.";
+
+    public static final String StrategyLuck = "With {0} years measured, the excess is consistent with luck.";
+
+    public static final String StrategyDistinguishable = "With {0} years measured, the excess is distinguishable from luck at the 95% level.";
+
+    public static final String StrategyHurdle = "The measured excess is after the costs already paid. Before its cost of activity of {0} a year, the strategy earned about {1} a year against the benchmark.";
+
+    public static final String StrategyReplaceTitle = "Keep a fund or replace it with the benchmark";
+
+    public static final String StrategyReplaceHint = "Replacing a fund means a sale today, taxed at the rate on its unrealized gain. The break-even is the approximate excess per year, after the fund's costs, above which keeping the fund ends ahead over that horizon.";
+
+    public static final String StrategyReplaceNone = "No fund in the portfolio.";
+
+    public static final String StrategyColFund = "Fund";
+
+    public static final String StrategyColValue = "Value";
+
+    public static final String StrategyColTaxNow = "Tax today";
+
+    public static final String StrategyColTerDifference = "Running costs vs benchmark";
+
+    public static final String StrategyColBreakEven5 = "Break-even 5 years";
+
+    public static final String StrategyColBreakEven10 = "Break-even 10 years";
+
+    public static final String StrategySaleTitle = "Sale of a position";
+
+    public static final String StrategySaleHint = "The open lots a sale would close in FIFO order, the realized gain, the tax at the rate, and lots of other positions at a loss that could offset the gain. Open a row for the lots.";
+
+    public static final String StrategySaleNone = "No open position.";
+
+    public static final String StrategySaleLot = "Lot from {0}: {1}";
+
+    public static final String StrategySaleOffset = "Offset, {0}, lot from {1}: {2}";
+
+    public static final String StrategyColPosition = "Position";
+
+    public static final String StrategyColLots = "Lots";
+
+    public static final String StrategyColGain = "Gain";
+
+    public static final String StrategyColTax = "Tax";
+
+    public static final String StrategyColOffsets = "Losses elsewhere";
+
+    public static final String StrategyDragTitle = "Running costs over time";
+
+    public static final String StrategyDragHint = "What a fund's yearly running costs add up to over 5 and 10 years, from a low to a high return. This is no forecast.";
+
+    public static final String StrategyDragNone = "No fund with known running costs.";
+
+    public static final String StrategyRange = "low {0}, middle {1}, high {2} a year: the 10th, 50th and 90th percentile of the benchmark''s rolling {4}-year returns in {3} years of its history";
+
+    public static final String StrategyCol5Years = "5 years";
+
+    public static final String StrategyCol10Years = "10 years";
 }

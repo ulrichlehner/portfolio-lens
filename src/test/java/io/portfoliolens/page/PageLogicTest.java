@@ -345,7 +345,7 @@ public class PageLogicTest
     {
         var views = new ArrayList<String>();
         call("viewList").getAsJsonArray().forEach(e -> views.add(e.getAsString()));
-        assertEquals(List.of("overview", "performance", "review", "exposure", "funds", "quality"), views);
+        assertEquals(List.of("overview", "performance", "strategy", "review", "exposure", "funds", "quality"), views);
         assertEquals(Views.ALL.stream().map(Views.View::id).toList(), views);
     }
 

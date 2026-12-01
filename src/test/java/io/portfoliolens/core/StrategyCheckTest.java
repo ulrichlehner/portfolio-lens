@@ -1,0 +1,189 @@
+package io.portfoliolens.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import io.portfoliolens.core.PerformancePeriods.Kind;
+import io.portfoliolens.core.PerformancePeriods.Period;
+import io.portfoliolens.core.StrategyCheck.YearReturn;
+import io.portfoliolens.source.PpModel.InstrumentExpenses;
+import io.portfoliolens.source.PpModel.InstrumentGains;
+import io.portfoliolens.source.PpModel.InstrumentPerformance;
+import io.portfoliolens.source.PpModel.InstrumentPerformances;
+import io.portfoliolens.source.PpModel.InstrumentValuation;
+import io.portfoliolens.source.PpModel.Performance;
+import io.portfoliolens.source.PpModel.PerformanceBreakdown;
+import io.portfoliolens.source.PpModel.Trade;
+import io.portfoliolens.source.PpModel.Trades;
+
+/** The scenarios of the strategy-check spec on invented figures. */
+public class StrategyCheckTest
+{
+    // exactly four years: 1,461 days of 365.25
+    private static final LocalDate OPENING = LocalDate.of(2022, 5, 20);
+    private static final LocalDate CLOSING = LocalDate.of(2026, 5, 20);
+    private static final TaxRate RATE = new TaxRate(d("0.25"), true);
+
+    private static BigDecimal d(String value)
+    {
+        return new BigDecimal(value);
+    }
+
+    private static void assertNumber(String expected, BigDecimal actual)
+    {
+        assertEquals(0, d(expected).compareTo(actual.setScale(6, java.math.RoundingMode.HALF_UP)), actual.toPlainString());
+    }
+
+    private static InstrumentPerformance item(String uuid, String value, String realized, String unrealized, String fees)
+    {
+        var zero = d("0");
+        return new InstrumentPerformance(uuid, "Synthetic " + uuid, "EUR",
+                        Optional.of(new InstrumentValuation(d("10"), zero, d(value), zero)),
+                        Optional.of(new InstrumentGains(d(realized), zero, d(unrealized), zero)), Optional.empty(),
+                        Optional.of(new InstrumentExpenses(d(fees), zero)), Optional.empty(), Optional.empty(),
+                        Optional.empty());
+    }
+
+    private static Trade lot(String uuid, String start, String entry, String current)
+    {
+        return new Trade("open", "long", uuid, "Synthetic " + uuid, LocalDate.parse(start).atStartOfDay(),
+                        Optional.empty(), d("10"), Optional.of(d(entry)), Optional.of(d(current)), Optional.empty(),
+                        Optional.empty(), 0);
+    }
+
+    private static PerformanceAnalysis.PeriodResult history(List<InstrumentPerformance> items, List<Trade> trades)
+    {
+        var zero = d("0");
+        var performance = new Performance(OPENING, CLOSING, "EUR", Optional.of(d("0.2")), Optional.empty(),
+                        new PerformanceBreakdown(d("10000"), zero, zero, zero, zero, zero, zero, zero, d("10000")));
+        return PerformanceAnalysis.analyse(new Period(Kind.SINCE_FIRST_TRADE, OPENING, CLOSING, true), performance,
+                        new InstrumentPerformances(OPENING, CLOSING, "EUR", items),
+                        new Trades("EUR", CLOSING, trades, List.of()), uuid -> InstrumentKind.OTHER);
+    }
+
+    private static StrategyCheck.Input input(List<InstrumentPerformance> items, List<Trade> trades,
+                    Map<String, Optional<BigDecimal>> funds, String securities)
+    {
+        return new StrategyCheck.Input(history(items, trades), trades, Optional.of(RATE), funds, Optional.of(d("0.002")),
+                        List.of(), Optional.empty(), d(securities));
+    }
+
+    @Test
+    public void testCostOfActivityHasThreeParts()
+    {
+        // spec "Three parts": fees 400 and taxes 2,000 (25 % of 8,000 realized) over 4 years, a fund of 50,000 that
+        // costs 0.2 % a year more than the benchmark, securities of 80,000
+        var fund = item("f-1", "50000", "8000", "0", "300");
+        var share = item("s-1", "30000", "0", "0", "100");
+        var cost = StrategyCheck.cost(input(List.of(fund, share), List.of(), Map.of("f-1", Optional.of(d("0.004"))), "80000"));
+        assertEquals(4.0, cost.years(), 1e-9);
+        assertNumber("100", cost.fees());
+        assertNumber("500", cost.taxes());
+        assertNumber("100", cost.running());
+        assertNumber("700", cost.total());
+        assertEquals("0.88", cost.share().movePointRight(2).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        assertTrue(cost.unknownTer().isEmpty());
+    }
+
+    @Test
+    public void testUnknownTerIsNamedAndLeftOut()
+    {
+        var fund = item("f-1", "50000", "0", "0", "0");
+        var cost = StrategyCheck.cost(input(List.of(fund), List.of(), Map.of("f-1", Optional.empty()), "50000"));
+        assertNumber("0", cost.running());
+        assertEquals(List.of("Synthetic f-1"), cost.unknownTer());
+    }
+
+    @Test
+    public void testSmallSteadyExcessIsConsistentWithLuck()
+    {
+        // spec "Small steady excess": mean +0.4 %, sample standard deviation 3 %
+        var excess = new double[] { 0.004 + 0.03 * Math.sqrt(2), 0.004, 0.004, 0.004, 0.004 - 0.03 * Math.sqrt(2) };
+        var years = new ArrayList<YearReturn>();
+        for (int i = 0; i < excess.length; i++)
+            years.add(new YearReturn(2021 + i, BigDecimal.valueOf(0.05 + excess[i]), Optional.of(d("0.05"))));
+        var ev = StrategyCheck.evidence(years);
+        assertEquals(0.004, ev.mean().orElseThrow(), 1e-9);
+        assertEquals(0.03, ev.trackingError().orElseThrow(), 1e-9);
+        assertEquals(0.13, ev.informationRatio().orElseThrow(), 0.005);
+        assertEquals(216, ev.yearsNeeded().orElseThrow(), 1.0);
+        assertFalse(ev.distinguishable());
+        assertFalse(ev.tooShort());
+    }
+
+    @Test
+    public void testFewerThanThreeYearsIsTooShort()
+    {
+        var years = List.of(new YearReturn(2024, d("0.1"), Optional.of(d("0.08"))),
+                        new YearReturn(2025, d("0.1"), Optional.of(d("0.08"))),
+                        new YearReturn(2023, d("0.1"), Optional.empty()));
+        var ev = StrategyCheck.evidence(years);
+        assertTrue(ev.tooShort());
+        assertEquals(2, ev.years().size());
+    }
+
+    @Test
+    public void testBreakEvenOfKeepingAFund()
+    {
+        // spec "Break-even": 20,000 with 4,000 unrealized gains at 25 %, TER 0.6 % against 0.2 %
+        var fund = item("f-1", "20000", "0", "4000", "0");
+        var switches = StrategyCheck.switches(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.006"))), "20000"));
+        assertEquals(1, switches.size());
+        var s = switches.get(0);
+        assertNumber("1000", s.taxNow());
+        assertNumber("0.004", s.costDifference().orElseThrow());
+        assertNumber("0.006", s.breakEven().get(5));
+        assertNumber("0.001", s.breakEven().get(10));
+    }
+
+    @Test
+    public void testSaleShowsTaxAndOffsettingLosses()
+    {
+        // spec "Gain and offsetting losses": a gain of 3,000 over two lots, another position with lots at a loss of 800
+        var trades = List.of(lot("a", "2023-01-10", "5000", "7000"), lot("a", "2024-03-01", "4000", "5000"),
+                        lot("b", "2023-06-01", "3000", "2500"), lot("b", "2024-06-01", "2000", "1700"),
+                        lot("c", "2024-01-01", "1000", "1200"));
+        var in = input(List.of(), trades, Map.of(), "17400");
+        var sales = StrategyCheck.sales(in, StrategyCheck.openLots(trades));
+        var a = sales.stream().filter(s -> s.uuid().equals("a")).findFirst().orElseThrow();
+        assertEquals(List.of(LocalDate.of(2023, 1, 10), LocalDate.of(2024, 3, 1)),
+                        a.lots().stream().map(StrategyCheck.Lot::start).toList());
+        assertNumber("3000", a.gain());
+        assertNumber("750", a.tax());
+        assertNumber("-800", a.offsets().stream().map(StrategyCheck.Lot::gain).reduce(BigDecimal.ZERO, BigDecimal::add));
+        // a position at a loss has no tax and no offsets
+        var b = sales.stream().filter(s -> s.uuid().equals("b")).findFirst().orElseThrow();
+        assertNumber("0", b.tax());
+        assertTrue(b.offsets().isEmpty());
+    }
+
+    @Test
+    public void testCostDragUsesTheBenchmarksRange()
+    {
+        // ten years of a benchmark that grows 5 % a year: every rolling window returns 5 %
+        var series = new java.util.TreeMap<LocalDate, BigDecimal>();
+        for (var day = LocalDate.of(2016, 1, 1); !day.isAfter(LocalDate.of(2026, 1, 1)); day = day.plusMonths(1))
+            series.put(day, BigDecimal.valueOf(100 * Math.pow(1.05, (day.toEpochDay() - 16801) / 365.25)));
+        var range = StrategyCheck.range(new BenchmarkPrices(series, "EUR", "EUR", Map.of())).orElseThrow();
+        assertEquals(0.05, range.middle(), 0.001);
+        assertEquals(10, range.historyYears());
+        assertEquals(5, range.window());
+        var fund = item("f-1", "10000", "0", "0", "0");
+        var drags = StrategyCheck.drags(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.01"))), "10000"),
+                        Optional.of(range));
+        assertNumber("100", drags.get(0).yearly());
+        // 10,000 x (1.05^5 - 1.04^5)
+        var expected = 10000 * (Math.pow(1 + range.middle(), 5) - Math.pow(1 + range.middle() - 0.01, 5));
+        assertEquals(expected, drags.get(0).byHorizon().get(5).get(1).doubleValue(), 0.01);
+    }
+}

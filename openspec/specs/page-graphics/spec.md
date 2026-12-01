@@ -1,0 +1,89 @@
+# page-graphics Specification
+
+## Purpose
+
+Shows the figures of the Lens page as charts where a chart makes sizes, signs and distances to a threshold easier to
+read than a number, using only data the page already has, and keeps every figure readable as text.
+
+## Requirements
+
+### Requirement: Charts use data the page has
+Every chart SHALL be drawn from figures the page already shows or embeds. Charts SHALL NOT need new requests,
+calculations of new measures, settings or status file fields.
+
+#### Scenario: Same figures
+- **WHEN** a chart and its text equivalent are shown for the same subject
+- **THEN** both show the same values, rounded the same way.
+
+### Requirement: Text equivalent
+Every chart SHALL have a text equivalent that states its values, and the values a reader needs to compare SHALL stay
+visible as text next to the chart. A chart SHALL be exposed to assistive technology as one image with that text.
+
+#### Scenario: Screen reader
+- **WHEN** a screen reader reaches the chart of a behind benchmark signal
+- **THEN** it reads the windows, the gap of each window in percentage points and the threshold.
+
+### Requirement: Signs, direction and marks besides colour
+Charts SHALL show positive and negative values on opposite sides of a visible zero line and with their sign in the
+text, so that they are distinguishable without colour. Thresholds SHALL be drawn as a dashed line and benchmark
+values as a dot, each named in a legend or the text equivalent.
+
+#### Scenario: Negative contribution
+- **WHEN** a contribution is negative
+- **THEN** its bar extends to the left of the zero line and its value is shown with a minus sign, in the light and the dark theme.
+
+### Requirement: Charts without scripts
+Charts SHALL be rendered on the server and SHALL be complete without scripts. Charts that depend on the period
+SHALL follow the selected period like the rest of the Performance and Overview figures.
+
+#### Scenario: Scripts disabled
+- **WHEN** the page is opened with scripts disabled
+- **THEN** every chart of the 1-year period and of the Review view is shown.
+
+### Requirement: Charts keep the layout stable
+Charts SHALL NOT change the position or width of table columns or the height of rows when the period, the sort
+or the view changes. Bars in tables SHALL be scaled to the largest absolute value of that column in that period.
+
+#### Scenario: Period switch
+- **WHEN** the user switches the Performance view from 1 year to 3 years
+- **THEN** the contribution bars are redrawn on the 3-year scale and no column or row moves.
+
+### Requirement: Chart colours
+Charts SHALL use data colour tokens with a light and a dark value, one for positive values, one for negative values,
+one for the benchmark and the existing exposure colours, and SHALL NOT use the accent colour. Controls SHALL NOT use
+the data colours.
+
+#### Scenario: Dark theme
+- **WHEN** the page is shown in the dark theme
+- **THEN** every chart uses the dark values of the data colour tokens.
+
+### Requirement: Overview charts
+The Overview view SHALL show the largest positive and negative contributors of the selected period as bars on both
+sides of a zero line, the largest company exposures as bars with their share of the look-through total, and the
+data quality line with the coverage bar of the Data quality view in small.
+
+#### Scenario: Contributors
+- **WHEN** the Overview view is shown with a 1-year period that has positive and negative contributors
+- **THEN** the positive contributors are bars to the right and the negative ones bars to the left of one zero line, on one scale, each with its amount.
+
+### Requirement: Performance charts
+The Performance view SHALL show the value bridge as a waterfall from the opening to the closing value, with net
+deposits set apart from the performance-driven parts, and the contributions by instrument kind as bars on both sides
+of a zero line. The instrument table SHALL show a bar for the money contribution and, with a benchmark, a bar for the
+excess of the instrument return over the benchmark return.
+
+#### Scenario: Waterfall adds up
+- **WHEN** the value bridge of a period is shown as a waterfall
+- **THEN** each step starts where the previous one ended, and the mark of the closing value is where the last step ends.
+
+#### Scenario: No benchmark
+- **WHEN** no benchmark is configured
+- **THEN** the instrument table shows the contribution bars and no benchmark mark.
+
+### Requirement: Key figure tiles
+The key figures of Overview, Performance, Funds and Data quality SHALL use one tile style: a label, the figure and
+at most one line of context.
+
+#### Scenario: Funds figures
+- **WHEN** the Funds view is shown
+- **THEN** its key figures are shown as tiles in the style of the Overview tiles.

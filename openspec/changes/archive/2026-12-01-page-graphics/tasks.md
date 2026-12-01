@@ -33,11 +33,11 @@
 
 - [x] 6.1 Run `scripts/dev.sh test` and `scripts/dev.sh package` one after the other; verify both pass
 - [x] 6.2 Check a synthetic sample page in the browser, light theme and at 800 px: Review tiles and rows, Overview and Performance charts per period, sorting, chips, and scripts disabled; record the result in design.md
-- [ ] 6.3 Run `scripts/dev.sh run` against the local PP, open the page with `scripts/dev.sh page`, and ask the user to check the dark theme; verify there are no console errors
+- [x] 6.3 Run `scripts/dev.sh run` against the local PP, open the page with `scripts/dev.sh page`, and ask the user to check the dark theme; verify there are no console errors
 - [x] 6.4 Run `scripts/openspec validate page-graphics --strict`; verify it passes
 - [x] 6.5 Scan the full diff for personal data and verify none is present
-- [ ] 6.6 Commit as `feat(page): ...`, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
-- [ ] 6.7 Run `scripts/dev.sh clean`; verify `target/` is gone
+- [x] 6.6 Commit as `feat(page): ...`, push and open a pull request into `main` only after the user authorizes it; verify the "Release preview" job reports a MINOR release
+- [x] 6.7 Run `scripts/dev.sh clean`; verify `target/` is gone
 
 ## Workflow follow-up
 

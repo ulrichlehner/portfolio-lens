@@ -185,4 +185,55 @@ public class StyleTest
         // cards side by side form a grid row of equal height
         assertTrue(Style.CSS.contains(".ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}"));
     }
+
+    private static double luminance(String hex)
+    {
+        double[] c = new double[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var v = Integer.parseInt(hex.substring(1 + 2 * i, 3 + 2 * i), 16) / 255.0;
+            c[i] = v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+
+    private static String token(String block, String name)
+    {
+        var m = Pattern.compile(Pattern.quote(name) + ":(#[0-9a-fA-F]{6})").matcher(block);
+        assertTrue(m.find(), name);
+        return m.group(1);
+    }
+
+    @Test
+    public void testEmphasisLevelsAreReadable()
+    {
+        // guide "Readable contrast": every text level at least 4.5:1 on the page and the card surface, light and dark
+        for (var block : List.of(light(), dark()))
+            for (var text : List.of("--fg", "--muted", "--faint"))
+                for (var surface : List.of("--bg", "--panel"))
+                {
+                    var a = luminance(token(block, text));
+                    var b = luminance(token(block, surface));
+                    var ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                    assertTrue(ratio >= 4.5, text + " on " + surface + ": " + ratio);
+                }
+        // guide "Emphasis levels": meta lines use the faint level
+        for (var rule : List.of(".meta{color:var(--faint)", ".table-unit{margin:0 0 4px;font-size:var(--fs-s);color:var(--faint)",
+                        ".status-line,.status-explanation{color:var(--faint)", "footer{border-top:1px solid var(--line);margin-top:var(--sp-4);padding-top:8px;color:var(--faint)"))
+            assertTrue(Style.CSS.contains(rule), rule);
+    }
+
+    @Test
+    public void testOneAlignmentLinePerCardWithChevronsInTheGutter()
+    {
+        // guide "One alignment line per card": no outer cell padding in cards, lists without indent
+        assertTrue(Style.CSS.contains(".perf-block table th:first-child,.perf-block table td:first-child,"));
+        assertTrue(Style.CSS.contains(".table-pane table td:first-child{padding-left:0}"));
+        assertTrue(Style.CSS.contains(".table-pane table td:last-child{padding-right:0}"));
+        assertTrue(Style.CSS.contains("ul.signals{margin:0 0 8px;padding:0;list-style:none}"));
+        // guide "Controls and markers in the gutter": the chevron of a first cell sits left of the line, and a scroll
+        // container in a card reaches into the gutter so it does not clip it
+        assertTrue(Style.CSS.contains("td:first-child>details>summary::before,#quality>.status>details:not(.hint)>summary::before{left:-14px}"));
+        assertTrue(Style.CSS.contains(".perf-block .perf-scroll{margin-left:calc(-1 * var(--sp-3));padding-left:var(--sp-3)}"));
+    }
 }

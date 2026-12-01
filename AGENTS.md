@@ -185,13 +185,16 @@ This rule always applies. The user does not repeat it per task.
 
 ## Page design
 
-The page has a small design system, described at the top of
-`src/main/java/io/portfoliolens/page/Style.java`: tokens on `:root` (surfaces, text, one accent
-colour for everything interactive, two corner radii, one control height, one shadow) and four
-building blocks (controls, cards, chips, type sizes).
+The design guide of the page is `openspec/specs/page-design/spec.md`. Read it before changing the page. It covers:
+- one alignment line per card, with chevrons and list markers in the card's gutter
+- three emphasis levels: `--fg` content, `--muted` labels, `--faint` meta
+- the type scale and the spacing groups
+- tokens before values
 
-- New page elements use these tokens and blocks. Add no colour, radius, control height or shadow
-  value outside `:root`.
+The tokens and blocks are in `src/main/java/io/portfoliolens/page/Style.java`.
+
+- New page elements use these tokens and blocks. Add no colour, radius, control height or shadow value outside
+  `:root`. A new token goes into the guide first.
 - Chart colours are data colours. Do not use them for controls, and do not use the accent for data.
 - Every colour token has a light and a dark value.
 

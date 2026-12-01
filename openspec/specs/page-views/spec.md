@@ -8,18 +8,24 @@ and controls, and keeps the layout stable while the user switches views, periods
 ## Requirements
 
 ### Requirement: Views
-The page SHALL present its content as the views Overview, Performance, Review, Exposure, Funds and Data quality,
-in this order. With scripts one view SHALL be shown at a time, and Overview SHALL be shown when the address names
-no view.
+The page SHALL present its content as the views Overview, Performance, Signals, Breakdown, Funds and Data quality,
+in this order. Signals is the view other requirements call the Review view, and Breakdown the one they call the
+Exposure view; their address ids stay `review` and `exposure`. With scripts one view SHALL be shown at a time, and
+Overview SHALL be shown when the address names no view.
 
 #### Scenario: First opening
 - **WHEN** the page is opened without an address fragment
 - **THEN** the Overview view is shown and no other view is visible.
 
+#### Scenario: Saved address of the Review view
+- **WHEN** the page is opened with an address that names the view `review`
+- **THEN** the Signals view is shown and its tab is selected.
+
 ### Requirement: View navigation
 The top bar SHALL offer one tab per view, operable by keyboard, exposing the selected tab to assistive
-technology. The Review tab SHALL show the number of signals that fired. Every link on the page that leads to
-content of another view SHALL switch to that view and bring the target into view below the top bar.
+technology. The Signals tab SHALL show the number of signals that fired as a badge, and no badge without signals.
+Every link on the page that leads to content of another view SHALL switch to that view and bring the target into
+view below the top bar.
 
 #### Scenario: Follow the data quality line
 - **WHEN** the user activates the data quality line in the Overview view
@@ -27,7 +33,11 @@ content of another view SHALL switch to that view and bring the target into view
 
 #### Scenario: Signal chip
 - **WHEN** the user activates a signal chip in the Performance instrument table
-- **THEN** the Review view is shown and the signal is in view and marked as selected.
+- **THEN** the Signals view is shown and the signal is in view and marked as selected.
+
+#### Scenario: Signal badge
+- **WHEN** 15 signals fired
+- **THEN** the Signals tab shows "15" in a round badge in the accent colour, and the tab's name keeps its place.
 
 ### Requirement: View in the page address
 The selected view SHALL be kept in the page address together with the existing address state, so that reloading
@@ -60,15 +70,13 @@ the company search in Exposure, the period tabs in Performance. The top bar SHAL
 - **THEN** its toolbar shows the period tabs and neither the grouping selector nor the company search is visible.
 
 ### Requirement: Overview content
-The Overview view SHALL open with a lead card that states whether the portfolio is ahead of or behind the
-benchmark in the selected period, the excess in percentage points, both returns and the benchmark's name. Then it
-SHALL show what lifts and drags against the benchmark, the returns per period, the largest contributors, the first
-five signals, the five largest company exposures and the data quality line. Each part SHALL lead to its view. It
-SHALL use only data the page has.
+The Overview view SHALL open with the lead card, then show what lifts and drags against the benchmark, the
+returns per period, the largest contributors, the first five signals, the five largest company exposures and the
+data quality line. Each part SHALL lead to its view. It SHALL use only data the page has.
 
 #### Scenario: Behind the benchmark
-- **WHEN** the 1-year time-weighted return is +8.40% and the benchmark return +10.15%
-- **THEN** the lead card reads that the portfolio is behind the benchmark by 1.75 pp, shows "+8.40% vs +10.15%" and names the benchmark.
+- **WHEN** the comparison before taxes of the 1-year period is behind by 500 with +9.86% against +10.57% on the same money
+- **THEN** with a tax rate the lead card leads with the comparison after taxes, names the rate and its source, and shows "Behind the benchmark by EUR 500 before taxes" with "+9.86% vs +10.57%" as its second line.
 
 #### Scenario: Without benchmark
 - **WHEN** no benchmark is configured
@@ -77,6 +85,16 @@ SHALL use only data the page has.
 #### Scenario: No trades
 - **WHEN** the file contains no trade
 - **THEN** the Overview shows the securities value, the largest exposures and the data quality line, and states that there is no performance yet.
+
+### Requirement: Overview lead card
+The lead card SHALL state whether the portfolio is ahead of or behind the benchmark in the selected period after
+taxes, the difference in money, both returns on the same money, the tax rate with its source and the benchmark's
+name, and the comparison before taxes as a second line. Without a tax rate it SHALL compare before taxes and say how
+to set a rate.
+
+#### Scenario: Rate matched from the bookings
+- **WHEN** the tax rate was matched to the Austrian capital gains tax from the bookings
+- **THEN** the lead card reads "after taxes at 27.50% (Austrian capital gains tax, matched from your bookings)" and shows the comparison before taxes below.
 
 ### Requirement: Performance sub-tabs
 The Performance view SHALL show its key figures and the instrument table, followed by sub-tabs for the value
@@ -184,3 +202,12 @@ table SHALL scroll sideways, except names of instruments and companies, which ke
 #### Scenario: Instrument table at 1280 pixels
 - **WHEN** the Performance view is shown on a viewport 1280 pixels wide with a benchmark
 - **THEN** every column of the instrument table is visible without sideways scrolling and every header is shown in full.
+
+### Requirement: One tab design
+View tabs, period tabs, sub-tabs and chart tabs SHALL share one design: the text of the first tab SHALL start at
+the left edge of the content below, the selected tab SHALL be marked by the accent underline and the text colour
+only, and selecting or hovering a tab SHALL NOT change the width or position of any tab.
+
+#### Scenario: Selecting a tab
+- **WHEN** the user selects the Performance tab after the Overview tab
+- **THEN** no tab moves or changes width, and the text of the Overview tab starts at the left edge of the view heading.

@@ -233,12 +233,18 @@ that belong to one view are in its toolbar below the bar: the grouping and the c
 Breakdown, the period tabs in Performance.
 
 - Overview: first whether the portfolio is ahead of or behind the benchmark in the selected period,
-  by how many percentage points (pp), with both returns and the benchmark named. Then what lifts
+  before taxes and after fees: what the instruments earned with their taxes added back, against what
+  the same money would have earned in the benchmark over the same dates, as an amount and as a return
+  on that money, with the benchmark named. Taxes depend on when gains are realized and dividends
+  received, while an accumulating ETF held unsold defers them, so they are left out. Cash and
+  instruments that cannot be compared in full do not count, and the card says so below 100%. Then what lifts
   and drags against the benchmark (money excess) next to the portfolio and benchmark return of
   every period, the largest gains and losses, the first five signals next to the five largest
   companies, and the data quality line with a small coverage bar. Each part leads to its view.
 - Performance: the key figures of the selected period and the instrument table with return,
-  return against the benchmark, contribution with a bar, volatility and maximum drawdown. A name
+  return against the benchmark, contribution with a bar, volatility and maximum drawdown. The
+  time-weighted returns there are after taxes and fees, as Portfolio Performance books them, and the
+  benchmark return is its price change before taxes; each figure says so. A name
   opens the other figures of its row. Instruments sold in the period form their own group with the
   sale date. Tabs below show the value bridge as a waterfall from zero, the contributions by
   instrument kind and, with a benchmark, the open lots against the benchmark.

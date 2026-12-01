@@ -188,4 +188,77 @@ public class BenchmarkComparisonTest
         assertEquals(Optional.empty(), lot.benchmarkReturn());
         assertEquals(Optional.empty(), lot.moneyDifference());
     }
+
+    /** An instrument with gains and taxes; its contribution is gains less taxes. */
+    private static InstrumentPerformance taxed(String uuid, String unrealized, String taxes)
+    {
+        var zero = d("0");
+        return new InstrumentPerformance(uuid, "Name " + uuid, "EUR",
+                        Optional.of(new InstrumentValuation(d("50"), zero, d("5300"), zero)),
+                        Optional.of(new InstrumentGains(zero, zero, d(unrealized), zero)), Optional.empty(),
+                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentExpenses(zero, d(taxes))),
+                        Optional.empty(), Optional.of(new InstrumentTimeWeighted(Optional.of(d("0.06")), Optional.empty())),
+                        Optional.empty());
+    }
+
+    private static PerformanceAnalysis.PeriodResult analyseAll(List<InstrumentPerformance> items, Trade... lots)
+    {
+        return PerformanceAnalysis.analyse(YTD, performance("0.05"), new InstrumentPerformances(OPENING, CLOSING, "EUR", items),
+                        new Trades("EUR", CLOSING, List.of(lots), List.of()), uuid -> InstrumentKind.OTHER);
+    }
+
+    @Test
+    public void testMoneyExcessIsBeforeTaxes()
+    {
+        // spec scenario "Money excess": contribution 300 after taxes of 40, the benchmark would have earned 450
+        var series = prices(Map.of(LocalDate.of(2026, 2, 9), d("100"), CLOSING, d("109")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "340", "40")),
+                        lot("u-1", "2026-02-10", "5000", "5300")), series);
+        var instrument = result.instruments().get(0);
+        assertNumber("340", Optional.of(instrument.beforeTax()));
+        assertNumber("450", Optional.of(instrument.earned()));
+        assertNumber("-110", instrument.moneyExcess());
+        assertTrue(instrument.comparedInFull());
+    }
+
+    @Test
+    public void testPortfolioBeforeTaxesSumsTheInstrumentsComparedInFull()
+    {
+        // two instruments: 6,000 after taxes of 900 on 70,000 in total; the benchmark gains 10.5714...% on each lot
+        var series = prices(Map.of(LocalDate.of(2026, 2, 9), d("100"), CLOSING, d("110.5714285714")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "4500", "600"), taxed("u-2", "2400", "300")),
+                        lot("u-1", "2026-02-10", "50000", "54500"), lot("u-2", "2026-02-10", "20000", "22400")), series);
+        var b = result.beforeTax().orElseThrow();
+        assertNumber("6900", Optional.of(b.beforeTax()));
+        assertNumber("70000", Optional.of(b.capital()));
+        // spec scenario "Behind before taxes": behind by 500, +9.86% against +10.57% on the same money
+        assertEquals(-500, b.difference().doubleValue(), 0.01);
+        assertEquals(0.0986, b.portfolioReturn().doubleValue(), 0.00005);
+        assertEquals(0.1057, b.benchmarkReturn().doubleValue(), 0.00005);
+        assertNumber("1", Optional.of(b.coverage()));
+    }
+
+    @Test
+    public void testInstrumentNotComparedInFullDoesNotCount()
+    {
+        // spec scenario "Instrument with a lot that cannot be compared": u-2 has a lot before the price history
+        var series = prices(Map.of(LocalDate.of(2026, 2, 20), d("100"), CLOSING, d("110")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "300", "0"), taxed("u-2", "300", "0")),
+                        lot("u-1", "2026-02-25", "1000", "1300"), lot("u-2", "2026-02-10", "5000", "5300"),
+                        lot("u-2", "2026-02-25", "1000", "1100")), series);
+        var b = result.beforeTax().orElseThrow();
+        // only u-1 counts: 300 against 1,000 x 10 %
+        assertNumber("1000", Optional.of(b.capital()));
+        assertEquals(200, b.difference().doubleValue(), 0.01);
+        assertTrue(b.coverage().doubleValue() < 1);
+    }
+
+    @Test
+    public void testNoInstrumentComparedHasNoPortfolioComparison()
+    {
+        var series = prices(Map.of(LocalDate.of(2026, 3, 2), d("100"), CLOSING, d("110")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "300", "0")),
+                        lot("u-1", "2026-02-10", "5000", "5300")), series);
+        assertEquals(Optional.empty(), result.beforeTax());
+    }
 }

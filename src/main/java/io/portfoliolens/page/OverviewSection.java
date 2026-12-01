@@ -123,6 +123,29 @@ final class OverviewSection
     private void lead(StringBuilder out, Panel panel)
     {
         var c = panel.compare();
+        // the fair comparison: before taxes, after fees, in money on the same capital and dates (change fair-benchmark)
+        if (c.beforeTax().isPresent())
+        {
+            var b = c.beforeTax().get();
+            var diff = b.difference().setScale(2, java.math.RoundingMode.HALF_UP);
+            var sign = diff.signum();
+            var money = performance.input().reportingCurrency() + " " + PerformanceSection.amount(diff.abs(), false);
+            out.append("<div class=\"lead").append(sign > 0 ? " pos" : sign < 0 ? " neg" : "")
+                            .append("\"><div class=\"verdict\">")
+                            .append(e(MessageFormat.format(sign > 0 ? Texts.OverviewAheadBeforeTax
+                                            : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax, money)))
+                            .append(PageWriter.hint(Texts.OverviewBeforeTaxHint)).append("</div><p class=\"vs\">")
+                            .append(e(MessageFormat.format(Texts.OverviewSameMoney,
+                                            PerformanceSection.percent(b.portfolioReturn(), true),
+                                            PerformanceSection.percent(b.benchmarkReturn(), true))));
+            if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
+                out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
+                                PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
+            performance.input().benchmarkId().ifPresent(id -> out.append(" \u00b7 ")
+                            .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
+            out.append("</p></div>");
+            return;
+        }
         var excess = c.excess();
         var sign = excess.map(BigDecimal::signum).orElse(0);
         out.append("<div class=\"lead").append(sign > 0 ? " pos" : sign < 0 ? " neg" : "").append("\"><p class=\"verdict\">");
@@ -134,7 +157,8 @@ final class OverviewSection
             out.append(e(text).replace("@@", PerformanceSection.figure(by))).append("</p><p class=\"vs\">")
                             .append(e(MessageFormat.format(Texts.OverviewLeadVs,
                                             PerformanceSection.percent(c.portfolio().get(), true),
-                                            PerformanceSection.percent(c.benchmark().get(), true))));
+                                            PerformanceSection.percent(c.benchmark().get(), true))))
+                            .append(" \u00b7 ").append(e(Texts.OverviewAfterTaxBasis));
             performance.input().benchmarkId().ifPresent(id -> out.append(" \u00b7 ")
                             .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
             out.append("</p>");

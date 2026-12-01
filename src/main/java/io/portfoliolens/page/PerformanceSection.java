@@ -16,6 +16,7 @@ import java.util.function.Function;
 
 import io.portfoliolens.core.BenchmarkComparison.InstrumentBenchmark;
 import io.portfoliolens.core.BenchmarkComparison.OpenLotBenchmark;
+import io.portfoliolens.core.BenchmarkComparison;
 import io.portfoliolens.core.BenchmarkComparison.PeriodBenchmark;
 import io.portfoliolens.core.BenchmarkState;
 import io.portfoliolens.core.InstrumentKind;
@@ -165,7 +166,8 @@ final class PerformanceSection
      * The portfolio against the benchmark in one period, as fractions: the time-weighted return, the benchmark return
      * and their difference. The benchmark parts are empty without a benchmark return.
      */
-    record Compare(Optional<BigDecimal> portfolio, Optional<BigDecimal> benchmark, Optional<BigDecimal> excess)
+    record Compare(Optional<BigDecimal> portfolio, Optional<BigDecimal> benchmark, Optional<BigDecimal> excess,
+                    Optional<BenchmarkComparison.BeforeTax> beforeTax)
     {
     }
 
@@ -282,8 +284,9 @@ final class PerformanceSection
         var kind = result.period().kind();
         var items = new ArrayList<Item>();
         var perf = result.performance();
+        // the time-weighted return names its basis (change fair-benchmark, D4)
         items.add(new Item(Texts.PerformanceTtwror, perf.ttwror().map(v -> percent(v, true)).orElse(Texts.PerformanceNotAvailable),
-                        "", Texts.PerformanceTtwrorHint));
+                        Texts.PerformanceAfterTaxes, Texts.PerformanceTtwrorHint));
         items.add(new Item(Texts.PerformanceIrr, perf.irr().map(v -> percent(v, true)).orElse(Texts.PerformanceNotAvailable),
                         "", Texts.PerformanceIrrHint));
         items.add(new Item(Texts.PerformanceChange,
@@ -321,7 +324,8 @@ final class PerformanceSection
         withBenchmark.ifPresent(b -> rankings.add(excessRanking(result, b)));
         rankings.add(contributors(result));
         var compare = new Compare(perf.ttwror(), benchmarkReturn,
-                        benchmarkReturn.isPresent() ? benchmark.flatMap(PeriodBenchmark::excess) : Optional.empty());
+                        benchmarkReturn.isPresent() ? benchmark.flatMap(PeriodBenchmark::excess) : Optional.empty(),
+                        benchmark.flatMap(PeriodBenchmark::beforeTax));
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
         return new Panel(kind, LABELS.get(kind), range, items, notice, instruments(result, withBenchmark),
                         bridge(result), kinds(result, withBenchmark), rankings, compare);

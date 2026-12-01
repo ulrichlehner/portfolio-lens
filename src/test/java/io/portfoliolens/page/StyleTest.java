@@ -178,4 +178,11 @@ public class StyleTest
         assertTrue(token.matcher(light()).find() && token.matcher(dark()).find());
         assertTrue(Style.CSS.contains("border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent)"));
     }
+
+    @Test
+    public void testPairedCardsHaveEqualHeight()
+    {
+        // cards side by side form a grid row of equal height
+        assertTrue(Style.CSS.contains(".ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}"));
+    }
 }

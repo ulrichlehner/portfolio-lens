@@ -294,11 +294,11 @@ final class Style
                     a.to-view::after{content:" \\203A"}a.to-view:hover{text-decoration:underline}
                     /* the period is chosen in the Performance view, so the Overview keeps only the shown period in the layout */
                     #overview-periods>.variant:not(.current){display:none}
-                    .lead{margin-top:0}.verdict{margin:0;font-size:var(--fs-xl);font-weight:600;line-height:1.25}
+                    .lead{margin-top:0}.verdict{margin:0;font-size:var(--fs-xl);font-weight:600;line-height:1.25}.verdict .hint{position:relative}
                     .lead.pos .verdict{color:var(--c-pos)}.lead.neg .verdict{color:var(--c-neg)}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
-                    .ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:start}
+                    .ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}
                     .ov-pair>.perf-block,.ov-pair>.chip{margin-top:0}
                     @media (min-width:1280px){.ov-pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
                     .periods .legend{margin:0 0 var(--sp-2)}

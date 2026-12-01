@@ -421,11 +421,11 @@ public class PerformancePageTest
         var n = occurrences(list, "<li>");
         assertTrue(n >= 1 && n <= 5, list);
         assertEquals(n, occurrences(list, "data-signal=\""));
-        assertTrue(ov.contains("<h3>Signals<a class=\"to-view\" href=\"#review\" data-view=\"review\">Review</a></h3>"));
+        assertTrue(ov.contains("<h3>Signals<a class=\"to-view\" href=\"#review\" data-view=\"review\">Signals</a></h3>"));
         // the five largest exposures and the data quality line, each leading to its view
         var exposures = table(ov, "exposures", true);
         assertTrue(rows(exposures).size() >= 1 && rows(exposures).size() <= 5);
-        assertTrue(ov.contains("<h3>Largest companies<a class=\"to-view\" href=\"#exposure\" data-view=\"exposure\">Exposure</a></h3>"));
+        assertTrue(ov.contains("<h3>Largest companies<a class=\"to-view\" href=\"#exposure\" data-view=\"exposure\">Breakdown</a></h3>"));
         assertTrue(ov.contains("<a class=\"chip quality-line") && ov.contains("data-view=\"quality\""));
         assertTrue(exposures.startsWith("<table class=\"perf\" data-id=\"exposures\" style=\"min-width:calc("));
         assertTrue(exposures.contains("<th class=\"name\"") && exposures.contains("<th class=\"num bara\"")

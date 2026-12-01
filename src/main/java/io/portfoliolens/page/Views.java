@@ -24,7 +24,7 @@ final class Views
 
     static final List<View> ALL = List.of(new View(OverviewSection.ID, Texts.OverviewHeading),
                     new View(PerformanceSection.ID, Texts.PerformanceHeading),
-                    new View(ReviewSection.ID, Texts.ReviewHeading), new View(EXPOSURE, "Exposure"),
+                    new View(ReviewSection.ID, Texts.ReviewHeading), new View(EXPOSURE, "Breakdown"),
                     new View(FUNDS, "Funds"), new View(QUALITY, "Data quality"));
 
     /** The view ids as a JavaScript array literal. */

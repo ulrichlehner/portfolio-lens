@@ -135,6 +135,8 @@ public class LensRunTest
 
         var page = page();
         assertTrue(page.contains("<title>Portfolio Lens</title>"));
+        // the Signals tab has a badge exactly when signals fired
+        assertEquals(page.contains("<details class=\"signal\""), page.contains("<span class=\"count\""));
         assertTrue(page.contains("Apple"), "decomposed constituent shown: " + logLines() + " " + http.requests().stream().map(r -> r.uri().getPath() + "?" + r.uri().getQuery()).toList());
         assertTrue(page.contains("Microsoft"));
         assertFalse(page.contains(TOKEN));

@@ -163,4 +163,19 @@ public class StyleTest
         // the overlap matrix keeps its own aspect, so its labels keep their size
         assertTrue(Style.CSS.contains(".funds-overlap .chart-box{aspect-ratio:auto}"));
     }
+
+    @Test
+    public void testOneTabDesignAndTheSignalBadge()
+    {
+        // every tab row shares one rule: no padding or pill, the accent underline and text colour, one weight
+        assertTrue(Style.CSS.contains(".sections a,.tabs button{display:inline-flex;"));
+        assertTrue(Style.CSS.contains("padding:0;font:inherit;font-weight:400;"));
+        assertTrue(Style.CSS.contains(".sections a[aria-selected=true],.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}"));
+        assertFalse(Pattern.compile("\\.tabs button\\[aria-selected=true\\]\\{[^}]*font-weight").matcher(Style.CSS).find());
+        assertFalse(Pattern.compile("\\.sections a(:hover|\\[aria-selected=true\\])\\{[^}]*background").matcher(Style.CSS).find());
+        // the count is a badge in the accent colour with a contrast token in light and dark
+        var token = Pattern.compile("--on-accent:#[0-9a-fA-F]{6}");
+        assertTrue(token.matcher(light()).find() && token.matcher(dark()).find());
+        assertTrue(Style.CSS.contains("border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent)"));
+    }
 }

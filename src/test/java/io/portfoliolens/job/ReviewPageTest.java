@@ -90,7 +90,7 @@ public class ReviewPageTest
     {
         var page = page(40, true).replaceAll("(?s)<script.*?</script>", "");
         var review = review(page);
-        assertTrue(review.contains("<h2>Review</h2>"));
+        assertTrue(review.contains("<h2>Signals</h2>"));
         assertTrue(review.contains(Texts.ReviewStatement));
         // one card per group, in the order of the tiles, before the left-out counts
         int at = -1;

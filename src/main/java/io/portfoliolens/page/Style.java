@@ -49,7 +49,7 @@ final class Style
                     --c-direct:#2CA02C;--c-indirect:#1F77B4;--tm-bg:#1F77B4;--tm-label:#ffffff;--tm-other:#7d9bb8;
                     --cov-companies:#7b5ea7;--cov-ungrouped:#a3b84a;--cov-cash:#9aa1a8;--cov-unverified:#e0a43a;
                     --cov-unresolved:#c4473a;--warn-bg:#fff4dc;--warn-line:#d79a1e;--info-bg:#eef4fb;--target:#fff1b8;
-                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--c-share:#1d9e75;--c-share-2:#9fd8c3;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
+                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--on-accent:#ffffff;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--c-share:#1d9e75;--c-share-2:#9fd8c3;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
                     --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18);
                     --tool-h:40px;--stick:var(--bar-h);
                     --fs-s:12px;--fs-m:14px;--fs-l:17px;--fs-xl:22px;--sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:32px;
@@ -60,7 +60,7 @@ final class Style
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
                     --cov-unresolved:#e0675a;--warn-bg:#3a2e12;--warn-line:#d79a1e;--info-bg:#1c2b3b;--target:#4a4214;
-                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--c-share:#4cc59a;--c-share-2:#2f6f5a;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
+                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--c-share:#4cc59a;--c-share-2:#2f6f5a;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
                     *{box-sizing:border-box}
                     html{scrollbar-gutter:stable}
                     body{margin:0 auto;max-width:1680px;padding:0 16px 16px;background:var(--bg);color:var(--fg);
@@ -88,15 +88,21 @@ final class Style
                     background-repeat:no-repeat}
                     .back,.show-more{height:22px;padding:0 8px;font-size:var(--fs-s)}
                     #search{flex:0 1 240px;min-width:90px}
-                    .sections{display:flex;gap:2px;margin-left:auto;min-width:0;white-space:nowrap;overflow-x:auto;
+                    .sections{display:flex;gap:var(--sp-4);margin-left:auto;min-width:0;white-space:nowrap;overflow-x:auto;
                     scrollbar-width:none}
                     .js .sections{margin-left:0}
-                    .sections a{display:inline-flex;align-items:center;gap:6px;flex:none;height:var(--ctl-h);padding:0 10px;
-                    border-bottom:2px solid transparent;border-radius:var(--r);color:var(--muted);text-decoration:none}
-                    .sections a:hover{color:var(--fg);background:var(--line)}
-                    .sections a[aria-selected=true]{color:var(--fg);background:var(--line);border-bottom-color:var(--accent)}
-                    .sections a:focus-visible{outline-offset:-2px}
-                    .sections .count{font-size:var(--fs-s);color:var(--muted);font-variant-numeric:tabular-nums}
+                    /* one tab design for view, period, sub-view and chart tabs (change view-tabs, D2): no padding and no
+                       background, so the first tab starts at the content edge; the selected tab has the accent underline
+                       and the text colour, at the same weight, so no tab changes its width */
+                    .sections a,.tabs button{display:inline-flex;align-items:center;gap:6px;flex:none;height:var(--ctl-h);
+                    margin:0 0 -1px;padding:0;font:inherit;font-weight:400;color:var(--muted);background:none;border:0;
+                    border-bottom:2px solid transparent;text-decoration:none;cursor:pointer}
+                    .sections a:hover,.tabs button:hover{color:var(--fg)}
+                    .sections a[aria-selected=true],.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
+                    .sections a:focus-visible,.tabs button:focus-visible{outline-offset:2px}
+                    .sections .count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+                    padding:0 5px;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-size:var(--fs-s);
+                    font-weight:600;line-height:1;font-variant-numeric:tabular-nums;transform:translateY(-6px)}
                     .page-section{scroll-margin-top:calc(var(--bar-h) + 8px);margin-top:24px;padding-top:14px;
                     border-top:1px solid var(--line)}
                     #overview{margin-top:0;padding-top:0;border-top:0}
@@ -166,11 +172,7 @@ final class Style
                     @media (min-width:1100px){main.panes{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
                     .js .chart-pane{position:sticky;top:calc(var(--stick) + 12px);
                     max-height:calc(100vh - var(--stick) - 20px);overflow:auto}}
-                    .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}
-                    .tabs button{font:inherit;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;
-                    padding:5px 12px;margin-bottom:-1px;cursor:pointer}
-                    .tabs button:hover{color:var(--fg)}
-                    .tabs button[aria-selected=true]{color:var(--fg);font-weight:600;border-bottom-color:var(--accent)}
+                    .tabs{display:flex;gap:var(--sp-4);border-bottom:1px solid var(--line);margin-bottom:8px}
                     figure.chart{margin:0 0 16px}
                     .js figure.chart{margin:0}
                     @media (min-height:960px) and (min-width:1100px){.js .chart-pane .tabs{display:none}
@@ -403,6 +405,6 @@ final class Style
                     table.funds th:nth-child(2),table.funds th:nth-child(3),table.funds th:nth-child(5),table.funds th:nth-child(7),
                     table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(3),table.funds tr.top>td:nth-child(5),
                     table.funds tr.top>td:nth-child(7){width:0;padding:0;font-size:0;overflow:hidden;visibility:hidden}
-                    .sections{order:1;margin-left:0;flex:1 1 100%}.sections a{padding:0 8px}}
+                    .sections{order:1;margin-left:0;flex:1 1 100%;gap:var(--sp-3)}}
                     """;
 }

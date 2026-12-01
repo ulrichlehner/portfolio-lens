@@ -225,11 +225,12 @@ Overlapping runs are safe: a run that finds another one active exits without cha
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
 
-The page has six views (Overview, Performance, Review, Exposure, Funds, Data quality). A bar that
-stays at the top holds one tab per view, with the number of signals on the Review tab, and the
-generation time. One view is shown at a time, and the view is kept in the page address. Controls
+The page has six views (Overview, Performance, Signals, Breakdown, Funds, Data quality). A bar that
+stays at the top holds one tab per view, with the number of signals as a badge on the Signals tab, and
+the generation time. Earlier page addresses keep working: the Signals and Breakdown views keep the
+ids `review` and `exposure`. One view is shown at a time, and the view is kept in the page address. Controls
 that belong to one view are in its toolbar below the bar: the grouping and the company search in
-Exposure, the period tabs in Performance.
+Breakdown, the period tabs in Performance.
 
 - Overview: first whether the portfolio is ahead of or behind the benchmark in the selected period,
   by how many percentage points (pp), with both returns and the benchmark named. Then what lifts
@@ -241,8 +242,8 @@ Exposure, the period tabs in Performance.
   opens the other figures of its row. Instruments sold in the period form their own group with the
   sale date. Tabs below show the value bridge as a waterfall from zero, the contributions by
   instrument kind and, with a benchmark, the open lots against the benchmark.
-- Review: the review signals, described in "Review signals" above.
-- Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
+- Signals: the review signals, described in "Review signals" above.
+- Breakdown: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the charts on the left stay in view while the table on the right scrolls. In a window at
   least 960 pixels high the treemap and the 20 largest are shown below each other; in a lower one
   tabs switch between them. "Group by" chooses companies, countries, regions, sectors, industries,

@@ -50,8 +50,7 @@ public class ReviewPageTest
             env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
             env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
             env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
-            if (benchmark)
-                env.put(LensConfig.BENCHMARK, BENCHMARK);
+            env.put(LensConfig.BENCHMARK, benchmark ? BENCHMARK : LensConfig.NO_BENCHMARK);
             var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
             HttpGet http = benchmark ? SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK)
                             : new SyntheticProviders();
@@ -164,7 +163,8 @@ public class ReviewPageTest
     {
         var review = review(page(12, false));
         for (var id : List.of("behind-benchmark", "return-for-risk"))
-            assertTrue(kind(review, id).contains("Not evaluated: no benchmark is configured or available."), id);
+            assertTrue(kind(review, id).contains("Not evaluated: the benchmark is turned off with LENS_BENCHMARK=none."),
+                            id);
         assertFalse(kind(review, "small-position").contains("Not evaluated"));
     }
 

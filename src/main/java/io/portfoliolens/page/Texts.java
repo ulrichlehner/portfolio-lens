@@ -468,7 +468,7 @@ public final class Texts
 
     public static final String PerformanceBenchmarkCaveat = "The benchmark is measured by price only, so a distributing ETF understates its return. An accumulating ETF is recommended as the benchmark.";
 
-    public static final String PerformanceBenchmarkNotConfigured = "No benchmark is set. Set LENS_BENCHMARK to the ISIN of an ETF to compare the portfolio with it.";
+    public static final String PerformanceBenchmarkNotConfigured = "The benchmark is turned off with LENS_BENCHMARK=none. Set LENS_BENCHMARK to the ISIN of an ETF, or remove it for the default, to compare the portfolio with it.";
 
     public static final String PerformanceBenchmarkNoKey = "No benchmark is shown: it needs an Eulerpool API key (LENS_EULERPOOL_API_KEY).";
 
@@ -643,7 +643,17 @@ public final class Texts
 
     public static final String ReviewWhy = "Why it fires: {0}";
 
-    public static final String ReviewNotEvaluatedNoBenchmark = "no benchmark is configured or available.";
+    public static final String ReviewNotEvaluatedNoBenchmark = "no benchmark prices are available.";
+
+    public static final String ReviewNotEvaluatedBenchmarkNotConfigured = "the benchmark is turned off with LENS_BENCHMARK=none.";
+
+    public static final String ReviewNotEvaluatedBenchmarkNoKey = "the benchmark needs an Eulerpool API key (LENS_EULERPOOL_API_KEY).";
+
+    public static final String ReviewNotEvaluatedBenchmarkNotConfirmed = "the benchmark is used only after LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true is set.";
+
+    public static final String ReviewNotEvaluatedBenchmarkUnknownCurrency = "the provider does not state the currency of the benchmark prices.";
+
+    public static final String ReviewNotEvaluatedBenchmarkUnavailable = "the benchmark prices could not be loaded and none are stored.";
 
     public static final String ReviewNotEvaluatedFewFunds = "fewer than two decomposed funds are held.";
 

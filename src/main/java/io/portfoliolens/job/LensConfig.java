@@ -33,6 +33,10 @@ public final class LensConfig
     public static final String EULERPOOL_API_KEY = "LENS_EULERPOOL_API_KEY";
     public static final String LOCAL_STORAGE_CONFIRMED = "LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED";
     public static final String BENCHMARK = "LENS_BENCHMARK";
+    /** The benchmark without {@code LENS_BENCHMARK}: a broad world equity ETF that reinvests its dividends. */
+    public static final String DEFAULT_BENCHMARK = "IE00BK5BQT80";
+    /** The value of {@code LENS_BENCHMARK} that turns the benchmark off. */
+    public static final String NO_BENCHMARK = "none";
     public static final String REGISTER_LOOKUP = "LENS_REGISTER_LOOKUP";
     public static final String REQUEST_BUDGET = "LENS_REQUEST_BUDGET";
     public static final String RUN_TIMEOUT = "LENS_RUN_TIMEOUT";
@@ -69,6 +73,12 @@ public final class LensConfig
         public boolean providerEnabled()
         {
             return eulerpoolKey.isPresent() && localStorageConfirmed;
+        }
+
+        /** The benchmark is the default one. */
+        public boolean defaultBenchmark()
+        {
+            return benchmark.filter(DEFAULT_BENCHMARK::equals).isPresent();
         }
 
         /** Non-secret settings that change the result, for the input fingerprint. */
@@ -207,10 +217,12 @@ public final class LensConfig
 
         var cacheDir = text(CACHE_DIR).map(Path::of).orElseGet(() -> text("XDG_CACHE_HOME").map(Path::of)
                         .orElse(home.resolve(".cache")).resolve("portfolio-lens"));
-        var benchmark = text(BENCHMARK).map(String::trim);
+        // without the setting the default applies; "none" turns the benchmark off
+        var benchmark = Optional.of(text(BENCHMARK).map(String::trim).orElse(DEFAULT_BENCHMARK))
+                        .filter(value -> !value.equalsIgnoreCase(NO_BENCHMARK));
         if (benchmark.isPresent() && !Isin.isValid(benchmark.get()))
         {
-            errors.add(new Error(BENCHMARK, "must be an ISIN: 12 characters with a valid check digit"));
+            errors.add(new Error(BENCHMARK, "must be an ISIN: 12 characters with a valid check digit, or none"));
             benchmark = Optional.empty();
         }
         var outputDir = text(OUTPUT_DIR).map(Path::of);

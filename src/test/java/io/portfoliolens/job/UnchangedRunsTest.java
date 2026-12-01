@@ -93,6 +93,7 @@ public class UnchangedRunsTest
             env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
             env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
             env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
+            env.put(LensConfig.BENCHMARK, LensConfig.NO_BENCHMARK);
             env.putAll(extra);
             var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
             new LensRun(settings, new LensRun.Environment(universe, Clock.fixed(now, ZoneOffset.UTC), () -> {

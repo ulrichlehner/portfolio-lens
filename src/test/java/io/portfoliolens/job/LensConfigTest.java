@@ -177,12 +177,27 @@ public class LensConfigTest
     @Test
     public void testBenchmarkUnsetValidAndMalformed()
     {
-        assertEquals(Optional.empty(), load(minimal()).settings().orElseThrow().benchmark());
+        // without the setting the default applies
+        var unset = load(minimal()).settings().orElseThrow();
+        assertEquals(Optional.of(LensConfig.DEFAULT_BENCHMARK), unset.benchmark());
+        assertTrue(unset.defaultBenchmark());
+
+        // "none" in any letter case turns the benchmark off
+        for (var off : java.util.List.of("none", " NONE ", "None"))
+        {
+            var env = minimal();
+            env.put(LensConfig.BENCHMARK, off);
+            var settings = load(env).settings().orElseThrow();
+            assertEquals(Optional.empty(), settings.benchmark(), off);
+            assertFalse(settings.defaultBenchmark());
+        }
 
         var env = minimal();
         env.put(LensConfig.BENCHMARK, " IE00BK5BQT80 ");
         var settings = load(env).settings().orElseThrow();
         assertEquals(Optional.of("IE00BK5BQT80"), settings.benchmark());
+        env.put(LensConfig.BENCHMARK, "IE00B4L5Y983");
+        assertFalse(load(env).settings().orElseThrow().defaultBenchmark());
 
         env.put(LensConfig.BENCHMARK, "ACWI");
         var malformed = load(env);
@@ -197,6 +212,7 @@ public class LensConfigTest
     public void testBenchmarkChangesTheFingerprintPart()
     {
         var env = minimal();
+        env.put(LensConfig.BENCHMARK, LensConfig.NO_BENCHMARK);
         var without = load(env).settings().orElseThrow().fingerprintPart();
         env.put(LensConfig.BENCHMARK, "IE00BK5BQT80");
         var with = load(env).settings().orElseThrow().fingerprintPart();

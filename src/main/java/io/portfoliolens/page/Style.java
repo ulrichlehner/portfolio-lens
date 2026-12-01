@@ -173,6 +173,10 @@ final class Style
                     .tabs button[aria-selected=true]{color:var(--fg);font-weight:600;border-bottom-color:var(--accent)}
                     figure.chart{margin:0 0 16px}
                     .js figure.chart{margin:0}
+                    @media (min-height:960px) and (min-width:1100px){.js .chart-pane .tabs{display:none}
+                    .js .chart-pane[data-tab] figure.chart:is([data-chart=treemap],[data-chart=bars]){display:block}
+                    .js .chart-pane figure.chart[data-chart=bars]{margin-top:var(--sp-3)}
+                    .js .chart-pane figure.chart[data-chart=treemap] .chart-caption{display:inline}}
                     .js .chart-pane[data-tab=treemap] .chart:not([data-chart=treemap]),
                     .js .chart-pane[data-tab=bars] .chart:not([data-chart=bars]),
                     .js .chart-pane[data-tab=overlap] .chart:not([data-chart=overlap]){display:none}
@@ -261,15 +265,16 @@ final class Style
                     .view-notice{color:var(--muted);margin:0 0 8px}.empty{color:var(--muted)}
                     .status{margin-top:var(--sp-3)}
                     .table-unit{margin:0 0 4px;font-size:var(--fs-s);color:var(--muted);height:18px}
-                    .funds-overlap{max-width:720px}
+                    .funds-overlap{max-width:720px}.funds-overlap .chart-box{aspect-ratio:auto}.funds-overlap .chart-box svg{height:auto}
                     .status summary{font-weight:600;padding:4px 0}.status #data-status>summary.warning{color:var(--warn-line)}
                     .status table summary{font-weight:400;padding:0 0 0 16px}
                     .status-line,.status-explanation{color:var(--muted);margin:6px 0}
                     .status-explanation{white-space:pre-line}
                     .status-warning{background:var(--warn-bg);padding:6px 10px;border-radius:var(--r);margin:6px 0}
                     table.funds th.num{width:10em}table.funds th.retrieved{width:13em}
-                    /* Fund and Status share what the fixed columns (66em) leave, at least 12em each */
-                    table.funds{min-width:90em}
+                    /* Fund and Status share what the fixed columns (about 54em with the count chip column) leave, at least
+                       12em each */
+                    table.funds{min-width:78em}
                     table.funds tr.top>td:first-child,table.funds td:first-child summary{white-space:nowrap;overflow:hidden;
                     text-overflow:ellipsis}
                     table.funds tr.top>td:nth-child(7){white-space:nowrap}table.securities th.state{width:60%}
@@ -353,7 +358,7 @@ final class Style
                     .legend>.dash::before{width:0;height:10px;border-left:1.5px dashed var(--fg);background:none;vertical-align:-1px}
                     .empty-kinds{margin:8px 0 4px;padding:6px 0 0;border-top:1px solid var(--line);font-size:var(--fs-s);color:var(--muted)}
                     .sigs{--gut:56px;margin:0;overflow-x:auto}
-                    .axis,.sigs>details>summary{display:grid;grid-template-columns:minmax(10em,1fr) var(--w-pct) 300px 16px;gap:12px}
+                    .axis,.sigs>details>summary{display:grid;grid-template-columns:minmax(14em,26em) var(--w-pct) minmax(300px,1fr) 16px;gap:12px}
                     .axis{min-width:600px;height:20px;padding:0 4px;font-size:var(--fs-s);color:var(--muted)}
                     .axis>b{grid-column:3;position:relative;font-weight:400}
                     .axis>b>span{position:absolute;top:4px;white-space:nowrap;transform:translateX(-50%);
@@ -362,9 +367,10 @@ final class Style
                     .axis>b>span.lo{transform:none}.axis>b>span.lo::before{left:0}
                     .axis>b>span.hi{transform:translateX(-100%)}.axis>b>span.hi::before{left:auto;right:0}
                     .sigs>details{min-width:600px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar-h) + 8px);
-                    font-size:var(--fs-s);color:var(--muted)}
-                    .sigs>details>summary{align-items:center;padding:6px 4px;font-size:var(--fs-m);font-weight:600;color:var(--fg);
-                    text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+                    font-size:var(--fs-s);color:var(--muted);white-space:pre-line}
+                    .sigs>details>summary{align-items:baseline;padding:6px 4px;font-size:var(--fs-m);line-height:18px;font-weight:600;
+                    color:var(--fg);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+                    .sigs .sc,.sigs>details>summary::after{align-self:center}
                     .sigs>details>summary::after{justify-self:center;transform:rotate(45deg)}
                     .sigs>details[open]>summary::after{transform:rotate(225deg)}
                     .sigs>details[open]{padding:0 4px 8px}.sigs>details[open]>summary{margin:0 -4px}

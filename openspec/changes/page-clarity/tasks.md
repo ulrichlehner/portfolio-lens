@@ -24,18 +24,18 @@
 
 ## 4. Review, Exposure, Funds and Data quality (pull request 3)
 
-- [ ] 4.1 Apply the Review row grid and baseline alignment, and centre track names on their bars (D9)
-- [ ] 4.2 Write opened Review rows as one line per measured value and a reason line, with the sale date on sold subjects (D10)
-- [ ] 4.3 Always label zero on Review axes, and put the currency on amount axes
-- [ ] 4.4 Show only non-zero "left out" entries, or the "nothing was left out" line
-- [ ] 4.5 Show both Exposure charts without tabs in tall windows (D11); the rename to "Group by" and "Exposure by" headings came with the page titles in 1.3
-- [ ] 4.6 Set overlap matrix labels to the label size, and make an unresolved value below 1% a note (D13)
-- [ ] 4.7 Remove the empty and orphaned lines of the Data quality list
+- [x] 4.1 Apply the Review row grid and baseline alignment, and centre track names on their bars (D9)
+- [x] 4.2 Write opened Review rows as one line per measured value and a reason line, with the sale date on sold subjects (D10)
+- [x] 4.3 Always label zero on Review axes, and put the currency on amount axes
+- [x] 4.4 Show only non-zero "left out" entries, or the "nothing was left out" line
+- [x] 4.5 Show both Exposure charts without tabs in tall windows (D11); the rename to "Group by" and "Exposure by" headings came with the page titles in 1.3
+- [x] 4.6 Set overlap matrix labels to the label size, and make an unresolved value below 1% a note (D13)
+- [x] 4.7 Remove the empty and orphaned lines of the Data quality list
 
 ## 5. Verification
 
-- [ ] 5.1 Run `scripts/dev.sh test` and record the large test's size against 30,000 elements and 3 MB after each pull request
-- [ ] 5.2 Check every view at 1280, 1440 and 800 px in the browser: no cut text, no sideways scroll at 1280 and above, no empty space, chevrons only on disclosures
+- [x] 5.1 Run `scripts/dev.sh test` and record the large test's size against 30,000 elements and 3 MB after each pull request
+- [x] 5.2 Check every view at 1280, 1440 and 800 px in the browser: no cut text, no sideways scroll at 1280 and above, no empty space, chevrons only on disclosures
 - [ ] 5.3 Check light and dark on the real page with `scripts/dev.sh run` and `scripts/dev.sh page`, and ask the user to check
-- [ ] 5.4 Update the README description of the views
+- [x] 5.4 Update the README description of the views
 - [ ] 5.5 Run `scripts/dev.sh clean`

@@ -78,7 +78,7 @@ public class DataQualityTest
     }
 
     @Test
-    public void testUnresolvedValueRaisesAttention()
+    public void testSmallUnresolvedValueIsANote()
     {
         fixture.hold("company", "Synthetic company holding", AssetType.EQUITY, "SYNTH-CO", 1, 99.5);
         // a direct holding without classification stays unresolved
@@ -86,8 +86,21 @@ public class DataQualityTest
 
         var quality = DataQuality.of(List.of(), fixture.model(fixture.result()));
 
-        assertTrue(quality.attention());
+        // below 1% of the securities value: named, without the warning marker
+        assertFalse(quality.attention());
         assertEquals(MessageFormat.format(Texts.LensQualityUnresolved, "0.50%"), quality.problemText().orElseThrow());
+    }
+
+    @Test
+    public void testUnresolvedValueRaisesAttention()
+    {
+        fixture.hold("company", "Synthetic company holding", AssetType.EQUITY, "SYNTH-CO", 1, 98);
+        fixture.hold("unknown", "Synthetic unknown holding", null, null, 1, 2);
+
+        var quality = DataQuality.of(List.of(), fixture.model(fixture.result()));
+
+        assertTrue(quality.attention());
+        assertEquals(MessageFormat.format(Texts.LensQualityUnresolved, "2.00%"), quality.problemText().orElseThrow());
     }
 
     @Test

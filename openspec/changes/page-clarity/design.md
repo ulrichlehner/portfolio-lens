@@ -185,3 +185,23 @@ None. The page is regenerated on every run. Each of the three pull requests can 
     - The value bridge starts at zero and ends with the change in value.
   - Found and fixed in the test run: the bar step rebuilt the rows without their detail text, so no row could be
     opened.
+- **Pull request 3 (Review, Exposure, Funds, Data quality):**
+  - `scripts/dev.sh test` passes with 697 tests.
+  - Large portfolio test: 2,737,526 bytes and 27,572 of 30,000 elements.
+  - Real page in the browser:
+    - At 1440 × 1000:
+      - The Review value follows its subject on its first line, the chart takes the rest of the row, and every
+        axis labels zero.
+      - An opened row shows one value per line and the reason last, and sold instruments say "sold" with the
+        date.
+      - Exposure shows the treemap and the Top 20 below each other without tabs.
+      - A small unresolved value is a note without the warning marker.
+    - At 1280 px no view cuts text and no table scrolls sideways. The Funds table needed its minimum width
+      lowered from 90em to 78em, because its chip column is now the narrow count chip.
+    - At 800 px no view cuts text and the page does not scroll sideways.
+    - The dark theme of Overview and Performance looks as intended. The user's own check (task 5.3) is still
+      open.
+  - The overlap matrix now keeps its own aspect instead of the 640 × 380 box, so the matrix and its labels are
+    shown at their natural size. Its labels are SVG text in chart units.
+  - Found, not caused by this change: when every fund composition comes from the cache, the "Composition date"
+    column of the Funds table is empty.

@@ -386,14 +386,15 @@ public class PerformancePageTest
         assertTrue(one.contains("<dt><a href=\"#exposure\" data-view=\"exposure\">Securities value</a></dt>"), one);
         assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Time-weighted return</a></dt>"));
         assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Excess return</a></dt>"));
-        var signals = occurrences(review(page), "<li class=\"signal\"");
+        var signals = occurrences(review(page), "<details class=\"signal\"");
         assertTrue(one.contains("<dt><a href=\"#review\" data-view=\"review\">Signals</a></dt><dd><span>" + signals + "</span>"), one);
         // the five largest positive and negative contributors and, with a benchmark, the differences
         for (var kind : PERIODS)
         {
             var v = variant(ov, kind);
             var contributors = table(v, "contributors", true);
-            assertTrue(rows(contributors).size() >= 1 && rows(contributors).size() <= 5, kind);
+            // the five largest gains and losses as one list on one zero line
+            assertTrue(rows(contributors).size() >= 1 && rows(contributors).size() <= 10, kind);
             assertTrue(v.contains("<a href=\"#performance\" data-view=\"performance\">Largest contributors</a>"), kind);
             assertTrue(v.contains("data-id=\"excess\""), kind);
         }
@@ -409,7 +410,7 @@ public class PerformancePageTest
         assertTrue(ov.contains("<a href=\"#exposure\" data-view=\"exposure\">Largest companies</a>"));
         assertTrue(ov.contains("<a class=\"chip quality-line") && ov.contains("data-view=\"quality\""));
         assertTrue(exposures.startsWith("<table class=\"perf\" data-id=\"exposures\" style=\"min-width:calc("));
-        assertTrue(exposures.contains("<th class=\"name\"") && exposures.contains("<th class=\"num amt\"")
+        assertTrue(exposures.contains("<th class=\"name\"") && exposures.contains("<th class=\"num bara\"")
                         && exposures.contains("<th class=\"num pct\""));
     }
 
@@ -470,10 +471,10 @@ public class PerformancePageTest
         var main = between(instruments, "<tbody>", "</tbody>");
         assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\">\\1</td>").matcher(main).find());
         // a name with markers keeps them outside the truncated part
-        assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\"><div class=\"nm\"><span class=\"t\">\\1</span>"
-                        + "<span class=\"mark\">").matcher(main).find());
+        assertTrue(Pattern.compile("<td class=\"name\" data-v=\"([^\"]+)\" title=\"\\1\">(<span class=\"mark\">[^<]+</span>)+"
+                        + "\\1</td>").matcher(main).find());
         var css = css(page);
-        assertTrue(css.contains(".nm .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"));
+        assertTrue(css.contains("table.perf td.name .mark{float:right;"));
         assertTrue(css.contains("table.perf td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"));
     }
 
@@ -488,17 +489,25 @@ public class PerformancePageTest
         assertFalse(shortHoldings.isEmpty());
         var contributors = table(section, "contributors");
         var rows = rows(contributors);
-        assertTrue(rows.size() >= 1 && rows.size() <= 5);
+        assertTrue(rows.size() >= 1 && rows.size() <= 10);
         for (var name : shortHoldings)
         {
             assertFalse(contributors.contains(">" + name + "<"), name);
             assertFalse(table(section, "excess").contains(">" + name + "<"), name);
         }
-        // the largest gain is the first of the gains column
-        var gains = rows.stream().map(r -> r.get(2)).filter(v -> !v.equals("–")).map(PerformancePageTest::number)
-                        .toList();
-        for (int i = 1; i < gains.size(); i++)
-            assertTrue(gains.get(i - 1).compareTo(gains.get(i)) >= 0);
+        // the list runs from the largest gain to the largest loss, each with a bar coloured by its sign
+        var amounts = rows.stream().map(r -> number(r.get(1))).toList();
+        for (int i = 1; i < amounts.size(); i++)
+            assertTrue(amounts.get(i - 1).compareTo(amounts.get(i)) >= 0);
+        var bars = Pattern.compile("<td class=\"num bara bar\" style=\"--z:[0-9.]+%;--a:[0-9.]+%;--b:[0-9.]+%;--bc:var\\(--c-(pos|neg)\\)\">([^<]+)</td>")
+                        .matcher(contributors);
+        int barred = 0;
+        while (bars.find())
+        {
+            assertEquals(bars.group(1).equals("neg"), bars.group(2).startsWith("\u2212"), bars.group(2));
+            barred++;
+        }
+        assertEquals(rows.size(), barred);
     }
 
     @Test
@@ -698,5 +707,174 @@ public class PerformancePageTest
         if (Files.isDirectory(scratch))
             Files.writeString(scratch.resolve("perf-sample.html"), page);
         assertTrue(page.contains("class=\"stack\""));
+    }
+
+    /** A table cell with its attributes and its text. */
+    private record Td(String attrs, String text)
+    {
+        boolean bar()
+        {
+            return attrs.matches("class=\"[^\"]* bar\".*");
+        }
+
+        String style()
+        {
+            var m = Pattern.compile("style=\"([^\"]*)\"").matcher(attrs);
+            return m.find() ? m.group(1) : "";
+        }
+
+        Double property(String name)
+        {
+            var m = Pattern.compile("--" + name + ":([0-9.]+)%").matcher(style());
+            return m.find() ? Double.valueOf(m.group(1)) : null;
+        }
+
+        /** The first number of the text, or null. */
+        Double value()
+        {
+            var m = Pattern.compile("[−+-]?\\d[\\d,]*(?:\\.\\d+)?").matcher(text);
+            return m.find() ? Double.valueOf(m.group().replace("−", "-").replace(",", "").replace("+", ""))
+                            : null;
+        }
+    }
+
+    private record Tr(String cls, List<Td> cells)
+    {
+    }
+
+    private static List<Tr> trs(String table)
+    {
+        var rows = new ArrayList<Tr>();
+        var tr = Pattern.compile("<tr( class=\"([a-z]+)\")?>([\\s\\S]*?)</tr>").matcher(table);
+        while (tr.find())
+        {
+            var cells = new ArrayList<Td>();
+            var td = Pattern.compile("<td ([^>]*)>([\\s\\S]*?)</td>").matcher(tr.group(3));
+            while (td.find())
+                cells.add(new Td(td.group(1), td.group(2).replaceAll("<[^>]*>", "").trim()));
+            if (!cells.isEmpty())
+                rows.add(new Tr(tr.group(2) == null ? "" : tr.group(2), cells));
+        }
+        return rows;
+    }
+
+    private static double centre(Td mark)
+    {
+        return (mark.property("a") + mark.property("b")) / 2;
+    }
+
+    @Test
+    public void testBridgeIsAWaterfallInEveryPeriod() throws Exception
+    {
+        var section = performance(page(40, true));
+        for (var kind : PERIODS)
+        {
+            var rows = trs(table(sub(section, "bridge", kind), "bridge", true));
+            assertTrue(rows.size() >= 5, kind);
+            var opening = rows.get(0).cells().get(1);
+            var closing = rows.get(rows.size() - 1).cells().get(1);
+            assertTrue(opening.style().contains("--bc:var(--muted)"), kind + " " + opening.style());
+            assertTrue(closing.style().contains("--bc:var(--muted)"), kind + " " + closing.style());
+            assertEquals("total", rows.get(rows.size() - 1).cls(), kind);
+            var changeAt = -1;
+            for (int i = 0; i < rows.size(); i++)
+                if (rows.get(i).cls().equals("sub"))
+                    changeAt = i;
+            assertTrue(changeAt > 1, kind);
+            assertEquals("split", rows.get(changeAt + 1).cls(), kind);
+            assertTrue(rows.get(changeAt + 1).cells().get(1).style().contains("--bc:var(--muted)"), kind);
+
+            var end = centre(opening);
+            for (int i = 1; i < changeAt; i++)
+            {
+                var cell = rows.get(i).cells().get(1);
+                end = step(cell, end, kind + " part " + rows.get(i).cells().get(0).text());
+            }
+            // the change from performance spans from the opening to the sum of the parts
+            var change = rows.get(changeAt).cells().get(1);
+            var afterChange = step(change, centre(opening), kind + " change");
+            assertEquals(end, afterChange, 0.7, kind + " parts end where the change ends");
+            var deposits = rows.get(changeAt + 1).cells().get(1);
+            var afterDeposits = step(deposits, afterChange, kind + " deposits");
+            assertEquals(afterDeposits, centre(closing), 0.7, kind + " closing mark");
+        }
+    }
+
+    /** Checks that a step bar starts at {@code from} and returns where it ends. Bars at the minimum width are lenient. */
+    private static double step(Td cell, double from, String what)
+    {
+        assertTrue(cell.bar(), what);
+        var a = cell.property("a");
+        var b = cell.property("b");
+        var up = cell.style().contains("--bc:var(--c-neg)") ? false : cell.value() == null || cell.value() >= 0;
+        if (b - a <= 0.55)
+            return up ? a : b;
+        assertEquals(from, up ? a : b, 0.2, what + " " + cell.style());
+        return up ? b : a;
+    }
+
+    @Test
+    public void testInstrumentRowsHaveBarsColouredBySign() throws Exception
+    {
+        for (var benchmark : List.of(true, false))
+        {
+            var instruments = table(performance(page(40, benchmark)), "instruments");
+            var main = trs(between(instruments, "<tbody>", "</tbody>"));
+            assertFalse(main.isEmpty());
+            int barred = 0;
+            for (var row : main)
+            {
+                var columns = benchmark ? List.of(3, 10) : List.of(3);
+                for (var column : columns)
+                {
+                    var cell = row.cells().get(column);
+                    if (cell.value() == null)
+                    {
+                        assertFalse(cell.bar(), cell.text());
+                        continue;
+                    }
+                    assertTrue(cell.bar(), row.cells().get(0).text() + " column " + column + ": " + cell.attrs());
+                    barred++;
+                    var expected = cell.text().startsWith("−") || cell.text().startsWith("-") ? "--c-neg"
+                                    : "--c-pos";
+                    if (cell.value() != 0)
+                        assertTrue(cell.style().endsWith("--bc:var(" + expected + ")"), cell.text() + " " + cell.style());
+                }
+                if (!benchmark)
+                    assertFalse(row.cells().get(2).bar());
+            }
+            assertTrue(barred > 0);
+            var fixed = trs(between(instruments, "<tbody class=\"fixed\">", "</tbody>"));
+            assertEquals(2, fixed.size());
+            assertEquals("Cash and other", fixed.get(0).cells().get(0).text());
+            for (var row : fixed)
+                for (var cell : row.cells())
+                {
+                    assertFalse(cell.bar(), row.cells().get(0).text() + " " + cell.attrs());
+                    assertFalse(cell.attrs().contains("--a:"), cell.attrs());
+                }
+        }
+    }
+
+    @Test
+    public void testKindsTableBarsTheContribution() throws Exception
+    {
+        var rows = trs(table(performance(page(24, true)), "kinds"));
+        assertFalse(rows.isEmpty());
+        var barred = rows.stream().filter(r -> r.cells().size() > 2 && r.cells().get(2).bar()).count();
+        assertTrue(barred > 0);
+    }
+
+    @Test
+    public void testFundsAndQualityTilesAndCoverageBar() throws Exception
+    {
+        var page = page(40, true);
+        var funds = between(page, "<div class=\"summary\" id=\"funds-figures\">", "</div>\n");
+        assertTrue(funds.contains("<dt>Funds held</dt>") && funds.contains("<dt>Value in funds</dt>"), funds);
+        var quality = between(page, "<div class=\"summary\" id=\"quality-figures\">", "</div>\n");
+        assertTrue(quality.contains("<dt>Looked through</dt>") && quality.contains("<dt>Data status</dt>"), quality);
+        var line = between(page, "<a class=\"chip quality-line", "</a>");
+        assertTrue(line.contains("<span class=\"cov\" role=\"img\" aria-label=\""), line);
+        assertTrue(line.contains("linear-gradient("), line);
     }
 }

@@ -4,7 +4,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Optional;
 import java.util.List;
+import java.util.regex.Pattern;
+
+import io.portfoliolens.core.ReviewSignals;
+import io.portfoliolens.core.ReviewSignals.LeftOut;
+import io.portfoliolens.core.ReviewSignals.LotSubject;
+import io.portfoliolens.core.ReviewSignals.Measure;
+import io.portfoliolens.core.ReviewSignals.Metric;
+import io.portfoliolens.core.SignalKind;
 
 import org.junit.jupiter.api.Test;
 
@@ -50,5 +63,56 @@ public class PageViewsTest
     {
         var cell = ReviewSection.chipCell(List.of(chip("Behind benchmark")));
         assertTrue(cell.contains("title=\"Behind benchmark\">Behind benchmark</a>"), cell);
+    }
+
+    private static ReviewSignals.Signal lot(String uuid, String name, String date, String shares, String lotReturn,
+                    String value)
+    {
+        var measure = new Measure(Metric.LOT_RETURN, new BigDecimal(lotReturn), Optional.empty(), Optional.empty(),
+                        Optional.empty());
+        return new ReviewSignals.Signal(SignalKind.LOT_AT_LOSS,
+                        new LotSubject(uuid, name, LocalDate.parse(date), new BigDecimal(shares)), List.of(measure),
+                        SignalKind.LOT_AT_LOSS.threshold(), new BigDecimal(value));
+    }
+
+    private static int count(String text, String part)
+    {
+        return occurrences(text, part);
+    }
+
+    @Test
+    public void testLotsAreGroupedPerInstrumentWithAscendingReturns()
+    {
+        var lots = List.of(lot("a", "Synthetic Alpha", "2025-01-10", "5", "-0.15", "500"),
+                        lot("a", "Synthetic Alpha", "2025-03-10", "3", "-0.40", "300"),
+                        lot("b", "Synthetic Beta", "2025-02-01", "7", "-0.22", "2000"),
+                        lot("a", "Synthetic Alpha", "2025-05-10", "2", "-0.11", "200"));
+        var kinds = new ArrayList<ReviewSignals.KindResult>();
+        for (var kind : SignalKind.values())
+            kinds.add(new ReviewSignals.KindResult(kind, Optional.empty(),
+                            kind == SignalKind.LOT_AT_LOSS ? lots : List.of()));
+        var leftOut = new EnumMap<LeftOut, Integer>(LeftOut.class);
+        for (var reason : LeftOut.values())
+            leftOut.put(reason, 0);
+        var html = new ReviewSection(new ReviewSignals.Result(kinds, leftOut), "EUR").html();
+
+        // the tile counts the four lots and is not muted
+        assertTrue(html.contains("<a class=\"tile\" href=\"#review-lot-at-loss\""), html);
+        assertTrue(html.contains("<span class=\"l\">Lots</span><span class=\"f\">4</span>"), html);
+        var block = html.substring(html.indexOf("id=\"review-lot-at-loss\""), html.indexOf("id=\"review-costs-vs-result\""));
+        var chunks = block.split("<p class=\"group\">");
+        assertEquals(3, chunks.length);
+        // the instrument with the larger summed value comes first
+        assertTrue(chunks[1].startsWith("Synthetic Beta · 1 lot</p>"), chunks[1]);
+        assertTrue(chunks[2].startsWith("Synthetic Alpha · 3 lots</p>"), chunks[2]);
+        assertEquals(1, count(chunks[1], "<details class=\"signal\""));
+        assertEquals(3, count(chunks[2], "<details class=\"signal\""));
+        var shown = Pattern.compile("<span class=\"n\" title=\"[^\"]*\">Lot of ([^<]*)</span><span class=\"sc\"[^>]*></span>"
+                        + "([^<]*)</summary>").matcher(chunks[2]);
+        var returns = new ArrayList<String>();
+        while (shown.find())
+            returns.add(shown.group(2));
+        assertEquals(List.of("\u221240.00%", "\u221215.00%", "\u221211.00%"), returns.stream()
+                        .map(r -> r.replaceAll("[^\\u2212\\d.%]", "")).toList());
     }
 }

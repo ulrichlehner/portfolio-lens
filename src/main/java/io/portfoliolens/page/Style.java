@@ -13,7 +13,13 @@ package io.portfoliolens.page;
  * {@code --r-pill} for chips;
  * {@code --ctl-h} for the height of a control; {@code --shadow} for anything laid over the page.
  * Chart colours ({@code --c-*}, {@code --tm-*}, {@code --cov-*}, {@code --mx-*}) are data colours
- * and are not used for controls.</li>
+ * and are not used for controls: {@code --c-pos} and {@code --c-neg} for the sign of a value (blue and orange, told
+ * apart with red-green colour blindness), {@code --c-bench} for the benchmark.</li>
+ * <li>Small charts ({@code Charts}): a bar in a table cell is a background of the cell ({@code td.bar} with
+ * {@code --z}, {@code --a}, {@code --b}, {@code --bc}), a Review chart is a stack of background layers on one
+ * element ({@code .sc}). Neither adds an element. The value stays as text beside or above the bar.</li>
+ * <li>Tiles: a key figure is a card with a 12 pixel label, the figure and at most one line of context
+ * ({@code .summary dl>div}, {@code a.tile}).</li>
  * <li>Controls: select, search field and buttons share height, border, radius, hover and focus.
  * Small buttons inside a line of text are 22 pixels high.</li>
  * <li>Cards: a panel surface with a line border and the large radius (summary figures, notices,
@@ -37,7 +43,7 @@ final class Style
                     --c-direct:#2CA02C;--c-indirect:#1F77B4;--tm-bg:#1F77B4;--tm-label:#ffffff;--tm-other:#7d9bb8;
                     --cov-companies:#7b5ea7;--cov-ungrouped:#a3b84a;--cov-cash:#9aa1a8;--cov-unverified:#e0a43a;
                     --cov-unresolved:#c4473a;--warn-bg:#fff4dc;--warn-line:#d79a1e;--info-bg:#eef4fb;--target:#fff1b8;
-                    --mx-0:#eef3f8;--mx-1:#1f4e89;--bar-h:68px;
+                    --mx-0:#eef3f8;--mx-1:#1f4e89;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--bar-h:68px;
                     --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18);
                     --tool-h:40px;--stick:var(--bar-h);
                     --w-name:16em;--w-rank:calc(4ch + 16px);--w-cnt:calc(7ch + 16px);--w-amt:calc(16ch + 16px);
@@ -47,7 +53,7 @@ final class Style
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
                     --cov-unresolved:#e0675a;--warn-bg:#3a2e12;--warn-line:#d79a1e;--info-bg:#1c2b3b;--target:#4a4214;
-                    --mx-0:#22303e;--mx-1:#8db8f2;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
+                    --mx-0:#22303e;--mx-1:#8db8f2;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
                     *{box-sizing:border-box}
                     html{scrollbar-gutter:stable}
                     body{margin:0 auto;max-width:1680px;padding:0 16px 16px;background:var(--bg);color:var(--fg);
@@ -261,9 +267,7 @@ final class Style
                     table.perf th.date{width:var(--w-date)}
                     table.perf td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
                     td.chips{white-space:nowrap;overflow:hidden}
-                    .nm{display:flex;align-items:center;min-width:0}
-                    .nm .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-                    .nm .mark{flex:none}
+                    table.perf td.name .mark{float:right;margin:0 0 0 6px}
                     table.perf th[data-sort]:focus-visible{outline-offset:-2px}
                     table.perf tr.sub td,table.perf tr.total td{font-weight:600;color:var(--fg)}
                     table.perf tr.split td{border-top:2px solid var(--line)}
@@ -272,6 +276,39 @@ final class Style
                     td .chip{display:inline-block;max-width:13ch;margin:0 4px 0 0;padding:0 6px;overflow:hidden;
                     text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
                     td .chip.more{max-width:none}
+                    td.bar{background-image:linear-gradient(to right,transparent var(--a),var(--bc) var(--a) var(--b),transparent var(--b)),
+                    linear-gradient(to right,transparent calc(var(--z,-9px) - .5px),var(--muted) calc(var(--z,-9px) - .5px)
+                    calc(var(--z,-9px) + .5px),transparent calc(var(--z,-9px) + .5px));background-repeat:no-repeat;
+                    background-origin:padding-box;background-size:100% 3px,100% 7px;background-position:0 calc(100% - 1px),0 100%;
+                    padding-bottom:6px}
+                    td.bara.bar{background-size:calc(100% - 13ch - 16px) 10px,calc(100% - 13ch - 16px) 18px;
+                    background-position:8px 50%,8px 50%;padding-bottom:4px}
+                    table.perf th.bara{width:auto}
+                    .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+                    a.tile{display:block;min-width:0;padding:8px 12px;color:var(--fg);text-decoration:none;background:var(--panel);
+                    border:1px solid var(--line);border-radius:var(--r-l)}
+                    a.tile:hover{border-color:var(--muted)}
+                    .tile .l{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                    .tile .f{display:block;font-size:19px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+                    .tile small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                    .tile.muted .f{color:var(--muted)}
+                    .review-kind>details.rule{margin:0 0 6px;font-size:12px;color:var(--muted)}
+                    .chart-key{margin:0 0 4px;font-size:12px;color:var(--muted)}
+                    .sigs{margin:0 0 8px;overflow-x:auto}
+                    .sigs>details{min-width:560px;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--bar-h) + 8px);
+                    font-size:13px;color:var(--muted)}
+                    .sigs>details>summary{display:grid;grid-template-columns:minmax(12em,var(--w-name)) minmax(160px,1fr) var(--w-amtm);
+                    gap:12px;align-items:start;padding:4px;list-style:none;font-size:14px;color:var(--fg);text-align:right;
+                    white-space:nowrap;font-variant-numeric:tabular-nums}
+                    .sigs>details>summary::-webkit-details-marker{display:none}
+                    .sigs>details[open]{padding:0 4px 6px}.sigs>details[open]>summary{margin:0 -4px}
+                    .sigs>details:target,.sigs>details.selected{background:var(--target)}
+                    .sigs .n{text-align:left;overflow:hidden;text-overflow:ellipsis;line-height:20px}
+                    .sigs .n::before{content:"\\25B6";display:inline-block;width:14px;font-size:.6em;vertical-align:2px;color:var(--muted)}
+                    .sigs details[open] .n::before{content:"\\25BC"}
+                    .sigs .sc{display:block;height:33px}
+                    .sigs>p.group{margin:0;padding:10px 4px 2px;font-weight:600}
+                    .chip .cov{display:inline-block;width:80px;height:8px;border-radius:2px;flex:none}
                     ul.signals{margin:0 0 8px;padding:0 0 0 18px}
                     li.signal{margin:0 0 4px;padding:2px 4px;scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
                     li.signal small{display:block;color:var(--muted);font-size:12px}

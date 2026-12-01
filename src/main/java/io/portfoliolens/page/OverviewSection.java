@@ -157,16 +157,17 @@ final class OverviewSection
                 break;
             if (row.total().signum() > 0)
                 rows.add(new Row("", List.of(Cell.text(row.label()),
-                                Cell.text(PerformanceSection.amount(row.total(), false)),
+                                new Cell(PerformanceSection.amount(row.total(), false), row.total().toPlainString(),
+                                                List.of()),
                                 row.shareText().map(Cell::text).orElseGet(Cell::none))));
         }
         var table = new Table("exposures", Texts.OverviewExposuresTitle, "",
                         MessageFormat.format(Texts.PerformanceAmountsIn, company.currencyCode()),
                         Texts.LookThroughLabelEmptyPortfolio,
                         List.of(new Col(Texts.OverviewCompanyColumn, Fit.NAME, false),
-                                        new Col(Texts.PerformanceColAmount, Fit.AMOUNT, false),
+                                        new Col(Texts.PerformanceColAmount, Fit.BAR_AMOUNT, false),
                                         new Col(Texts.OverviewShareColumn, Fit.PERCENT, false)),
-                        rows, List.of(), -1, "", false);
+                        PerformanceSection.withBars(rows, 1, "--tm-bg"), List.of(), -1, "", false);
         PerformanceSection.tableHtml(out, table, "ov-", Views.EXPOSURE);
     }
 }

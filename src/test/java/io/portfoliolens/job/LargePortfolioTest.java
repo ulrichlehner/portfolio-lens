@@ -42,14 +42,14 @@ public class LargePortfolioTest
     @Test
     public void testPageOfFourThousandCompanies() throws Exception
     {
-        var universe = new SyntheticUniverse(4000, 10, 20).concentrated(36);
+        var universe = new SyntheticUniverse(4000, 10, 20).concentrated(36).withSmallPositions();
         try (var pp = new FakePpServer(TOKEN).serve("/v1/version", "pp/version.json").serve("/v1/files",
                         "pp/files-one.json"))
         {
             pp.answer("/v1/files/" + FakePpServer.FILE_ID + "/holdings", 200, universe.holdingsJson());
             pp.answer("/v1/files/" + FakePpServer.FILE_ID + "/instruments", 200, universe.instrumentsJson());
             // four periods of performance data for 200 instruments and a benchmark
-            SyntheticPerformance.serve(pp, 200);
+            SyntheticPerformance.serve(pp, 200, true);
             var env = new HashMap<String, String>();
             env.put(LensConfig.PP_URL, pp.baseUrl().toString());
             env.put(LensConfig.PP_TOKEN, TOKEN);
@@ -84,7 +84,7 @@ public class LargePortfolioTest
         assertTrue(page.contains("data-period=\"THREE_YEARS\""));
         // the Review section holds the signals of 200 instruments and 30 funds, within the same budget
         var review = page.substring(page.indexOf("<section id=\"review\""), page.indexOf("<section id=\"exposure\""));
-        var signals = Pattern.compile("<li class=\"signal\"").matcher(review).results().count();
+        var signals = Pattern.compile("<details class=\"signal\"").matcher(review).results().count();
         System.out.println("LARGE PORTFOLIO SIGNALS: " + signals + " review bytes=" + review.length());
         assertTrue(signals > 100, "signals " + signals);
         assertTrue(page.contains("data-signal=\""));
@@ -110,6 +110,10 @@ public class LargePortfolioTest
         System.out.println("LARGE PORTFOLIO SIGNAL COUNTS " + kinds);
         assertTrue(kinds.getAsJsonObject("fund-duplication").get("count").getAsInt() == 45, kinds.toString());
         assertTrue(kinds.getAsJsonObject("held-via-funds").get("count").getAsInt() >= 30, kinds.toString());
+        // every kind fires, so the size budget above covers a Review section with all of them
+        for (var kind : io.portfoliolens.core.SignalKind.values())
+            assertTrue(kinds.getAsJsonObject(kind.id()).get("count").getAsInt() > 0, kind + " " + kinds);
+        assertTrue(kinds.getAsJsonObject("lot-at-loss").get("count").getAsInt() >= 40, kinds.toString());
         assertTrue(status.get("pendingLookups").getAsInt() == 0, status.toString());
         assertTrue(status.getAsJsonObject("budget").get("usedUnits").getAsLong() < 20000, status.toString());
     }

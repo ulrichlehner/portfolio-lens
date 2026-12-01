@@ -75,7 +75,16 @@ public final class SyntheticPerformance
     /** Registers the answers of every period for {@code n} instruments. */
     public static void serve(FakePpServer pp, int n)
     {
-        pp.answerPath(FILE + "/trades", 200, trades(n));
+        serve(pp, n, false);
+    }
+
+    /**
+     * Registers the answers of every period for {@code n} instruments. With {@code losingLots}, every fifth
+     * instrument has an open lot 10 % to 28 % below its entry value, and every tenth a second such lot.
+     */
+    public static void serve(FakePpServer pp, int n, boolean losingLots)
+    {
+        pp.answerPath(FILE + "/trades", 200, trades(n, losingLots));
         for (int p = 0; p < OPENINGS.length; p++)
         {
             var query = "?openingDate=" + OPENINGS[p] + "&closingDate=" + VALUATION;
@@ -96,6 +105,17 @@ public final class SyntheticPerformance
 
     public static String trades(int n)
     {
+        return trades(n, false);
+    }
+
+    /** An open lot of instrument {@code i} far enough below its entry value to fire the lot-at-loss rule. */
+    private static boolean losing(int i)
+    {
+        return i % 5 == 1 && !sold(i) && !recent(i);
+    }
+
+    public static String trades(int n, boolean losingLots)
+    {
         var out = new StringBuilder("{\"reportingCurrency\":\"EUR\",\"valuationDate\":\"" + VALUATION
                         + "\",\"grouping\":\"per-lot\",\"warnings\":[{\"instrument\":{\"uuid\":\"" + uuid(2)
                         + "\",\"name\":\"" + name(2) + "\",\"currencyCode\":null},\"code\":\"c\",\"message\":\"x\"}],"
@@ -107,7 +127,8 @@ public final class SyntheticPerformance
                 continue;
             var start = i == 1 ? FIRST_TRADE : recent(i) ? VALUATION.minusDays(12) : LocalDate.of(2023, 4, 3).plusDays(i * 3L);
             double entry = 800 + 40 * (i % 13);
-            double current = entry * (1 + ((i * 7) % 23 - 8) / 100.0);
+            double current = losingLots && losing(i) ? entry * (0.9 - (i % 7) * 0.03)
+                            : entry * (1 + ((i * 7) % 23 - 8) / 100.0);
             var end = sold(i) ? VALUATION.minusDays(60).toString() + "T00:00:00" : null;
             if (!first)
                 out.append(',');
@@ -120,6 +141,20 @@ public final class SyntheticPerformance
                             sold(i) ? "closed" : "open", uuid(i), name(i), start, end == null ? "null" : "\"" + end + "\"",
                             10 + i % 13, amount(entry), amount(current), amount(current - entry),
                             java.time.temporal.ChronoUnit.DAYS.between(start, VALUATION), current / entry - 1));
+            if (losingLots && losing(i) && i % 10 == 1)
+            {
+                var later = start.plusDays(200);
+                double second = entry * 1.1;
+                double now = second * 0.85;
+                out.append(String.format(Locale.ROOT,
+                                ",{\"status\":\"open\",\"direction\":\"long\",\"instrument\":{\"uuid\":\"%s\","
+                                                + "\"name\":\"%s\",\"currencyCode\":\"EUR\"},\"start\":\"%sT00:00:00\","
+                                                + "\"end\":null,\"shares\":%d,\"entryValue\":%s,\"exitValue\":%s,"
+                                                + "\"profitLoss\":%s,\"holdingPeriodDays\":%d,\"irr\":-0.05,"
+                                                + "\"return\":%.4f}",
+                                uuid(i), name(i), later, 5 + i % 7, amount(second), amount(now), amount(now - second),
+                                java.time.temporal.ChronoUnit.DAYS.between(later, VALUATION), now / second - 1));
+            }
         }
         return out.append("]}").toString();
     }

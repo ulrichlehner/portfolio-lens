@@ -580,15 +580,10 @@ public final class Texts
 
     public static final String PerformanceExcessNone = "No instrument has a money excess to rank.";
 
-    public static final String PerformanceColRank = "#";
 
-    public static final String PerformanceColGains = "Largest gains";
 
-    public static final String PerformanceColLosses = "Largest losses";
 
-    public static final String PerformanceColAhead = "Furthest ahead";
 
-    public static final String PerformanceColBehind = "Furthest behind";
 
     public static final String PerformanceColAmount = "Amount";
 
@@ -661,6 +656,34 @@ public final class Texts
     public static final String ReviewNotEvaluatedNoSecuritiesValue = "the securities value is incomplete, so no share of it can be calculated.";
 
     public static final String ReviewLeftOutTitle = "Left out of the evaluation";
+    public static final String FundsTileCount = "Funds held";
+    public static final String FundsTileValue = "Value in funds";
+    public static final String FundsTileOverlap = "Fund pairs over the overlap threshold";
+    public static final String QualityTileFunds = "Funds with a composition";
+    public static final String QualityTileStatus = "Data status";
+    public static final String QualityTileNoProblem = "No problem found";
+    public static final String ReviewGroupPerformance = "Performance";
+    public static final String ReviewGroupStructure = "Structure";
+    public static final String ReviewGroupLots = "Lots";
+    public static final String ReviewGroupCosts = "Costs";
+    public static final String ReviewTileNone = "No signal";
+    public static final String ReviewTileNotEvaluated = "{0}: not evaluated";
+    public static final String ReviewRuleSummary = "Rule";
+    public static final String ReviewLotCount = "{0,choice,1#1 lot|1<{0} lots}";
+    public static final String ReviewLotLabel = "Lot of {0} bought {1}";
+    public static final String ReviewShortWindows = "{0,choice,1#1 window|1<{0} windows} below";
+    public static final String ReviewShortPeriods = "{0,choice,1#1 period|1<{0} periods} below";
+    public static final String ReviewShortDrawdown = "drawdown {0}";
+    public static final String ReviewShortThroughFunds = "{0} through funds";
+    public static final String ReviewShortOfResult = "{0} of the result";
+    public static final String ReviewKeyBehindBenchmark = "Bars: gap to the benchmark per window, in the rows 1 year, 3 years and since the first trade.";
+    public static final String ReviewKeyBehindPortfolio = "Bars: instrument return, dots: portfolio return, in the rows 1 year, 3 years and since the first trade.";
+    public static final String ReviewKeyReturnForRisk = "Upper bar: return, lower bar: maximum drawdown, dots: the benchmark values.";
+    public static final String ReviewKeyFundDuplication = "Bar: overlap of the two funds. Dashed line: threshold.";
+    public static final String ReviewKeyHeldViaFunds = "Bar: share through funds, then held directly. Dashed line: threshold for the share through funds.";
+    public static final String ReviewKeySmallPosition = "Bar: share of the securities value. Dashed line: threshold.";
+    public static final String ReviewKeyLotAtLoss = "Bar: lot return since purchase. Dot: benchmark over the same window. Dashed line: threshold.";
+    public static final String ReviewKeyCostsVsResult = "Upper bar: gross result, lower bar: fees and taxes. Dashed line: threshold, a share of the gross result.";
 
     public static final String ReviewLeftOutShortHolding = "Instruments held fewer than 30 days in an evaluated period";
 

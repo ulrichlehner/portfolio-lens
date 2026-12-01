@@ -24,6 +24,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import io.portfoliolens.core.LookThroughContribution;
+import io.portfoliolens.core.SignalKind;
 import io.portfoliolens.page.LookThroughDataStatus.FundStatus;
 import io.portfoliolens.page.LookThroughDataStatus.Health;
 import io.portfoliolens.page.LookThroughGrouping.Grouping;
@@ -174,6 +175,7 @@ public final class PageWriter
         add("</div>\n</main>\n</section>\n");
         funds(company, statusRows, unconfirmed);
         add("<section id=\"", Views.QUALITY, "\" class=\"page-section\"><h2>", Views.heading(Views.QUALITY), "</h2>\n");
+        qualityTiles(company, quality);
         coverage(company);
         notices(company);
         dataStatus(company, statusRows, unconfirmed);
@@ -281,8 +283,45 @@ public final class PageWriter
                         + s.fundsText().map(text -> " · " + text + " funds").orElse("");
         return "<a class=\"chip quality-line" + (quality.attention() ? " attention" : "")
                         + "\" href=\"#quality\" data-view=\"quality\">"
-                        + (quality.attention() ? "<span>&#9888;</span>" : "") + "<span>" + e(line) + "</span>"
+                        + (quality.attention() ? "<span>&#9888;</span>" : "") + coverageBar(model) + "<span>" + e(line)
+                        + "</span>"
                         + quality.problemText().map(text -> "<span>· " + e(text) + "</span>").orElse("") + "</a>";
+    }
+
+    /**
+     * The coverage bar of the Data quality view in small, as layered backgrounds of one element (spec "Overview
+     * charts"); the legend of the Data quality view names its parts, and the line next to it states the share.
+     */
+    private static String coverageBar(Model model)
+    {
+        if (model.coverage().isEmpty())
+            return "";
+        var coverage = model.coverage().get();
+        var widths = coverage.widths(1000, 0);
+        var stops = new ArrayList<String>();
+        var parts = new ArrayList<String>();
+        int x = 0;
+        for (int i = 0; i < widths.length; i++)
+        {
+            if (widths[i] <= 0)
+                continue;
+            var segment = coverage.segments().get(i);
+            parts.add(segment.label() + " " + segment.shareText());
+            var colour = "var(--cov-" + switch (segment.kind())
+            {
+                case COMPANIES -> "companies";
+                case UNGROUPED_EQUITY -> "ungrouped";
+                case CASH_OR_OTHER -> "cash";
+                case UNVERIFIED -> "unverified";
+                case UNRESOLVED -> "unresolved";
+            } + ")";
+            stops.add(colour + " " + (x / 10.0) + "% " + ((x + widths[i]) / 10.0) + "%");
+            x += widths[i];
+        }
+        if (stops.isEmpty())
+            return "";
+        return "<span class=\"cov\" role=\"img\" aria-label=\"" + e(Texts.LookThroughCoverageCaption.replace(":", "")
+                        + " " + String.join(", ", parts)) + "\" style=\"background:linear-gradient(to right," + String.join(",", stops) + ")\"></span>";
     }
 
     /** The notes on the calculation, as one list in the Data quality section. */
@@ -950,6 +989,7 @@ public final class PageWriter
             add("<p class=\"empty\">No fund is held.</p>");
         else
         {
+            fundTiles(company, funds);
             add("<table class=\"funds\"><thead><tr><th class=\"name\">Fund</th><th class=\"chips\">",
                             e(Texts.PerformanceColSignals), "</th><th class=\"num\">Value (",
                             e(company.currencyCode()), ")</th><th class=\"num\">Share</th><th class=\"num\">Companies</th>",
@@ -975,6 +1015,35 @@ public final class PageWriter
             overlap();
         }
         add("</section>\n");
+    }
+
+    /** The key figures of the Funds view, in the tile style of the other views (spec "Key figure tiles"). */
+    private void fundTiles(Model company, List<FundRows.Row> funds)
+    {
+        var value = funds.stream().map(FundRows.Row::value).flatMap(Optional::stream).reduce(BigDecimal.ZERO,
+                        BigDecimal::add);
+        var pairs = input.signals().kinds().stream().filter(k -> k.kind() == SignalKind.FUND_DUPLICATION)
+                        .findFirst();
+        add("<div class=\"summary\" id=\"funds-figures\"><dl>");
+        item(Texts.FundsTileCount, String.valueOf(funds.size()), Optional.empty(), "", false);
+        item(Texts.FundsTileValue, LookThroughViewPresenter.formatAmount(value, company.currencyCode()),
+                        Optional.empty(), "", false);
+        if (pairs.isPresent() && pairs.get().evaluated())
+            item(Texts.FundsTileOverlap, String.valueOf(pairs.get().signals().size()), Optional.empty(),
+                            ReviewSection.thresholdText(SignalKind.FUND_DUPLICATION), false);
+        add("</dl></div>\n");
+    }
+
+    /** The key figures of the Data quality view, in the tile style of the other views. */
+    private void qualityTiles(Model model, DataQuality quality)
+    {
+        var s = model.summary();
+        add("<div class=\"summary\" id=\"quality-figures\"><dl>");
+        item(Texts.LookThroughSummaryResolved, s.resolvedText().orElse("–"), Optional.empty(), "", false);
+        s.fundsText().ifPresent(text -> item(Texts.QualityTileFunds, text, Optional.empty(), "", false));
+        item(Texts.QualityTileStatus, quality.problemText().orElse(Texts.QualityTileNoProblem), Optional.empty(), "",
+                        quality.attention());
+        add("</dl></div>\n");
     }
 
     /** The data status: the outcome of the run, storage and provider lines, and securities still unclassified. */

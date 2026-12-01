@@ -36,6 +36,7 @@ public final class SyntheticUniverse implements HttpGet
     private final HttpGet loopback = new JdkHttpGet("PortfolioLens/test");
     private final AtomicInteger providerRequests = new AtomicInteger();
     private volatile int coreWeights;
+    private boolean smallPositions;
     private volatile int failEvery;
     private volatile String alwaysFailing = "";
     private volatile int outside;
@@ -196,6 +197,16 @@ public final class SyntheticUniverse implements HttpGet
         return result;
     }
 
+    /**
+     * Makes every fourth directly held company a small position, a few tenths of a percent of the securities
+     * value, so the small-position rule fires.
+     */
+    public SyntheticUniverse withSmallPositions()
+    {
+        smallPositions = true;
+        return this;
+    }
+
     /** The holdings report of the PP fake: every fund and the directly held companies. */
     public String holdingsJson()
     {
@@ -203,8 +214,9 @@ public final class SyntheticUniverse implements HttpGet
         int uuid = 1;
         for (var fund : funds)
             items.add(holding(uuid++, fund.name(), 1000 + uuid * 10L));
+        int d = 0;
         for (var company : direct)
-            items.add(holding(uuid++, companyName(company), 200 + uuid));
+            items.add(holding(uuid++, companyName(company), smallPositions && d++ % 4 == 0 ? 40 + uuid : 200 + uuid));
         return "{\"date\":\"2026-07-20\",\"reportingCurrency\":\"EUR\",\"totalAssets\":{\"value\":1,\"currency\":\"EUR\"},"
                         + "\"items\":[" + String.join(",", items) + "]}";
     }

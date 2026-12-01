@@ -208,7 +208,7 @@ public class PageSmokeTest
         assertTrue(nav.group(1).matches("(?s).*Overview.*Performance.*Review.*Exposure.*Funds.*Data quality.*"),
                         nav.group(1));
         // the Review tab shows the number of signals that fired
-        var signals = occurrences(section(page, "review"), "<li class=\"signal\"");
+        var signals = occurrences(section(page, "review"), "<details class=\"signal\"");
         assertTrue(nav.group(1).contains("Review<span class=\"count\">" + signals + "</span></a>"), nav.group(1));
         assertEquals(1, occurrences(nav.group(1), "class=\"count\""));
     }

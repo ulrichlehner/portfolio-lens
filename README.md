@@ -126,8 +126,10 @@ difference to it per period, per instrument and per open lot.
 ### Review signals
 
 The Review section lists review signals: measurements against fixed rules, never recommendations.
-Each signal shows its subject, the measured values, the threshold and the windows it was measured
-over. The thresholds are fixed and cannot be configured. The section lists every kind with its rule
+It opens with one tile per group of kinds (performance, structure, lots, costs) with the number of
+signals. Each signal is one row with its subject, a small chart of the measured values against the
+threshold and one short value; opening the row shows the measured values, the windows they were
+measured over and the rule it meets. Losing lots are grouped per instrument. The thresholds are fixed and cannot be configured. The section lists every kind with its rule
 and threshold, also when nothing fired, and rows in the Performance, open lot and Funds tables carry
 a chip that links to their signals.
 
@@ -216,21 +218,23 @@ that belong to one view are in its toolbar below the bar: the grouping and the c
 Exposure, the period tabs in Performance.
 
 - Overview: the securities value, the return of the selected period and its excess over the
-  benchmark, the number of signals, the largest contributors, the first five signals, the five
-  largest companies and the data quality line. Each part leads to its view.
-- Performance: the key figures and the instrument table of the selected period, and tabs for the
-  value bridge, the contributions by instrument kind and, with `LENS_BENCHMARK`, the open lots
-  against the benchmark.
+  benchmark, the number of signals, the largest gains and losses as bars on both sides of a zero
+  line, the first five signals, the five largest companies with bars, and the data quality line
+  with a small coverage bar. Each part leads to its view.
+- Performance: the key figures and the instrument table of the selected period, with bars for the
+  contribution and the excess return, and tabs for the value bridge as a waterfall, the
+  contributions by instrument kind and, with `LENS_BENCHMARK`, the open lots against the benchmark.
 - Review: the review signals, described in "Review signals" above.
 - Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the chart on the left stays in view while the table on the right scrolls. Tabs switch the
   chart between treemap and the 20 largest.
-- Funds: a table of the held funds with value, share, number of companies, looked-through share,
+- Funds: key figures, a table of the held funds with value, share, number of companies, looked-through share,
   composition date and status, and the overlap matrix of the funds.
-- Data quality: the coverage bar, the notes on the calculation and the data status.
+- Data quality: key figures, the coverage bar, the notes on the calculation and the data status.
 
 Switching a view, period or tab does not move table columns, because every period is rendered into
-the page and the tables have fixed column widths.
+the page and the tables have fixed column widths. Every chart has its values as text next to it and
+works without scripts.
 
 The data quality line shows a warning only when a lookup failed, a composition was rejected, a fund
 has no composition, a security has no valuation or value is unresolved.

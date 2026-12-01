@@ -36,6 +36,6 @@
 
 - [x] 5.1 Run `scripts/dev.sh test` and record the large test's size against 30,000 elements and 3 MB after each pull request
 - [x] 5.2 Check every view at 1280, 1440 and 800 px in the browser: no cut text, no sideways scroll at 1280 and above, no empty space, chevrons only on disclosures
-- [ ] 5.3 Check light and dark on the real page with `scripts/dev.sh run` and `scripts/dev.sh page`, and ask the user to check
+- [x] 5.3 Check light and dark on the real page with `scripts/dev.sh run` and `scripts/dev.sh page`, and ask the user to check
 - [x] 5.4 Update the README description of the views
-- [ ] 5.5 Run `scripts/dev.sh clean`
+- [x] 5.5 Run `scripts/dev.sh clean`

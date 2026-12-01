@@ -199,8 +199,8 @@ None. The page is regenerated on every run. Each of the three pull requests can 
     - At 1280 px no view cuts text and no table scrolls sideways. The Funds table needed its minimum width
       lowered from 90em to 78em, because its chip column is now the narrow count chip.
     - At 800 px no view cuts text and the page does not scroll sideways.
-    - The dark theme of Overview and Performance looks as intended. The user's own check (task 5.3) is still
-      open.
+    - The dark theme of Overview and Performance looks as intended. The user checked light and dark on the real
+      page (task 5.3).
   - The overlap matrix now keeps its own aspect instead of the 640 × 380 box, so the matrix and its labels are
     shown at their natural size. Its labels are SVG text in chart units.
   - Found, not caused by this change: when every fund composition comes from the cache, the "Composition date"

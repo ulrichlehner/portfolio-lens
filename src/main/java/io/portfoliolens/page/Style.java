@@ -264,7 +264,11 @@ final class Style
                     .status-line,.status-explanation{color:var(--muted);margin:6px 0}
                     .status-explanation{white-space:pre-line}
                     .status-warning{background:var(--warn-bg);padding:6px 10px;border-radius:var(--r);margin:6px 0}
-                    table.funds th.num{width:10em}table.funds th.retrieved{width:13em}table.funds th.state{width:24%}
+                    table.funds th.num{width:10em}table.funds th.retrieved{width:13em}
+                    /* Fund and Status share what the fixed columns (66em) leave, at least 12em each */
+                    table.funds{min-width:90em}
+                    table.funds tr.top>td:first-child,table.funds td:first-child summary{white-space:nowrap;overflow:hidden;
+                    text-overflow:ellipsis}
                     table.funds tr.top>td:nth-child(7){white-space:nowrap}table.securities th.state{width:60%}
                     .health-ok{color:var(--cov-companies)}.health-warning{color:var(--warn-line)}.health-error{color:var(--cov-unresolved)}
                     .tabs button:disabled{opacity:.45;cursor:not-allowed}.tabs button:disabled:hover{color:var(--muted)}
@@ -364,7 +368,7 @@ final class Style
                     .js{--bar-h:68px}.js .bar-main{height:32px}
                     .toolbar label{display:none}#grouping{flex:0 1 auto;min-width:0}#search{flex:1 1 90px}
                     .summary dd{font-size:16px}th,td{padding:4px}.contrib.sums li>.num{padding-right:4px}th.rank{width:calc(4ch + 8px)}
-                    table.funds th.num{width:5.5em}table.funds th:nth-child(6){width:8em}table.funds th.state{width:5.5em}
+                    table.funds{min-width:0}table.funds th.num{width:5.5em}table.funds th:nth-child(6){width:8em}table.funds th.state{width:5.5em}
                     table.funds th:nth-child(2),table.funds th:nth-child(3),table.funds th:nth-child(5),table.funds th:nth-child(7),
                     table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(3),table.funds tr.top>td:nth-child(5),
                     table.funds tr.top>td:nth-child(7){width:0;padding:0;font-size:0;overflow:hidden;visibility:hidden}

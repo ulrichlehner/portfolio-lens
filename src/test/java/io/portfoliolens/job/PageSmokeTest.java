@@ -330,6 +330,33 @@ public class PageSmokeTest
         assertEquals(1, occurrences(page, "<ul class=\"notices\">"));
     }
 
+    @Test
+    public void testFundsTableColumnsMatchAndTheNameKeepsAWidth() throws Exception
+    {
+        var page = render();
+        var funds = section(page, "funds");
+        var table = funds.substring(funds.indexOf("<table class=\"funds\""),
+                        funds.indexOf("</table>", funds.indexOf("<table class=\"funds\"")));
+        var columns = occurrences(table.substring(0, table.indexOf("</thead>")), "<th ");
+        assertEquals(8, columns);
+        var rows = Pattern.compile("<tr class=\"top\"[\\s\\S]*?</tr>").matcher(table);
+        int checked = 0;
+        while (rows.find())
+        {
+            checked++;
+            assertEquals(columns, Pattern.compile("<td[ >]").matcher(rows.group()).results().count(), rows.group());
+        }
+        assertEquals(2, checked);
+        assertEquals(checked, occurrences(table, "<tr class=\"detail\"><td colspan=\"" + columns + "\""));
+
+        // the other columns have fixed widths; the minimum width of the table leaves room for the name
+        var css = css(page);
+        assertTrue(funds.contains("<div class=\"perf-scroll\"><table class=\"funds\">"));
+        assertTrue(css.contains("table.funds{min-width:90em}"));
+        assertFalse(css.contains("table.funds th.state{width:24%}"));
+        assertTrue(css.contains("table.funds tr.top>td:first-child,table.funds td:first-child summary{white-space:nowrap;"));
+    }
+
     /** Answers the fund compositions of the provider with a server error. */
     private static io.portfoliolens.http.HttpGet failEtfHoldings()
     {

@@ -55,8 +55,9 @@ archived specs with these deltas.
 
 ### Modified Capabilities
 
-- `review-signals`: the requirement "Review section" adds the group tiles, one compact row per signal with its
-  chart, the rule and reasons in disclosures, and lot signals grouped per instrument.
+- `review-signals`: the requirement "Review section" changes its scenarios for the group tiles and the charts. New
+  requirements add the group tiles, one compact row per signal with the rule and reasons in disclosures, lot signals
+  grouped per instrument, and the chart of each signal kind.
 
 ## Impact
 

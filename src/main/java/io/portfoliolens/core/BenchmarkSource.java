@@ -64,6 +64,20 @@ public interface BenchmarkSource
         }
     }
 
+    /** The currency of the benchmark's prices and, when the provider gives one, its name. */
+    record Profile(String currency, java.util.Optional<String> name)
+    {
+    }
+
+    /**
+     * The profile of the ISIN: its price currency and, when present, its name (change more-periods, design D7). The
+     * name is cut to 120 characters.
+     */
+    default Profile profile(String isin) throws BenchmarkFailure
+    {
+        return new Profile(priceCurrency(isin), java.util.Optional.empty());
+    }
+
     /** The currency of the ISIN's price series. */
     String priceCurrency(String isin) throws BenchmarkFailure;
 

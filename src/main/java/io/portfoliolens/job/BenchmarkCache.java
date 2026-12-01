@@ -42,8 +42,14 @@ public final class BenchmarkCache
      */
     public record Data(String isin, String reportingCurrency, String priceCurrency,
                     TreeMap<LocalDate, BigDecimal> prices, TreeMap<LocalDate, BigDecimal> rates, LocalDate fullFetch,
-                    LocalDate lastFetch)
+                    LocalDate lastFetch, Optional<String> name)
     {
+        public Data(String isin, String reportingCurrency, String priceCurrency, TreeMap<LocalDate, BigDecimal> prices,
+                        TreeMap<LocalDate, BigDecimal> rates, LocalDate fullFetch, LocalDate lastFetch)
+        {
+            this(isin, reportingCurrency, priceCurrency, prices, rates, fullFetch, lastFetch, Optional.empty());
+        }
+
         public Data
         {
             Objects.requireNonNull(isin);
@@ -53,6 +59,7 @@ public final class BenchmarkCache
             rates = new TreeMap<>(rates);
             Objects.requireNonNull(fullFetch);
             Objects.requireNonNull(lastFetch);
+            Objects.requireNonNull(name);
         }
 
         public boolean converted()
@@ -96,7 +103,10 @@ public final class BenchmarkCache
             var data = new Data(isin, reportingCurrency, root.get("priceCurrency").getAsString(),
                             series(root.getAsJsonArray("prices")), series(root.getAsJsonArray("rates")),
                             LocalDate.parse(root.get("fullFetch").getAsString()),
-                            LocalDate.parse(root.get("lastFetch").getAsString()));
+                            LocalDate.parse(root.get("lastFetch").getAsString()),
+                            // optional since the benchmark name; a file of an earlier release has none
+                            Optional.ofNullable(root.get("name")).filter(n -> n.isJsonPrimitive())
+                                            .map(n -> n.getAsString()));
             if (data.prices().isEmpty())
                 throw new IllegalArgumentException();
             return Optional.of(data);
@@ -123,6 +133,7 @@ public final class BenchmarkCache
         root.addProperty("priceCurrency", data.priceCurrency());
         root.addProperty("fullFetch", data.fullFetch().toString());
         root.addProperty("lastFetch", data.lastFetch().toString());
+        data.name().ifPresent(n -> root.addProperty("name", n));
         root.add("prices", array(data.prices()));
         root.add("rates", array(data.rates()));
         AtomicFiles.write(file, root.toString().getBytes(StandardCharsets.UTF_8));

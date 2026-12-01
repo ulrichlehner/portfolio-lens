@@ -21,7 +21,17 @@ final class PerformanceScript
                     if(!panel||!section)return;
                     // variants of a period (key figures, instruments, Overview), of a sub-tab and period, or of a sub-tab only
                     var variants=Array.prototype.slice.call(document.querySelectorAll('.variant'));
-                    var tabs=Array.prototype.slice.call(document.querySelectorAll('#perf-tabs [role=tab]:not(:disabled)'));
+                    // the period tabs of the Performance view and of the Overview change one selection (design D4)
+                    var tabs=Array.prototype.slice.call(document.querySelectorAll('#perf-tabs [role=tab]:not(:disabled),#ov-tabs [role=tab]:not(:disabled)'));
+                    // the periods other than the default are built from data on first use (design D2)
+                    function json(id){var el=document.getElementById(id);try{return el?JSON.parse(el.textContent):{};}catch(e){return {};}}
+                    var perfData=json('perf-data'),ovData=json('ov-data');
+                    function build(v){var lazy=v.dataset.lazy,k=v.dataset.period;if(!lazy||!k)return;
+                      if(lazy==='ov'){if(ovData[k]!=null)v.innerHTML=ovData[k];}
+                      else{var d=perfData[k];if(!d)return;v.innerHTML=lazy==='perf'?d.head+Lens.perfTable(d.table):(d[lazy]||'');}
+                      delete v.dataset.lazy;
+                      Array.prototype.forEach.call(v.querySelectorAll('table.perf[data-id]'),function(tb){
+                        var s=sorts[tb.dataset.id];if(s)sortTable(tb,s[0],s[1]);});}
                     var subTabs=Array.prototype.slice.call(document.querySelectorAll('#perf-subtabs [role=tab]'));
                     // the default period is the one the server rendered as current
                     var first=panel.querySelector('.variant.current'),def=first?first.dataset.period:null;
@@ -32,12 +42,14 @@ final class PerformanceScript
                     // variants of another sub-tab leave the stack, so its height is that of the tallest period of the
                     // shown sub-tab and not that of the longest sub-tab
                     function apply(){variants.forEach(function(v){
-                      v.classList.toggle('current',Lens.variantOn(v.dataset.period,v.dataset.sub,shown,sub));
+                      var on=Lens.variantOn(v.dataset.period,v.dataset.sub,shown,sub);if(on)build(v);
+                      v.classList.toggle('current',on);
                       v.hidden=!!v.dataset.sub&&v.dataset.sub!==sub;});}
-                    function setPeriod(kind,focus){kind=Lens.pick(kind,periods,def);shown=kind;apply();
+                    function setPeriod(kind,focusIn){kind=Lens.pick(kind,periods,def);shown=kind;apply();
                       panel.setAttribute('aria-labelledby','perf-tab-'+kind);
+                      var ov=document.getElementById('overview-periods');if(ov)ov.setAttribute('aria-labelledby','ov-tab-'+kind);
                       tabs.forEach(function(b){var on=b.dataset.period===kind;b.setAttribute('aria-selected',on?'true':'false');
-                        b.tabIndex=on?0:-1;if(on&&focus)b.focus();});}
+                        b.tabIndex=on?0:-1;if(on&&focusIn&&b.parentNode===focusIn)b.focus();});}
                     function setSub(name,focus){name=Lens.pick(name,subs,defSub);sub=name;apply();
                       var sp=document.getElementById('perf-subpanel');if(sp)sp.setAttribute('aria-labelledby','perf-sub-'+name);
                       subTabs.forEach(function(b){var on=b.dataset.sub===name;b.setAttribute('aria-selected',on?'true':'false');
@@ -62,17 +74,18 @@ final class PerformanceScript
                     // a sort applies to the table of every period
                     function sortAll(id,i,dir){sorts[id]=[i,dir];
                       Array.prototype.forEach.call(section.querySelectorAll('table.perf[data-id="'+id+'"]'),function(tb){sortTable(tb,i,dir);});}
-                    function writeHash(){var s=sorts.instruments;
-                      history.replaceState(null,'',Lens.withState(location.hash,{view:'performance',
+                    function writeHash(){var s=sorts.instruments,view=document.documentElement.dataset.view==='overview'?'overview':'performance';
+                      history.replaceState(null,'',Lens.withState(location.hash,{view:view,
                         period:shown===def?null:shown,sub:sub===defSub?null:sub,psort:s?'instruments.'+s[0]+'.'+s[1]:null}));}
                     function fromAddress(){var a=Lens.parseAddress(location.hash),m=/^([a-z]+)[.]([0-9]+)[.](asc|desc)$/.exec(a.psort||'');
                       if(m)sortAll(m[1],+m[2],m[3]);
                       setPeriod(a.period||def,false);setSub(a.sub||defSub,false);}
-                    tabs.forEach(function(b,n){
-                      b.addEventListener('click',function(){setPeriod(b.dataset.period,false);writeHash();});
-                      b.addEventListener('keydown',function(ev){var to=ev.key==='ArrowRight'?n+1:ev.key==='ArrowLeft'?n-1:
-                        ev.key==='Home'?0:ev.key==='End'?tabs.length-1:null;if(to==null)return;ev.preventDefault();
-                        setPeriod(tabs[(to+tabs.length)%tabs.length].dataset.period,true);writeHash();});});
+                    tabs.forEach(function(b){
+                      b.addEventListener('click',function(){setPeriod(b.dataset.period,null);writeHash();});
+                      b.addEventListener('keydown',function(ev){var list=tabs.filter(function(t){return t.parentNode===b.parentNode;}),
+                        n=list.indexOf(b),to=ev.key==='ArrowRight'?n+1:ev.key==='ArrowLeft'?n-1:
+                        ev.key==='Home'?0:ev.key==='End'?list.length-1:null;if(to==null)return;ev.preventDefault();
+                        setPeriod(list[(to+list.length)%list.length].dataset.period,b.parentNode);writeHash();});});
                     subTabs.forEach(function(b,n){
                       b.addEventListener('click',function(){setSub(b.dataset.sub,false);writeHash();});
                       b.addEventListener('keydown',function(ev){var to=ev.key==='ArrowRight'?n+1:ev.key==='ArrowLeft'?n-1:

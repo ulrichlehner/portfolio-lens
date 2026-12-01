@@ -354,4 +354,16 @@ public class BenchmarkRefresherTest
         assertTrue(text.contains("\"version\":1"));
         assertFalse(text.toLowerCase().contains("key"));
     }
+
+    @Test
+    public void testNameIsAskedOnceForACacheWithout()
+    {
+        // spec "Cache of the previous release": a cache without a name gets one profile request, once
+        run(true, true);
+        source.calls.clear();
+        now = Instant.parse("2026-05-21T10:00:00Z");
+        source.lastDay = day("2026-05-20");
+        run(true, true);
+        assertFalse(source.calls.contains("profile"), source.calls.toString());
+    }
 }

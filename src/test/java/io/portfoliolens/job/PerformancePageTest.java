@@ -83,10 +83,49 @@ public class PerformancePageTest
 
     private static String performance(String page)
     {
-        return between(page, "<section id=\"performance\"", "<section id=\"review\"");
+        return between(expanded(page), "<section id=\"performance\"", "<section id=\"review\"");
     }
 
-    private static final List<String> PERIODS = List.of("YEAR_TO_DATE", "ONE_YEAR", "THREE_YEARS", "SINCE_FIRST_TRADE");
+    /**
+     * The page with the periods the script builds put in place from their embedded data (change more-periods, D2):
+     * key figures, bridge, kinds and the Overview as the server wrote them. The instrument tables of those periods
+     * stay data; the parity test shows the script writes them as the server does.
+     */
+    static String expanded(String page)
+    {
+        var out = page;
+        for (var id : List.of("perf-data", "ov-data"))
+        {
+            var start = out.indexOf("<script type=\"application/json\" id=\"" + id + "\">");
+            if (start < 0)
+                continue;
+            var from = out.indexOf('>', start) + 1;
+            var data = com.google.gson.JsonParser.parseString(out.substring(from, out.indexOf("</script>", from)))
+                            .getAsJsonObject();
+            for (var entry : data.entrySet())
+            {
+                var kind = entry.getKey();
+                if (id.equals("ov-data"))
+                    out = out.replace("<div class=\"variant\" data-period=\"" + kind + "\" data-lazy=\"ov\"></div>",
+                                    "<div class=\"variant\" data-period=\"" + kind + "\">" + entry.getValue().getAsString() + "</div>");
+                else
+                {
+                    var d = entry.getValue().getAsJsonObject();
+                    out = out.replace("<div class=\"variant\" data-period=\"" + kind + "\" data-lazy=\"perf\"></div>",
+                                    "<div class=\"variant\" data-period=\"" + kind + "\">" + d.get("head").getAsString() + "</div>");
+                    for (var sub : List.of("bridge", "kinds"))
+                        out = out.replace("<div class=\"variant\" data-sub=\"" + sub + "\" data-period=\"" + kind
+                                        + "\" data-lazy=\"" + sub + "\"></div>", "<div class=\"variant\" data-sub=\"" + sub
+                                                        + "\" data-period=\"" + kind + "\">" + d.get(sub).getAsString() + "</div>");
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The periods of the synthetic portfolio that are available; 5 and 10 years start before its first trade. */
+    private static final List<String> PERIODS = List.of("YEAR_TO_DATE", "ONE_YEAR", "TWO_YEARS", "THREE_YEARS",
+                    "SINCE_FIRST_TRADE");
 
     /** The style sheet of the page. */
     private static String css(String page)
@@ -124,7 +163,7 @@ public class PerformancePageTest
     /** The Overview view. */
     private static String overview(String page)
     {
-        return between(page, "<section id=\"overview\"", "<section id=\"performance\"");
+        return between(expanded(page), "<section id=\"overview\"", "<section id=\"performance\"");
     }
 
     /** A table of the 1 year variant, the default; the open lots do not depend on a period. */
@@ -223,9 +262,10 @@ public class PerformancePageTest
         // tabs: all four periods are available, 1 year is selected
         assertTrue(section.contains("id=\"perf-tab-ONE_YEAR\" data-period=\"ONE_YEAR\" aria-controls=\"perf-panel\""
                         + " aria-selected=\"true\" tabindex=\"0\""), section);
-        for (var kind : List.of("YEAR_TO_DATE", "THREE_YEARS", "SINCE_FIRST_TRADE"))
+        for (var kind : List.of("YEAR_TO_DATE", "TWO_YEARS", "THREE_YEARS", "SINCE_FIRST_TRADE"))
             assertTrue(section.contains("data-period=\"" + kind + "\" aria-controls=\"perf-panel\" aria-selected=\"false\""));
-        assertFalse(section.contains(" disabled"));
+        // 5 and 10 years would start before the first trade
+        assertEquals(2, occurrences(between(section, "id=\"perf-tabs\"", "</div>"), " disabled"));
         assertTrue(section.contains("role=\"tablist\""));
 
         // the page without scripts: remove every script, the 1 year figures stay
@@ -354,16 +394,18 @@ public class PerformancePageTest
     {
         var page = page(30, true);
         var section = performance(page);
-        // no embedded period data and no script that builds tables: the script only switches and sorts
-        assertFalse(page.contains("id=\"perf-data\""));
-        assertFalse(page.contains("createElement('table')") || page.contains("createElement('tbody')"));
-        // key figures with instruments, bridge and kinds: four periods each, and the open lots once
-        assertEquals(4 + 4 + 4 + 1, occurrences(section, "<div class=\"variant"));
+        // only the default period is markup; the others are placeholders the script fills from perf-data (D2)
+        var raw = between(page, "<section id=\"performance\"", "<section id=\"review\"");
+        assertTrue(page.contains("id=\"perf-data\""));
+        for (var kind : PERIODS)
+            assertEquals(!kind.equals("ONE_YEAR"), raw.contains("data-period=\"" + kind + "\" data-lazy=\"perf\""), kind);
+        // key figures with instruments, bridge and kinds: one variant each per period, and the open lots once
+        assertEquals(5 + 5 + 5 + 1, occurrences(section, "<div class=\"variant"));
         var ids = new ArrayList<String>();
-        var withTable = Pattern.compile("id=\"perf-([A-Z_]+)-instruments\"").matcher(section);
+        var withTable = Pattern.compile("id=\"perf-([A-Z_]+)-instruments\"").matcher(raw);
         while (withTable.find())
             ids.add(withTable.group(1));
-        assertEquals(PERIODS, ids);
+        assertEquals(List.of("ONE_YEAR"), ids);
         for (var kind : PERIODS)
         {
             var variant = variant(section, kind);
@@ -371,7 +413,8 @@ public class PerformancePageTest
                             + "\" data-period=\"" + kind + "\">"), kind);
             // key figures, instrument rows and the sub-tab tables of the period are all in the static page
             assertTrue(variant.contains("<dt>Time-weighted return</dt>"), kind);
-            assertTrue(rows(between(table(variant, "instruments", true), "<tbody>", "</tbody>")).size() > 0, kind);
+            if (kind.equals("ONE_YEAR"))
+                assertTrue(rows(between(table(variant, "instruments", true), "<tbody>", "</tbody>")).size() > 0, kind);
             assertTrue(sub(section, "bridge", kind).contains("data-id=\"bridge\""), kind);
             assertTrue(sub(section, "kinds", kind).contains("data-id=\"kinds\""), kind);
             // the contributors and the differences are in the Overview, one variant per period
@@ -454,7 +497,8 @@ public class PerformancePageTest
             }
             else
                 assertTrue(lead.contains("<p class=\"vs alt\">Before taxes. No tax rate could be taken from your bookings"), lead);
-            assertTrue(lead.contains("Benchmark " + BENCHMARK + ", price return"), lead);
+            // the benchmark is named with the provider's name, when it gives one, and its identifier
+            assertTrue(Pattern.compile("Benchmark ([^<\u00b7]+ \u00b7 )?" + BENCHMARK + ", price return").matcher(lead).find(), lead);
             assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
         }
         // the Performance figures name their basis
@@ -471,7 +515,8 @@ public class PerformancePageTest
         var block = between(one, "<div class=\"perf-block periods\">", "</div></div>");
         // one row per period in the order of the tabs; the selected one is marked
         assertTrue(block.contains("<h3>Returns per period<details class=\"hint\">"), block);
-        assertEquals(4, occurrences(block, "<div class=\"pr"), block);
+        // every period of the tabs, the ones not available as muted rows
+        assertEquals(7, occurrences(block, "<div class=\"pr"), block);
         assertEquals(1, occurrences(block, "<div class=\"pr cur\"><span class=\"pl\">1 year</span>"), block);
         // each bar is one element with a text equivalent, and the values stand beside it
         assertTrue(Pattern.compile("<span class=\"pb\" role=\"img\" aria-label=\"1 year: portfolio [+\u2212][0-9.]+%, "
@@ -508,8 +553,8 @@ public class PerformancePageTest
     @Test
     public void testEveryIdOfThePageIsUnique() throws Exception
     {
-        // benchmark, all four periods and signals: the variants of a period must not repeat ids
-        var page = page(40, true).replaceAll("(?s)<script.*?</script>", "").replaceAll("(?s)<style.*?</style>", "");
+        // benchmark, every period, built ones included, and signals: the variants of a period must not repeat ids
+        var page = expanded(page(40, true)).replaceAll("(?s)<script.*?</script>", "").replaceAll("(?s)<style.*?</style>", "");
         var seen = new java.util.HashSet<String>();
         var duplicates = new ArrayList<String>();
         var ids = Pattern.compile("\\sid=\"([^\"]*)\"").matcher(page);
@@ -524,7 +569,7 @@ public class PerformancePageTest
         assertEquals(List.of(), duplicates);
         // the ids that the links and the script target exist exactly once
         for (var kind : PERIODS)
-            for (var id : List.of("perf-" + kind + "-instruments", "perf-" + kind + "-bridge", "perf-" + kind + "-kinds",
+            for (var id : List.of("perf-" + kind + "-bridge", "perf-" + kind + "-kinds",
                             "perf-ov-" + kind + "-contributors", "perf-ov-" + kind + "-excess"))
                 assertTrue(seen.contains(id), id);
     }
@@ -691,8 +736,8 @@ public class PerformancePageTest
             assertTrue(section.contains("data-period=\"THREE_YEARS\" aria-controls=\"perf-panel\" aria-selected=\"false\""
                             + " tabindex=\"-1\" disabled title=\"3 years: not available, the period would start before"
                             + " the first trade.\""), section);
-            assertTrue(section.contains("<p class=\"view-notice\">3 years: not available, the period would start before"
-                            + " the first trade.</p>"));
+            assertTrue(Pattern.compile("<p class=\"view-notice\">[^<]*3 years: not available, the period would start before"
+                            + " the first trade\\.[^<]*</p>").matcher(section).find(), section);
         }
     }
 
@@ -718,6 +763,26 @@ public class PerformancePageTest
         var text = section.replaceAll("<[^>]*>", " ").replaceAll("Synthetic [A-Za-z0-9 -]*", " ");
         var found = words.matcher(text);
         assertEquals(null, found.find() ? found.group() : null);
+    }
+
+    @Test
+    public void testEveryPeriodShowsTheSameKeyFigures() throws Exception
+    {
+        // spec "Same key figures in every period": the same tiles in the same places, a missing figure muted
+        var section = performance(page(40, true));
+        List<String> first = null;
+        for (var kind : PERIODS)
+        {
+            var labels = new ArrayList<String>();
+            var m = Pattern.compile("<dt>([^<]+)</dt>").matcher(between(variant(section, kind), "<div class=\"summary", "</dl>"));
+            while (m.find())
+                labels.add(m.group(1));
+            if (first == null)
+                first = labels;
+            assertEquals(first, labels, kind);
+        }
+        assertEquals(5, first.size(), first.toString());
+        assertFalse(section.contains("<p class=\"view-notice\">No benchmark is shown for this period"));
     }
 
     @Test
@@ -775,8 +840,8 @@ public class PerformancePageTest
         while (matcher.find())
             elements++;
         System.out.println("PERFORMANCE PAGE: bytes=" + bytes + " elements=" + elements);
-        assertEquals(4 + 4 + 4 + 1, occurrences(performance(page), "<div class=\"variant"));
-        assertEquals(4, occurrences(overview(page), "<div class=\"variant"));
+        assertEquals(5 + 5 + 5 + 1, occurrences(performance(page), "<div class=\"variant"));
+        assertEquals(5, occurrences(overview(page), "<div class=\"variant"));
         assertTrue(bytes < 3_000_000, "page size " + bytes);
         assertTrue(elements < 30_000, "elements " + elements);
         var instruments = table(performance(page), "instruments");

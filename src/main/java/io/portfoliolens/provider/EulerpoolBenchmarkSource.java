@@ -62,6 +62,12 @@ public final class EulerpoolBenchmarkSource implements BenchmarkSource
     @Override
     public String priceCurrency(String isin) throws BenchmarkFailure
     {
+        return profile(isin).currency();
+    }
+
+    @Override
+    public Profile profile(String isin) throws BenchmarkFailure
+    {
         checkIsin(isin);
         var body = get(BASE + "etf/profile/" + isin);
         try
@@ -73,7 +79,12 @@ public final class EulerpoolBenchmarkSource implements BenchmarkSource
             if (currency == null || !currency.isJsonPrimitive() || !currency.getAsJsonPrimitive().isString()
                             || !currency.getAsString().trim().matches("[A-Z]{3}"))
                 throw new BenchmarkFailure(Reason.UNKNOWN_CURRENCY);
-            return currency.getAsString().trim();
+            var name = json.getAsJsonObject().get("name");
+            var text = name != null && name.isJsonPrimitive() && name.getAsJsonPrimitive().isString()
+                            ? java.util.Optional.of(name.getAsString().strip()).filter(t -> !t.isEmpty())
+                                            .map(t -> t.length() > 120 ? t.substring(0, 120) : t)
+                            : java.util.Optional.<String>empty();
+            return new Profile(currency.getAsString().trim(), text);
         }
         catch (IOException | RuntimeException e)
         {

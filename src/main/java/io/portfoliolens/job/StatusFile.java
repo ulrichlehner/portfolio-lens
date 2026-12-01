@@ -168,7 +168,10 @@ public final class StatusFile
         {
             case YEAR_TO_DATE -> "ytd";
             case ONE_YEAR -> "1y";
+            case TWO_YEARS -> "2y";
             case THREE_YEARS -> "3y";
+            case FIVE_YEARS -> "5y";
+            case TEN_YEARS -> "10y";
             case SINCE_FIRST_TRADE -> "max";
         };
     }

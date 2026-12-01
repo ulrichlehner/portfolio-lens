@@ -370,7 +370,8 @@ final class ReviewSection
             case ONE_YEAR -> 0;
             case THREE_YEARS -> 1;
             case SINCE_FIRST_TRADE -> 2;
-            case YEAR_TO_DATE -> Math.min(index, Charts.TRACKS - 1);
+            // the signals compare only 1 year, 3 years and since the first trade
+            case YEAR_TO_DATE, TWO_YEARS, FIVE_YEARS, TEN_YEARS -> Math.min(index, Charts.TRACKS - 1);
         }).orElse(Math.min(index, Charts.TRACKS - 1));
     }
 

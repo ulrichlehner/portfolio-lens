@@ -24,14 +24,18 @@ public class PerformancePeriodsTest
     public void testOldPortfolioHasAllPeriods()
     {
         var all = PerformancePeriods.of(VALUATION, Optional.of(LocalDate.of(2020, 2, 3)));
-        assertEquals(4, all.size());
+        assertEquals(7, all.size());
         var ytd = period(all, Kind.YEAR_TO_DATE);
         assertEquals(LocalDate.of(2025, 12, 31), ytd.opening());
         assertEquals(VALUATION, ytd.closing());
         assertEquals(LocalDate.of(2025, 5, 20), period(all, Kind.ONE_YEAR).opening());
+        assertEquals(LocalDate.of(2024, 5, 20), period(all, Kind.TWO_YEARS).opening());
         assertEquals(LocalDate.of(2023, 5, 20), period(all, Kind.THREE_YEARS).opening());
+        assertEquals(LocalDate.of(2021, 5, 20), period(all, Kind.FIVE_YEARS).opening());
         assertEquals(LocalDate.of(2020, 2, 2), period(all, Kind.SINCE_FIRST_TRADE).opening());
-        assertTrue(all.stream().allMatch(PerformancePeriods.Period::available));
+        // spec "Five years": 10 years would start before the first trade
+        assertFalse(period(all, Kind.TEN_YEARS).available());
+        assertTrue(all.stream().filter(p -> p.kind() != Kind.TEN_YEARS).allMatch(PerformancePeriods.Period::available));
     }
 
     @Test

@@ -150,7 +150,32 @@ final class Script
                     function search(D,q){q=String(q||'').trim().toLowerCase();var out=[];if(!q)return out;
                       for(var i=0;i<D.c.length;i++)if(String(D.c[i][1]).toLowerCase().indexOf(q)>=0)out.push(i);
                       return out;}
-                    return {squarify:squarify,merge:merge,label:label,upperPercent:upperPercent,tileColor:tileColor,
+                    // The escaping of Html.escape, for text the script writes into markup.
+                    function esc(t){if(t==null)return '';return String(t).replace(/[&<>"']/g,function(c){
+                      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/g,' ');}
+                    // The rows of a Performance table from PerformanceSection.tableData, the same markup as tableBody.
+                    function perfRows(t,rows){var out='';rows.forEach(function(row){var cls=row[0],detail=row[1],cells=row[2];
+                      out+=cls?'<tr class="'+cls+'">':'<tr>';
+                      cells.forEach(function(c,i){var col=t.cols[i],text=c[0],sort=c[1],marks=c[2],chip=c[3],bar=c[4];
+                        out+='<td class="'+col[0]+(bar==null?'"':' bar" style="'+bar+'"');
+                        if(col[1]&&sort!=null)out+=' data-v="'+esc(sort)+'"';
+                        if(col[2])out+=' title="'+esc(text)+'"';
+                        out+='>';
+                        if(col[2]&&(marks.length||t.chips||detail!=null)){if(t.chips)out+=chip||'';
+                          marks.slice().reverse().forEach(function(m){out+='<span class="mark">'+esc(m)+'</span>';});
+                          out+=detail==null?esc(text):'<details><summary>'+esc(text)+'</summary></details>';}
+                        else{out+=esc(text);marks.forEach(function(m){out+='<span class="mark">'+esc(m)+'</span>';});}
+                        out+='</td>';});
+                      out+='</tr>';
+                      if(detail!=null)out+='<tr class="detail"><td class="dtext" colspan="'+t.cols.length+'">'+esc(detail)+'</td></tr>';});
+                      return out;}
+                    function perfTable(t){if(t.html!=null)return t.html;
+                      var out=t.head+'<tbody>'+perfRows(t,t.rows)+'</tbody>';
+                      if(t.sold.length)out+='<tbody class="sold"><tr class="group"><td colspan="'+t.cols.length+'">'+esc(t.soldLabel)
+                        +'</td></tr>'+perfRows(t,t.sold)+'</tbody>';
+                      if(t.fixed.length)out+='<tbody class="fixed">'+perfRows(t,t.fixed)+'</tbody>';
+                      return out+'</table></div></div>';}
+                    return {squarify:squarify,merge:merge,label:label,perfTable:perfTable,esc:esc,upperPercent:upperPercent,tileColor:tileColor,
                       parseAddress:parseAddress,formatAddress:formatAddress,viewOf:viewOf,viewOfHash:viewOfHash,withView:withView,withState:withState,pick:pick,variantOn:variantOn,
                       views:VIEWS,viewList:function(){return VIEWS.slice();},levelMembers:levelMembers,crumbs:crumbs,search:search};
                     })();

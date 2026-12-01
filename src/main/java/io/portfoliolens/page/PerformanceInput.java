@@ -37,14 +37,22 @@ import io.portfoliolens.core.PerformancePeriods.Period;
  *            the number of instruments PP could not reconcile in the trades
  * @param benchmarkId
  *            the identifier of the configured benchmark; empty when the benchmark is turned off
+ * @param benchmarkName
+ *            the name the provider gives the benchmark, when it gives one
  * @param taxRate
  *            the rate of the comparison after taxes, set or inferred; empty when neither applies
  */
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
-                Optional<String> benchmarkId, Optional<io.portfoliolens.core.TaxRate> taxRate)
+                Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate)
 {
+    /** The benchmark as the page names it: its name and identifier, or the identifier alone (change more-periods). */
+    public Optional<String> benchmarkLabel()
+    {
+        return benchmarkId.map(id -> benchmarkName.map(n -> n + " \u00b7 " + id).orElse(id));
+    }
+
     public enum State
     {
         /** At least one period was read. */
@@ -63,6 +71,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         Objects.requireNonNull(benchmarkState);
         Objects.requireNonNull(benchmarkLastPriceDate);
         Objects.requireNonNull(benchmarkId);
+        Objects.requireNonNull(benchmarkName);
         Objects.requireNonNull(taxRate);
         periods = List.copyOf(periods);
         results = List.copyOf(results);
@@ -72,10 +81,11 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
 
     /** A result without periods: no trades, or a failure with its reason. */
     public static PerformanceInput without(State state, Optional<String> failure, String reportingCurrency,
-                    BenchmarkState benchmarkState, Optional<LocalDate> lastPriceDate, Optional<String> benchmarkId)
+                    BenchmarkState benchmarkState, Optional<LocalDate> lastPriceDate, Optional<String> benchmarkId,
+                    Optional<String> benchmarkName)
     {
         return new PerformanceInput(state, failure, reportingCurrency, List.of(), List.of(), benchmarkState,
-                        lastPriceDate, List.of(), List.of(), 0, benchmarkId, Optional.empty());
+                        lastPriceDate, List.of(), List.of(), 0, benchmarkId, benchmarkName, Optional.empty());
     }
 
     /** The most instruments of any period, for the log. */

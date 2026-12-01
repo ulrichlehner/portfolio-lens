@@ -120,6 +120,7 @@ final class Style
                     border:1px solid var(--line);border-radius:var(--r-l)}
                     .summary dt{color:var(--muted);font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
                     .summary dd{margin:0;font-size:var(--fs-xl);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+                    .summary dl>div.na dd{color:var(--faint);font-weight:400}
                     .summary dd small{display:block;font-size:var(--fs-s);font-weight:400;color:var(--muted);white-space:nowrap;
                     overflow:hidden;text-overflow:ellipsis}
                     .hint{display:inline-block;font-size:var(--fs-s);font-weight:400;vertical-align:2px;margin-left:2px}

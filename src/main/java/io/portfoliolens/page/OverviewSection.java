@@ -1,10 +1,12 @@
 package io.portfoliolens.page;
 
+import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import io.portfoliolens.core.PerformancePeriods.Kind;
 import io.portfoliolens.core.ReviewSignals;
 import io.portfoliolens.core.ReviewSignals.Signal;
 import io.portfoliolens.page.LookThroughViewPresenter.CompanyRow;
@@ -17,11 +19,11 @@ import io.portfoliolens.page.PerformanceSection.Row;
 import io.portfoliolens.page.PerformanceSection.Table;
 
 /**
- * The Overview view, the entry point of the page (design D8): a key figure row, the largest contributors, the first
- * signals, the largest exposures and the data quality line. It uses only what the page already has, and every part
- * leads to its view. The parts that depend on a period are stacked variants of the periods of the Performance view
- * and follow its selection; the row and the contributors are one variant per period, so there is no markup per period
- * that does not change. The tables are the fixed-layout tables of the Performance view.
+ * The Overview view, the entry point of the page. It answers first whether the portfolio is ahead of or behind the
+ * benchmark and why: a lead card, then what lifts and drags against the benchmark next to the returns per period,
+ * then the contributors, the first signals next to the largest exposures, and the data quality line (change
+ * page-clarity, design D3). It uses only what the page already has, and every part leads to its view. The parts that
+ * depend on a period are stacked variants of the periods of the Performance view and follow its selection.
  */
 final class OverviewSection
 {
@@ -55,15 +57,21 @@ final class OverviewSection
         return "<a href=\"#" + view + "\" data-view=\"" + view + "\">" + e(text) + "</a>";
     }
 
+    private static double d(BigDecimal value)
+    {
+        return value.doubleValue();
+    }
+
     String html()
     {
         var out = new StringBuilder(16 * 1024);
         out.append("<section id=\"").append(ID).append("\" class=\"page-section\"><h2>")
                         .append(e(Texts.OverviewHeading)).append("</h2>\n<div id=\"overview-body\">");
         figuresAndContributors(out);
+        out.append("<div class=\"ov-pair\">");
         signalsHtml(out);
         exposures(out);
-        out.append(qualityLine).append("</div>\n</section>\n");
+        out.append("</div>").append(qualityLine).append("</div>\n</section>\n");
         return out.toString();
     }
 
@@ -92,24 +100,117 @@ final class OverviewSection
                             .append("\" data-period=\"").append(kind).append("\"><h3 class=\"perf-period\">")
                             .append(e(panel.label())).append("<span class=\"perf-range\">").append(e(panel.range()))
                             .append("</span></h3>");
+            lead(out, panel);
             row(out, panel);
-            if (!panel.notice().isEmpty())
-                out.append("<p class=\"view-notice\">").append(e(panel.notice())).append("</p>");
-            for (var table : panel.rankings())
+            // the first ranking (lift and drag with a benchmark, else the contributors) next to the returns per period
+            var rankings = panel.rankings();
+            out.append("<div class=\"ov-pair\">");
+            if (!rankings.isEmpty())
+                PerformanceSection.tableHtml(out, rankings.get(0), "ov-" + kind + "-", PerformanceSection.ID);
+            periods(out, panel.kind());
+            out.append("</div>");
+            for (var table : rankings.subList(Math.min(1, rankings.size()), rankings.size()))
                 PerformanceSection.tableHtml(out, table, "ov-" + kind + "-", PerformanceSection.ID);
             out.append("</div>");
         }
         out.append("</div>");
     }
 
-    /** Securities value, return and excess of the period, and the number of signals. */
+    /**
+     * Ahead of or behind the benchmark in the period, by how many percentage points, both returns and the
+     * benchmark; without a benchmark the return and how to set one.
+     */
+    private void lead(StringBuilder out, Panel panel)
+    {
+        var c = panel.compare();
+        var excess = c.excess();
+        var sign = excess.map(BigDecimal::signum).orElse(0);
+        out.append("<div class=\"lead").append(sign > 0 ? " pos" : sign < 0 ? " neg" : "").append("\"><p class=\"verdict\">");
+        if (excess.isPresent() && c.portfolio().isPresent() && c.benchmark().isPresent())
+        {
+            var by = PerformanceSection.points(excess.get().abs()).substring(1);
+            var text = MessageFormat.format(sign > 0 ? Texts.OverviewAhead : sign < 0 ? Texts.OverviewBehind
+                            : Texts.OverviewEven, "@@");
+            out.append(e(text).replace("@@", PerformanceSection.figure(by))).append("</p><p class=\"vs\">")
+                            .append(e(MessageFormat.format(Texts.OverviewLeadVs,
+                                            PerformanceSection.percent(c.portfolio().get(), true),
+                                            PerformanceSection.percent(c.benchmark().get(), true))));
+            performance.input().benchmarkId().ifPresent(id -> out.append(" \u00b7 ")
+                            .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
+            out.append("</p>");
+        }
+        else
+        {
+            out.append(e(MessageFormat.format(Texts.OverviewReturnOnly,
+                            c.portfolio().map(v -> PerformanceSection.percent(v, true))
+                                            .orElse(Texts.PerformanceNotAvailable))))
+                            .append("</p>");
+            if (!panel.notice().isEmpty())
+                out.append("<p class=\"vs\">").append(e(panel.notice())).append("</p>");
+        }
+        out.append("</div>");
+    }
+
+    /**
+     * The portfolio and the benchmark return of every period on one scale, each period one row whose bars are
+     * background layers of one element (design D4); a period that is not available is a muted row.
+     */
+    private void periods(StringBuilder out, Kind current)
+    {
+        var values = new ArrayList<Double>();
+        for (var p : performance.panels())
+        {
+            p.compare().portfolio().ifPresent(v -> values.add(d(v)));
+            p.compare().benchmark().ifPresent(v -> values.add(d(v)));
+        }
+        var domain = Charts.Domain.of(values);
+        var withBenchmark = performance.panels().stream().anyMatch(p -> p.compare().benchmark().isPresent());
+        out.append("<div class=\"perf-block periods\"><h3>").append(e(Texts.OverviewPeriodsTitle))
+                        .append(PageWriter.hint(Texts.OverviewPeriodsHint)).append("</h3><p class=\"legend\">")
+                        .append("<span style=\"--lc:var(").append(Charts.POS).append(")\">")
+                        .append(e(Texts.OverviewLegendGain)).append("</span><span style=\"--lc:var(").append(Charts.NEG)
+                        .append(")\">").append(e(Texts.OverviewLegendLoss)).append("</span>");
+        if (withBenchmark)
+            out.append("<span style=\"--lc:var(").append(Charts.BENCH).append(")\">")
+                            .append(e(Texts.OverviewLegendBenchmark)).append("</span>");
+        out.append("</p>");
+        for (var period : performance.input().periods())
+        {
+            var label = PerformanceSection.periodLabel(period.kind());
+            var panel = performance.panels().stream().filter(p -> p.kind() == period.kind()).findFirst();
+            var cur = period.kind() == current ? " cur" : "";
+            if (panel.isEmpty() || panel.get().compare().portfolio().isEmpty())
+            {
+                out.append("<div class=\"pr off").append(cur).append("\" title=\"")
+                                .append(e(MessageFormat.format(Texts.PerformancePeriodUnavailable, label)))
+                                .append("\"><span class=\"pl\">").append(e(label)).append("</span><span class=\"pv\">")
+                                .append(e(Texts.OverviewNotAvailable)).append("</span></div>");
+                continue;
+            }
+            var c = panel.get().compare();
+            var layers = new Charts.Layers(domain).zero().bar(0, d(c.portfolio().get()));
+            c.benchmark().ifPresent(b -> layers.bar(1, 0, d(b), Charts.BENCH));
+            var portfolio = PerformanceSection.percent(c.portfolio().get(), true);
+            var text = c.benchmark().map(b -> MessageFormat.format(Texts.PerformanceVs, portfolio,
+                            PerformanceSection.percent(b, true))).orElse(portfolio);
+            var aria = c.benchmark().map(b -> MessageFormat.format(Texts.OverviewPeriodAria, label, portfolio,
+                            PerformanceSection.percent(b, true))).orElse(label + ": " + portfolio);
+            out.append("<div class=\"pr").append(cur).append("\"><span class=\"pl\">").append(e(label))
+                            .append("</span><span class=\"pb\" role=\"img\" aria-label=\"").append(e(aria))
+                            .append("\" style=\"").append(layers.style()).append("\"></span><span class=\"pv\">")
+                            .append(e(text)).append("</span></div>");
+        }
+        out.append("</div>");
+    }
+
+    /** Securities value, the performance-driven change of the period and the number of signals. */
     private void row(StringBuilder out, Panel panel)
     {
         out.append("<div class=\"summary perf-summary\"><dl>");
         figure(out, Views.EXPOSURE, Texts.LookThroughSummaryValue, company.summary().valueText());
         if (panel != null)
             for (var item : panel.items())
-                if (item.label().equals(Texts.PerformanceTtwror) || item.label().equals(Texts.PerformanceExcessReturn))
+                if (item.label().equals(Texts.PerformanceChange))
                     figure(out, PerformanceSection.ID, item.label(), item.value());
         figure(out, ReviewSection.ID, Texts.OverviewSignalsTitle, String.valueOf(signals.signals().size()));
         out.append("</dl></div>");
@@ -117,7 +218,7 @@ final class OverviewSection
 
     private static void figure(StringBuilder out, String view, String label, String value)
     {
-        out.append("<div><dt>").append(link(view, label)).append("</dt><dd><span>").append(e(value))
+        out.append("<div><dt>").append(link(view, label)).append("</dt><dd><span>").append(PerformanceSection.figure(value))
                         .append("</span></dd></div>");
     }
 
@@ -127,8 +228,8 @@ final class OverviewSection
         var all = new ArrayList<Signal>();
         for (var kind : signals.kinds())
             kind.signals().stream().sorted(Comparator.comparing(Signal::ordering).reversed()).forEach(all::add);
-        out.append("<div class=\"perf-block\" id=\"overview-signals\"><h3>")
-                        .append(link(ReviewSection.ID, Texts.OverviewSignalsTitle)).append("</h3>");
+        out.append("<div class=\"perf-block\" id=\"overview-signals\"><h3>").append(e(Texts.OverviewSignalsTitle))
+                        .append(PerformanceSection.viewLink(ReviewSection.ID)).append("</h3>");
         if (all.isEmpty())
             out.append("<p class=\"empty\">").append(e(Texts.ReviewNoSignalAtAll)).append("</p>");
         else

@@ -143,7 +143,15 @@ final class PerformanceSection
      * the rankings to the Overview.
      */
     record Panel(Kind kind, String label, String range, List<Item> items, String notice, Table instruments,
-                    Table bridge, Table kinds, List<Table> rankings)
+                    Table bridge, Table kinds, List<Table> rankings, Compare compare)
+    {
+    }
+
+    /**
+     * The portfolio against the benchmark in one period, as fractions: the time-weighted return, the benchmark return
+     * and their difference. The benchmark parts are empty without a benchmark return.
+     */
+    record Compare(Optional<BigDecimal> portfolio, Optional<BigDecimal> benchmark, Optional<BigDecimal> excess)
     {
     }
 
@@ -279,20 +287,26 @@ final class PerformanceSection
                             : "";
             items.add(new Item(Texts.PerformanceBenchmarkReturn, percent(benchmarkReturn.get(), true), note,
                             Texts.PerformanceBenchmarkCaveat));
+            // the two returns the difference is taken from, so "pp" explains itself
+            var vs = perf.ttwror().map(t -> MessageFormat.format(Texts.PerformanceVs, percent(t, true),
+                            percent(benchmarkReturn.get(), true))).orElse("");
             items.add(new Item(Texts.PerformanceExcessReturn,
                             benchmark.flatMap(PeriodBenchmark::excess).map(PerformanceSection::points)
                                             .orElse(Texts.PerformanceNotAvailable),
-                            Texts.PerformanceExcessNote, ""));
+                            vs, Texts.PerformanceExcessReturnHint));
         }
         else
             notice = benchmarkNotice(benchmark.isPresent());
         var withBenchmark = benchmarkReturn.isPresent() ? benchmark : Optional.<PeriodBenchmark>empty();
+        // what lifts and drags against the benchmark comes before the contributors (spec "Largest contributors")
         var rankings = new ArrayList<Table>();
-        rankings.add(contributors(result));
         withBenchmark.ifPresent(b -> rankings.add(excessRanking(result, b)));
+        rankings.add(contributors(result));
+        var compare = new Compare(perf.ttwror(), benchmarkReturn,
+                        benchmarkReturn.isPresent() ? benchmark.flatMap(PeriodBenchmark::excess) : Optional.empty());
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
         return new Panel(kind, LABELS.get(kind), range, items, notice, instruments(result, withBenchmark),
-                        bridge(result), kinds(result, withBenchmark), rankings);
+                        bridge(result), kinds(result, withBenchmark), rankings, compare);
     }
 
     private String benchmarkNotice(boolean comparisonExists)
@@ -797,7 +811,7 @@ final class PerformanceSection
                         .append(e(panel.range())).append("</span></h3>");
         out.append("<div class=\"summary perf-summary\"><dl>");
         for (var item : panel.items())
-            out.append("<div><dt>").append(e(item.label())).append("</dt><dd><span>").append(e(item.value()))
+            out.append("<div><dt>").append(e(item.label())).append("</dt><dd><span>").append(figure(item.value()))
                             .append("</span>").append(item.hint().isEmpty() ? "" : PageWriter.hint(item.hint()))
                             .append(item.note().isEmpty() ? "" : "<small>" + e(item.note()) + "</small>")
                             .append("</dd></div>");
@@ -826,13 +840,28 @@ final class PerformanceSection
         tableHtml(out, t, idPrefix, "");
     }
 
-    /** As above; with a view the title is a link to it. */
+    /** A figure as HTML; the unit "pp" carries its full name as a title. */
+    static String figure(String value)
+    {
+        return value.endsWith(" pp") ? e(value.substring(0, value.length() - 3)) + " " + PP : e(value);
+    }
+
+    /** The percentage point unit with its full name. */
+    static final String PP = "<abbr title=\"" + Texts.PercentagePoints + "\">pp</abbr>";
+
+    /** A link to a view at the end of a heading line, named after the view. */
+    static String viewLink(String view)
+    {
+        return "<a class=\"to-view\" href=\"#" + view + "\" data-view=\"" + view + "\">" + e(Views.heading(view)) + "</a>";
+    }
+
+    /** As above; with a view the heading line ends with a link to it. */
     static void tableHtml(StringBuilder out, Table t, String idPrefix, String view)
     {
-        var title = view.isEmpty() ? e(t.title())
-                        : "<a href=\"#" + view + "\" data-view=\"" + view + "\">" + e(t.title()) + "</a>";
+        // the heading is text; the link to its view is a control of its own at the end of the heading line
         out.append("<div class=\"perf-block\" id=\"perf-").append(idPrefix).append(t.id()).append("\"><h3>")
-                        .append(title).append(t.hint().isEmpty() ? "" : PageWriter.hint(t.hint())).append("</h3>");
+                        .append(e(t.title())).append(t.hint().isEmpty() ? "" : PageWriter.hint(t.hint()))
+                        .append(view.isEmpty() ? "" : viewLink(view)).append("</h3>");
         if (t.rows().isEmpty() && t.fixed().isEmpty() && !t.empty().isEmpty())
         {
             out.append("<p class=\"empty\">").append(e(t.empty())).append("</p></div>");

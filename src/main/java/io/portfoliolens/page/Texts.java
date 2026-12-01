@@ -36,7 +36,7 @@ public final class Texts
 
     public static final String LookThroughBannerSuspended = "Eulerpool rejected the API key or its permission. Funds are not broken down until this is fixed.";
 
-    public static final String LookThroughBreakdownBy = "Breakdown by";
+    public static final String LookThroughBreakdownBy = "Group by";
 
     public static final String LookThroughCategoryCashOrOther = "Cash or other assets";
 
@@ -419,6 +419,19 @@ public final class Texts
     // ---- Views
 
     public static final String OverviewHeading = "Overview";
+    public static final String OverviewAhead = "Ahead of the benchmark by {0}";
+    public static final String OverviewBehind = "Behind the benchmark by {0}";
+    public static final String OverviewEven = "Even with the benchmark";
+    public static final String OverviewLeadVs = "Portfolio {0} vs benchmark {1}";
+    public static final String OverviewBenchmarkNamed = "Benchmark {0}, price return";
+    public static final String OverviewReturnOnly = "Time-weighted return {0}";
+    public static final String OverviewPeriodsTitle = "Returns per period";
+    public static final String OverviewPeriodsHint = "The time-weighted return of the portfolio and the price return of the benchmark in each period, on one scale.";
+    public static final String OverviewPeriodAria = "{0}: portfolio {1}, benchmark {2}";
+    public static final String OverviewLegendGain = "Portfolio, gain";
+    public static final String OverviewLegendLoss = "Portfolio, loss";
+    public static final String OverviewLegendBenchmark = "Benchmark";
+    public static final String OverviewNotAvailable = "not available";
 
     public static final String ViewsLabel = "Views";
 
@@ -464,7 +477,10 @@ public final class Texts
 
     public static final String PerformanceExcessReturn = "Excess return";
 
-    public static final String PerformanceExcessNote = "portfolio less benchmark";
+    public static final String PerformanceVs = "{0} vs {1}";
+    public static final String PercentagePoints = "percentage points";
+    public static final String PerformanceExcessReturnHint = "pp means percentage points: the time-weighted return of the "
+                    + "portfolio less the return of the benchmark. +11% against +14% is \u22123 pp.";
 
     public static final String PerformanceBenchmarkCaveat = "The benchmark is measured by price only, so a distributing ETF understates its return. An accumulating ETF is recommended as the benchmark.";
 
@@ -574,9 +590,9 @@ public final class Texts
 
     public static final String PerformanceContributorsNone = "No instrument has a gain or a loss to rank.";
 
-    public static final String PerformanceExcessTitle = "Largest differences from the benchmark";
+    public static final String PerformanceExcessTitle = "What lifts and drags against the benchmark";
 
-    public static final String PerformanceExcessHint = "The five instruments furthest ahead of and furthest behind the benchmark by money excess. Short holdings are not ranked.";
+    public static final String PerformanceExcessHint = "Money excess: the contribution of an instrument less what the benchmark would have earned on the same capital over the same time. The five largest each way. Short holdings are not ranked.";
 
     public static final String PerformanceExcessNone = "No instrument has a money excess to rank.";
 

@@ -237,7 +237,10 @@ public class PerformancePageTest
         assertTrue(visible.contains("<dt>Performance-driven change</dt>"));
         assertTrue(visible.contains("<dt>Benchmark return</dt>"));
         assertTrue(visible.contains("<dt>Excess return</dt>"));
-        assertTrue(visible.contains(" pp</span>"));
+        // "pp" carries its full name, and the excess names the two returns it comes from
+        assertTrue(visible.contains(" <abbr title=\"percentage points\">pp</abbr></span>"));
+        assertTrue(Pattern.compile("<dt>Excess return</dt><dd><span>[^<]+<abbr[^>]*>pp</abbr></span><details class=\"hint\">"
+                        + "[\\s\\S]*?</details><small>[+\u2212][0-9.]+% vs [+\u2212][0-9.]+%</small>").matcher(visible).find(), visible);
         assertTrue(visible.contains("data-id=\"bridge\""));
         assertTrue(visible.contains("data-id=\"instruments\""));
         // the rankings are in the Overview
@@ -379,38 +382,73 @@ public class PerformancePageTest
     {
         var page = page(40, true);
         var ov = overview(page);
-        // key figures: the securities value, the return and excess of the period, the number of signals; each is a link
         var one = variant(ov, "ONE_YEAR");
         assertTrue(one.contains("<h3 class=\"perf-period\">1 year<span class=\"perf-range\">"), one);
+        // key figures: the securities value, the performance-driven change and the number of signals, each a link
         assertTrue(one.contains("<dt><a href=\"#exposure\" data-view=\"exposure\">Securities value</a></dt>"), one);
-        assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Time-weighted return</a></dt>"));
-        assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Excess return</a></dt>"));
+        assertTrue(one.contains("<dt><a href=\"#performance\" data-view=\"performance\">Performance-driven change</a></dt>"));
         var signals = occurrences(review(page), "<details class=\"signal\"");
         assertTrue(one.contains("<dt><a href=\"#review\" data-view=\"review\">Signals</a></dt><dd><span>" + signals + "</span>"), one);
-        // the five largest positive and negative contributors and, with a benchmark, the differences
         for (var kind : PERIODS)
         {
             var v = variant(ov, kind);
+            // lift and drag against the benchmark comes before the contributors
+            assertTrue(v.indexOf("data-id=\"excess\"") >= 0 && v.indexOf("data-id=\"excess\"") < v.indexOf("data-id=\"contributors\""), kind);
             var contributors = table(v, "contributors", true);
-            // the five largest gains and losses as one list on one zero line
             assertTrue(rows(contributors).size() >= 1 && rows(contributors).size() <= 10, kind);
-            assertTrue(v.contains("<a href=\"#performance\" data-view=\"performance\">Largest contributors</a>"), kind);
-            assertTrue(v.contains("data-id=\"excess\""), kind);
+            // a heading is text; its view link is a control of its own
+            assertTrue(v.contains("<h3>Largest contributors<details class=\"hint\">"), kind);
+            assertTrue(v.contains("<a class=\"to-view\" href=\"#performance\" data-view=\"performance\">Performance</a></h3>"), kind);
+            assertTrue(v.contains("<h3>What lifts and drags against the benchmark<details class=\"hint\">"), kind);
         }
         // the first five signals lead to their signals in the Review view
         var list = between(ov, "<ul class=\"signals\">", "</ul>");
         var n = occurrences(list, "<li>");
         assertTrue(n >= 1 && n <= 5, list);
         assertEquals(n, occurrences(list, "data-signal=\""));
-        assertTrue(ov.contains("<a href=\"#review\" data-view=\"review\">Signals</a></h3>"));
+        assertTrue(ov.contains("<h3>Signals<a class=\"to-view\" href=\"#review\" data-view=\"review\">Review</a></h3>"));
         // the five largest exposures and the data quality line, each leading to its view
         var exposures = table(ov, "exposures", true);
         assertTrue(rows(exposures).size() >= 1 && rows(exposures).size() <= 5);
-        assertTrue(ov.contains("<a href=\"#exposure\" data-view=\"exposure\">Largest companies</a>"));
+        assertTrue(ov.contains("<h3>Largest companies<a class=\"to-view\" href=\"#exposure\" data-view=\"exposure\">Exposure</a></h3>"));
         assertTrue(ov.contains("<a class=\"chip quality-line") && ov.contains("data-view=\"quality\""));
         assertTrue(exposures.startsWith("<table class=\"perf\" data-id=\"exposures\" style=\"min-width:calc("));
         assertTrue(exposures.contains("<th class=\"name\"") && exposures.contains("<th class=\"num bara\"")
                         && exposures.contains("<th class=\"num pct\""));
+    }
+
+    @Test
+    public void testOverviewLeadsWithThePortfolioAgainstTheBenchmark() throws Exception
+    {
+        var ov = overview(page(40, true));
+        for (var kind : PERIODS)
+        {
+            var v = variant(ov, kind);
+            // the lead card comes first: ahead or behind, by how many points, both returns and the benchmark
+            var lead = between(v, "<div class=\"lead", "</div>");
+            assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
+            assertTrue(Pattern.compile("^<div class=\"lead (pos|neg)\"><p class=\"verdict\">(Ahead of|Behind) the benchmark by [0-9.]+ "
+                            + "<abbr title=\"percentage points\">pp</abbr></p><p class=\"vs\">Portfolio [+\u2212][0-9.]+% vs "
+                            + "benchmark [+\u2212][0-9.]+% \u00b7 Benchmark " + BENCHMARK + ", price return</p>$").matcher(lead).find(), lead);
+            // ahead is the gain colour, behind the loss colour
+            assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
+        }
+    }
+
+    @Test
+    public void testOverviewShowsTheReturnsOfEveryPeriod() throws Exception
+    {
+        var ov = overview(page(40, true));
+        var one = variant(ov, "ONE_YEAR");
+        var block = between(one, "<div class=\"perf-block periods\">", "</div></div>");
+        // one row per period in the order of the tabs; the selected one is marked
+        assertTrue(block.contains("<h3>Returns per period<details class=\"hint\">"), block);
+        assertEquals(4, occurrences(block, "<div class=\"pr"), block);
+        assertEquals(1, occurrences(block, "<div class=\"pr cur\"><span class=\"pl\">1 year</span>"), block);
+        // each bar is one element with a text equivalent, and the values stand beside it
+        assertTrue(Pattern.compile("<span class=\"pb\" role=\"img\" aria-label=\"1 year: portfolio [+\u2212][0-9.]+%, "
+                        + "benchmark [+\u2212][0-9.]+%\" style=\"background-image:").matcher(block).find(), block);
+        assertTrue(block.contains("<span style=\"--lc:var(--c-bench)\">Benchmark</span>"), block);
     }
 
     @Test
@@ -419,7 +457,9 @@ public class PerformancePageTest
         var ov = overview(page(12, false));
         var one = variant(ov, "ONE_YEAR");
         assertFalse(one.contains("Excess return") || one.contains("data-id=\"excess\""), one);
-        assertTrue(one.contains("<p class=\"view-notice\">The benchmark is turned off with LENS_BENCHMARK=none."), one);
+        // the lead card shows the return and how to set a benchmark
+        assertTrue(one.contains("<p class=\"verdict\">Time-weighted return "), one);
+        assertTrue(one.contains("<p class=\"vs\">The benchmark is turned off with LENS_BENCHMARK=none."), one);
         assertTrue(one.contains("data-id=\"contributors\"") && ov.contains("data-id=\"exposures\""));
     }
 

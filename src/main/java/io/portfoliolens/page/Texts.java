@@ -429,11 +429,13 @@ public final class Texts
     public static final String OverviewAfterTaxLine = "{0} vs {1} on the same money and dates, after taxes at {2} ({3})";
     public static final String OverviewRateInferred = "from your bookings";
     public static final String OverviewRateSet = "set with LENS_TAX_RATE";
+    public static final String OverviewRateMatched = "{0}, matched from your bookings";
+    public static final String OverviewPeriodTax = "tax on this period's earnings; your actual taxes count since the first trade";
     public static final String OverviewBeforeTaxLine = "Before taxes: {0} {1}, {2} vs {3}";
     public static final String OverviewAheadBy = "ahead by";
     public static final String OverviewBehindBy = "behind by";
     public static final String OverviewNoTaxRate = "Before taxes. No tax rate could be taken from your bookings; set LENS_TAX_RATE to compare after taxes.";
-    public static final String OverviewAfterTaxHint = "Both sides as if everything were sold today. Your side: what your instruments earned, less the taxes you paid and the tax a sale today would cost on their gains. The benchmark: what the same money would have earned over the same dates, less the same tax, since it sells when you sold and today for the rest. It keeps one advantage: an accumulating ETF pays no tax while held. One rate, losses offset gains within the period, no allowance or fund-specific rules. Cash and instruments that cannot be compared in full do not count.";
+    public static final String OverviewAfterTaxHint = "Both sides as if everything were sold today. Your side: what your instruments earned, less the taxes you paid and the tax a sale today would cost on their gains. The benchmark: what the same money would have earned over the same dates, less the same tax, since it sells when you sold and today for the rest. Taxes your funds already paid on deemed income count against the tax of a sale today, and the benchmark is taxed at the same rate on all it earned, which covers its own yearly fund tax. Only the tax on investment income is modelled, at one rate, with losses offsetting gains within the period. Cash and instruments that cannot be compared in full do not count.";
     public static final String OverviewBehindBeforeTax = "Behind the benchmark by {0} before taxes";
     public static final String OverviewEvenBeforeTax = "Even with the benchmark before taxes";
     public static final String OverviewSameMoney = "{0} vs {1} on the same money and dates \u00b7 before taxes, after fees";

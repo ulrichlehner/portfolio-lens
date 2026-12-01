@@ -81,7 +81,7 @@ the page or the status file.
 | `LENS_EULERPOOL_API_KEY` / `LENS_EULERPOOL_API_KEY_FILE` | none | your Eulerpool API key |
 | `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED` | `false` | `true` confirms that your Eulerpool plan allows storing its data locally; the key has no effect without it |
 | `LENS_BENCHMARK` | `IE00BK5BQT80` | ISIN of an ETF to compare the portfolio with, or `none` to turn the benchmark off; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
-| `LENS_TAX_RATE` | inferred | Tax rate in percent, such as `26.375`, for the comparison with the benchmark after taxes; without it Lens infers an effective rate from the taxes booked on realized gains and dividends, which taxes booked without a sale or dividend (for example an advance tax on accumulating funds) can push too high |
+| `LENS_TAX_RATE` | inferred | Rate of the tax on investment income in percent, such as `27.5`, for the comparison with the benchmark after taxes. Without it Lens infers the rate from the taxes booked per instrument on realized gains and dividends, matched to a known flat rate such as the Austrian 27.5% when close. Income tax and other personal taxes are not modelled |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |

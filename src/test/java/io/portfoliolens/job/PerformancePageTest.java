@@ -449,7 +449,7 @@ public class PerformancePageTest
             if (m.group(3).equals("after"))
             {
                 assertTrue(Pattern.compile("<p class=\"vs\">[+\u2212][0-9.]+% vs [+\u2212][0-9.]+% on the same money and dates, "
-                                + "after taxes at [0-9.]+% \\((from your bookings|set with LENS_TAX_RATE)\\)").matcher(lead).find(), lead);
+                                + "after taxes at [0-9.]+% \\(([A-Za-z0-9% ]+, matched from your bookings|from your bookings|set with LENS_TAX_RATE)\\)").matcher(lead).find(), lead);
                 assertTrue(lead.contains("<p class=\"vs alt\">Before taxes: "), lead);
             }
             else

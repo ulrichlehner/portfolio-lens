@@ -265,8 +265,10 @@ public class BenchmarkComparisonTest
     @Test
     public void testAfterTaxesOnTheLiquidationBasis()
     {
-        // spec "Behind after taxes": 6,900 before taxes on 70,000, taxes paid 900, unrealized 3,000, benchmark 7,400, 25 %
-        var b = new BenchmarkComparison.BeforeTax(d("6900"), d("7400"), d("70000"), d("70000"), d("900"), d("3000"));
+        // spec "Behind after taxes": 6,900 before taxes on 70,000, taxes of 900 paid on realized gains and dividends of
+        // 3,600, unrealized 3,000, benchmark 7,400, 25 %
+        var b = new BenchmarkComparison.BeforeTax(d("6900"), d("7400"), d("70000"), d("70000"), d("900"), d("3000"),
+                        List.of(new BenchmarkComparison.TaxItem(d("900"), d("3600"), d("3000"))));
         var a = b.afterTax(d("0.25"));
         assertNumber("5250", Optional.of(a.portfolio()));
         assertNumber("5550", Optional.of(a.benchmark()));
@@ -274,33 +276,56 @@ public class BenchmarkComparisonTest
         assertEquals(0.0750, a.portfolioReturn().doubleValue(), 0.00005);
         assertEquals(0.0793, a.benchmarkReturn().doubleValue(), 0.00005);
         // spec "Benchmark at a loss": no tax on its side
-        var loss = new BenchmarkComparison.BeforeTax(d("6900"), d("-200"), d("70000"), d("70000"), d("900"), d("3000"))
-                        .afterTax(d("0.25"));
+        var loss = new BenchmarkComparison.BeforeTax(d("6900"), d("-200"), d("70000"), d("70000"), d("900"), d("3000"),
+                        List.of(new BenchmarkComparison.TaxItem(d("900"), d("3600"), d("3000")))).afterTax(d("0.25"));
         assertNumber("-200", Optional.of(loss.benchmark()));
+        // spec "Fund tax paid in advance": 150 paid on deemed income, no sale or dividend, unrealized 1,000 at 27.5 %
+        var fund = new BenchmarkComparison.BeforeTax(d("1000"), d("1000"), d("10000"), d("10000"), d("150"), d("1000"),
+                        List.of(new BenchmarkComparison.TaxItem(d("150"), d("0"), d("1000")))).afterTax(d("0.275"));
+        // a sale today costs 275 less the 150 already paid; the portfolio nets 1,000 - 150 - 125 = 725, the benchmark 725
+        assertNumber("725", Optional.of(fund.portfolio()));
+        assertNumber("725", Optional.of(fund.benchmark()));
+        // spec "Sale of an old gain": in a shorter period the fund is taxed on its 500 of the period, not on the tax paid
+        var shortPeriod = new BenchmarkComparison.BeforeTax(d("500"), d("400"), d("10000"), d("10000"), d("2750"), d("0"),
+                        List.of(new BenchmarkComparison.TaxItem(d("2750"), d("500"), d("0")))).afterTax(d("0.275"), false);
+        assertNumber("362.5", Optional.of(shortPeriod.portfolio()));
+        assertNumber("290", Optional.of(shortPeriod.benchmark()));
     }
 
     @Test
     public void testTaxRateFromBookingsSetOrNone()
     {
-        // spec "Rate from the bookings": taxes of 1,320 on realized gains and dividends of 5,000
-        var zero = d("0");
-        var item = new InstrumentPerformance("u-1", "Name u-1", "EUR", Optional.empty(),
-                        Optional.of(new InstrumentGains(d("4000"), zero, d("700"), zero)),
-                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentIncome(d("1000"), 4, Optional.empty())),
-                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentExpenses(zero, d("1320"))),
-                        Optional.empty(), Optional.empty(), Optional.empty());
-        var history = Optional.of(analyseAll(List.of(item)));
+        // spec "Rate from the bookings": ratios 27.5 %, 29 % and 13 % (withholding abroad) have the median 27.5 %,
+        // which is the Austrian flat rate; a fund with taxes but no sale or dividend does not count
+        var history = Optional.of(analyseAll(List.of(booked("u-1", "1000", "275"), booked("u-2", "1000", "290"),
+                        booked("u-3", "1000", "130"), booked("u-4", "0", "150"))));
         var inferred = TaxRate.of(Optional.empty(), history).orElseThrow();
-        assertEquals(0.264, inferred.rate().doubleValue(), 1e-9);
+        assertNumber("0.275", Optional.of(inferred.rate()));
+        assertEquals(Optional.of("Austrian capital gains tax"), inferred.name());
         assertFalse(inferred.set());
+        // far from every known flat rate: the median itself
+        var other = TaxRate.of(Optional.empty(), Optional.of(analyseAll(List.of(booked("u-1", "1000", "150"))))).orElseThrow();
+        assertNumber("0.15", Optional.of(other.rate()));
+        assertEquals(Optional.empty(), other.name());
         // spec "Rate set"
         var set = TaxRate.of(Optional.of(d("0.185")), history).orElseThrow();
         assertNumber("0.185", Optional.of(set.rate()));
         assertTrue(set.set());
         // spec "No rate": nothing paid on positive gains
+        var zero = d("0");
         var untaxed = new InstrumentPerformance("u-2", "Name u-2", "EUR", Optional.empty(),
                         Optional.of(new InstrumentGains(d("4000"), zero, zero, zero)), Optional.empty(), Optional.empty(),
                         Optional.empty(), Optional.empty(), Optional.empty());
         assertEquals(Optional.empty(), TaxRate.of(Optional.empty(), Optional.of(analyseAll(List.of(untaxed)))));
+    }
+
+    /** An instrument with realized gains and the taxes booked on it. */
+    private static InstrumentPerformance booked(String uuid, String realized, String taxes)
+    {
+        var zero = d("0");
+        return new InstrumentPerformance(uuid, "Name " + uuid, "EUR", Optional.empty(),
+                        Optional.of(new InstrumentGains(d(realized), zero, zero, zero)), Optional.empty(),
+                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentExpenses(zero, d(taxes))), Optional.empty(),
+                        Optional.empty(), Optional.empty());
     }
 }

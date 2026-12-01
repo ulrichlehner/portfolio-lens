@@ -130,7 +130,9 @@ final class OverviewSection
             var b = c.beforeTax().get();
             var currency = performance.input().reportingCurrency();
             var rate = performance.input().taxRate();
-            var after = rate.map(r -> b.afterTax(r.rate()));
+            // actual taxes over the whole history; the period's own earnings taxed in a shorter period
+            var whole = panel.kind() == Kind.SINCE_FIRST_TRADE;
+            var after = rate.map(r -> b.afterTax(r.rate(), whole));
             var diff = after.map(a -> a.difference()).orElse(b.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
             var sign = diff.signum();
             var money = currency + " " + PerformanceSection.amount(diff.abs(), false);
@@ -152,7 +154,11 @@ final class OverviewSection
                                 PerformanceSection.percent(after.get().portfolioReturn(), true),
                                 PerformanceSection.percent(after.get().benchmarkReturn(), true),
                                 PerformanceSection.percent(r.rate(), false),
-                                r.set() ? Texts.OverviewRateSet : Texts.OverviewRateInferred)));
+                                r.set() ? Texts.OverviewRateSet
+                                                : r.name().map(n -> MessageFormat.format(Texts.OverviewRateMatched, n))
+                                                                .orElse(Texts.OverviewRateInferred))));
+                if (!whole)
+                    out.append(" \u00b7 ").append(e(Texts.OverviewPeriodTax));
             }
             else
                 out.append(e(MessageFormat.format(Texts.OverviewSameMoney,

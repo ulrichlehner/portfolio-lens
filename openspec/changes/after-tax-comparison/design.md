@@ -36,13 +36,33 @@ keeps is the deferral while held. Losses offset gains within the period on each 
 
 ### D2. Inferred rate
 
-`rate = Σ taxes / Σ (realized gains + dividends)` over all instruments of the since-first-trade period, counted only
-when the sum is positive and taxes were paid, and bounded to 0–50%. It reflects the investor's real effective rate,
-including any allowance and partial exemptions, as booked. `LENS_TAX_RATE` overrides it. Without both, the card
-stays before taxes and says how to set a rate.
+Per instrument of the since-first-trade period that has taxes and positive realized gains plus dividends, take its
+ratio of taxes to those. The median of these ratios is matched to a short list of known flat rates on investment
+income:
+- Austria: 27.5%
+- Germany with solidarity surcharge: 26.375%
+- Germany with church tax: about 27.99%
 
-- **Known limit:** taxes on account interest booked without an instrument are not in the instrument sums. The
-  rate is computed from instruments only, and the hint says so.
+Within two percentage points, that rate is used and named ("Austrian capital gains tax, matched from your
+bookings"). Otherwise the median itself is used, at most 50%. `LENS_TAX_RATE` overrides it. Without a rate the card
+stays before taxes.
+
+- **Why a median:** on a real Austrian portfolio the simple quotient of all taxes over all realized gains and
+  dividends gave 39%. Two effects push single instruments off the rate:
+  - Accumulating funds pay tax on deemed income every year without a sale or a dividend, which raises the ratio of
+    a fund when it is sold later.
+  - Foreign withholding that is not booked as tax lowers the ratio of some dividends.
+
+  Taken per instrument, the dividend-only instruments sat at exactly 27.5%, and the median was within a point of
+  it.
+- **Only the tax on investment income:** income tax, social insurance and other personal taxes are not modelled.
+
+### D2a. Taxes paid in advance
+
+Per instrument: `prepaid = max(0, taxes − rate × (realized gains + dividends))`. These are the taxes on deemed fund
+income, which the investor's later sale does not pay again. The tax of a sale today is then
+`max(0, rate × unrealized − prepaid)` per instrument. The benchmark is taxed at `rate × earned` in total, which
+covers its own yearly tax on deemed income. Both sides carry the same total tax, and only its timing differs.
 
 ### D3. Lead card
 
@@ -76,8 +96,16 @@ None for the page. The new setting is optional.
   a loss, rate from bookings, rate set, no rate, the invalid setting and the `check` output.
 - Real page in the browser: the lead card leads with the comparison after taxes, names the rate and its source, and
   keeps the comparison before taxes as the second line in every period.
-- Found on the real page: the inferred rate came out well above the statutory flat rate the portfolio is subject to.
-  Taxes booked without a sale or a dividend, such as an advance tax on accumulating funds, are in the numerator
-  without a matching gain or dividend in the denominator. The inference therefore overstates the rate for such
-  portfolios. The README names this, and `LENS_TAX_RATE` corrects it. Whether to change the inference is left to the
-  user (see the pull request).
+- Found on the real page and fixed with the user:
+  - **The rate:** the first inference, all taxes over all realized gains and dividends, came out far above the
+    portfolio's flat rate, because accumulating funds pay tax on deemed income without a sale or dividend. The
+    inference became a per-instrument median matched to known flat rates (D2), and it now names the Austrian
+    capital gains tax.
+  - **Fund taxes paid in advance:** they are credited against the tax of a sale today (D2a).
+  - **Shorter periods:** taxes paid in a short period also cover gains of earlier years, which made such periods
+    swing against the portfolio in a year with sales. Shorter periods now tax the period's own earnings on both
+    sides, and only the period since the first trade counts the actual taxes ("Taxes in a shorter period").
+- After the fixes the after-tax and before-tax verdicts agree in direction in every period of the real page, and
+  over the whole history the actual taxes take a visible share of the lead.
+- The user asked that only the tax on investment income be modelled, not income tax or social insurance. The spec
+  and the hint say so.

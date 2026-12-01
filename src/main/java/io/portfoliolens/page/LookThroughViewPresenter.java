@@ -532,7 +532,8 @@ public final class LookThroughViewPresenter
         exclusionNotice(valuation).ifPresent(notices::add);
         unverifiedNotice.ifPresent(notices::add);
         revenueNotice.ifPresent(notices::add);
-        notices.add(completenessText);
+        // the coverage as a sentence, so the list has no line that is only a label (change page-clarity, task 4.7)
+        notices.add(completeness == Completeness.COMPLETE ? Texts.LookThroughNoticeComplete : Texts.LookThroughNoticePartial);
 
         var largest = companyRows.values().stream().findFirst()
                         .filter(row -> row.share().isPresent()).map(row -> new Largest(row.label(),

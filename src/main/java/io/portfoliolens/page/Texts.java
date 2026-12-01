@@ -161,6 +161,8 @@ public final class Texts
     public static final String LookThroughLabelNoDenominator = "No denominator: share percentages are withheld because the held securities value is incomplete or zero.";
 
     public static final String LookThroughLabelPartial = "Partial coverage";
+    public static final String LookThroughNoticePartial = "Coverage is partial: part of the securities value could not be looked through to companies.";
+    public static final String LookThroughNoticeComplete = "Coverage is complete: the whole securities value is looked through to companies.";
 
     public static final String LookThroughLabelScope = "All portfolio positions with holdings as of {0}. Account cash is excluded.";
 
@@ -568,6 +570,7 @@ public final class Texts
 
     public static final String PerformanceMarkSold = "sold";
     public static final String PerformanceMarkSoldOn = "sold {0}";
+    public static final String ReviewNothingLeftOut = "Nothing was left out of the evaluation.";
     public static final String PerformanceColVsBenchmark = "vs benchmark";
     public static final String ChipSignals = "{0,choice,1#1 signal|1<{0,number,integer} signals}";
     public static final String PerformanceBenchmarkNamed = "{0}, price return";

@@ -133,15 +133,17 @@ shows the benchmark return and the difference to it per period, per instrument a
 The Review section lists review signals: measurements against fixed rules, never recommendations.
 It opens with one tile per group of kinds (performance, structure, lots, costs) that lists each kind
 with its number of signals. Each group is a card. A kind with signals has its heading with the
-threshold, the rule behind an info hint, an axis that labels its scale (zero, the threshold and both
-ends), and one row per signal: the subject with a line of context, the key value in bold, and a
-small chart of the measured values against the threshold. Charts with one track per period name the
+threshold, the rule behind an info hint, an axis that labels its scale (always zero, the threshold
+and both ends, amounts with their currency), and one row per signal: the subject with a line of
+context, the key value in bold right after it, and a chart of the measured values against the
+threshold that takes the rest of the row. Charts with one track per period name the
 tracks (1Y, 3Y, Max), and a legend per card names each colour and mark. Opening a row shows the
-measured values, the windows they were measured over and the rule it meets. Losing lots are grouped
+measured values, one per line with the window it was measured over, and the rule it meets on a line
+of its own. A sold instrument says "sold" with the date in its context line. Losing lots are grouped
 per instrument, each lot with its shares and purchase date. Kinds without a signal and kinds that
 were not evaluated are named with their threshold or reason in one line at the end of their card.
 The thresholds are fixed and cannot be configured. Rows in the Performance, open lot and Funds
-tables carry a chip that links to their signals.
+tables carry one chip with the number of their signals that links to the first and names the kinds.
 
 | Kind | Rule | Threshold |
 | :--- | :--- | :--- |
@@ -156,7 +158,8 @@ tables carry a chip that links to their signals.
 
 - Holdings with a holding window under 30 days, open lots held under 30 days, and instruments with
   trade warnings from Portfolio Performance fire no signal that depends on their performance or
-  lots. The section states how many were left out for each reason.
+  lots. The section states how many were left out for each reason that applies, or that nothing
+  was left out.
 - A kind whose input is missing is listed as not evaluated with the reason, for example no
   benchmark prices for `behind-benchmark` and `return-for-risk` (with the cause: turned off, no
   key, no confirmation or prices not loaded), fewer than two decomposed
@@ -228,17 +231,22 @@ generation time. One view is shown at a time, and the view is kept in the page a
 that belong to one view are in its toolbar below the bar: the grouping and the company search in
 Exposure, the period tabs in Performance.
 
-- Overview: the securities value, the return of the selected period and its excess over the
-  benchmark, the number of signals, the largest gains and losses as bars on both sides of a zero
-  line, the first five signals, the five largest companies with bars, and the data quality line
-  with a small coverage bar. Each part leads to its view.
-- Performance: the key figures and the instrument table of the selected period, with bars for the
-  contribution and the excess return, and tabs for the value bridge as a waterfall, the
-  contributions by instrument kind and, with a benchmark, the open lots against the benchmark.
+- Overview: first whether the portfolio is ahead of or behind the benchmark in the selected period,
+  by how many percentage points (pp), with both returns and the benchmark named. Then what lifts
+  and drags against the benchmark (money excess) next to the portfolio and benchmark return of
+  every period, the largest gains and losses, the first five signals next to the five largest
+  companies, and the data quality line with a small coverage bar. Each part leads to its view.
+- Performance: the key figures of the selected period and the instrument table with return,
+  return against the benchmark, contribution with a bar, volatility and maximum drawdown. A name
+  opens the other figures of its row. Instruments sold in the period form their own group with the
+  sale date. Tabs below show the value bridge as a waterfall from zero, the contributions by
+  instrument kind and, with a benchmark, the open lots against the benchmark.
 - Review: the review signals, described in "Review signals" above.
 - Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
-  panes: the chart on the left stays in view while the table on the right scrolls. Tabs switch the
-  chart between treemap and the 20 largest.
+  panes: the charts on the left stay in view while the table on the right scrolls. In a window at
+  least 960 pixels high the treemap and the 20 largest are shown below each other; in a lower one
+  tabs switch between them. "Group by" chooses companies, countries, regions, sectors, industries,
+  currencies or revenue regions.
 - Funds: key figures, a table of the held funds with value, share, number of companies, looked-through share,
   composition date and status, and the overlap matrix of the funds.
 - Data quality: key figures, the coverage bar, the notes on the calculation and the data status.
@@ -248,7 +256,8 @@ the page and the tables have fixed column widths. Every chart has its values as 
 works without scripts.
 
 The data quality line shows a warning only when a lookup failed, a composition was rejected, a fund
-has no composition, a security has no valuation or value is unresolved.
+has no composition, a security has no valuation or at least 1% of the value is unresolved. A smaller
+unresolved value is shown as a note.
 
 In a grouped treemap a click on a group shows that group's companies; a breadcrumb, the Back
 button or Escape lead back. Companies too small for their own tile share one tile whose area is their

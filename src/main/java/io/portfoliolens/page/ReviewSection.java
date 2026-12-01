@@ -41,9 +41,18 @@ final class ReviewSection
     private final ReviewSignals.Result signals;
     private final String currency;
     private final BenchmarkState benchmark;
+    private final Map<String, java.time.LocalDate> sold;
 
     ReviewSection(ReviewSignals.Result signals, String currency, BenchmarkState benchmark)
     {
+        this(signals, currency, benchmark, Map.of());
+    }
+
+    /** As above, with the sale day of each sold instrument, for the context line of its rows. */
+    ReviewSection(ReviewSignals.Result signals, String currency, BenchmarkState benchmark,
+                    Map<String, java.time.LocalDate> sold)
+    {
+        this.sold = Map.copyOf(sold);
         this.signals = signals;
         this.currency = currency;
         this.benchmark = benchmark;
@@ -269,7 +278,7 @@ final class ReviewSection
                 parts.add(share(signal, Metric.COSTS_SHARE) + " of the gross result");
             }
         }
-        return String.join("; ", parts);
+        return String.join("\n", parts);
     }
 
     private String why(Signal signal)
@@ -486,8 +495,19 @@ final class ReviewSection
         };
     }
 
-    /** The second line of the subject: what the key value means, or the purchase of a lot. */
+    /** The second line of the subject: what the key value means, or the purchase of a lot, and a sale. */
     private String sub(Signal signal)
+    {
+        var line = context(signal);
+        var soldOn = signal.subject() instanceof InstrumentSubject i ? Optional.ofNullable(sold.get(i.uuid()))
+                        : Optional.<java.time.LocalDate>empty();
+        return soldOn.map(d -> {
+            var s = MessageFormat.format(Texts.PerformanceMarkSoldOn, Values.Date.format(d));
+            return line.isEmpty() ? s : s + " \u00b7 " + line;
+        }).orElse(line);
+    }
+
+    private String context(Signal signal)
     {
         return switch (signal.kind())
         {
@@ -540,7 +560,8 @@ final class ReviewSection
     private String axisLabel(SignalKind kind, double value)
     {
         if (kind == SignalKind.COSTS_VS_RESULT)
-            return PerformanceSection.amount(BigDecimal.valueOf(Math.round(value)), false);
+            return currency + " " + new java.text.DecimalFormat("#,##0", java.text.DecimalFormatSymbols
+                            .getInstance(java.util.Locale.ENGLISH)).format(Math.round(value)).replace('-', '\u2212');
         var scaled = value * 100;
         var digits = Math.abs(scaled) >= 10 || Math.abs(scaled - Math.rint(scaled)) < 1e-9 ? 0 : 1;
         var text = String.format(java.util.Locale.ROOT, "%." + digits + "f", scaled).replace('-', '−');
@@ -558,17 +579,20 @@ final class ReviewSection
         record Label(double value, String role)
         {
         }
+        // zero is always labelled; the threshold may sit closer to it than the ends may (spec "Review chart axis and
+        // legend")
         var wanted = new ArrayList<Label>();
-        axisThreshold(kind).ifPresent(t -> wanted.add(new Label(t, "")));
         if (domain.holdsZero())
             wanted.add(new Label(0, ""));
+        axisThreshold(kind).ifPresent(t -> wanted.add(new Label(t, "t")));
         wanted.add(new Label(domain.min(), "lo"));
         wanted.add(new Label(domain.max(), "hi"));
         var placed = new ArrayList<Label>();
         for (var label : wanted)
         {
             var at = domain.at(label.value());
-            if (placed.stream().noneMatch(p -> Math.abs(domain.at(p.value()) - at) < 14))
+            var gap = label.role().equals("t") ? 9 : 14;
+            if (placed.stream().noneMatch(p -> Math.abs(domain.at(p.value()) - at) < gap))
                 placed.add(label);
         }
         out.append("<div class=\"axis\" aria-hidden=\"true\"><b>");
@@ -800,20 +824,28 @@ final class ReviewSection
         if (!sub.isEmpty())
             out.append(" data-sub=\"").append(e(sub)).append("\"");
         out.append(">").append(e(name)).append("</span>").append(e(keyValue(signal)))
-                        .append("<span class=\"sc\" role=\"img\" aria-label=\"").append(e(measured)).append("\"");
+                        .append("<span class=\"sc\" role=\"img\" aria-label=\"").append(e(measured.replace("\n", "; "))).append("\"");
         tracks(signal.kind()).ifPresent(t -> out.append(" data-tracks=\"").append(e(t)).append("\""));
+        // one line per measured value and the reason on its own line, as text, so the row costs no element more
         out.append(" style=\"").append(chart(signal, domain)).append("\"></span></summary>").append(e(measured))
-                        .append(". ").append(e(Texts.ReviewWhy.replace("{0}", why(signal)))).append("</details>");
+                        .append("\n").append(e(Texts.ReviewWhy.replace("{0}", why(signal)))).append("</details>");
     }
 
     private void leftOut(StringBuilder out)
     {
         Map<LeftOut, Integer> counts = signals.leftOut();
         out.append("<div class=\"perf-block review-left-out\" id=\"review-left-out\"><h3>")
-                        .append(e(Texts.ReviewLeftOutTitle)).append("</h3><ul class=\"signals\">");
-        for (var reason : LeftOut.values())
-            out.append("<li>").append(e(leftOutLabel(reason))).append(": ")
-                            .append(counts.getOrDefault(reason, 0)).append("</li>");
-        out.append("</ul></div>\n");
+                        .append(e(Texts.ReviewLeftOutTitle)).append("</h3>");
+        var shown = java.util.Arrays.stream(LeftOut.values()).filter(r -> counts.getOrDefault(r, 0) > 0).toList();
+        if (shown.isEmpty())
+            out.append("<p class=\"empty\">").append(e(Texts.ReviewNothingLeftOut)).append("</p>");
+        else
+        {
+            out.append("<ul class=\"signals\">");
+            for (var reason : shown)
+                out.append("<li>").append(e(leftOutLabel(reason))).append(": ").append(counts.get(reason)).append("</li>");
+            out.append("</ul>");
+        }
+        out.append("</div>\n");
     }
 }

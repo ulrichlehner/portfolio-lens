@@ -20,10 +20,14 @@ import io.portfoliolens.page.LookThroughViewPresenter.Model;
  * @param problemText
  *            the first problem in this order: a failed lookup, a rejected
  *            composition, a held fund without usable composition, a security
- *            without valuation, a value that stays unresolved
+ *            without valuation, a value that stays unresolved; an unresolved value below
+ *            1% of the securities value is a note with {@code attention} false
  */
 public record DataQuality(boolean attention, Optional<String> problemText)
 {
+    /** An unresolved value below this share of the securities value is a note without the warning marker. */
+    static final java.math.BigDecimal NOTE_BELOW = new java.math.BigDecimal("0.01");
+
     public DataQuality
     {
         Objects.requireNonNull(problemText);
@@ -62,8 +66,16 @@ public record DataQuality(boolean attention, Optional<String> problemText)
             return problem(Texts.LensQualityNoValuation);
 
         if (summary.unresolvedValue().signum() != 0)
-            return problem(MessageFormat.format(Texts.LensQualityUnresolved,
-                            summary.unresolvedText().orElse(LookThroughDataStatus.NOT_AVAILABLE)));
+        {
+            var text = MessageFormat.format(Texts.LensQualityUnresolved,
+                            summary.unresolvedText().orElse(LookThroughDataStatus.NOT_AVAILABLE));
+            // a small remainder is a note, not a warning (change page-clarity, design D13)
+            var share = company.denominator().filter(d -> d.getAmount() > 0)
+                            .map(d -> summary.unresolvedValue().divide(java.math.BigDecimal.valueOf(d.getAmount()), 6,
+                                            java.math.RoundingMode.HALF_UP));
+            return share.filter(f -> f.compareTo(NOTE_BELOW) < 0).isPresent() ? new DataQuality(false, Optional.of(text))
+                            : problem(text);
+        }
 
         return new DataQuality(false, Optional.empty());
     }

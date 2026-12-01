@@ -123,4 +123,31 @@ public class StyleTest
         assertTrue(value.matcher(dark()).find());
         assertTrue(Style.CSS.contains(".mx-text.on,.mx-detail.on{fill:var(--mx-on);stroke:none}"));
     }
+
+    @Test
+    public void testFourFontSizesForHtmlText()
+    {
+        // four size tokens; every size of HTML text uses one of them, chart text inside the SVGs keeps chart units
+        for (var token : List.of("--fs-s:12px", "--fs-m:14px", "--fs-l:17px", "--fs-xl:22px"))
+            assertTrue(light().contains(token), token);
+        var chartRules = Pattern.compile("\\.(tm-label|bar-label|mx-text|mx-detail)[^{]*\\{[^}]*\\}");
+        var css = chartRules.matcher(Style.CSS.replace(light(), "")).replaceAll("");
+        var size = Pattern.compile("font-size:([^;}]+)").matcher(css);
+        var others = new java.util.TreeSet<String>();
+        while (size.find())
+            if (!size.group(1).matches("var\\(--fs-(s|m|l|xl)\\)|0"))
+                others.add(size.group(1));
+        assertEquals(java.util.Set.of(), others);
+        assertFalse(Pattern.compile("font:\\s*\\d+px").matcher(css).find());
+    }
+
+    @Test
+    public void testSpacingTokensAndCards()
+    {
+        for (var token : List.of("--sp-1:4px", "--sp-2:8px", "--sp-3:16px", "--sp-4:32px"))
+            assertTrue(light().contains(token), token);
+        // sections of Overview, Performance, Funds and Data quality are cards
+        assertTrue(Style.CSS.contains(".perf-block,#funds>.perf-scroll,figure.funds-overlap,#quality>.coverage,#quality>.status,.lead{"
+                        + "margin:var(--sp-3) 0 0;padding:var(--sp-3);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l)}"));
+    }
 }

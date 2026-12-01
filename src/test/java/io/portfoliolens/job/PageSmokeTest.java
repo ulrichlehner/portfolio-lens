@@ -110,11 +110,11 @@ public class PageSmokeTest
         assertFalse(page.contains("/synthetic/path"));
 
         // without scripts the Company grouping is visible and the others hidden
-        assertTrue(page.contains("id=\"view-COMPANY\" data-grouping=\"COMPANY\" data-title=\"Breakdown by Company\">"));
-        assertTrue(page.contains("id=\"view-SECTOR\" data-grouping=\"SECTOR\" data-title=\"Breakdown by Sector\" hidden>"));
+        assertTrue(page.contains("id=\"view-COMPANY\" data-grouping=\"COMPANY\" data-title=\"Exposure by Company\">"));
+        assertTrue(page.contains("id=\"view-SECTOR\" data-grouping=\"SECTOR\" data-title=\"Exposure by Sector\" hidden>"));
         // the heading follows the grouping: the script takes it from the embedded data
-        assertTrue(page.contains("<h1 id=\"heading\">Breakdown by Company</h1>"));
-        assertTrue(page.contains("\"COUNTRY\":\"Breakdown by Country (headquarters)\""));
+        assertTrue(page.contains("<h1 id=\"heading\">Exposure by Company</h1>"));
+        assertTrue(page.contains("\"COUNTRY\":\"Exposure by Country (headquarters)\""));
         // tile colour legend: green held directly to blue through funds, swatches under the bars
         assertTrue(page.contains("<span class=\"legend-caption\">Tile color:</span> Held directly <span class=\"gradient\""
                         + " style=\"background:linear-gradient(to right,#2CA02C,#1F77B4)\"></span> Through funds"));

@@ -322,7 +322,7 @@ final class Script
                       document.querySelectorAll('section.view,figure.chart[data-grouping]').forEach(function(v){
                         v.hidden=v.dataset.grouping!==name;});
                       select.value=name;var title=D.headings[name]||heading.textContent;
-                      heading.textContent=title;document.title=title;renderSearch();}
+                      heading.textContent=title;Lens.retitle();renderSearch();}
                     function fromAddress(){var a=Lens.parseAddress(location.hash);show(a.g||'COMPANY');setTab(a.chart,false);
                       setZoom(a.zoom?{g:current,key:a.zoom.key,depth:a.zoom.depth}:null,false,true);}
                     select.disabled=false;fromAddress();updateMore();

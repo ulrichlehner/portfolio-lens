@@ -53,7 +53,7 @@ import io.portfoliolens.page.TreemapLayout.Rect;
 public final class PageWriter
 {
     public static final String PAGE = "index.html";
-    public static final String TITLE = "Breakdown by Company";
+    public static final String TITLE = "Portfolio Lens";
 
     /** Settings named on the page; their values never appear. */
     private static final String KEY_SETTING = "LENS_EULERPOOL_API_KEY";
@@ -207,7 +207,7 @@ public final class PageWriter
      */
     private void header(Model company)
     {
-        add("<header class=\"topbar\"><div class=\"bar-main\"><h1 id=\"heading\">", TITLE, "</h1>",
+        add("<header class=\"topbar\"><div class=\"bar-main\"><h1 id=\"heading\">", e(heading(Grouping.COMPANY)), "</h1>",
                         "<nav class=\"sections\" aria-label=\"", Texts.ViewsLabel, "\">");
         for (var view : Views.ALL)
         {
@@ -223,7 +223,7 @@ public final class PageWriter
                         e(time(input.generatedAt())), "</time></p></header>\n");
     }
 
-    /** The toolbar of the Exposure view: "Breakdown by" and the company search. They need the script. */
+    /** The toolbar of the Exposure view: "Group by" and the company search. They need the script. */
     private void exposureToolbar()
     {
         add("<div class=\"toolbar needs-js\"><label for=\"grouping\">", e(Texts.LookThroughBreakdownBy),
@@ -510,10 +510,10 @@ public final class PageWriter
         add("</section>\n");
     }
 
-    /** The page heading of a grouping, for example "Breakdown by Sector". */
+    /** The page heading of a grouping, for example "Exposure by Sector". */
     static String heading(Grouping grouping)
     {
-        return "Breakdown by " + grouping.label();
+        return "Exposure by " + grouping.label();
     }
 
     /** The company identity part of a row key: the kind and the identity, without suffixes. */

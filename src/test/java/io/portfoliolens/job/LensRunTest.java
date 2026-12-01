@@ -134,7 +134,7 @@ public class LensRunTest
         assertEquals(LensRun.Result.WRITTEN, run(env(true, true)).run());
 
         var page = page();
-        assertTrue(page.contains("<title>Breakdown by Company</title>"));
+        assertTrue(page.contains("<title>Portfolio Lens</title>"));
         assertTrue(page.contains("Apple"), "decomposed constituent shown: " + logLines() + " " + http.requests().stream().map(r -> r.uri().getPath() + "?" + r.uri().getQuery()).toList());
         assertTrue(page.contains("Microsoft"));
         assertFalse(page.contains(TOKEN));

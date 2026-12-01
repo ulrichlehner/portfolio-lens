@@ -504,7 +504,7 @@ public final class LensRun
             {
                 LOG.info("performance: no trades in the file, no period evaluated");
                 return new PerformanceRead(PerformanceInput.without(State.NO_TRADES, Optional.empty(), currency,
-                                benchmark.state(), benchmark.lastPriceDate()), trades);
+                                benchmark.state(), benchmark.lastPriceDate(), settings.benchmark()), trades);
             }
             var results = new ArrayList<PeriodResult>();
             for (var period : periods)
@@ -523,7 +523,7 @@ public final class LensRun
                             .orElse(List.of());
             var input = new PerformanceInput(State.OK, Optional.empty(), currency, periods, results,
                             benchmark.state(), benchmark.lastPriceDate(), comparisons, openLots,
-                            trades.warnings().size());
+                            trades.warnings().size(), settings.benchmark());
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
@@ -538,7 +538,7 @@ public final class LensRun
                             + e.kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-') + ")";
             LOG.warning("performance: " + reason);
             return new PerformanceRead(PerformanceInput.without(State.FAILED, Optional.of(reason), currency,
-                            benchmark.state(), benchmark.lastPriceDate()),
+                            benchmark.state(), benchmark.lastPriceDate(), settings.benchmark()),
                             new Trades(currency, date, List.of(), List.of()));
         }
     }

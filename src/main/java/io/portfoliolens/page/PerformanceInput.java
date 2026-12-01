@@ -35,10 +35,13 @@ import io.portfoliolens.core.PerformancePeriods.Period;
  *            open lots compared with the benchmark; empty without benchmark prices
  * @param tradeWarnings
  *            the number of instruments PP could not reconcile in the trades
+ * @param benchmarkId
+ *            the identifier of the configured benchmark; empty when the benchmark is turned off
  */
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
-                List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings)
+                List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
+                Optional<String> benchmarkId)
 {
     public enum State
     {
@@ -57,6 +60,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         Objects.requireNonNull(reportingCurrency);
         Objects.requireNonNull(benchmarkState);
         Objects.requireNonNull(benchmarkLastPriceDate);
+        Objects.requireNonNull(benchmarkId);
         periods = List.copyOf(periods);
         results = List.copyOf(results);
         benchmarks = List.copyOf(benchmarks);
@@ -65,10 +69,10 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
 
     /** A result without periods: no trades, or a failure with its reason. */
     public static PerformanceInput without(State state, Optional<String> failure, String reportingCurrency,
-                    BenchmarkState benchmarkState, Optional<LocalDate> lastPriceDate)
+                    BenchmarkState benchmarkState, Optional<LocalDate> lastPriceDate, Optional<String> benchmarkId)
     {
         return new PerformanceInput(state, failure, reportingCurrency, List.of(), List.of(), benchmarkState,
-                        lastPriceDate, List.of(), List.of(), 0);
+                        lastPriceDate, List.of(), List.of(), 0, benchmarkId);
     }
 
     /** The most instruments of any period, for the log. */

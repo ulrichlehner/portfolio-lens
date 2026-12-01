@@ -22,10 +22,17 @@ final class ViewScript
                     var views=Lens.views,scrolls={},current=null;
                     if(nav)nav.setAttribute('role','tablist');
                     tabs.forEach(function(t){t.setAttribute('role','tab');t.setAttribute('aria-controls',t.dataset.view);});
+                    // the tab title names the view; on Exposure the heading of the grouping, which its script keeps
+                    function retitle(){var t=tabs.filter(function(x){return x.dataset.view===current;})[0];
+                      var name=t&&t.firstChild?t.firstChild.textContent.trim():'';
+                      var h=document.getElementById('heading');
+                      if(current==='exposure'&&h&&h.textContent)name=h.textContent;
+                      document.title=name?'Portfolio Lens \u00b7 '+name:'Portfolio Lens';}
+                    Lens.retitle=retitle;
                     function setView(id){
                       if(views.indexOf(id)<0)id=views[0];
                       if(current)scrolls[current]=window.pageYOffset;
-                      current=id;root.dataset.view=id;
+                      current=id;root.dataset.view=id;retitle();
                       views.forEach(function(v){var s=document.getElementById(v);if(s)s.classList.toggle('current',v===id);});
                       tabs.forEach(function(t){var on=t.dataset.view===id;t.setAttribute('aria-selected',on?'true':'false');
                         t.tabIndex=on?0:-1;});

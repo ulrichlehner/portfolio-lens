@@ -424,10 +424,12 @@ public final class LookThroughDataStatus
         var providerAccountText = MessageFormat.format(Texts.LookThroughStatusProviderAccount, //
                         facts.account().providerId(), facts.account().accountId());
 
-        // Prefer retained calculation data. If none is usable yet, show the
-        // received source's own provenance and declarations without admitting
-        // it to the exposure calculation.
-        var displayed = facts.retained().or(facts::sourcePreview);
+        // Show the composition that the calculation uses: the retained valid
+        // source, else the arithmetic-usable one without verified semantics,
+        // which a run that reads only the cache has without any attempt. If
+        // none is usable yet, show the received source's own provenance and
+        // declarations without admitting it to the exposure calculation.
+        var displayed = facts.retained().or(facts::unverifiedComposition).or(facts::sourcePreview);
         var retrieval = displayed.map(FundComposition::provenance) //
                         .map(CompositionProvenance::retrievedAt);
         var providerRefreshedAt = displayed.map(FundComposition::provenance) //

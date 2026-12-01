@@ -36,40 +36,19 @@ public class PageViewsTest
     }
 
     @Test
-    public void testRowShowsTheChipsThatFitWholeAndCountsTheRest()
+    public void testOneChipCountsTheSignalsOfARow()
     {
-        var cell = ReviewSection.chipCell(List.of(chip("Behind benchmark"), chip("Small position"), chip("Lot at loss")));
-        assertTrue(cell.startsWith("<td class=\"chips\">") && cell.endsWith("</td>"), cell);
-        // two long labels do not fit whole, so the first is shown and the others are counted
-        assertEquals(1, occurrences(cell, "<a class=\"chip\" "), cell);
-        assertTrue(cell.contains(">Behind benchmark</a>"), cell);
-        // "+2" leads to the first signal of the row and names the others
-        assertTrue(cell.contains("<a class=\"chip more\" href=\"#sig-behind-benchmark\" data-signal=\"sig-behind-benchmark\""
-                        + " title=\"Small position, Lot at loss\">+2</a>"), cell);
-    }
-
-    @Test
-    public void testShortLabelsShareTheColumnAndOneChipAlwaysShows()
-    {
-        var two = ReviewSection.chipCell(List.of(chip("Lot at loss"), chip("Overlap")));
-        assertEquals(2, occurrences(two, "<a class=\"chip\" "));
-        assertFalse(two.contains("chip more"), two);
+        var chip = ReviewSection.countChip(List.of(chip("Behind benchmark"), chip("Small position"), chip("Lot at loss")));
+        // one chip, never cut: the count, a link to the first signal and the kinds in its title
+        assertEquals("<a class=\"chip count\" href=\"#sig-behind-benchmark\" data-signal=\"sig-behind-benchmark\""
+                        + " title=\"Behind benchmark, Small position, Lot at loss\">3 signals</a>", chip);
+        assertTrue(ReviewSection.countChip(List.of(chip("Lot at loss"))).endsWith(">1 signal</a>"));
+        assertEquals("", ReviewSection.countChip(List.of()));
+        // the Funds table keeps its chip column with the count chip
         assertEquals("<td class=\"chips\"></td>", ReviewSection.chipCell(List.of()));
-        var four = ReviewSection.chipCell(List.of(chip("A one"), chip("B two"), chip("C three"), chip("D four"),
-                        chip("E five long label")));
-        // 7 + 7 + 9 characters fit, the fourth would pass the 28 of the column
-        assertEquals(3, occurrences(four, "<a class=\"chip\" "), four);
-        assertTrue(four.contains("title=\"D four, E five long label\">+2</a>"), four);
-        var one = ReviewSection.chipCell(List.of(chip("A label longer than the whole chip column")));
-        assertEquals(1, occurrences(one, "<a class=\"chip\" "), one);
+        assertTrue(ReviewSection.chipCell(List.of(chip("Overlap"))).contains(">1 signal</a></td>"));
     }
 
-    @Test
-    public void testChipsKeepTheirFullLabelInTheTitle()
-    {
-        var cell = ReviewSection.chipCell(List.of(chip("Behind benchmark")));
-        assertTrue(cell.contains("title=\"Behind benchmark\">Behind benchmark</a>"), cell);
-    }
 
     private static ReviewSignals.Signal lot(String uuid, String name, String date, String shares, String lotReturn,
                     String value)

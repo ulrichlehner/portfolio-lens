@@ -146,7 +146,7 @@ public class ReviewPageTest
         assertEquals(signals(review), anchors.size(), "every row matches the row pattern");
         assertFalse(anchors.isEmpty(), "the synthetic portfolio fires signals");
         // every chip of the page links to an existing signal, in the tables of every period
-        var chips = Pattern.compile("<a class=\"chip(?: more)?\" href=\"#([^\"]+)\" data-signal=\"\\1\" title=\"[^\"]*\">([^<]+)</a>")
+        var chips = Pattern.compile("<a class=\"chip count\" href=\"#([^\"]+)\" data-signal=\"\\1\" title=\"[^\"]*\">([^<]+)</a>")
                         .matcher(page);
         int count = 0;
         while (chips.find())
@@ -162,7 +162,7 @@ public class ReviewPageTest
             var start = performance.indexOf("data-period=\"" + kind + "\">");
             var end = performance.indexOf("<div class=\"variant", start);
             var variant = performance.substring(start, end < 0 ? performance.length() : end);
-            var inVariant = Pattern.compile("<td class=\"chips\"><a class=\"chip\" href=\"#([^\"]+)\"").matcher(variant);
+            var inVariant = Pattern.compile("<td class=\"name\"[^>]*><a class=\"chip count\" href=\"#([^\"]+)\"").matcher(variant);
             int n = 0;
             while (inVariant.find())
             {

@@ -90,19 +90,19 @@ The values stand right next to the chart column. The opening and closing marks a
 ### D6. Instrument table with fewer columns
 
 The visible columns are:
-- instrument
-- signals (one count chip, D8)
+- instrument, with the count chip of its signals and its markers at the end of the cell (D8)
 - return
-- vs benchmark (pp, coloured by sign)
-- contribution (amount, then a diverging bar in its own column with a zero line)
+- vs benchmark (pp)
+- contribution, with a bar on both sides of a zero line behind the amount, as in the Overview rankings
 - volatility
 - max drawdown
 
-The name cell gets the disclosure chevron. The opened row is one `tr.detail` with one cell whose text holds the
+The name is the disclosure control. The opened row is one `tr.detail` with one cell whose text holds the
 currency part, dividends, costs, money excess and the benchmark return of the holding window as lines
 (`white-space: pre-line`).
 
-- **Elements:** 5 cells fewer, plus 1 `tr`, 1 `td` and 2 for `details` and `summary`: one fewer per row.
+- **Elements:** 5 cells and the chip column fewer, plus 1 `tr`, 1 `td` and 2 for `details` and `summary`: two
+  fewer per row, and fewer chips.
 - **Sorting:** money excess is no longer a column. Sorting by excess return replaces it.
 
 ### D7. Sold group
@@ -114,7 +114,8 @@ Where it is unknown, the row says only "sold".
 ### D8. One count chip
 
 A row with signals shows one chip, "1 signal" or "3 signals". It links to the first signal, and its title names the
-kinds. This replaces the chip-fitting of the bug fix and frees most of the chip column (`--w-chips` 12 ch).
+kinds. In the Performance tables it floats at the end of the name cell, like the markers, so the chip column is
+gone. The Funds table keeps its column with the count chip, narrowed to `--w-chips` 11 ch.
 
 ### D9. Review row layout
 
@@ -172,3 +173,15 @@ None. The page is regenerated on every run. Each of the three pull requests can 
     - The tab title follows the view, for example "Portfolio Lens · Data quality".
   - Found and fixed in the browser: the Overview stacked its period variants like the Performance view, so a short
     period left space below. The period cannot be switched on the Overview, so its other variants leave the layout.
+- **Pull request 2 (Performance):**
+  - `scripts/dev.sh test` passes with 694 tests. The chip-fitting tests of the bug fix are replaced by count chip
+    tests.
+  - Large portfolio test: 2,737,467 bytes and 27,574 of 30,000 elements, 2,255 fewer than after pull request 1.
+  - Real page at 1440 × 1000:
+    - The instrument table fits its card without sideways scrolling, no header, chip or marker is cut, and every
+      row is 29 px high.
+    - Sold instruments form their own group with the sale date.
+    - An opened row lists the five figures one per line.
+    - The value bridge starts at zero and ends with the change in value.
+  - Found and fixed in the test run: the bar step rebuilt the rows without their detail text, so no row could be
+    opened.

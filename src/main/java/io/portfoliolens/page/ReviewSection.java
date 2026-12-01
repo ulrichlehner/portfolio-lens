@@ -310,38 +310,23 @@ final class ReviewSection
     }
 
     /**
-     * Characters of chip labels that fit into the chip column next to a "+n" chip, each chip counted with two more
-     * for its padding. The column is 34 characters of the cell font wide and chips use a smaller font.
+     * One chip with the number of signals of a row: it leads to the first signal and names the kinds in its title, so
+     * no label is cut and the row keeps its height (design D8). Empty without signals.
      */
-    static final int CHIP_CHARS = 28;
+    static String countChip(List<Chip> chips)
+    {
+        if (chips.isEmpty())
+            return "";
+        var first = chips.get(0).anchor();
+        var names = chips.stream().map(Chip::label).collect(java.util.stream.Collectors.joining(", "));
+        return "<a class=\"chip count\" href=\"#" + e(first) + "\" data-signal=\"" + e(first) + "\" title=\""
+                        + e(names) + "\">" + MessageFormat.format(Texts.ChipSignals, chips.size()) + "</a>";
+    }
 
-    /**
-     * The chip column of a table row: the chips that fit with their whole label and, for the rest, "+n" that leads to
-     * the first signal of the row and names the others in its title. At least one chip is shown. The column has a
-     * fixed width, so a row with chips is as high as a row without.
-     */
+    /** The chip column of a Funds table row: the count chip of its signals. */
     static String chipCell(List<Chip> chips)
     {
-        var out = new StringBuilder("<td class=\"chips\">");
-        int shown = 0, used = 0;
-        for (var chip : chips)
-        {
-            var width = chip.label().length() + 2;
-            if (shown > 0 && used + width > CHIP_CHARS)
-                break;
-            out.append(chipHtml(chip));
-            used += width;
-            shown++;
-        }
-        var rest = chips.subList(shown, chips.size());
-        if (!rest.isEmpty())
-        {
-            var first = chips.get(0).anchor();
-            var names = rest.stream().map(Chip::label).collect(java.util.stream.Collectors.joining(", "));
-            out.append("<a class=\"chip more\" href=\"#").append(e(first)).append("\" data-signal=\"").append(e(first))
-                            .append("\" title=\"").append(e(names)).append("\">+").append(rest.size()).append("</a>");
-        }
-        return out.append("</td>").toString();
+        return "<td class=\"chips\">" + countChip(chips) + "</td>";
     }
 
     /** A chip that links to its signal in the Review view. */

@@ -47,13 +47,18 @@ final class PerformanceScript
                       var th=table.querySelector('th[data-sort="'+i+'"]');if(!th)return null;
                       th.dataset.dir=dir;th.setAttribute('aria-sort',dir==='asc'?'ascending':'descending');return th;}
                     // the sort number is the place among the data columns; the chip column is not counted
+                    // each group (held, sold) is sorted on its own; the totals stay last, a group heading first, and an
+                    // opened row moves with the row it belongs to
                     function sortTable(tb,i,dir){var th=mark(tb,i,dir);if(!th)return;
-                      var num=th.classList.contains('num'),at=th.cellIndex,body=tb.tBodies[0];
+                      var num=th.classList.contains('num'),at=th.cellIndex;
                       function key(r){var v=r.cells[at].dataset.v;if(v===undefined||v==='')return null;return num?parseFloat(v):v;}
-                      var list=Array.prototype.slice.call(body.rows);
-                      list.sort(function(a,b){var x=key(a),y=key(b);if(x===null||y===null)return x===y?0:(x===null?1:-1);
-                        var r=num?x-y:String(x).localeCompare(String(y));return dir==='asc'?r:-r;});
-                      list.forEach(function(r){body.appendChild(r);});}
+                      Array.prototype.forEach.call(tb.tBodies,function(body){if(body.classList.contains('fixed'))return;
+                        var list=Array.prototype.filter.call(body.rows,function(r){
+                          return !r.classList.contains('detail')&&!r.classList.contains('group');});
+                        list.sort(function(a,b){var x=key(a),y=key(b);if(x===null||y===null)return x===y?0:(x===null?1:-1);
+                          var r=num?x-y:String(x).localeCompare(String(y));return dir==='asc'?r:-r;});
+                        list.forEach(function(r){var d=r.nextElementSibling;body.appendChild(r);
+                          if(d&&d.classList.contains('detail'))body.appendChild(d);});});}
                     // a sort applies to the table of every period
                     function sortAll(id,i,dir){sorts[id]=[i,dir];
                       Array.prototype.forEach.call(section.querySelectorAll('table.perf[data-id="'+id+'"]'),function(tb){sortTable(tb,i,dir);});}

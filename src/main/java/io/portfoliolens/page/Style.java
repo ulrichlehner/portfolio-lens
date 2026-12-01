@@ -55,7 +55,7 @@ final class Style
                     --fs-s:12px;--fs-m:14px;--fs-l:17px;--fs-xl:22px;--sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:32px;
                     --w-name:16em;--w-rank:calc(4ch + 16px);--w-cnt:calc(7ch + 16px);--w-amt:calc(16ch + 16px);
                     --w-amtm:calc(27ch + 16px);--w-pct:calc(12ch + 16px);--w-pp:calc(11ch + 16px);
-                    --w-date:calc(12ch + 16px);--w-chips:calc(34ch + 16px)}
+                    --w-date:calc(12ch + 16px);--w-chips:calc(11ch + 16px)}
                     @media (prefers-color-scheme:dark){:root{--bg:#15181b;--fg:#e6e8ea;--muted:#a1a8af;--line:#33393f;
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
@@ -310,7 +310,11 @@ final class Style
                     table.perf th.date{width:var(--w-date)}
                     table.perf td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
                     td.chips{white-space:nowrap;overflow:hidden}
-                    table.perf td.name .mark{float:right;margin:0 0 0 6px}
+                    table.perf td.name .mark,table.perf td.name .chip.count{float:right;margin:0 0 0 6px}
+                    table.perf td.name>details>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    table.perf td.dtext{white-space:pre-line;padding:0 8px var(--sp-2) 24px;font-size:var(--fs-s);color:var(--muted)}
+                    table.perf tbody.sold td{color:var(--muted)}
+                    table.perf tbody.sold tr.group td{padding-top:var(--sp-3);font-size:var(--fs-s);font-weight:600;color:var(--fg)}
                     table.perf th[data-sort]:focus-visible{outline-offset:-2px}
                     table.perf tr.sub td,table.perf tr.total td{font-weight:600;color:var(--fg)}
                     table.perf tr.split td{border-top:2px solid var(--line)}

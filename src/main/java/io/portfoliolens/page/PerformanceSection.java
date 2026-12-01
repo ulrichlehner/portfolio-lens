@@ -116,9 +116,16 @@ final class PerformanceSection
         }
     }
 
-    /** A row; {@code cls} may be empty. */
-    record Row(String cls, List<Cell> cells)
+    /**
+     * A row; {@code cls} may be empty. A row with {@code detail} opens in place and shows that text, one figure per
+     * line, in a row below it (design D6).
+     */
+    record Row(String cls, List<Cell> cells, String detail)
     {
+        Row(String cls, List<Cell> cells)
+        {
+            this(cls, cells, null);
+        }
     }
 
     /**
@@ -127,11 +134,18 @@ final class PerformanceSection
      * @param sortCol
      *            the column the rows are ordered by, or -1
      * @param chips
-     *            whether the chips of the first cell go into a column of their own after the first column
+     *            whether the first cell shows the count chip of its signals at its end
+     * @param sold
+     *            rows of instruments sold in the period, a group of their own after the others (design D7)
      */
     record Table(String id, String title, String hint, String unit, String empty, List<Col> cols, List<Row> rows,
-                    List<Row> fixed, int sortCol, String sortDir, boolean chips)
+                    List<Row> fixed, int sortCol, String sortDir, boolean chips, List<Row> sold)
     {
+        Table(String id, String title, String hint, String unit, String empty, List<Col> cols, List<Row> rows,
+                        List<Row> fixed, int sortCol, String sortDir, boolean chips)
+        {
+            this(id, title, hint, unit, empty, cols, rows, fixed, sortCol, sortDir, chips, List.of());
+        }
     }
 
     record Item(String label, String value, String note, String hint)
@@ -279,12 +293,16 @@ final class PerformanceSection
         var notice = "";
         if (benchmarkReturn.isPresent())
         {
-            var note = input.benchmarkState() == BenchmarkState.STALE
+            // the benchmark is named, with the kind of its return (spec "Performance summary")
+            var named = input.benchmarkId().map(id -> MessageFormat.format(Texts.PerformanceBenchmarkNamed, id))
+                            .orElse("");
+            var stale = input.benchmarkState() == BenchmarkState.STALE
                             ? input.benchmarkLastPriceDate()
                                             .map(d -> MessageFormat.format(Texts.PerformanceBenchmarkPrices,
                                                             Values.Date.format(d)))
                                             .orElse("")
                             : "";
+            var note = stale.isEmpty() ? named : named.isEmpty() ? stale : named + " \u00b7 " + stale;
             items.add(new Item(Texts.PerformanceBenchmarkReturn, percent(benchmarkReturn.get(), true), note,
                             Texts.PerformanceBenchmarkCaveat));
             // the two returns the difference is taken from, so "pp" explains itself
@@ -359,22 +377,21 @@ final class PerformanceSection
         var change = result.performanceChange().setScale(2, RoundingMode.HALF_UP);
         var deposits = b.netDeposits().setScale(2, RoundingMode.HALF_UP);
         var closing = b.closingValue().setScale(2, RoundingMode.HALF_UP);
-        // the running totals decide the range; zero is not part of it, because totals are marks, not bars
-        var running = new ArrayList<Double>(List.of(Charts.d(opening)));
-        var total = opening;
+        var valueChange = change.add(deposits);
+        // a waterfall from zero (design D5): the parts, the performance-driven change, net deposits and the change
+        // in value; opening and closing value are figures of the heading line, not bars
+        var running = new ArrayList<Double>(List.of(0.0));
+        var total = BigDecimal.ZERO;
         for (var value : values)
         {
             total = total.add(value);
             running.add(Charts.d(total));
         }
-        running.add(Charts.d(opening.add(change).add(deposits)));
-        running.add(Charts.d(closing));
-        var domain = Charts.Domain.span(running);
+        running.add(Charts.d(change));
+        running.add(Charts.d(valueChange));
+        var domain = Charts.Domain.of(running);
         var rows = new ArrayList<Row>();
-        rows.add(row("", MessageFormat.format(Texts.PerformanceBridgeOpening,
-                        Values.Date.format(result.performance().openingDate())), amount(opening, false),
-                        Charts.cellMark(domain, Charts.d(opening))));
-        total = opening;
+        total = BigDecimal.ZERO;
         for (int i = 0; i < values.size(); i++)
         {
             var value = values.get(i);
@@ -383,16 +400,15 @@ final class PerformanceSection
             total = total.add(value);
         }
         rows.add(row("sub", Texts.PerformanceChange, amount(change, true),
-                        Charts.cellBar(domain, Charts.d(opening), Charts.d(opening.add(change)),
-                                        Charts.colourOf(change.signum()))));
-        var afterChange = opening.add(change);
-        rows.add(row("split", Texts.PerformanceBridgeDeposits, amount(deposits, true), Charts.cellBar(domain,
-                        Charts.d(afterChange), Charts.d(afterChange.add(deposits)), Charts.TOTAL)));
-        rows.add(row("total", MessageFormat.format(Texts.PerformanceBridgeClosing,
-                        Values.Date.format(result.performance().closingDate())), amount(closing, false),
-                        Charts.cellMark(domain, Charts.d(closing))));
-        return new Table("bridge", Texts.PerformanceBridgeTitle, Texts.PerformanceBridgeHint,
-                        unit(input.reportingCurrency()), "",
+                        Charts.cellBar(domain, 0, Charts.d(change), Charts.colourOf(change.signum()))));
+        rows.add(row("split", Texts.PerformanceBridgeDeposits, amount(deposits, true),
+                        Charts.cellBar(domain, Charts.d(change), Charts.d(valueChange), Charts.TOTAL)));
+        rows.add(row("total", Texts.PerformanceBridgeValueChange, amount(valueChange, true),
+                        Charts.cellBar(domain, 0, Charts.d(valueChange), Charts.colourOf(valueChange.signum()))));
+        var heading = MessageFormat.format(Texts.PerformanceBridgeFromTo, input.reportingCurrency(),
+                        amount(opening, false), Values.Date.format(result.performance().openingDate()),
+                        amount(closing, false), Values.Date.format(result.performance().closingDate()));
+        return new Table("bridge", Texts.PerformanceBridgeTitle, Texts.PerformanceBridgeHint, heading, "",
                         List.of(new Col(Texts.PerformanceBridgeItem, Fit.NAME, false),
                                         new Col(Texts.PerformanceBridgeAmount, Fit.BAR_AMOUNT, false)),
                         rows, List.of(), -1, "", false);
@@ -426,7 +442,7 @@ final class PerformanceSection
             var cells = new ArrayList<>(row.cells());
             cells.set(col, cell.withBar(colour == null ? Charts.cellBar(domain, value.get())
                             : Charts.cellBar(domain, 0, value.get(), colour)));
-            out.add(new Row(row.cls(), cells));
+            out.add(new Row(row.cls(), cells, row.detail()));
         }
         return out;
     }
@@ -460,89 +476,101 @@ final class PerformanceSection
                         .map(v -> v.shares().signum() == 0 && v.closingValue().signum() == 0).orElse(false);
     }
 
+    /** The day a sold position was closed: the end of its last lot, else of its holding window. */
+    private static Optional<java.time.LocalDate> soldOn(InstrumentResult item)
+    {
+        if (!item.lots().isEmpty())
+            return item.lots().stream().map(LotWindow::end).max(Comparator.naturalOrder());
+        return item.holdingWindow().map(w -> w.end());
+    }
+
     private Table instruments(PeriodResult result, Optional<PeriodBenchmark> benchmark)
     {
         var withBenchmark = benchmark.isPresent();
         var byUuid = new LinkedHashMap<String, InstrumentBenchmark>();
         benchmark.ifPresent(b -> b.instruments().forEach(i -> byUuid.put(i.uuid(), i)));
+        // the figures a reader scans; the others are in the opened row (design D6)
         var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColInstrument, Fit.NAME, true),
-                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true),
-                        new Col(Texts.PerformanceColContribution, Fit.AMOUNT, true),
-                        new Col(Texts.PerformanceColCurrency, Fit.AMOUNT, true),
-                        new Col(Texts.PerformanceColDividends, Fit.AMOUNT, true),
-                        new Col(Texts.PerformanceColCosts, Fit.AMOUNT, true),
+                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true)));
+        if (withBenchmark)
+            cols.add(new Col(Texts.PerformanceColVsBenchmark, Fit.POINTS, true));
+        var contributionCol = cols.size();
+        cols.addAll(List.of(new Col(Texts.PerformanceColContribution, Fit.BAR_AMOUNT, true),
                         new Col(Texts.PerformanceColVolatility, Fit.PERCENT, true),
                         new Col(Texts.PerformanceColDrawdown, Fit.PERCENT, true)));
-        if (withBenchmark)
-            cols.addAll(List.of(new Col(Texts.PerformanceColBenchmark, Fit.PERCENT, true),
-                            new Col(Texts.PerformanceColExcess, Fit.POINTS, true),
-                            new Col(Texts.PerformanceColMoneyExcess, Fit.AMOUNT_MARKED, true)));
         var sorted = result.instruments().stream()
                         .sorted(Comparator.comparing(InstrumentResult::contribution).reversed()).toList();
-        var rows = new ArrayList<Row>();
+        var held = new ArrayList<Row>();
+        var sold = new ArrayList<Row>();
         for (var item : sorted)
         {
             var perf = item.performance();
+            var isSold = sold(item);
             var marks = new ArrayList<String>();
-            if (sold(item))
-                marks.add(Texts.PerformanceMarkSold);
+            if (isSold)
+                marks.add(soldOn(item).map(d -> MessageFormat.format(Texts.PerformanceMarkSoldOn, Values.Date.format(d)))
+                                .orElse(Texts.PerformanceMarkSold));
             if (item.shortHolding())
                 marks.add(Texts.PerformanceMarkShort);
             if (item.incomplete())
                 marks.add(Texts.PerformanceMarkIncomplete);
+            var ib = Optional.ofNullable(byUuid.get(item.uuid()));
             var cells = new ArrayList<Cell>();
             cells.add(new Cell(perf.name(), perf.name(), marks,
                             ReviewSection.chips(signals.signalsOfInstrument(item.uuid()))));
             cells.add(pct(perf.timeWeighted().flatMap(t -> t.ttwror())));
+            if (withBenchmark)
+                cells.add(pts(ib.flatMap(InstrumentBenchmark::excessReturn)));
             cells.add(money(item.contribution()));
-            cells.add(money(item.currencyPart()));
-            cells.add(money(perf.income().map(i -> i.dividends())));
-            cells.add(money(perf.expenses().map(e -> e.fees().add(e.taxes()).negate())));
             cells.add(pctPlain(perf.risk().flatMap(r -> r.volatility())));
             cells.add(pct(perf.risk().flatMap(r -> r.maxDrawdown()).map(v -> v.abs().negate())));
+            // the opened row: one figure per line
+            var lines = new ArrayList<String>();
+            lines.add(Texts.PerformanceColCurrency + ": " + text(money(item.currencyPart())));
+            lines.add(Texts.PerformanceColDividends + ": " + text(money(perf.income().map(i -> i.dividends()))));
+            lines.add(Texts.PerformanceColCosts + ": "
+                            + text(money(perf.expenses().map(x -> x.fees().add(x.taxes()).negate()))));
             if (withBenchmark)
             {
-                var ib = Optional.ofNullable(byUuid.get(item.uuid()));
-                cells.add(pct(ib.flatMap(InstrumentBenchmark::benchmarkReturn)));
-                cells.add(pts(ib.flatMap(InstrumentBenchmark::excessReturn)));
+                lines.add(Texts.PerformanceDetailBenchmark + ": "
+                                + text(pct(ib.flatMap(InstrumentBenchmark::benchmarkReturn))));
                 var money = ib.flatMap(InstrumentBenchmark::moneyExcess);
-                var cell = money(money);
-                if (money.isPresent() && ib.get().partial())
-                    cell = new Cell(cell.text(), cell.sort(), List.of(Texts.PerformanceMarkPartial));
-                cells.add(cell);
+                lines.add(Texts.PerformanceColMoneyExcess + ": " + text(money(money))
+                                + (money.isPresent() && ib.get().partial() ? " (" + Texts.PerformanceMarkPartial + ")" : ""));
             }
-            rows.add(new Row("", cells));
+            (isSold ? sold : held).add(new Row("", cells, String.join("\n", lines)));
         }
         var fixed = new ArrayList<Row>();
-        fixed.add(new Row("", fixedCells(Texts.PerformanceCashAndOther, Optional.empty(), result.cashAndOther(),
-                        cols.size(), Optional.empty(), Optional.empty())));
-        fixed.add(new Row("total",
-                        fixedCells(Texts.PerformanceTotal, result.performance().ttwror(), result.performanceChange(),
-                                        cols.size(), benchmark.flatMap(PeriodBenchmark::benchmarkReturn),
-                                        benchmark.flatMap(PeriodBenchmark::excess))));
-        // the contribution and, with a benchmark, the excess over the benchmark get a bar (spec "Performance charts")
-        var barred = withBars(rows, 2, null);
-        if (withBenchmark)
-            barred = withBars(barred, 9, null);
+        fixed.add(new Row("", fixedCells(Texts.PerformanceCashAndOther, Optional.empty(), Optional.empty(),
+                        result.cashAndOther(), withBenchmark)));
+        fixed.add(new Row("total", fixedCells(Texts.PerformanceTotal, result.performance().ttwror(),
+                        benchmark.flatMap(PeriodBenchmark::excess), result.performanceChange(), withBenchmark)));
+        // the contribution has a bar on both sides of one zero line, on one scale for held and sold rows
+        var all = new ArrayList<Row>(held);
+        all.addAll(sold);
+        var barred = withBars(all, contributionCol, null);
         return new Table("instruments", Texts.PerformanceInstrumentsTitle, Texts.PerformanceInstrumentsHint,
-                        unit(input.reportingCurrency()), "", cols, barred, fixed, 2, "desc", true);
+                        unit(input.reportingCurrency()), "", cols, barred.subList(0, held.size()), fixed,
+                        contributionCol, "desc", true, barred.subList(held.size(), barred.size()));
     }
 
-    /** The "Cash and other" and total rows: name, return, contribution, then empty cells and the benchmark. */
-    private static List<Cell> fixedCells(String name, Optional<BigDecimal> ttwror, BigDecimal contribution, int width,
-                    Optional<BigDecimal> benchmarkReturn, Optional<BigDecimal> excess)
+    private static String text(Cell cell)
+    {
+        return cell.text();
+    }
+
+    /** The "Cash and other" and total rows: name, return, excess, contribution, then empty cells. */
+    private static List<Cell> fixedCells(String name, Optional<BigDecimal> ttwror, Optional<BigDecimal> excess,
+                    BigDecimal contribution, boolean withBenchmark)
     {
         var cells = new ArrayList<Cell>();
         cells.add(Cell.text(name));
         cells.add(ttwror.isPresent() ? pct(ttwror) : Cell.none());
+        if (withBenchmark)
+            cells.add(excess.isPresent() ? pts(excess) : Cell.none());
         cells.add(money(contribution));
-        while (cells.size() < width)
-            cells.add(Cell.none());
-        if (width > 8)
-        {
-            cells.set(8, benchmarkReturn.isPresent() ? pct(benchmarkReturn) : Cell.none());
-            cells.set(9, excess.isPresent() ? pts(excess) : Cell.none());
-        }
+        cells.add(Cell.none());
+        cells.add(Cell.none());
         return cells;
     }
 
@@ -828,8 +856,6 @@ final class PerformanceSection
     private static String minWidth(Table t)
     {
         var parts = new ArrayList<String>();
-        if (t.chips())
-            parts.add("var(" + Fit.CHIPS.width + ")");
         for (var col : t.cols())
             parts.add("var(" + col.fit().width + ")");
         return "calc(" + String.join(" + ", parts) + ")";
@@ -884,13 +910,18 @@ final class PerformanceSection
                                     .append(t.sortDir().equals("asc") ? "ascending" : "descending").append("\"");
             }
             out.append(">").append(e(col.label())).append("</th>");
-            if (i == 0 && t.chips())
-                out.append("<th class=\"").append(Fit.CHIPS.css).append("\">").append(e(Texts.PerformanceColSignals))
-                                .append("</th>");
         }
         out.append("</tr></thead><tbody>");
         rowsHtml(out, t, t.rows());
         out.append("</tbody>");
+        // sold instruments: a group of their own, sorted within it (design D7)
+        if (!t.sold().isEmpty())
+        {
+            out.append("<tbody class=\"sold\"><tr class=\"group\"><td colspan=\"").append(t.cols().size())
+                            .append("\">").append(e(Texts.PerformanceSoldGroup)).append("</td></tr>");
+            rowsHtml(out, t, t.sold());
+            out.append("</tbody>");
+        }
         if (!t.fixed().isEmpty())
         {
             out.append("<tbody class=\"fixed\">");
@@ -916,13 +947,17 @@ final class PerformanceSection
                 if (col.fit() == Fit.NAME)
                     out.append(" title=\"").append(e(cell.text())).append("\"");
                 out.append(">");
-                if (col.fit() == Fit.NAME && !cell.marks().isEmpty())
+                if (col.fit() == Fit.NAME && (!cell.marks().isEmpty() || t.chips() || row.detail() != null))
                 {
-                    // the markers float at the end of the cell and the name truncates before them, without a
-                    // wrapper element (design D3); floated right, they come in reverse order
+                    // the count chip and the markers float at the end of the cell and the name truncates before
+                    // them, without a wrapper element; floated right, they come in reverse order
+                    if (t.chips())
+                        out.append(ReviewSection.countChip(cell.chips()));
                     for (var mark : cell.marks().reversed())
                         out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
-                    out.append(e(cell.text()));
+                    // a row with details opens in place; its name is the control (spec "Disclosure control")
+                    out.append(row.detail() == null ? e(cell.text())
+                                    : "<details><summary>" + e(cell.text()) + "</summary></details>");
                 }
                 else
                 {
@@ -931,10 +966,11 @@ final class PerformanceSection
                         out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
                 }
                 out.append("</td>");
-                if (i == 0 && t.chips())
-                    out.append(ReviewSection.chipCell(cell.chips()));
             }
             out.append("</tr>");
+            if (row.detail() != null)
+                out.append("<tr class=\"detail\"><td class=\"dtext\" colspan=\"").append(t.cols().size()).append("\">")
+                                .append(e(row.detail())).append("</td></tr>");
         }
     }
 

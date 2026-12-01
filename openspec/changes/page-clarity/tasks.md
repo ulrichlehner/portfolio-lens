@@ -15,12 +15,12 @@
 
 ## 3. Performance (pull request 2)
 
-- [ ] 3.1 Name the benchmark with its identifier and "price return" in the key figures
-- [ ] 3.2 Reduce the instrument table to the columns of D6 with a diverging contribution bar, and move the other figures into the opened row
-- [ ] 3.3 Put sold instruments into their own `tbody` under "Sold in this period" with the sale date, and sort each `tbody` (D7)
-- [ ] 3.4 Replace the chip-fitting with one count chip per row and narrow `--w-chips` (D8)
-- [ ] 3.5 Rebuild the value bridge as a waterfall from zero with the heading line and two subtotals (D5)
-- [ ] 3.6 Update the Performance tests: columns, opened row, sold group, sort within groups, waterfall arithmetic
+- [x] 3.1 Name the benchmark with its identifier and "price return" in the key figures
+- [x] 3.2 Reduce the instrument table to the columns of D6 with a diverging contribution bar, and move the other figures into the opened row
+- [x] 3.3 Put sold instruments into their own `tbody` under "Sold in this period" with the sale date, and sort each `tbody` (D7)
+- [x] 3.4 Replace the chip-fitting with one count chip per row, at the end of the name cell in the Performance tables, and narrow `--w-chips` (D8)
+- [x] 3.5 Rebuild the value bridge as a waterfall from zero with the heading line and two subtotals (D5)
+- [x] 3.6 Update the Performance tests: columns, opened row, sold group, sort within groups, waterfall arithmetic
 
 ## 4. Review, Exposure, Funds and Data quality (pull request 3)
 

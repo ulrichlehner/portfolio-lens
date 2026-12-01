@@ -58,8 +58,7 @@ public class PerformancePageTest
         env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
         env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
         env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
-        if (benchmark)
-            env.put(LensConfig.BENCHMARK, BENCHMARK);
+        env.put(LensConfig.BENCHMARK, benchmark ? BENCHMARK : LensConfig.NO_BENCHMARK);
         var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
         HttpGet http = benchmark ? SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK)
                         : new SyntheticProviders();
@@ -420,7 +419,7 @@ public class PerformancePageTest
         var ov = overview(page(12, false));
         var one = variant(ov, "ONE_YEAR");
         assertFalse(one.contains("Excess return") || one.contains("data-id=\"excess\""), one);
-        assertTrue(one.contains("<p class=\"view-notice\">No benchmark is set. Set LENS_BENCHMARK"), one);
+        assertTrue(one.contains("<p class=\"view-notice\">The benchmark is turned off with LENS_BENCHMARK=none."), one);
         assertTrue(one.contains("data-id=\"contributors\"") && ov.contains("data-id=\"exposures\""));
     }
 
@@ -557,7 +556,7 @@ public class PerformancePageTest
         assertFalse(section.contains("data-id=\"lots\""));
         assertFalse(section.contains("data-id=\"excess\""));
         assertTrue(table(section, "instruments").contains("<th class=\"num pct\" title=\"Max drawdown\""));
-        assertTrue(section.contains("<p class=\"view-notice\">No benchmark is set. Set LENS_BENCHMARK to the ISIN of an ETF"),
+        assertTrue(section.contains("<p class=\"view-notice\">The benchmark is turned off with LENS_BENCHMARK=none. Set LENS_BENCHMARK to the ISIN of an ETF"),
                         section);
         assertFalse(section.contains("data-sort=\"8\""));
         assertFalse(section.contains("measured by price only"));

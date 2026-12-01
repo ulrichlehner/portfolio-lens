@@ -143,8 +143,8 @@ public class PerformanceRunTest
         env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
         env.put(LensConfig.EULERPOOL_API_KEY, KEY);
         env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
-        if (benchmark != null)
-            env.put(LensConfig.BENCHMARK, benchmark);
+        // without an ISIN the benchmark is turned off, so these runs make no benchmark request
+        env.put(LensConfig.BENCHMARK, benchmark != null ? benchmark : LensConfig.NO_BENCHMARK);
         return env;
     }
 
@@ -347,7 +347,7 @@ public class PerformanceRunTest
     @Test
     public void testCheckWithBenchmarkButWithoutKeyNamesBothNeeds()
     {
-        var env = env(BENCHMARK_ISIN);
+        var env = env("IE00B4L5Y983");
         env.remove(LensConfig.EULERPOOL_API_KEY);
         env.remove(LensConfig.LOCAL_STORAGE_CONFIRMED);
         var out = new ByteArrayOutputStream();
@@ -357,7 +357,7 @@ public class PerformanceRunTest
         var text = out.toString(StandardCharsets.UTF_8);
         assertTrue(text.contains("Benchmark: configured, ISIN well-formed"), text);
         assertTrue(text.contains("needs a provider key and " + LensConfig.LOCAL_STORAGE_CONFIRMED), text);
-        assertFalse(text.contains(BENCHMARK_ISIN), text);
+        assertFalse(text.contains("IE00B4L5Y983"), text);
         assertTrue(http.requests().isEmpty(), "check makes no provider request");
     }
 
@@ -366,7 +366,18 @@ public class PerformanceRunTest
     {
         var out = new ByteArrayOutputStream();
         assertEquals(ExitStatus.OK, check(env(null), out));
-        assertTrue(out.toString(StandardCharsets.UTF_8).contains("Benchmark: not configured"));
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("Benchmark: turned off with LENS_BENCHMARK=none"));
+    }
+
+    @Test
+    public void testCheckReportsTheDefaultBenchmark()
+    {
+        var env = env(null);
+        env.remove(LensConfig.BENCHMARK);
+        var out = new ByteArrayOutputStream();
+        assertEquals(ExitStatus.OK, check(env, out));
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("Benchmark: default " + LensConfig.DEFAULT_BENCHMARK));
+        assertTrue(http.requests().isEmpty(), "check makes no provider request");
     }
 
     @Test

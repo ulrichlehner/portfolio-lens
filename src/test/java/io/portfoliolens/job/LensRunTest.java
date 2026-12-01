@@ -98,6 +98,7 @@ public class LensRunTest
             env.put(LensConfig.EULERPOOL_API_KEY, KEY);
         if (confirmed)
             env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
+        env.put(LensConfig.BENCHMARK, LensConfig.NO_BENCHMARK);
         return env;
     }
 

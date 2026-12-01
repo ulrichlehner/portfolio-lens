@@ -159,10 +159,11 @@ public final class Main
     {
         if (settings.benchmark().isEmpty())
         {
-            out.println("Benchmark: not configured");
+            out.println("Benchmark: turned off with " + LensConfig.BENCHMARK + "=" + LensConfig.NO_BENCHMARK);
             return;
         }
-        out.println("Benchmark: configured, ISIN well-formed");
+        out.println(settings.defaultBenchmark() ? "Benchmark: default " + LensConfig.DEFAULT_BENCHMARK
+                        : "Benchmark: configured, ISIN well-formed");
         if (settings.eulerpoolKey().isEmpty() || !settings.localStorageConfirmed())
             out.println("The benchmark needs a provider key and " + LensConfig.LOCAL_STORAGE_CONFIRMED
                             + "=true; without both it is not used.");

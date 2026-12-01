@@ -80,7 +80,7 @@ the page or the status file.
 | `LENS_REPORTING_CURRENCY` | the file's base currency | currency of all amounts |
 | `LENS_EULERPOOL_API_KEY` / `LENS_EULERPOOL_API_KEY_FILE` | none | your Eulerpool API key |
 | `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED` | `false` | `true` confirms that your Eulerpool plan allows storing its data locally; the key has no effect without it |
-| `LENS_BENCHMARK` | none | ISIN of an ETF to compare the portfolio with; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
+| `LENS_BENCHMARK` | `IE00BK5BQT80` | ISIN of an ETF to compare the portfolio with, or `none` to turn the benchmark off; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
@@ -111,8 +111,13 @@ from GLEIF is kept.
 
 The Performance and Overview views of the page show, for year to date, 1 year, 3 years and since the first
 trade, the time-weighted and money-weighted return of the portfolio, the change in value, and the
-contribution of each instrument. With `LENS_BENCHMARK` it also shows the benchmark return and the
-difference to it per period, per instrument and per open lot.
+contribution of each instrument. With the Eulerpool key and the local storage confirmation it also
+shows the benchmark return and the difference to it per period, per instrument and per open lot.
+
+- Without `LENS_BENCHMARK`, the benchmark is the Vanguard FTSE All-World UCITS ETF (USD)
+  Accumulating, `IE00BK5BQT80`: a broad world equity ETF that reinvests its dividends. Set
+  `LENS_BENCHMARK` to another ISIN to compare with another ETF, or to `none` to turn the benchmark
+  off.
 
 - Prices come from Eulerpool and start in 2020; a window that opens earlier has no benchmark
   return. They are converted to the reporting currency with the provider's FX rates.
@@ -148,7 +153,8 @@ a chip that links to their signals.
   trade warnings from Portfolio Performance fire no signal that depends on their performance or
   lots. The section states how many were left out for each reason.
 - A kind whose input is missing is listed as not evaluated with the reason, for example no
-  benchmark configured for `behind-benchmark` and `return-for-risk`, fewer than two decomposed
+  benchmark prices for `behind-benchmark` and `return-for-risk` (with the cause: turned off, no
+  key, no confirmation or prices not loaded), fewer than two decomposed
   funds for `fund-duplication`, or no look-through for `held-via-funds`.
 - `costs-vs-result` covers transaction fees and taxes only, because fund running costs are not
   available. The signal says so.
@@ -223,7 +229,7 @@ Exposure, the period tabs in Performance.
   with a small coverage bar. Each part leads to its view.
 - Performance: the key figures and the instrument table of the selected period, with bars for the
   contribution and the excess return, and tabs for the value bridge as a waterfall, the
-  contributions by instrument kind and, with `LENS_BENCHMARK`, the open lots against the benchmark.
+  contributions by instrument kind and, with a benchmark, the open lots against the benchmark.
 - Review: the review signals, described in "Review signals" above.
 - Exposure: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the chart on the left stays in view while the table on the right scrolls. Tabs switch the

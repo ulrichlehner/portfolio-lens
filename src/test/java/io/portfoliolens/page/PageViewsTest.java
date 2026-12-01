@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import io.portfoliolens.core.BenchmarkState;
 import io.portfoliolens.core.ReviewSignals;
 import io.portfoliolens.core.ReviewSignals.LeftOut;
 import io.portfoliolens.core.ReviewSignals.LotSubject;
@@ -81,6 +82,33 @@ public class PageViewsTest
     }
 
     @Test
+    public void testMissingBenchmarkNamesItsCause()
+    {
+        var kinds = new ArrayList<ReviewSignals.KindResult>();
+        for (var kind : SignalKind.values())
+            kinds.add(new ReviewSignals.KindResult(kind,
+                            kind == SignalKind.BEHIND_BENCHMARK || kind == SignalKind.RETURN_FOR_RISK
+                                            ? Optional.of(ReviewSignals.NotEvaluated.NO_BENCHMARK)
+                                            : Optional.empty(),
+                            List.of()));
+        var leftOut = new EnumMap<LeftOut, Integer>(LeftOut.class);
+        for (var reason : LeftOut.values())
+            leftOut.put(reason, 0);
+        var result = new ReviewSignals.Result(kinds, leftOut);
+        var expected = java.util.Map.of(BenchmarkState.NOT_CONFIGURED, "turned off with LENS_BENCHMARK=none",
+                        BenchmarkState.NO_KEY, "needs an Eulerpool API key",
+                        BenchmarkState.NOT_CONFIRMED, "LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true",
+                        BenchmarkState.UNKNOWN_CURRENCY, "does not state the currency",
+                        BenchmarkState.UNAVAILABLE, "could not be loaded");
+        expected.forEach((state, text) -> {
+            var html = new ReviewSection(result, "EUR", state).html();
+            var block = html.substring(html.indexOf("id=\"review-behind-benchmark\""),
+                            html.indexOf("id=\"review-behind-portfolio\""));
+            assertTrue(block.contains("Not evaluated: ") && block.contains(text), state + " " + block);
+        });
+    }
+
+    @Test
     public void testLotsAreGroupedPerInstrumentWithAscendingReturns()
     {
         var lots = List.of(lot("a", "Synthetic Alpha", "2025-01-10", "5", "-0.15", "500"),
@@ -94,7 +122,7 @@ public class PageViewsTest
         var leftOut = new EnumMap<LeftOut, Integer>(LeftOut.class);
         for (var reason : LeftOut.values())
             leftOut.put(reason, 0);
-        var html = new ReviewSection(new ReviewSignals.Result(kinds, leftOut), "EUR").html();
+        var html = new ReviewSection(new ReviewSignals.Result(kinds, leftOut), "EUR", BenchmarkState.OK).html();
 
         // the tile counts the four lots and is not muted
         assertTrue(html.contains("<a class=\"tile\" href=\"#review-lot-at-loss\""), html);

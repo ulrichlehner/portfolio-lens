@@ -20,6 +20,7 @@ import io.portfoliolens.core.ReviewSignals.Measure;
 import io.portfoliolens.core.ReviewSignals.Metric;
 import io.portfoliolens.core.ReviewSignals.NotEvaluated;
 import io.portfoliolens.core.ReviewSignals.Signal;
+import io.portfoliolens.core.BenchmarkState;
 import io.portfoliolens.core.SignalKind;
 
 /**
@@ -39,11 +40,13 @@ final class ReviewSection
 
     private final ReviewSignals.Result signals;
     private final String currency;
+    private final BenchmarkState benchmark;
 
-    ReviewSection(ReviewSignals.Result signals, String currency)
+    ReviewSection(ReviewSignals.Result signals, String currency, BenchmarkState benchmark)
     {
         this.signals = signals;
         this.currency = currency;
+        this.benchmark = benchmark;
     }
 
     private static String e(String text)
@@ -113,16 +116,30 @@ final class ReviewSection
         };
     }
 
-    private static String reason(NotEvaluated reason)
+    private String reason(NotEvaluated reason)
     {
         return switch (reason)
         {
-            case NO_BENCHMARK -> Texts.ReviewNotEvaluatedNoBenchmark;
+            case NO_BENCHMARK -> benchmarkReason();
             case FEWER_THAN_TWO_DECOMPOSED_FUNDS -> Texts.ReviewNotEvaluatedFewFunds;
             case NO_LOOK_THROUGH -> Texts.ReviewNotEvaluatedNoLookThrough;
             case NO_TRADES -> Texts.ReviewNotEvaluatedNoTrades;
             case NO_PERIOD -> Texts.ReviewNotEvaluatedNoPeriod;
             case NO_SECURITIES_VALUE -> Texts.ReviewNotEvaluatedNoSecuritiesValue;
+        };
+    }
+
+    /** Why there are no benchmark prices, as the Performance view states it. */
+    private String benchmarkReason()
+    {
+        return switch (benchmark)
+        {
+            case NOT_CONFIGURED -> Texts.ReviewNotEvaluatedBenchmarkNotConfigured;
+            case NO_KEY -> Texts.ReviewNotEvaluatedBenchmarkNoKey;
+            case NOT_CONFIRMED -> Texts.ReviewNotEvaluatedBenchmarkNotConfirmed;
+            case UNKNOWN_CURRENCY -> Texts.ReviewNotEvaluatedBenchmarkUnknownCurrency;
+            case UNAVAILABLE -> Texts.ReviewNotEvaluatedBenchmarkUnavailable;
+            case STALE, OK -> Texts.ReviewNotEvaluatedNoBenchmark;
         };
     }
 

@@ -1,0 +1,67 @@
+## Purpose
+
+The Strategy view: whether the chosen way of investing did better than the same money in the benchmark after taxes,
+what it costs, whether its excess can be told from luck, and the cost and break-even of actions per position.
+It states measurements and conditions, never recommendations.
+
+## ADDED Requirements
+
+### Requirement: Cost of activity
+The Strategy view SHALL show the yearly cost of activity, in money and as a share of today's securities value: fees
+and taxes on realized gains per year since the first trade, and the running costs of the held funds above the
+benchmark's at today's values, each part named.
+
+#### Scenario: Three parts
+- **WHEN** over 4 years fees of 400 and taxes on realized gains of 2,000 occurred, funds worth 50,000 today cost 0.2% a year more than the benchmark, and the securities are worth 80,000 today
+- **THEN** the cost of activity is 700 a year, 0.88% of the securities value, with fees 100, taxes 500 and running costs 100.
+
+### Requirement: Evidence against luck
+The view SHALL show the yearly excess returns against the benchmark for complete calendar years, their mean, their
+standard deviation as the tracking error, the information ratio and the years needed to tell the mean from zero at
+the 95% level, computed as (1.96 / information ratio) squared. With fewer than three complete years it SHALL say
+that the history is too short.
+
+#### Scenario: Small steady excess
+- **WHEN** five yearly excess returns have a mean of +0.4% and a tracking error of 3%
+- **THEN** the information ratio is 0.13, about 216 years would be needed, and the view says the excess is consistent with luck.
+
+### Requirement: Hurdle
+The view SHALL state that the measured excess is after the costs already paid, and SHALL show the yearly excess
+before the cost of activity as the mean excess plus the cost share, without calling either good or bad.
+
+#### Scenario: Excess before costs
+- **WHEN** the cost of activity is 0.88% a year and the mean excess is +0.4%
+- **THEN** the view says that before its cost of activity of 0.88% a year the strategy earned about +1.28% a year against the benchmark.
+
+### Requirement: Keep or switch a fund
+For each held fund, in one table, the view SHALL show the tax a sale today would cost at the tax rate, the yearly
+running-cost difference to the benchmark, and for 5 and 10 years the excess return per year above which keeping the
+fund does better than switching.
+
+#### Scenario: Break-even
+- **WHEN** a fund worth 20,000 has unrealized gains of 4,000, the rate is 25%, its TER is 0.6% and the benchmark's 0.2%
+- **THEN** a switch costs 1,000 in tax now and saves 0.4% a year, and keeping does better over 5 years only if the fund beats the benchmark by more than about 0.6% a year after its costs.
+
+### Requirement: Sell a position
+For each open position, in one table, the view SHALL show which lots a sale would close in FIFO order, the realized
+gain, the tax at the rate, and the open lots of other positions at a loss whose losses could offset it.
+
+#### Scenario: Gain and offsetting losses
+- **WHEN** a sale of a position would realize a gain of 3,000 and another position has open lots at a loss of 800
+- **THEN** the view shows the tax on 3,000 and names the lots worth 800 of losses, as facts.
+
+### Requirement: Cost drag
+For each fund with a known TER the view SHALL project its yearly running costs over 5 and 10 years at a low, a middle and a high return
+taken from the benchmark's rolling 5-year returns, naming that source and that it is no forecast.
+
+#### Scenario: Range named
+- **WHEN** the cost drag is shown
+- **THEN** each projection names the return it assumes and its source in the benchmark's history.
+
+### Requirement: Measurements and conditions only
+Every text of the view SHALL be a measurement, a condition or an explanation. It SHALL NOT recommend an action or
+rate an investment, and it SHALL state once that it gives no recommendation.
+
+#### Scenario: Wording
+- **WHEN** the view's texts are checked against the list of recommendation words
+- **THEN** none is found.

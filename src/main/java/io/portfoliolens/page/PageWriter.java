@@ -154,8 +154,11 @@ public final class PageWriter
         header(company);
         banner();
         var performance = new PerformanceSection(input.performance(), input.signals());
-        add(new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality)).html());
+        var overview = new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality));
+        add(overview.html());
         add(performance.html());
+        add(new StrategySection(input.strategy(), input.performance().reportingCurrency(), overview.sinceFirstTradeLead())
+                        .html());
         add(new ReviewSection(input.signals(), input.performance().reportingCurrency(),
                         input.performance().benchmarkState(), performance.soldDates()).html());
         add("<section id=\"", Views.EXPOSURE, "\" class=\"page-section\"><h2>", Views.heading(Views.EXPOSURE), "</h2>\n");

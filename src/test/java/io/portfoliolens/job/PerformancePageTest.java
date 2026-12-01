@@ -83,7 +83,12 @@ public class PerformancePageTest
 
     private static String performance(String page)
     {
-        return between(expanded(page), "<section id=\"performance\"", "<section id=\"review\"");
+        return between(expanded(page), "<section id=\"performance\"", "<section id=\"strategy\"");
+    }
+
+    private static String strategy(String page)
+    {
+        return between(page, "<section id=\"strategy\"", "<section id=\"review\"");
     }
 
     /**
@@ -244,7 +249,7 @@ public class PerformancePageTest
         var ids = new ArrayList<String>();
         while (links.find())
             ids.add(links.group(1));
-        assertEquals(List.of("overview", "performance", "review", "exposure", "funds", "quality"), ids);
+        assertEquals(List.of("overview", "performance", "strategy", "review", "exposure", "funds", "quality"), ids);
         assertEquals(1, page.split("<section id=\"performance\"").length - 1);
         // the period tabs are the toolbar of the Performance view, not of the bar
         var header = between(page, "<header", "</header>");
@@ -761,6 +766,32 @@ public class PerformancePageTest
 
         var section = performance(page(40, true)).replace(Texts.PerformanceBenchmarkCaveat, "");
         var text = section.replaceAll("<[^>]*>", " ").replaceAll("Synthetic [A-Za-z0-9 -]*", " ");
+        var found = words.matcher(text);
+        assertEquals(null, found.find() ? found.group() : null);
+    }
+
+    @Test
+    public void testStrategyHasNoRecommendationWords() throws Exception
+    {
+        // spec "Measurements and conditions only": the stricter list of the Signals view, the notice names it once
+        var words = Pattern.compile("\\b(buy|sell|hold|reduce|increase|rebalance|should|consider|avoid|recommend\\w*|"
+                        + "advice|advise|switch|invest|good|bad|poor|best|worst|weak|strong)\\b",
+                        Pattern.CASE_INSENSITIVE);
+        for (var field : Texts.class.getFields())
+        {
+            if (!Modifier.isStatic(field.getModifiers()) || !field.getName().startsWith("Strategy")
+                            || field.getName().equals("StrategyNotice"))
+                continue;
+            var text = (String) field.get(null);
+            assertFalse(words.matcher(text).find(), field.getName() + ": " + text);
+            assertFalse(text.contains("\u2014"), field.getName() + " has an em dash");
+        }
+        assertTrue(Texts.StrategyNotice.contains("not recommendations"));
+
+        var section = strategy(page(40, true));
+        assertTrue(section.contains(Texts.StrategyCostTitle), section);
+        var text = section.replace(Texts.StrategyNotice, "").replaceAll("<[^>]*>", " ")
+                        .replaceAll("Synthetic [A-Za-z0-9 -]*", " ");
         var found = words.matcher(text);
         assertEquals(null, found.find() ? found.group() : null);
     }

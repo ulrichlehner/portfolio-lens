@@ -22,8 +22,20 @@ public record PageInput(Instant generatedAt, ZoneId zone, String fileLabel, Look
                 Optional<LookThroughBanner.Kind> banner, ProviderState provider, FundOverlap overlap, Money accountCash,
                 List<String> unsupportedHoldingTypes, int pendingLookups, Optional<Instant> nextAttempt, String version,
                 Optional<CompositionRequestBudget.Usage> budget, PerformanceInput performance,
-                ReviewSignals.Result signals)
+                ReviewSignals.Result signals, Optional<io.portfoliolens.core.StrategyCheck.Result> strategy)
 {
+    public PageInput(Instant generatedAt, ZoneId zone, String fileLabel, LookThroughResult result,
+                    CompanyEnrichmentService.Snapshot attributes, LookThroughDataStatus.Model dataStatus,
+                    Optional<LookThroughBanner.Kind> banner, ProviderState provider, FundOverlap overlap, Money accountCash,
+                    List<String> unsupportedHoldingTypes, int pendingLookups, Optional<Instant> nextAttempt, String version,
+                    Optional<CompositionRequestBudget.Usage> budget, PerformanceInput performance,
+                    ReviewSignals.Result signals)
+    {
+        this(generatedAt, zone, fileLabel, result, attributes, dataStatus, banner, provider, overlap,
+                        accountCash, unsupportedHoldingTypes, pendingLookups, nextAttempt, version, budget, performance,
+                        signals, Optional.empty());
+    }
+
     /** Whether provider data is used, and if not, why. */
     public enum ProviderState
     {

@@ -184,12 +184,12 @@ public class PageSmokeTest
     public void testSectionsAndNavigation() throws Exception
     {
         var page = render();
-        var order = List.of("overview", "performance", "review", "exposure", "funds", "quality");
+        var order = List.of("overview", "performance", "strategy", "review", "exposure", "funds", "quality");
         int at = -1;
         for (var id : order)
         {
             var next = page.indexOf("<section id=\"" + id + "\" class=\"page-section\"><h2>");
-            assertTrue(next > at, "order of the six views at " + id);
+            assertTrue(next > at, "order of the seven views at " + id);
             at = next;
         }
         assertEquals(order.size(), occurrences(page, "class=\"page-section\""));
@@ -223,7 +223,7 @@ public class PageSmokeTest
         assertTrue(page.startsWith("<!doctype html>\n<html lang=\"en\">"));
         var noScript = page.replaceAll("(?s)<script.*?</script>", "");
         assertFalse(noScript.contains("data-view=\"overview\"></html") || noScript.contains("<html lang=\"en\" "));
-        for (var id : List.of("overview", "performance", "review", "exposure", "funds", "quality"))
+        for (var id : List.of("overview", "performance", "strategy", "review", "exposure", "funds", "quality"))
             assertTrue(noScript.contains("<section id=\"" + id + "\" class=\"page-section\">"), id);
         // no section is hidden or switched off by the markup; the style hides views only when a script has set one
         assertFalse(Pattern.compile("<section id=\"(overview|performance|review|exposure|funds|quality)\"[^>]*(hidden|current)")

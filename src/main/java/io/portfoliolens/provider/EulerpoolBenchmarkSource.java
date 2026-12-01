@@ -84,7 +84,13 @@ public final class EulerpoolBenchmarkSource implements BenchmarkSource
                             ? java.util.Optional.of(name.getAsString().strip()).filter(t -> !t.isEmpty())
                                             .map(t -> t.length() > 120 ? t.substring(0, 120) : t)
                             : java.util.Optional.<String>empty();
-            return new Profile(currency.getAsString().trim(), text);
+            // the provider states the running cost in percent: 0.14 is 0.14 % (change strategy-check, design D2)
+            var expense = json.getAsJsonObject().get("expenseRatio");
+            var ter = expense != null && expense.isJsonPrimitive() && expense.getAsJsonPrimitive().isNumber()
+                            ? java.util.Optional.of(expense.getAsBigDecimal()).filter(v -> v.signum() >= 0 && v.compareTo(java.math.BigDecimal.TEN) <= 0)
+                                            .map(v -> v.movePointLeft(2))
+                            : java.util.Optional.<java.math.BigDecimal>empty();
+            return new Profile(currency.getAsString().trim(), text, ter);
         }
         catch (IOException | RuntimeException e)
         {

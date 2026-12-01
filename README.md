@@ -226,7 +226,7 @@ Overlapping runs are safe: a run that finds another one active exits without cha
 
 ## Data on disk
 
-- `LENS_CACHE_DIR`: compositions, company profiles and revenue splits (only with the confirmation),
+- `LENS_CACHE_DIR`: compositions, company profiles, revenue splits and fund running costs (only with the confirmation),
   GLEIF register data, and `state.json` (request budget, backoff, attempt times, lookups on hold by
   identifier, input fingerprint; no amounts, no provider payloads, no secrets). The directory is created readable only by its owner.
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
@@ -255,6 +255,18 @@ Breakdown, the period tabs in Performance.
   opens the other figures of its row. Instruments sold in the period form their own group with the
   sale date. Tabs below show the value bridge as a waterfall from zero, the contributions by
   instrument kind and, with a benchmark, the open lots against the benchmark.
+- Strategy: measurements and conditions about the way of investing as a whole, not recommendations.
+  First the comparison since the first trade from the Overview. Then the cost of activity per year:
+  fees, taxes on realized gains and the funds' running costs above the benchmark's, also as a share of
+  the securities value. Then the excess over the benchmark for each complete calendar year, its mean,
+  tracking error and information ratio, the years it would take to tell that mean from luck at the 95%
+  level, and the excess before the cost of activity. Last, one table per action and position: the tax
+  and the break-even of replacing a fund with the benchmark over 5 and 10 years, the lots, gain and tax
+  of a sale with lots elsewhere at a loss, and what each fund's running costs add up to over 5 and 10
+  years at a low, middle and high return taken from the benchmark's history. The running costs (TER)
+  come from the provider's fund profile, one request per fund at most every 30 days, kept in
+  `fund-costs.json` in `LENS_CACHE_DIR`. With benchmark prices, Lens asks Portfolio Performance for
+  the return of each complete calendar year since the first trade, one GET request per year.
 - Signals: the review signals, described in "Review signals" above.
 - Breakdown: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the charts on the left stay in view while the table on the right scrolls. In a window at

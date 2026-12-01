@@ -64,9 +64,16 @@ public interface BenchmarkSource
         }
     }
 
-    /** The currency of the benchmark's prices and, when the provider gives one, its name. */
-    record Profile(String currency, java.util.Optional<String> name)
+    /**
+     * The currency of the benchmark's prices and, when the provider gives them, its name and its running cost (TER) as
+     * a fraction.
+     */
+    record Profile(String currency, java.util.Optional<String> name, java.util.Optional<java.math.BigDecimal> ter)
     {
+        public Profile(String currency, java.util.Optional<String> name)
+        {
+            this(currency, name, java.util.Optional.empty());
+        }
     }
 
     /**
@@ -75,7 +82,7 @@ public interface BenchmarkSource
      */
     default Profile profile(String isin) throws BenchmarkFailure
     {
-        return new Profile(priceCurrency(isin), java.util.Optional.empty());
+        return new Profile(priceCurrency(isin), java.util.Optional.empty(), java.util.Optional.empty());
     }
 
     /** The currency of the ISIN's price series. */

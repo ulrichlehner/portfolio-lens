@@ -13,6 +13,7 @@ import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -32,8 +33,6 @@ public class ReviewPageTest
     private static final String TOKEN = "synthetic-pp-token";
     private static final String KEY = "synthetic-provider-key";
     private static final String BENCHMARK = SyntheticProviders.ALL_WORLD_ETF;
-    private static final List<String> KINDS = List.of("behind-benchmark", "behind-portfolio", "return-for-risk",
-                    "fund-duplication", "held-via-funds", "small-position", "lot-at-loss", "costs-vs-result");
 
     @TempDir
     Path temp;
@@ -74,10 +73,17 @@ public class ReviewPageTest
         return between(page, "<section id=\"review\"", "<section id=\"exposure\"");
     }
 
-    private static String kind(String review, String id)
+    /** The group card whose first kind is {@code first}. */
+    private static String card(String review, String first)
     {
-        return between(review, "id=\"review-" + id + "\"", "</div>");
+        return between(review, "id=\"review-group-" + first + "\"", "</section>");
     }
+
+    /** The row pattern: subject with its context line, key value, chart with its text equivalent, reason. */
+    private static final Pattern ROW = Pattern.compile("<details class=\"signal\" id=\"([^\"]+)\"><summary>"
+                    + "<span class=\"n\" title=\"[^\"]*\"(?: data-sub=\"([^\"]*)\")?>([^<]*)</span>([^<]*)"
+                    + "<span class=\"sc\" role=\"img\" aria-label=\"([^\"]*)\"(?: data-tracks=\"[^\"]*\")? style=\"([^\"]*)\">"
+                    + "</span></summary>([^<]*)</details>");
 
     @Test
     public void testSectionListsEveryKindWithRuleAndThresholdWithoutScripts() throws Exception
@@ -86,26 +92,37 @@ public class ReviewPageTest
         var review = review(page);
         assertTrue(review.contains("<h2>Review</h2>"));
         assertTrue(review.contains(Texts.ReviewStatement));
-        for (var id : KINDS)
-        {
-            var block = kind(review, id);
-            assertTrue(block.contains("<span class=\"perf-range\">Threshold: "), id);
-            assertTrue(block.contains("<details class=\"rule\"><summary>Rule</summary>"), id);
-        }
-        assertTrue(kind(review, "behind-benchmark").contains("Threshold: 2 windows below the benchmark"));
-        assertTrue(kind(review, "fund-duplication").contains("Threshold: 50% overlap"));
-        assertTrue(kind(review, "small-position").contains("Threshold: 0.5% of the securities value"));
-        assertTrue(kind(review, "lot-at-loss").contains("Threshold: a loss of 10%"));
-        assertTrue(kind(review, "costs-vs-result").contains("Fund running costs are not included."));
-        // the kinds follow each other in the fixed order
+        // one card per group, in the order of the tiles, before the left-out counts
         int at = -1;
-        for (var id : KINDS)
+        for (var kinds : GROUP_KINDS)
         {
-            var next = review.indexOf("id=\"review-" + id + "\"");
-            assertTrue(next > at, id);
+            var next = review.indexOf("<section class=\"review-group\" id=\"review-group-" + kinds.get(0) + "\">");
+            assertTrue(next > at, kinds.get(0));
             at = next;
+            var card = card(review, kinds.get(0));
+            // a kind with signals has its heading with the threshold and the rule in the info hint;
+            // a kind without is named with its threshold in the muted line of the card
+            int kindAt = -1;
+            for (var id : kinds)
+            {
+                var start = card.indexOf("id=\"review-" + id + "\"");
+                if (start >= 0)
+                {
+                    assertTrue(start > kindAt, id);
+                    kindAt = start;
+                    var block = block(review, id);
+                    assertTrue(block.contains("<span class=\"perf-range\">Threshold: "), id);
+                    assertTrue(block.contains("<details class=\"hint\"><summary aria-label=\"Explanation\">"), id);
+                    assertFalse(block.contains("class=\"rule\""), id);
+                }
+                else
+                    assertTrue(card.contains("<p class=\"empty-kinds\">"), id);
+            }
         }
         assertTrue(review.indexOf("id=\"review-left-out\"") > at);
+        for (var threshold : List.of("2 windows below the benchmark", "50% overlap", "0.5% of the securities value",
+                        "a loss of 10%"))
+            assertTrue(review.contains(threshold), threshold);
         for (var reason : List.of(Texts.ReviewLeftOutShortHolding, Texts.ReviewLeftOutRecentLot,
                         Texts.ReviewLeftOutIncompleteLotData))
             assertTrue(review.contains(reason + ": "), reason);
@@ -117,18 +134,16 @@ public class ReviewPageTest
         var page = page(40, true);
         var review = review(page);
         var anchors = new HashSet<String>();
-        // a row is a disclosure: subject, chart with its text equivalent and short value; the reason opens below
-        var li = Pattern.compile("<details class=\"signal\" id=\"([^\"]+)\"><summary><span class=\"n\" title=\"[^\"]*\">"
-                        + "([^<]*)</span><span class=\"sc\" role=\"img\" aria-label=\"([^\"]*)\" style=\"([^\"]*)\"></span>"
-                        + "([^<]*)</summary>([^<]*)</details>").matcher(review);
-        while (li.find())
+        var row = ROW.matcher(review);
+        while (row.find())
         {
-            anchors.add(li.group(1));
-            assertTrue(li.group(6).contains("Why it fires: "), li.group(6));
-            assertFalse(li.group(3).isBlank(), li.group(1));
-            assertTrue(li.group(4).startsWith("background-image:"), li.group(4));
-            assertFalse(li.group(5).isBlank(), li.group(1));
+            anchors.add(row.group(1));
+            assertTrue(row.group(7).contains("Why it fires: "), row.group(7));
+            assertFalse(row.group(5).isBlank(), row.group(1));
+            assertTrue(row.group(6).startsWith("background-image:"), row.group(6));
+            assertFalse(row.group(4).isBlank(), "key value " + row.group(1));
         }
+        assertEquals(signals(review), anchors.size(), "every row matches the row pattern");
         assertFalse(anchors.isEmpty(), "the synthetic portfolio fires signals");
         // every chip of the page links to an existing signal, in the tables of every period
         var chips = Pattern.compile("<a class=\"chip(?: more)?\" href=\"#([^\"]+)\" data-signal=\"\\1\" title=\"[^\"]*\">([^<]+)</a>")
@@ -162,10 +177,11 @@ public class ReviewPageTest
     public void testWithoutBenchmarkNamesTheReason() throws Exception
     {
         var review = review(page(12, false));
-        for (var id : List.of("behind-benchmark", "return-for-risk"))
-            assertTrue(kind(review, id).contains("Not evaluated: the benchmark is turned off with LENS_BENCHMARK=none."),
-                            id);
-        assertFalse(kind(review, "small-position").contains("Not evaluated"));
+        var performance = card(review, "behind-benchmark");
+        assertTrue(performance.contains("Not evaluated: Behind benchmark, Return for risk: "
+                        + "the benchmark is turned off with LENS_BENCHMARK=none."), performance);
+        assertFalse(performance.contains("id=\"review-behind-benchmark\""));
+        assertFalse(card(review, "fund-duplication").contains("Not evaluated"));
     }
 
     @Test
@@ -210,11 +226,12 @@ public class ReviewPageTest
                     List.of("costs-vs-result"));
     private static final List<String> GROUP_LABELS = List.of("Performance", "Structure", "Lots", "Costs");
 
-    /** One kind block of the Review view, up to the next one. */
+    /** One kind block of the Review view, up to the next kind or card; empty when the kind has no block. */
     private static String block(String review, String id)
     {
         var start = review.indexOf("id=\"review-" + id + "\"");
-        assertTrue(start >= 0, id);
+        if (start < 0)
+            return "";
         var next = review.indexOf("id=\"review-", start + 10);
         return review.substring(start, next < 0 ? review.length() : next);
     }
@@ -228,7 +245,7 @@ public class ReviewPageTest
         return n;
     }
 
-    private record Tile(String classes, String target, String label, int count, String small)
+    private record Tile(String classes, String target, String label, int count, Map<String, String> lines)
     {
     }
 
@@ -236,10 +253,17 @@ public class ReviewPageTest
     {
         var tiles = new java.util.ArrayList<Tile>();
         var m = Pattern.compile("<a class=\"(tile[^\"]*)\" href=\"#([^\"]+)\" data-view=\"review\" data-target=\"\\2\">"
-                        + "<span class=\"l\">([^<]*)</span><span class=\"f\">(\\d+)</span><small>([^<]*)</small></a>")
+                        + "<span class=\"l\">([^<]*)</span><span class=\"f\">(\\d+)</span>((?:<span class=\"k[^\"]*\" "
+                        + "data-n=\"[^\"]*\">[^<]*</span>)+)</a>")
                         .matcher(between(review, "<div class=\"tiles\" id=\"review-tiles\">", "</div>"));
         while (m.find())
-            tiles.add(new Tile(m.group(1), m.group(2), m.group(3), Integer.parseInt(m.group(4)), m.group(5)));
+        {
+            var lines = new java.util.LinkedHashMap<String, String>();
+            var line = Pattern.compile("<span class=\"k[^\"]*\" data-n=\"([^\"]*)\">([^<]*)</span>").matcher(m.group(5));
+            while (line.find())
+                lines.put(line.group(2), line.group(1));
+            tiles.add(new Tile(m.group(1), m.group(2), m.group(3), Integer.parseInt(m.group(4)), lines));
+        }
         return tiles;
     }
 
@@ -253,15 +277,18 @@ public class ReviewPageTest
         for (int i = 0; i < tiles.size(); i++)
         {
             var tile = tiles.get(i);
-            assertEquals("review-" + GROUP_KINDS.get(i).get(0), tile.target());
+            assertEquals("review-group-" + GROUP_KINDS.get(i).get(0), tile.target());
+            assertEquals(GROUP_KINDS.get(i).size(), tile.lines().size(), tile.label());
             int rows = 0;
-            for (var id : GROUP_KINDS.get(i))
-                rows += signals(block(review, id));
+            var counts = new java.util.ArrayList<>(tile.lines().values());
+            for (int k = 0; k < GROUP_KINDS.get(i).size(); k++)
+            {
+                var n = signals(block(review, GROUP_KINDS.get(i).get(k)));
+                assertEquals(String.valueOf(n), counts.get(k), tile.label() + " " + GROUP_KINDS.get(i).get(k));
+                rows += n;
+            }
             assertEquals(rows, tile.count(), tile.label());
             assertEquals(rows == 0, tile.classes().equals("tile muted"), tile.label() + " " + tile.classes());
-            assertFalse(tile.small().isBlank());
-            if (rows == 0)
-                assertTrue(tile.small().equals("No signal") || tile.small().contains("not evaluated"), tile.small());
             total += rows;
         }
         assertTrue(total > 0, "the synthetic portfolio fires signals");
@@ -273,39 +300,52 @@ public class ReviewPageTest
         var tiles = tiles(review(page(12, false)));
         var performance = tiles.get(0);
         assertEquals("Performance", performance.label());
-        assertTrue(performance.small().contains("Behind benchmark: not evaluated"), performance.small());
-        assertTrue(performance.small().contains("not evaluated"), performance.small());
+        assertEquals("not evaluated", performance.lines().get("Behind benchmark"), performance.lines().toString());
+        assertEquals("not evaluated", performance.lines().get("Return for risk"), performance.lines().toString());
+        assertTrue(performance.lines().get("Behind portfolio").matches("\\d+"), performance.lines().toString());
         // the other groups do not depend on a benchmark
-        assertFalse(tiles.get(1).small().contains("not evaluated"), tiles.get(1).small());
+        assertFalse(tiles.get(1).lines().containsValue("not evaluated"), tiles.get(1).lines().toString());
     }
 
     @Test
-    public void testEverySignalRowHasAChartAndEveryKindWithSignalsHasAKey() throws Exception
+    public void testEverySignalRowHasAChartAndEveryKindWithSignalsHasAnAxisAndALegend() throws Exception
     {
         var review = review(page(40, true));
-        var row = Pattern.compile("<details class=\"signal\" id=\"[^\"]+\"><summary><span class=\"n\" title=\"[^\"]*\">"
-                        + "[^<]*</span><span class=\"sc\" role=\"img\" aria-label=\"([^\"]*)\" style=\"([^\"]*)\"></span>");
         int rows = 0;
-        for (var id : KINDS)
+        for (var kinds : GROUP_KINDS)
         {
-            var block = block(review, id);
-            var n = signals(block);
-            var m = row.matcher(block);
-            int matched = 0;
-            while (m.find())
+            var card = card(review, kinds.get(0));
+            int inCard = 0;
+            for (var id : kinds)
             {
-                matched++;
-                assertFalse(m.group(1).isBlank(), id);
-                assertTrue(m.group(2).startsWith("background-image:"), id + " " + m.group(2));
+                var block = block(review, id);
+                var n = signals(block);
+                var m = ROW.matcher(block);
+                int matched = 0;
+                while (m.find())
+                {
+                    matched++;
+                    assertTrue(m.group(6).startsWith("background-image:"), id + " " + m.group(6));
+                }
+                assertEquals(n, matched, id);
+                if (n > 0)
+                {
+                    // one axis per kind, with at least both ends labelled
+                    var axis = between(block, "<div class=\"axis\" aria-hidden=\"true\"><b>", "</b></div>");
+                    // the far end is labelled; a label close to another (an end next to the threshold) is left out
+                    assertTrue(axis.contains("<span class=\"hi\" style=\"--x:1.0000\">"), id + " " + axis);
+                    assertTrue(axis.split("<span").length - 1 >= 2, id + " " + axis);
+                    assertFalse(block.contains("class=\"chart-key\""), id);
+                }
+                inCard += n;
             }
-            assertEquals(n, matched, id);
-            rows += n;
-            if (n > 0)
-            {
-                assertTrue(Pattern.compile("<p class=\"chart-key\">[^<]+</p>").matcher(block).find(), id);
-                assertTrue(block.contains("<div class=\"sigs\">"), id);
-            }
+            assertEquals(inCard > 0, card.contains("<p class=\"legend\">"), kinds.get(0));
+            rows += inCard;
         }
         assertTrue(rows > 0);
+        // charts with one track per period name the tracks
+        var periods = block(review, "behind-benchmark");
+        if (signals(periods) > 0)
+            assertTrue(periods.contains("data-tracks=\"1Y\n3Y\nMax\""), periods);
     }
 }

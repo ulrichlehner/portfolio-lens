@@ -102,9 +102,11 @@ public class PageViewsTest
                         BenchmarkState.UNAVAILABLE, "could not be loaded");
         expected.forEach((state, text) -> {
             var html = new ReviewSection(result, "EUR", state).html();
-            var block = html.substring(html.indexOf("id=\"review-behind-benchmark\""),
-                            html.indexOf("id=\"review-behind-portfolio\""));
-            assertTrue(block.contains("Not evaluated: ") && block.contains(text), state + " " + block);
+            // the performance card names both kinds as not evaluated, with the cause
+            var card = html.substring(html.indexOf("id=\"review-group-behind-benchmark\""),
+                            html.indexOf("id=\"review-group-fund-duplication\""));
+            assertTrue(card.contains("Not evaluated: Behind benchmark, Return for risk: ") && card.contains(text),
+                            state + " " + card);
         });
     }
 
@@ -125,9 +127,10 @@ public class PageViewsTest
         var html = new ReviewSection(new ReviewSignals.Result(kinds, leftOut), "EUR", BenchmarkState.OK).html();
 
         // the tile counts the four lots and is not muted
-        assertTrue(html.contains("<a class=\"tile\" href=\"#review-lot-at-loss\""), html);
+        assertTrue(html.contains("<a class=\"tile\" href=\"#review-group-lot-at-loss\""), html);
         assertTrue(html.contains("<span class=\"l\">Lots</span><span class=\"f\">4</span>"), html);
-        var block = html.substring(html.indexOf("id=\"review-lot-at-loss\""), html.indexOf("id=\"review-costs-vs-result\""));
+        var block = html.substring(html.indexOf("id=\"review-lot-at-loss\""),
+                        html.indexOf("id=\"review-group-costs-vs-result\""));
         var chunks = block.split("<p class=\"group\">");
         assertEquals(3, chunks.length);
         // the instrument with the larger summed value comes first
@@ -135,8 +138,9 @@ public class PageViewsTest
         assertTrue(chunks[2].startsWith("Synthetic Alpha · 3 lots</p>"), chunks[2]);
         assertEquals(1, count(chunks[1], "<details class=\"signal\""));
         assertEquals(3, count(chunks[2], "<details class=\"signal\""));
-        var shown = Pattern.compile("<span class=\"n\" title=\"[^\"]*\">Lot of ([^<]*)</span><span class=\"sc\"[^>]*></span>"
-                        + "([^<]*)</summary>").matcher(chunks[2]);
+        // a lot row names its shares, the purchase date in its context line, and the lot return in bold
+        var shown = Pattern.compile("<span class=\"n\" title=\"[^\"]*\" data-sub=\"bought [0-9-]+\">([0-9.]+) shares</span>"
+                        + "([^<]*)<span class=\"sc\"").matcher(chunks[2]);
         var returns = new ArrayList<String>();
         while (shown.find())
             returns.add(shown.group(2));

@@ -23,6 +23,11 @@ final class Charts
     static final String DIRECT = "--c-direct";
     static final String INDIRECT = "--c-indirect";
     static final String TOTAL = "--muted";
+    static final String SHARE = "--c-share";
+    static final String SHARE_2 = "--c-share-2";
+    static final String COST = "--c-cost";
+    /** The portfolio as a comparison dot, set apart from the benchmark colour. */
+    static final String PORTFOLIO = "--fg";
 
     /** Height of one track of a Review chart, the gap between tracks, the top margin and the number of tracks. */
     static final int TRACK = 7;

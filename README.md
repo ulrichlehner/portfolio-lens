@@ -131,12 +131,17 @@ shows the benchmark return and the difference to it per period, per instrument a
 ### Review signals
 
 The Review section lists review signals: measurements against fixed rules, never recommendations.
-It opens with one tile per group of kinds (performance, structure, lots, costs) with the number of
-signals. Each signal is one row with its subject, a small chart of the measured values against the
-threshold and one short value; opening the row shows the measured values, the windows they were
-measured over and the rule it meets. Losing lots are grouped per instrument. The thresholds are fixed and cannot be configured. The section lists every kind with its rule
-and threshold, also when nothing fired, and rows in the Performance, open lot and Funds tables carry
-a chip that links to their signals.
+It opens with one tile per group of kinds (performance, structure, lots, costs) that lists each kind
+with its number of signals. Each group is a card. A kind with signals has its heading with the
+threshold, the rule behind an info hint, an axis that labels its scale (zero, the threshold and both
+ends), and one row per signal: the subject with a line of context, the key value in bold, and a
+small chart of the measured values against the threshold. Charts with one track per period name the
+tracks (1Y, 3Y, Max), and a legend per card names each colour and mark. Opening a row shows the
+measured values, the windows they were measured over and the rule it meets. Losing lots are grouped
+per instrument, each lot with its shares and purchase date. Kinds without a signal and kinds that
+were not evaluated are named with their threshold or reason in one line at the end of their card.
+The thresholds are fixed and cannot be configured. Rows in the Performance, open lot and Funds
+tables carry a chip that links to their signals.
 
 | Kind | Rule | Threshold |
 | :--- | :--- | :--- |

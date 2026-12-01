@@ -110,6 +110,26 @@ public class LookThroughDataStatusTest
     }
 
     @Test
+    public void testCachedUnverifiedCompositionShowsItsRetrievalWithoutAnAttempt()
+    {
+        // A run that reads the composition from the cache sends no request, so
+        // there is no attempt and no source preview, only the stored data.
+        var cached = composition(RETRIEVAL, Optional.of(PROVIDER_REFRESHED), Optional.of(HOLDINGS_DATE), PARTIAL,
+                        FundComposition.Denominator.UNKNOWN);
+        var snapshot = new CompositionRefreshCoordinator.Snapshot(Optional.empty(), Optional.empty(),
+                        Optional.empty(), Optional.of(cached), List.of());
+        var facts = LookThroughDataStatus.fundFacts(snapshot, ACCOUNT, FUND, false);
+        assertTrue(facts.latestAttempt().isEmpty());
+        assertTrue(facts.sourcePreview().isEmpty());
+
+        var status = first(LookThroughDataStatus.present(CLOCK, sessionOnly(), List.of(facts)));
+        assertTrue(status.usableData());
+        assertEquals(Optional.of(RETRIEVAL), status.retrieval());
+        assertEquals(Optional.of("2026-03-01 13:00"), status.retrievedDateText());
+        assertEquals(Optional.of(HOLDINGS_DATE), status.holdingsEffectiveDate());
+    }
+
+    @Test
     public void testHoldingsDateUnavailableKeepsProviderRefreshAndRetrievalDistinct()
     {
         var status = first(singleFundModel(

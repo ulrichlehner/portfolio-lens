@@ -60,6 +60,8 @@ public final class PageWriter
     private static final String CONFIRMATION = "LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true";
 
     private static final int CHART_WIDTH = 640;
+    /** Shade of an overlap cell above which its text takes the contrast colour. */
+    private static final double DARK_CELL = 0.6;
     private static final int TREEMAP_HEIGHT = 380;
 
     /** Company rows rendered into the page; the rest is built from the embedded data on demand. */
@@ -962,11 +964,13 @@ public final class PageWriter
                 {
                     var c = model.cell(row, column);
                     var x = labelWidth + column * cell;
+                    // on a dark cell the text takes the contrast colour and no halo
+                    var on = c.shade() > DARK_CELL ? " on" : "";
                     add("<g><title>", e(c.tooltip()), "</title><rect class=\"mx-cell\" style=\"--shade:",
                                     fraction(c.shade()), "\" x=\"", String.valueOf(x + 1), "\" y=\"", String.valueOf(y + 1),
                                     "\" width=\"", String.valueOf(cell - 2), "\" height=\"", String.valueOf(cell - 2),
-                                    "\"/><text class=\"mx-text\" x=\"", String.valueOf(x + cell / 2), "\" y=\"",
-                                    String.valueOf(y + cell / 2), "\">", e(c.text()), "</text><text class=\"mx-detail\" x=\"",
+                                    "\"/><text class=\"mx-text", on, "\" x=\"", String.valueOf(x + cell / 2), "\" y=\"",
+                                    String.valueOf(y + cell / 2), "\">", e(c.text()), "</text><text class=\"mx-detail", on, "\" x=\"",
                                     String.valueOf(x + cell / 2), "\" y=\"", String.valueOf(y + cell / 2 + 16), "\">",
                                     e(c.detail()), "</text></g>");
                 }

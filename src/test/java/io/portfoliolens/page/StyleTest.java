@@ -73,7 +73,7 @@ public class StyleTest
     {
         // the text triangles and the browser marker are gone; one chevron serves tables, status lists and Review rows
         assertFalse(Style.CSS.contains("25B6") || Style.CSS.contains("25BC"));
-        for (var selector : List.of("td>details>summary::before", ".toggle::before", ".status details>summary::before",
+        for (var selector : List.of("td>details>summary::before", ".toggle::before", ".status details:not(.hint)>summary::before",
                         ".sigs>details>summary::after"))
             assertTrue(Style.CSS.contains(selector), selector);
         assertTrue(Style.CSS.contains("border:solid var(--muted);border-width:0 1.5px 1.5px 0"));
@@ -90,5 +90,37 @@ public class StyleTest
         assertTrue(Style.CSS.contains(".tile .k::before{content:\"\";order:1;flex:1;"));
         assertTrue(Style.CSS.contains("border-bottom:1px dotted var(--line)"));
         assertTrue(Style.CSS.contains(".tile .k[data-n=\"0\"]::after{color:var(--muted)}"));
+    }
+
+    @Test
+    public void testInfoHintGetsNoDisclosureChevron()
+    {
+        // an info hint inside a status line opens a popover; the status chevron must not match it
+        assertFalse(Style.CSS.contains(".status details>summary"));
+        assertFalse(Style.CSS.contains(".status details[open]>summary"));
+    }
+
+    @Test
+    public void testChipsAndFixedTableHeadersAreNotCut()
+    {
+        // a chip shows its whole label (the server shows only the chips that fit); headers of the fixed tables wrap
+        assertFalse(Pattern.compile("td \\.chip\\{[^}]*(max-width|ellipsis)").matcher(Style.CSS).find());
+        assertTrue(Style.CSS.contains("table.perf th{white-space:normal;overflow:visible;"));
+    }
+
+    @Test
+    public void testHoverRowsBetweenLinesAreFlat()
+    {
+        // a Review row sits between separator lines, so its hover background has square corners
+        assertFalse(Pattern.compile("\\.sigs>details>summary\\{[^}]*border-radius").matcher(Style.CSS).find());
+    }
+
+    @Test
+    public void testOverlapTextHasAContrastColourOnDarkCells()
+    {
+        var value = Pattern.compile("--mx-on:#[0-9a-fA-F]{6}");
+        assertTrue(value.matcher(light()).find());
+        assertTrue(value.matcher(dark()).find());
+        assertTrue(Style.CSS.contains(".mx-text.on,.mx-detail.on{fill:var(--mx-on);stroke:none}"));
     }
 }

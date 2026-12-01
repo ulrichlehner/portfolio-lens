@@ -918,10 +918,10 @@ final class PerformanceSection
         input.benchmarkLastPriceDate().ifPresent(d -> parts.add(MessageFormat
                         .format(Texts.PerformanceStatusLastPrice, Values.Date.format(d))));
         parts.add(MessageFormat.format(Texts.PerformanceStatusWarnings, input.tradeWarnings()));
-        out.append("<div class=\"status perf-status\"><p class=\"status-line\">").append(e(String.join(" · ", parts)));
+        out.append("<div class=\"status perf-status\"><div class=\"status-line\">").append(e(String.join(" · ", parts)));
         if (!input.benchmarks().isEmpty())
             out.append(PageWriter.hint(Texts.PerformanceBenchmarkCaveat));
-        out.append("</p>");
+        out.append("</div>");
         if (input.tradeWarnings() > 0)
             out.append("<p class=\"status-warning\">")
                             .append(e(MessageFormat.format(Texts.PerformanceWarningRows, input.tradeWarnings())))

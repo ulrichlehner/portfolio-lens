@@ -36,27 +36,32 @@ public class PageViewsTest
     }
 
     @Test
-    public void testRowWithThreeSignalsShowsTwoChipsAndTheRest()
+    public void testRowShowsTheChipsThatFitWholeAndCountsTheRest()
     {
         var cell = ReviewSection.chipCell(List.of(chip("Behind benchmark"), chip("Small position"), chip("Lot at loss")));
         assertTrue(cell.startsWith("<td class=\"chips\">") && cell.endsWith("</td>"), cell);
-        assertEquals(2, occurrences(cell, "<a class=\"chip\" "), cell);
-        assertTrue(cell.contains(">Behind benchmark</a>") && cell.contains(">Small position</a>"), cell);
-        assertFalse(cell.contains(">Lot at loss</a>"), cell);
-        // "+1" leads to the first signal of the row
+        // two long labels do not fit whole, so the first is shown and the others are counted
+        assertEquals(1, occurrences(cell, "<a class=\"chip\" "), cell);
+        assertTrue(cell.contains(">Behind benchmark</a>"), cell);
+        // "+2" leads to the first signal of the row and names the others
         assertTrue(cell.contains("<a class=\"chip more\" href=\"#sig-behind-benchmark\" data-signal=\"sig-behind-benchmark\""
-                        + " title=\"1 more signal\">+1</a>"), cell);
+                        + " title=\"Small position, Lot at loss\">+2</a>"), cell);
     }
 
     @Test
-    public void testRowWithFewerSignalsHasNoCount()
+    public void testShortLabelsShareTheColumnAndOneChipAlwaysShows()
     {
-        var two = ReviewSection.chipCell(List.of(chip("Behind benchmark"), chip("Small position")));
+        var two = ReviewSection.chipCell(List.of(chip("Lot at loss"), chip("Overlap")));
         assertEquals(2, occurrences(two, "<a class=\"chip\" "));
         assertFalse(two.contains("chip more"), two);
         assertEquals("<td class=\"chips\"></td>", ReviewSection.chipCell(List.of()));
-        var four = ReviewSection.chipCell(List.of(chip("A one"), chip("B two"), chip("C three"), chip("D four")));
-        assertTrue(four.contains("title=\"2 more signals\">+2</a>"), four);
+        var four = ReviewSection.chipCell(List.of(chip("A one"), chip("B two"), chip("C three"), chip("D four"),
+                        chip("E five long label")));
+        // 7 + 7 + 9 characters fit, the fourth would pass the 28 of the column
+        assertEquals(3, occurrences(four, "<a class=\"chip\" "), four);
+        assertTrue(four.contains("title=\"D four, E five long label\">+2</a>"), four);
+        var one = ReviewSection.chipCell(List.of(chip("A label longer than the whole chip column")));
+        assertEquals(1, occurrences(one, "<a class=\"chip\" "), one);
     }
 
     @Test

@@ -49,7 +49,7 @@ final class Style
                     --c-direct:#2CA02C;--c-indirect:#1F77B4;--tm-bg:#1F77B4;--tm-label:#ffffff;--tm-other:#7d9bb8;
                     --cov-companies:#7b5ea7;--cov-ungrouped:#a3b84a;--cov-cash:#9aa1a8;--cov-unverified:#e0a43a;
                     --cov-unresolved:#c4473a;--warn-bg:#fff4dc;--warn-line:#d79a1e;--info-bg:#eef4fb;--target:#fff1b8;
-                    --mx-0:#eef3f8;--mx-1:#1f4e89;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--c-share:#1d9e75;--c-share-2:#9fd8c3;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
+                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--c-pos:#2a78d6;--c-neg:#d95926;--c-bench:#6250d6;--c-share:#1d9e75;--c-share-2:#9fd8c3;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
                     --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18);
                     --tool-h:40px;--stick:var(--bar-h);
                     --w-name:16em;--w-rank:calc(4ch + 16px);--w-cnt:calc(7ch + 16px);--w-amt:calc(16ch + 16px);
@@ -59,7 +59,7 @@ final class Style
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
                     --cov-unresolved:#e0675a;--warn-bg:#3a2e12;--warn-line:#d79a1e;--info-bg:#1c2b3b;--target:#4a4214;
-                    --mx-0:#22303e;--mx-1:#8db8f2;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--c-share:#4cc59a;--c-share-2:#2f6f5a;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
+                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--c-pos:#5b9be6;--c-neg:#e8794a;--c-bench:#a99ff0;--c-share:#4cc59a;--c-share-2:#2f6f5a;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
                     *{box-sizing:border-box}
                     html{scrollbar-gutter:stable}
                     body{margin:0 auto;max-width:1680px;padding:0 16px 16px;background:var(--bg);color:var(--fg);
@@ -211,10 +211,12 @@ final class Style
                     .mx-cell{fill:color-mix(in srgb,var(--mx-1) calc(var(--shade)*85%),var(--mx-0))}
                     .mx-text,.mx-detail{font-size:12px;text-anchor:middle;fill:var(--fg);paint-order:stroke;stroke:var(--bg);stroke-width:2px}
                     .mx-detail{font-size:10px}
+                    .mx-text.on,.mx-detail.on{fill:var(--mx-on);stroke:none}
                     table{border-collapse:collapse;width:100%;margin:0 0 16px;table-layout:fixed}
                     th,td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;
                     overflow-wrap:anywhere}
                     th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                    table.perf th{white-space:normal;overflow:visible;overflow-wrap:normal;vertical-align:bottom}
                     table.breakdown thead th{position:sticky;top:var(--stick);background:var(--bg);z-index:5}
                     th[data-sort]{cursor:pointer}th[data-sort]:hover{color:var(--fg)}
                     th[data-dir=asc]::after{content:" \\25B4"}th[data-dir=desc]::after{content:" \\25BE"}
@@ -236,20 +238,20 @@ final class Style
                     tr.detail td:has(>.contrib.sums){padding-right:0}
                     .contrib li.direct::marker{color:var(--c-direct)}.detail p.detail,p.detail{font-size:12px;color:var(--muted);margin:0 0 2px}
                     .toggle{font:inherit;background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left}
-                    td>details>summary,.status details>summary,.sigs>details>summary{list-style:none}
-                    td>details>summary::-webkit-details-marker,.status details>summary::-webkit-details-marker,
+                    td>details>summary,.status details:not(.hint)>summary,.sigs>details>summary{list-style:none}
+                    td>details>summary::-webkit-details-marker,.status details:not(.hint)>summary::-webkit-details-marker,
                     .sigs>details>summary::-webkit-details-marker{display:none}
-                    td>details>summary,.toggle,.status details>summary{position:relative;padding-left:16px}
-                    td>details>summary::before,.toggle::before,.status details>summary::before,.sigs>details>summary::after{
+                    td>details>summary,.toggle,.status details:not(.hint)>summary{position:relative;padding-left:16px}
+                    td>details>summary::before,.toggle::before,.status details:not(.hint)>summary::before,.sigs>details>summary::after{
                     content:"";box-sizing:border-box;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;
                     transition:transform .15s ease}
-                    td>details>summary::before,.toggle::before,.status details>summary::before{position:absolute;left:2px;
+                    td>details>summary::before,.toggle::before,.status details:not(.hint)>summary::before{position:absolute;left:2px;
                     top:calc(.7em - 4px);transform:rotate(-45deg)}
                     td>details[open]>summary::before,.toggle[aria-expanded=true]::before,
-                    .status details[open]>summary::before{transform:rotate(45deg)}
+                    .status details:not(.hint)[open]>summary::before{transform:rotate(45deg)}
                     @media (prefers-reduced-motion:reduce){td>details>summary::before,.toggle::before,
-                    .status details>summary::before,.sigs>details>summary::after{transition:none}}
-                    tr:has(>td>details>summary):hover>td,tr:has(>td>.toggle):hover>td,.status details>summary:hover,
+                    .status details:not(.hint)>summary::before,.sigs>details>summary::after{transition:none}}
+                    tr:has(>td>details>summary):hover>td,tr:has(>td>.toggle):hover>td,.status details:not(.hint)>summary:hover,
                     .sigs>details>summary:hover{background:var(--hover)}
                     .show-more{margin-left:8px}
                     tr.child td:nth-child(2){padding-left:26px}
@@ -293,9 +295,7 @@ final class Style
                     table.perf tr.split td{border-top:2px solid var(--line)}
                     .mark{display:inline-block;margin-left:6px;padding:0 6px;font-size:12px;font-weight:400;color:var(--muted);
                     background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}
-                    td .chip{display:inline-block;max-width:13ch;margin:0 4px 0 0;padding:0 6px;overflow:hidden;
-                    text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
-                    td .chip.more{max-width:none}
+                    td .chip{display:inline-block;margin:0 4px 0 0;padding:0 6px;white-space:nowrap;vertical-align:top}
                     td.bar{background-image:linear-gradient(to right,transparent var(--a),var(--bc) var(--a) var(--b),transparent var(--b)),
                     linear-gradient(to right,transparent calc(var(--z,-9px) - .5px),var(--muted) calc(var(--z,-9px) - .5px)
                     calc(var(--z,-9px) + .5px),transparent calc(var(--z,-9px) + .5px));background-repeat:no-repeat;
@@ -339,7 +339,7 @@ final class Style
                     .sigs>details{min-width:600px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar-h) + 8px);
                     font-size:13px;color:var(--muted)}
                     .sigs>details>summary{align-items:center;padding:6px 4px;font-size:14px;font-weight:600;color:var(--fg);
-                    text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-radius:var(--r)}
+                    text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
                     .sigs>details>summary::after{justify-self:center;transform:rotate(45deg)}
                     .sigs>details[open]>summary::after{transform:rotate(225deg)}
                     .sigs>details[open]{padding:0 4px 8px}.sigs>details[open]>summary{margin:0 -4px}

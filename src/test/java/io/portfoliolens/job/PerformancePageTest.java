@@ -651,6 +651,16 @@ public class PerformancePageTest
     }
 
     @Test
+    public void testStatusLineKeepsItsHintInline() throws Exception
+    {
+        // a details element closes an open p, so the hint would drop onto a line of its own; the line is a div
+        var section = performance(page(6, true));
+        assertTrue(Pattern.compile("<div class=\"status perf-status\"><div class=\"status-line\">[^<]*<details class=\"hint\">")
+                        .matcher(section).find());
+        assertFalse(section.contains("<p class=\"status-line\">"));
+    }
+
+    @Test
     public void testStaleBenchmarkNamesTheLastPriceDate() throws Exception
     {
         // a first run stores the prices; the second run cannot reach the provider and uses them

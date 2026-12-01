@@ -212,8 +212,11 @@ public final class PageWriter
         for (var view : Views.ALL)
         {
             add("<a href=\"#", view.id(), "\" data-view=\"", view.id(), "\">", e(view.heading()));
-            if (view.id().equals(ReviewSection.ID))
-                add("<span class=\"count\">", String.valueOf(input.signals().signals().size()), "</span>");
+            // the number of signals as a badge; no badge without signals (change view-tabs, D3)
+            var signalCount = input.signals().signals().size();
+            if (view.id().equals(ReviewSection.ID) && signalCount > 0)
+                add("<span class=\"count\" title=\"", MessageFormat.format(Texts.ChipSignals, signalCount), "\">",
+                                String.valueOf(signalCount), "</span>");
             add("</a>");
         }
         add("</nav></div>",
@@ -223,7 +226,7 @@ public final class PageWriter
                         e(time(input.generatedAt())), "</time></p></header>\n");
     }
 
-    /** The toolbar of the Exposure view: "Group by" and the company search. They need the script. */
+    /** The toolbar of the Breakdown view (id {@code exposure}): "Group by" and the company search. They need the script. */
     private void exposureToolbar()
     {
         add("<div class=\"toolbar needs-js\"><label for=\"grouping\">", e(Texts.LookThroughBreakdownBy),
@@ -510,10 +513,10 @@ public final class PageWriter
         add("</section>\n");
     }
 
-    /** The page heading of a grouping, for example "Exposure by Sector". */
+    /** The page heading of a grouping, for example "Breakdown by Sector". */
     static String heading(Grouping grouping)
     {
-        return "Exposure by " + grouping.label();
+        return "Breakdown by " + grouping.label();
     }
 
     /** The company identity part of a row key: the kind and the identity, without suffixes. */

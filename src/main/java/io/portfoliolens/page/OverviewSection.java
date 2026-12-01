@@ -222,7 +222,7 @@ final class OverviewSection
                         .append("</span></dd></div>");
     }
 
-    /** The first signals in the order of the Review view, each leading to its signal. */
+    /** The first signals in the order of the Signals view, each leading to its signal. */
     private void signalsHtml(StringBuilder out)
     {
         var all = new ArrayList<Signal>();

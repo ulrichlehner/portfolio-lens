@@ -445,7 +445,7 @@ public final class Texts
 
     public static final String OverviewShareColumn = "Share";
 
-    public static final String OverviewSignalsShown = "{0} of {1} signals, in the order of the Review view.";
+    public static final String OverviewSignalsShown = "{0} of {1} signals, in the order of the Signals view.";
 
     // ---- Performance section
 
@@ -652,7 +652,7 @@ public final class Texts
 
     // ---- Review section
 
-    public static final String ReviewHeading = "Review";
+    public static final String ReviewHeading = "Signals";
 
     public static final String ReviewStatement = "Signals are measurements against fixed rules. They are not recommendations and do not rate any position. Each signal shows the values it was measured from and the rule it meets. The thresholds are fixed.";
 

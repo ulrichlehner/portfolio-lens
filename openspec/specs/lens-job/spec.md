@@ -142,9 +142,10 @@ Each run SHALL record in the status file the request units used in the rolling 2
 - **THEN** the status file reports the budget as used up and the log contains a warning naming the budget setting.
 
 ### Requirement: Performance and benchmark status
-The status file SHALL contain a `performance` object with the state and the available periods, and a `benchmark`
-object with the state, the reason when unavailable and the date of the last cached price. Neither SHALL contain
-amounts, returns, holdings or the benchmark ISIN.
+The status file SHALL contain a `performance` object with the state and the available periods, identified as
+`ytd`, `1y`, `2y`, `3y`, `5y`, `10y` and `max`, and a `benchmark` object with the state, the reason when
+unavailable and the date of the last cached price. Neither SHALL contain amounts, returns, holdings, the
+benchmark ISIN or its name.
 
 #### Scenario: Benchmark unavailable
 - **WHEN** a run could not obtain benchmark prices and has none cached
@@ -153,6 +154,10 @@ amounts, returns, holdings or the benchmark ISIN.
 #### Scenario: No benchmark configured
 - **WHEN** `LENS_BENCHMARK` is not set
 - **THEN** the status file reports the benchmark state as not configured.
+
+#### Scenario: Young portfolio
+- **WHEN** the first trade was two and a half years ago
+- **THEN** `performance.periods` lists `ytd`, `1y`, `2y` and `max`.
 
 ### Requirement: Performance in the log
 A run that reads performance SHALL log one INFO line with the number of periods evaluated, the number of

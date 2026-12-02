@@ -470,6 +470,15 @@ final class Style
                     table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(3),table.funds tr.top>td:nth-child(5),
                     table.funds tr.top>td:nth-child(7){width:0;padding:0;font-size:0;overflow:hidden;visibility:hidden}
                     .sections{order:1;margin-left:0;flex:1 1 100%;gap:var(--sp-3)}
-                    .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:var(--sp-3)}}
+                    .tabs{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;gap:var(--sp-3)}
+                    .sections,.tabs{padding-right:var(--sp-4);-webkit-mask-image:linear-gradient(to left,transparent,black var(--sp-4));mask-image:linear-gradient(to left,transparent,black var(--sp-4))}}
+                    /* rows that scroll sideways scroll only sideways: no vertical panning or bounce on touch screens, and the
+                       swipe does not carry over to the page */
+                    .sections,.perf-scroll,.sigs{overflow-y:hidden;overscroll-behavior-x:contain}
+                    /* touch screens: targets of at least 40px for tabs and controls, 24px for the info hint, and inputs at
+                       17px so the browser does not zoom in on focus */
+                    @media (pointer:coarse){:root{--ctl-h:40px;--bar-h:78px}.bar-main{height:42px}select,input[type=search]{font-size:var(--fs-l)}
+                    .hint>summary{padding:4px 7px;margin:-4px -4px}}
+                    @media (pointer:coarse) and (max-width:700px){:root{--bar-h:108px}.bar-main{height:72px}.js{--bar-h:78px}.js .bar-main{height:42px}}
                     """;
 }

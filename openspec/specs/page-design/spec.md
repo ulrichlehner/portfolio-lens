@@ -108,3 +108,13 @@ SHALL take the stripe of its row, and group headings and total rows SHALL NOT be
 #### Scenario: Instrument with an open detail
 - **WHEN** a row of the Performance table is opened to show its detail
 - **THEN** the detail row takes the stripe of its row and the rows below keep their alternation.
+
+### Requirement: Touch screens
+On a touch screen (`pointer: coarse`) tabs and controls SHALL be at least 40px high (`--ctl-h`), with the top bar
+grown to fit, the info hint SHALL be at least 24px, and text inputs SHALL use at least 16px text so the browser does
+not zoom in on focus. A row that scrolls sideways SHALL scroll only sideways and SHALL NOT pass the swipe to the page,
+and on narrow screens a tab row SHALL fade out at the edge where more tabs follow.
+
+#### Scenario: Swiping the period tabs on a phone
+- **WHEN** the user swipes the period tabs sideways or up and down on a phone
+- **THEN** the row moves only sideways, and an up or down swipe scrolls the page.

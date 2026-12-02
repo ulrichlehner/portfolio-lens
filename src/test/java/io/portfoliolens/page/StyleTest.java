@@ -342,6 +342,23 @@ public class StyleTest
         var narrow = Style.CSS.substring(Style.CSS.indexOf("@media (max-width:640px){.lead-compare"));
         assertTrue(narrow.contains(".lead-compare tr{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto;"));
         assertTrue(narrow.contains(".lead-compare tbody th{grid-column:1/-1;"));
-        assertTrue(Style.CSS.contains(".tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;"));
+        assertTrue(Style.CSS.contains(".tabs{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;"));
+    }
+
+    @Test
+    public void testTouchScreens()
+    {
+        // rows that scroll sideways do not pan vertically or pass the swipe to the page
+        assertTrue(Style.CSS.contains(".sections,.perf-scroll,.sigs{overflow-y:hidden;overscroll-behavior-x:contain}"));
+        // touch targets of 40px for tabs and controls and room for them in the top bar; inputs at 17px, so iOS does not
+        // zoom in on focus; the info hint at least 24px
+        var touch = Style.CSS.substring(Style.CSS.indexOf("@media (pointer:coarse){"));
+        assertTrue(touch.startsWith("@media (pointer:coarse){:root{--ctl-h:40px;--bar-h:78px}.bar-main{height:42px}"
+                        + "select,input[type=search]{font-size:var(--fs-l)}"));
+        assertTrue(touch.contains(".hint>summary{padding:4px 7px;margin:-4px -4px}"));
+        assertTrue(touch.contains("@media (pointer:coarse) and (max-width:700px){:root{--bar-h:108px}.bar-main{height:72px}"
+                        + ".js{--bar-h:78px}.js .bar-main{height:42px}}"));
+        // the tab rows fade out at the right edge where more tabs follow
+        assertTrue(Style.CSS.contains(".sections,.tabs{padding-right:var(--sp-4);-webkit-mask-image:"));
     }
 }

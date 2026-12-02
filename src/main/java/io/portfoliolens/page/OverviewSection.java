@@ -414,7 +414,10 @@ final class OverviewSection
                         .append("</span></dd></div>");
     }
 
-    /** The first signals in the order of the Signals view, each leading to its signal. */
+    /**
+     * The first signals in the order of the Signals view, each leading to its signal: the name in regular weight, its
+     * kind as a label on the right (change lead-card-look, D6).
+     */
     private void signalsHtml(StringBuilder out)
     {
         var all = new ArrayList<Signal>();
@@ -430,8 +433,8 @@ final class OverviewSection
             out.append("<ul class=\"signals\">");
             for (var signal : shown)
                 out.append("<li><a href=\"#").append(e(signal.anchor())).append("\" data-signal=\"")
-                                .append(e(signal.anchor())).append("\"><b>").append(e(ReviewSection.subject(signal)))
-                                .append("</b></a> <small>").append(e(ReviewSection.label(signal.kind())))
+                                .append(e(signal.anchor())).append("\">").append(e(ReviewSection.subject(signal)))
+                                .append("</a><small>").append(e(ReviewSection.label(signal.kind())))
                                 .append("</small></li>");
             out.append("</ul><p class=\"table-unit\">")
                             .append(e(MessageFormat.format(Texts.OverviewSignalsShown, shown.size(), all.size())))

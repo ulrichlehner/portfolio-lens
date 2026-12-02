@@ -519,6 +519,9 @@ public class PerformancePageTest
         var n = occurrences(list, "<li>");
         assertTrue(n >= 1 && n <= 5, list);
         assertEquals(n, occurrences(list, "data-signal=\""));
+        // names are content, not headings: no bold in the list (change lead-card-look, D6)
+        assertFalse(list.contains("<b>"), list);
+        assertEquals(n, occurrences(list, "</a><small>"));
         assertTrue(ov.contains("<h3>Signals<a class=\"to-view\" href=\"#review\" data-view=\"review\">Signals</a></h3>"));
         // the five largest exposures and the data quality line, each leading to its view
         var exposures = table(ov, "exposures", true);

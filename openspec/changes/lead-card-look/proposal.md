@@ -19,6 +19,7 @@ the preview to another port, the pane stayed blank.
   spans that width with roomier rows and regular-weight figures, its headers in `--muted` at the body size; the lists
   have no row lines and their headings are at the body size in `--muted`; the sources keep one line above them.
 - The tints, outlines and tinted text are saturated like the draft.
+- The Signals card on the Overview shows names in regular weight and the kind of signal as a label on the right.
 - The headline row of the table and the driver amounts are bold, so the eye goes from the verdict to the key figures.
 - Text in the tinted card takes the hue of the tint: new tokens `--good-fg`, `--good-muted`, `--bad-fg` and `--bad-muted`
   replace `--fg` and `--muted` inside it.

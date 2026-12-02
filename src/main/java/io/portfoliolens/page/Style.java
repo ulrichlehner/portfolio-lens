@@ -353,7 +353,7 @@ final class Style
                     /* a number whose sign means good or bad carries a direction mark (guide "Meaning markers") */
                     .up{color:var(--good)}.down{color:var(--bad)}.up::before,.down::before{display:inline-block;margin-right:.3em;font-size:var(--fs-s);vertical-align:.05em;content:"\\25b2";content:"\\25b2"/""}.down::before{content:"\\25bc";content:"\\25bc"/""}
                     .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
-                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 4px)}.lead-compare col.amt{width:calc(14ch + 16px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
+                    @media (max-width:640px){.lead-compare,.lead-compare thead,.lead-compare tbody{display:block}.lead-compare colgroup{display:none}.lead-compare tr{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto;column-gap:var(--sp-3);row-gap:2px;padding:var(--sp-2) 0;border-top:1px solid var(--line)}.lead.pos .lead-compare tr{border-color:var(--good-line)}.lead.neg .lead-compare tr{border-color:var(--bad-line)}.lead-compare thead tr{border-top:0;padding-top:0}.lead-compare thead th:first-child{display:none}.lead-compare th,.lead-compare td{padding:0;border:0}.lead-compare thead th{font-size:var(--fs-s)}.lead-compare tbody th{grid-column:1/-1;margin-bottom:2px}.lead-compare td.pp{grid-column:3}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
@@ -469,6 +469,7 @@ final class Style
                     table.funds th:nth-child(2),table.funds th:nth-child(3),table.funds th:nth-child(5),table.funds th:nth-child(7),
                     table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(3),table.funds tr.top>td:nth-child(5),
                     table.funds tr.top>td:nth-child(7){width:0;padding:0;font-size:0;overflow:hidden;visibility:hidden}
-                    .sections{order:1;margin-left:0;flex:1 1 100%;gap:var(--sp-3)}}
+                    .sections{order:1;margin-left:0;flex:1 1 100%;gap:var(--sp-3)}
+                    .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:var(--sp-3)}}
                     """;
 }

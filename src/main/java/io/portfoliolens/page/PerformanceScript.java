@@ -49,7 +49,9 @@ final class PerformanceScript
                       panel.setAttribute('aria-labelledby','perf-tab-'+kind);
                       var ov=document.getElementById('overview-periods');if(ov)ov.setAttribute('aria-labelledby','ov-tab-'+kind);
                       tabs.forEach(function(b){var on=b.dataset.period===kind;b.setAttribute('aria-selected',on?'true':'false');
-                        b.tabIndex=on?0:-1;if(on&&focusIn&&b.parentNode===focusIn)b.focus();});}
+                        b.tabIndex=on?0:-1;if(on&&focusIn&&b.parentNode===focusIn)b.focus();
+                        // on a narrow screen the row scrolls sideways; keep the chosen period in it
+                        if(on&&b.offsetParent&&b.parentNode.scrollWidth>b.parentNode.clientWidth)b.parentNode.scrollLeft=Math.max(0,b.offsetLeft-b.parentNode.offsetLeft-(b.parentNode.clientWidth-b.offsetWidth)/2);});}
                     function setSub(name,focus){name=Lens.pick(name,subs,defSub);sub=name;apply();
                       var sp=document.getElementById('perf-subpanel');if(sp)sp.setAttribute('aria-labelledby','perf-sub-'+name);
                       subTabs.forEach(function(b){var on=b.dataset.sub===name;b.setAttribute('aria-selected',on?'true':'false');

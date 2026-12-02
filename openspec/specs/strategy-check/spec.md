@@ -9,30 +9,35 @@ It states measurements and conditions, never recommendations.
 
 ### Requirement: Cost of activity
 The Strategy view SHALL show the yearly cost of activity, in money and as a share of today's securities value: fees
-and taxes on realized gains per year since the first trade, and the running costs of the held funds above the
-benchmark's at today's values, each part named.
+and the portfolio's extra taxes against the benchmark per year since the first trade, and the running costs of the
+held funds above the benchmark's at today's values, each part named. Extra taxes below zero SHALL lower the cost.
 
 #### Scenario: Three parts
-- **WHEN** over 4 years fees of 400 and taxes on realized gains of 2,000 occurred, funds worth 50,000 today cost 0.2% a year more than the benchmark, and the securities are worth 80,000 today
+- **WHEN** over 4 years fees of 400 and extra taxes of 2,000 against the benchmark occurred, funds worth 50,000 today cost 0.2% a year more than the benchmark, and the securities are worth 80,000 today
 - **THEN** the cost of activity is 700 a year, 0.88% of the securities value, with fees 100, taxes 500 and running costs 100.
 
 ### Requirement: Evidence against luck
-The view SHALL show the yearly excess returns against the benchmark for complete calendar years, their mean, their
-standard deviation as the tracking error, the information ratio and the years needed to tell the mean from zero at
-the 95% level, computed as (1.96 / information ratio) squared. With fewer than three complete years it SHALL say
-that the history is too short.
+The view SHALL show the excess before taxes for each complete calendar year, linked from the monthly returns, and
+the risk-adjusted comparison of the benchmark comparison: mean excess, tracking error, information ratio, beta,
+alpha and the years needed. It SHALL say whether the excess is consistent with luck or distinguishable from it at
+the 95% level, and that the history is too short below 36 months.
 
 #### Scenario: Small steady excess
-- **WHEN** five yearly excess returns have a mean of +0.4% and a tracking error of 3%
+- **WHEN** 60 monthly excess returns have an annualized mean of +0.4% and a tracking error of 3%
 - **THEN** the information ratio is 0.13, about 216 years would be needed, and the view says the excess is consistent with luck.
 
+#### Scenario: Short history
+- **WHEN** the first trade was 20 months ago
+- **THEN** the view shows the calendar years it has and says that at least 36 months are needed for the measures.
+
 ### Requirement: Hurdle
-The view SHALL state that the measured excess is after the costs already paid, and SHALL show the yearly excess
-before the cost of activity as the mean excess plus the cost share, without calling either good or bad.
+The view SHALL show per year, as shares of the securities value, the chain from the excess before costs to the
+excess after taxes: the mean excess before taxes plus fees and running costs, then fees, running costs, the excess
+before taxes, the extra taxes and the excess after taxes, without calling any of them good or bad.
 
 #### Scenario: Excess before costs
-- **WHEN** the cost of activity is 0.88% a year and the mean excess is +0.4%
-- **THEN** the view says that before its cost of activity of 0.88% a year the strategy earned about +1.28% a year against the benchmark.
+- **WHEN** the mean excess before taxes is +0.6% a year, fees are 0.125%, running costs 0.125% and extra taxes 0.25%
+- **THEN** the chain reads +0.85% before costs, +0.6% before taxes and +0.35% after taxes.
 
 ### Requirement: Keep or switch a fund
 For each held fund, in one table, the view SHALL show the tax a sale today would cost at the tax rate, the yearly

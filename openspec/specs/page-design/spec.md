@@ -38,6 +38,14 @@ mark headings, figures and totals only.
 - **WHEN** the Performance view shows its status line with the valuation date and the cost basis
 - **THEN** the line uses the faint level and the label size, below the secondary level of the column headers.
 
+#### Scenario: Key figures of the lead card
+- **WHEN** the lead card shows the comparison table and the largest drivers
+- **THEN** the verdict, the headline row and the driver amounts are bold, and the second row, the list headings and the sources are regular.
+
+#### Scenario: Names in a list
+- **WHEN** the Signals card on the Overview lists signals
+- **THEN** each instrument name is regular in `--fg` and the kind of signal is a label in `--muted`, with no bold in the list.
+
 ### Requirement: Readable contrast
 Every emphasis level SHALL keep a contrast of at least 4.5:1 against the surfaces it is used on, in the light and
 the dark theme. Chart colours SHALL keep their own rules.
@@ -56,15 +64,23 @@ SHALL be added to this guide and to `:root` with a light and a dark value before
 - **THEN** it uses one of the three levels, or the guide adds a level first.
 
 ### Requirement: State colours
-Being ahead and gains SHALL use the green state colour, being behind and losses the red one, as text tokens
-`--good` and `--bad` and background tokens `--good-bg` and `--bad-bg`, each with a light and a dark value and 4.5:1
-contrast for all text on them. Only the lead card SHALL carry a state background, besides warnings. A state SHALL
-also be named in words or shown by sign and direction, never by colour alone.
+Being ahead and gains SHALL use the green state colour, being behind and losses the red one, as text tokens `--good`
+and `--bad`, background tokens `--good-bg` and `--bad-bg` and line tokens `--good-line` and `--bad-line`, each with a
+light and a dark value. Only the lead card SHALL carry a state background, besides warnings, with the card radius and
+a state outline. A state SHALL be named in words or by sign and direction.
 
 #### Scenario: Behind
 - **WHEN** the lead card says the portfolio is behind the benchmark
-- **THEN** the verdict is in `--bad`, the card has the `--bad-bg` background and a `--bad` left edge, and the word "Behind" states it.
+- **THEN** the verdict is in `--bad`, the card has the `--bad-bg` background, the card radius and a `--bad-line` outline, and the word "Behind" states it.
+
+### Requirement: Text on a state tint
+Text on a state background SHALL use the tinted levels `--good-fg`/`--good-muted` or `--bad-fg`/`--bad-muted` in
+place of `--fg` and `--muted`, and every text level used there SHALL keep 4.5:1 contrast in both themes.
 
 #### Scenario: Faint text on a tint
-- **WHEN** faint text is shown on `--good-bg` in the light theme
-- **THEN** its contrast is at least 4.5:1.
+- **WHEN** text that is faint elsewhere is shown on `--good-bg` or `--bad-bg`
+- **THEN** it uses `--muted`, whose contrast there is at least 4.5:1 in both themes.
+
+#### Scenario: Tinted text
+- **WHEN** the lead card carries the `--bad-bg` tint
+- **THEN** its body text uses `--bad-fg` and its labels `--bad-muted`, each at least 4.5:1 on the tint in both themes.

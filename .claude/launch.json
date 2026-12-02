@@ -6,7 +6,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "docker rm -f lens-page >/dev/null 2>&1; exec docker run --rm --name lens-page -p 127.0.0.1:8765:8765 -v \"$PWD/scratch/out\":/page:ro portfolio-lens-dev jwebserver -b 0.0.0.0 -p 8765 -d /page"
+        "docker rm -f lens-page >/dev/null 2>&1; exec docker run --rm --name lens-page -p 127.0.0.1:${PORT:-8765}:8765 -v \"$PWD/scratch/out\":/page:ro portfolio-lens-dev jwebserver -b 0.0.0.0 -p 8765 -d /page"
       ],
       "port": 8765
     }

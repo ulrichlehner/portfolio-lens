@@ -247,10 +247,11 @@ public class StyleTest
     @Test
     public void testStateColoursKeepTheContrastOnTheirTints()
     {
-        // guide "State colours": every text level keeps 4.5:1 on the state backgrounds, in both themes
+        // guide "State colours": every text level used in the state card keeps 4.5:1 on the state backgrounds, in both
+        // themes; faint is not used there (change lead-card-look, D3)
         for (var block : List.of(light(), dark()))
             for (var bg : List.of("--good-bg", "--bad-bg", "--panel"))
-                for (var fg : List.of("--good", "--bad", "--fg", "--muted", "--faint"))
+                for (var fg : List.of("--good", "--bad", "--fg", "--muted"))
                 {
                     var tint = token(block, bg);
                     var text = token(block, fg);
@@ -268,5 +269,21 @@ public class StyleTest
         assertTrue(row.find());
         assertTrue(Integer.parseInt(row.group(1)) >= Integer.parseInt(lift.group(1)));
         assertEquals(row.group(1), row.group(2));
+    }
+
+    @Test
+    public void testStateCardHasAnOutlineOnItsTint()
+    {
+        // guide "State colours": the state card keeps the card radius and has the state outline on its tint; faint text
+        // in it takes the muted level
+        for (var token : List.of("--good-line", "--bad-line"))
+        {
+            token(light(), token);
+            token(dark(), token);
+        }
+        assertTrue(Style.CSS.contains(".lead.pos{background:var(--good-bg);border-color:var(--good-line)}.lead.neg{background:var(--bad-bg);border-color:var(--bad-line)}"));
+        var states = Style.CSS.substring(Style.CSS.indexOf(".lead.pos,.lead.neg{"));
+        assertFalse(states.substring(0, states.indexOf("}")).contains("border-radius"));
+        assertTrue(Style.CSS.contains(".lead.pos .vs.alt,.lead.neg .vs.alt,.lead.pos .table-unit,.lead.neg .table-unit{color:var(--muted)}"));
     }
 }

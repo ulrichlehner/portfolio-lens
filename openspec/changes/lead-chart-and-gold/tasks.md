@@ -37,5 +37,5 @@ Branch `feature/lead-chart-and-gold` from `main`.
 - [x] 5.1 README: gold comparison, `LENS_GOLD`, the `gold` object, the chart, more requests
 - [x] 5.2 `scripts/dev.sh test` passes
 - [x] 5.3 Real run; every view at 1400 px and 420 px, light and dark; chart, gold line, markers and stripes
-- [ ] 5.4 Privacy scan of the diff, commit as `feat(page): ...`; push and open the pull request when the user authorizes it
-- [ ] 5.5 `scripts/dev.sh clean`
+- [x] 5.4 Privacy scan of the diff, commit as `feat(page): ...`; push and open the pull request when the user authorizes it
+- [x] 5.5 `scripts/dev.sh clean`

@@ -538,48 +538,71 @@ public class PerformancePageTest
         {
             var v = variant(ov, kind);
             // the lead card comes first and compares in money on the same capital and dates: after taxes with a rate,
-            // else before taxes, and names the other basis on a second line
-            var lead = between(v, "<div class=\"lead", "</p></div>");
+            // else before taxes, with the other basis as the second row of its table
+            var lead = between(v, "<div class=\"lead", "<div class=\"summary");
             assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
+            // the verdict names the money and the points at the same weight (change lead-card-layout, D1.1)
             var m = Pattern.compile("^<div class=\"lead (pos|neg)\"><div class=\"verdict\">(Ahead of|Behind) the benchmark by "
-                            + "EUR [0-9,.]+ (after|before) taxes<details class=\"hint\">").matcher(lead);
+                            + "EUR [0-9,.]+ and [0-9.]+ <abbr title=\"percentage points\">pp</abbr> (after|before) taxes<details class=\"hint\">")
+                            .matcher(lead);
             assertTrue(m.find(), lead);
+            assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
+            // the parts in reading order: scope, table, lists, sources
+            var scope = lead.indexOf("<p class=\"vs\">Same money and dates in the benchmark");
+            var table = lead.indexOf("<table class=\"lead-compare\">");
+            var sources = lead.indexOf("<dl class=\"lead-sources\">");
+            assertTrue(scope > 0 && table > scope && sources > table, lead);
+            var why = lead.indexOf("<div class=\"lead-why\">");
+            if (why >= 0)
+                assertTrue(why > table && why < sources, lead);
+            var compare = between(lead, "<table class=\"lead-compare\">", "</table>");
+            assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th>Difference</th>"), compare);
+            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td><span class=\"(good|bad|even)\">EUR [+\u2212]?[0-9,.]+</span>"
+                            + " <span class=\"(good|bad|even)\">[+\u2212][0-9.]+ <abbr";
             if (m.group(3).equals("after"))
             {
-                assertTrue(Pattern.compile("<p class=\"vs\">[+\u2212][0-9.]+% vs [+\u2212][0-9.]+% on the same money and dates, "
-                                + "after taxes at [0-9.]+% \\(([A-Za-z0-9% ]+, matched from your bookings|from your bookings|set with LENS_TAX_RATE)\\)").matcher(lead).find(), lead);
-                assertTrue(lead.contains("<p class=\"vs alt\">Before taxes: "), lead);
+                assertTrue(Pattern.compile("<tr><th scope=\"row\">After taxes <span class=\"rate\">[0-9.]+%</span></th>" + row)
+                                .matcher(compare).find(), compare);
+                assertTrue(Pattern.compile("<tr class=\"alt\"><th scope=\"row\">Before taxes</th>" + row).matcher(compare).find(), compare);
+                assertTrue(Pattern.compile("<dt>Tax rate</dt><dd>[0-9.]+%, ([A-Za-z0-9% ]+, matched from your bookings|from your bookings|set with LENS_TAX_RATE)")
+                                .matcher(lead).find(), lead);
             }
             else
-                assertTrue(lead.contains("<p class=\"vs alt\">Before taxes. No tax rate could be taken from your bookings"), lead);
-            // the benchmark is named with the provider's name, when it gives one, and its identifier
-            assertTrue(Pattern.compile("<p class=\"vs\"><span class=\"label\">Benchmark</span> <span class=\"bench\">([^<\u00b7]+ \u00b7 )?"
-                            + BENCHMARK + "</span>, price return$").matcher(lead).find(), lead);
-            assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
-            // the figures as Portfolio Performance shows them (change overview-lead-focus, D1)
-            assertTrue(Pattern.compile("<p class=\"vs\">In Portfolio Performance: TTWROR [+\u2212][0-9.]+%(, IRR [+\u2212][0-9.]+%)?, "
-                            + "after taxes and fees</p>").matcher(lead).find(), lead);
-            // the drags and lifts are the values of the ranking below, up to three each, in the state colours
-            if (lead.contains("<p class=\"vs drivers\">"))
             {
-                var line = between(lead, "<p class=\"vs drivers\">", "</p>");
+                assertTrue(Pattern.compile("<tr><th scope=\"row\">Before taxes</th>" + row).matcher(compare).find(), compare);
+                assertTrue(lead.contains("<p class=\"vs alt\">Before taxes. No tax rate could be taken from your bookings"), lead);
+            }
+            // the sources: the benchmark by name and identifier, the figures as Portfolio Performance shows them
+            assertTrue(Pattern.compile("<dt>Benchmark</dt><dd><span class=\"bench\">([^<\u00b7]+ \u00b7 )?" + BENCHMARK
+                            + "</span>, price return</dd>").matcher(lead).find(), lead);
+            assertTrue(Pattern.compile("<dt>In Portfolio Performance</dt><dd>TTWROR [+\u2212][0-9.]+%( \u00b7 IRR [+\u2212][0-9.]+%)? "
+                            + "\u00b7 after taxes and fees</dd>").matcher(lead).find(), lead);
+            // the drags and lifts are the values of the ranking below, up to three each, in the state colours
+            if (why >= 0)
+            {
+                var lists = between(lead, "<div class=\"lead-why\">", "</div><p class=\"table-unit\">");
                 var ranking = table(v, "excess", true);
-                for (var part : line.split(" \u00b7 "))
+                for (var list : lists.split("<p class=\"lead-h\">"))
                 {
-                    var names = Pattern.compile("<b>([^<]+)</b> <span class=\"(good|bad)\">([+\u2212])").matcher(part);
+                    if (!list.contains("<li>"))
+                        continue;
+                    var cost = list.startsWith("Cost the most against the benchmark");
+                    assertTrue(cost || list.startsWith("Helped the most against the benchmark"), list);
+                    var items = Pattern.compile("<li><span>([^<]+)</span><span class=\"(good|bad)\">([+\u2212])").matcher(list);
                     var count = 0;
-                    while (names.find())
+                    while (items.find())
                     {
                         count++;
-                        assertTrue(ranking.contains(names.group(1)), names.group(1));
-                        assertEquals(names.group(2).equals("good"), names.group(3).equals("+"), part);
+                        assertTrue(ranking.contains(items.group(1)), items.group(1));
+                        assertEquals(cost ? "bad" : "good", items.group(2), list);
+                        assertEquals(cost ? "\u2212" : "+", items.group(3), list);
                     }
-                    assertTrue(count >= 1 && count <= 3, part);
+                    assertTrue(count >= 1 && count <= 3, list);
                 }
-                assertTrue(line.startsWith("<p class=\"vs drivers\"><span class=\"label\">Largest "), line);
+                assertTrue(lead.contains("<p class=\"table-unit\">Money excess in EUR, before taxes</p>"), lead);
             }
         }
-        assertTrue(ov.contains("<p class=\"vs drivers\">"), "no period names drags or lifts");
+        assertTrue(ov.contains("<div class=\"lead-why\">"), "no period names drags or lifts");
         // the Performance figures name their basis
         var perf = variant(performance(page(40, true)), "ONE_YEAR");
         assertTrue(perf.contains("<small>after taxes and fees</small>"), perf);

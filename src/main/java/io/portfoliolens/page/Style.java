@@ -75,7 +75,7 @@ final class Style
                     .back,.show-more{height:22px;padding:0 8px;font-size:var(--fs-s)}
                     #search{flex:0 1 240px;min-width:90px}
                     .sections{display:flex;gap:var(--sp-4);margin-left:auto;min-width:0;white-space:nowrap;overflow-x:auto;
-                    scrollbar-width:none}
+                    scrollbar-width:none;padding-top:6px;margin-top:-6px}
                     .js .sections{margin-left:0}
                     /* one tab design for view, period, sub-view and chart tabs (change view-tabs, D2): no padding and no
                        background, so the first tab starts at the content edge; the selected tab has the accent underline
@@ -89,6 +89,9 @@ final class Style
                     .sections .count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
                     padding:0 5px;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-size:var(--fs-s);
                     font-weight:600;line-height:1;font-variant-numeric:tabular-nums;transform:translateY(-6px)}
+                    /* the scrolling tab row clips what lies outside its box: its top padding is the badge's lift, taken
+                       back by a negative margin, so the badge shows whole and the bar keeps its height (change
+                       lead-card-layout, D4) */
                     .page-section{scroll-margin-top:calc(var(--bar-h) + 8px);margin-top:24px;padding-top:14px;
                     border-top:1px solid var(--line)}
                     #overview{margin-top:0;padding-top:0;border-top:0}
@@ -299,8 +302,28 @@ final class Style
                     .lead.pos,.lead.neg{border-left-width:4px;padding-left:calc(var(--sp-3) - 3px)}
                     .lead.pos{background:var(--good-bg);border-left-color:var(--good)}.lead.neg{background:var(--bad-bg);border-left-color:var(--bad)}
                     .lead.pos .verdict,.lead .good{color:var(--good)}.lead.neg .verdict,.lead .bad{color:var(--bad)}
-                    .lead .drivers b{font-weight:400;color:var(--fg)}.lead .label{color:var(--muted)}.lead .bench{color:var(--fg)}
-                    .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}.lead .vs.meta{font-size:var(--fs-s);color:var(--faint)}
+                    .lead .bench{color:var(--fg)}.lead .even{color:var(--fg)}
+                    /* the lead card in four parts (change lead-card-layout, D1): the table and the lists keep the card's
+                       alignment line, figures end on the right content edge */
+                    .lead-compare{width:auto;max-width:100%;margin:var(--sp-3) 0 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+                    .lead-compare th,.lead-compare td{padding:4px 0 4px var(--sp-4);text-align:right;white-space:nowrap;font-weight:400;border-top:1px solid var(--line);border-bottom:0}
+                    .lead-compare tbody th{color:var(--fg);font-size:var(--fs-m)}
+                    .lead-compare th:first-child{padding-left:0;text-align:left;white-space:normal}
+                    .lead-compare thead th{border-top:0;color:var(--muted);font-size:var(--fs-s);white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal}
+                    .lead-compare td>span+span{margin-left:var(--sp-3)}
+                    .lead-compare tbody tr:first-child td{font-weight:600}
+                    .lead-compare tr.alt th,.lead-compare tr.alt td{color:var(--muted)}.lead-compare .rate{color:var(--muted);font-size:var(--fs-s)}
+                    .lead-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,440px));gap:var(--sp-2) var(--sp-4);margin-top:var(--sp-3)}
+                    .lead-why ul{margin:0;padding:0;list-style:none}
+                    .lead-why li{display:flex;justify-content:space-between;gap:var(--sp-3);padding:3px 0;border-top:1px solid var(--line)}
+                    .lead-why li>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+                    .lead-h{margin:0 0 2px;color:var(--muted);font-size:var(--fs-s)}.lead .table-unit{margin:var(--sp-1) 0 0}
+                    .lead-sources{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px var(--sp-3);margin:var(--sp-3) 0 0;
+                    padding-top:var(--sp-2);border-top:1px solid var(--line);font-size:var(--fs-s)}
+                    .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
+                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare td>span{display:block}.lead-compare td>span+span{margin-left:0}
+                    .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
+                    .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
                     .ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}
                     .ov-pair>.perf-block,.ov-pair>.chip{margin-top:0}

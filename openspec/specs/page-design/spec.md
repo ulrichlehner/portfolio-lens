@@ -86,18 +86,22 @@ place of `--fg` and `--muted`, and every text level used there SHALL keep 4.5:1 
 - **THEN** its body text uses `--bad-fg` and its labels `--bad-muted`, each at least 4.5:1 on the tint in both themes.
 
 ### Requirement: Meaning markers
-A number whose sign means good or bad for the user, such as a difference to the benchmark or gold, an excess, a
-contribution, a gain or a loss, SHALL be shown in `--good` or `--bad` with a direction mark before it: ▲ when it is up
-and ▼ when it is down, hidden from screen readers since the sign is in the text. Zero and neutral numbers (values,
-shares, counts, costs, taxes, rates) SHALL NOT be marked.
+A figure whose sign means good or bad for the user SHALL keep its sign and be shown in `--good` or `--bad`, with no
+icon: a difference to the benchmark or gold, an excess, a contribution, a gain or loss, and a return that stands alone
+as a result. A return shown next to the return it is compared with SHALL stay plain, the difference carries the
+colour. Zero, values, shares, counts, costs, fees, taxes, rates, risk measures and prices SHALL stay plain.
 
 #### Scenario: Negative excess
-- **WHEN** a row of the Performance view shows an excess of −2.10%
-- **THEN** it reads "▼ −2.10%" in `--bad`.
+- **WHEN** a row of the Performance view shows an excess of −2.10 pp
+- **THEN** it reads "−2.10 pp" in `--bad`, without an icon.
 
-#### Scenario: Value of a position
-- **WHEN** a table shows the value of a position
-- **THEN** the value has no mark and keeps the content colour.
+#### Scenario: Returns compared
+- **WHEN** a table shows a return and its difference to the benchmark's return
+- **THEN** the return keeps the content colour and only the difference is coloured.
+
+#### Scenario: Costs in a column of signed figures
+- **WHEN** the Strategy view lists the excess before costs, the fees and the excess after costs in one column
+- **THEN** the two excess figures are coloured and the fees stay plain.
 
 ### Requirement: Row stripes
 Tables with more than five data rows SHALL give every other data row the background token `--row-alt`, with a light

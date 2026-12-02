@@ -329,9 +329,9 @@ public class StyleTest
         }
         // stripes only in tables with more than five data rows, detail, group and total rows not counted
         assertTrue(Style.CSS.contains("table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))>td"));
-        // guide "Meaning markers": the direction mark is its own class, apart from the cell markers
-        assertTrue(Style.CSS.contains(".up::before,.down::before{display:inline-block;"));
-        assertTrue(Style.CSS.contains("content:\"\\25b2\"/\"\"")); // hidden from screen readers
+        // guide "Meaning markers": colour and sign, no icon
+        assertTrue(Style.CSS.contains(".up{color:var(--good)}.down{color:var(--bad)}"));
+        assertFalse(Style.CSS.contains(".up::before") || Style.CSS.contains("\\25b2\"/"));
     }
 
     @Test

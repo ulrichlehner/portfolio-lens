@@ -447,14 +447,21 @@ final class OverviewSection
         if (panel != null)
             for (var item : panel.items())
                 if (item.label().equals(Texts.PerformanceChange))
-                    figure(out, PerformanceSection.ID, item.label(), item.value());
+                    figure(out, PerformanceSection.ID, item.label(), item.value(), true);
         figure(out, ReviewSection.ID, Texts.OverviewSignalsTitle, String.valueOf(signals.signals().size()));
         out.append("</dl></div>");
     }
 
     private static void figure(StringBuilder out, String view, String label, String value)
     {
-        out.append("<div><dt>").append(link(view, label)).append("</dt><dd><span>").append(PerformanceSection.figure(value))
+        figure(out, view, label, value, false);
+    }
+
+    /** A key figure; {@code signed} shows it in the colour of its sign (guide "Meaning markers"). */
+    private static void figure(StringBuilder out, String view, String label, String value, boolean signed)
+    {
+        out.append("<div><dt>").append(link(view, label)).append("</dt><dd><span>")
+                        .append(signed ? PerformanceSection.signedFigure(value) : PerformanceSection.figure(value))
                         .append("</span></dd></div>");
     }
 

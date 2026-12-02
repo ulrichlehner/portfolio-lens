@@ -118,7 +118,7 @@ final class StrategySection
             rows.add(new Row("", List.of(Cell.text(String.valueOf(y.year())), percent(y.portfolio()), percent(y.benchmark()),
                             new Cell(PerformanceSection.points(y.excess()), null, List.of()))));
         var table = new Table("evidence", Texts.StrategyEvidenceTitle, Texts.StrategyEvidenceHint, "", Texts.StrategyEvidenceNone,
-                        List.of(new Col(Texts.StrategyColYear, Fit.NAME, false), Col.signed(Texts.StrategyColPortfolio, Fit.PERCENT, false),
+                        List.of(new Col(Texts.StrategyColYear, Fit.NAME, false), new Col(Texts.StrategyColPortfolio, Fit.PERCENT, false),
                                         new Col(Texts.StrategyColBenchmark, Fit.PERCENT, false),
                                         Col.signed(Texts.StrategyColExcess, Fit.POINTS, false)),
                         rows, List.of(), -1, "", false);
@@ -152,10 +152,11 @@ final class StrategySection
     private void chain(StringBuilder out, StrategyCheck.Chain c)
     {
         var rows = List.of(new Row("", List.of(Cell.text(Texts.StrategyChainBeforeCosts), share(c.beforeCosts()))),
-                        new Row("", List.of(Cell.text(Texts.StrategyChainFees), share(-c.fees()))),
-                        new Row("", List.of(Cell.text(Texts.StrategyChainRunning), share(-c.running()))),
+                        // costs and taxes stay plain in the signed column (guide "Meaning markers")
+                        new Row("cost", List.of(Cell.text(Texts.StrategyChainFees), share(-c.fees()))),
+                        new Row("cost", List.of(Cell.text(Texts.StrategyChainRunning), share(-c.running()))),
                         new Row("total", List.of(Cell.text(Texts.StrategyChainBeforeTax), share(c.beforeTax()))),
-                        new Row("", List.of(Cell.text(Texts.StrategyChainTaxes), share(-c.taxes()))));
+                        new Row("cost", List.of(Cell.text(Texts.StrategyChainTaxes), share(-c.taxes()))));
         var fixed = List.of(new Row("total", List.of(Cell.text(Texts.StrategyChainAfterTax), share(c.afterTax()))));
         var table = new Table("chain", Texts.StrategyChainTitle, Texts.StrategyChainHint, "", "",
                         List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), Col.signed(Texts.StrategyColPerYear, Fit.PERCENT, false)),
@@ -167,10 +168,11 @@ final class StrategySection
     private void taxStep(StringBuilder out, io.portfoliolens.core.BenchmarkComparison.TaxStep t)
     {
         var rows = List.of(new Row("", List.of(Cell.text(Texts.StrategyTaxBefore), money(t.before(), true))),
-                        new Row("", List.of(Cell.text(Texts.StrategyTaxPaid), money(t.paid().negate(), true))),
-                        new Row("", List.of(Cell.text(Texts.StrategyTaxSale), money(t.sale().negate(), true))),
-                        new Row("", List.of(Cell.text(Texts.StrategyTaxBenchmark), money(t.benchmark(), true))),
-                        new Row("total", List.of(Cell.text(Texts.StrategyTaxExtra), money(t.extra().negate(), true))));
+                        // the taxes stay plain in the signed column (guide "Meaning markers")
+                        new Row("cost", List.of(Cell.text(Texts.StrategyTaxPaid), money(t.paid().negate(), true))),
+                        new Row("cost", List.of(Cell.text(Texts.StrategyTaxSale), money(t.sale().negate(), true))),
+                        new Row("cost", List.of(Cell.text(Texts.StrategyTaxBenchmark), money(t.benchmark(), true))),
+                        new Row("total cost", List.of(Cell.text(Texts.StrategyTaxExtra), money(t.extra().negate(), true))));
         var fixed = List.of(new Row("total", List.of(Cell.text(Texts.StrategyTaxAfter), money(t.after(), true))));
         var table = new Table("taxes", Texts.StrategyTaxTitle, Texts.StrategyTaxHint,
                         MessageFormat.format(Texts.PerformanceAmountsIn, currency), "",

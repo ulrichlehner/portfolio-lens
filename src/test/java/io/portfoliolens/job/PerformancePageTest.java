@@ -328,19 +328,19 @@ public class PerformancePageTest
         var visible = performance(noScript);
         assertTrue(visible.contains("<h3 class=\"perf-period\">1 year<span class=\"perf-range\">2025-07-20 to 2026-07-20"),
                         visible);
-        assertTrue(variant(visible, "ONE_YEAR").contains("<dt>Time-weighted return</dt><dd><span>+5.37%</span>"), visible);
+        assertTrue(variant(visible, "ONE_YEAR").contains("<dt>Time-weighted return</dt><dd><span><span class=\"up\">+5.37%</span></span>"), visible);
         // the 1 year variant is the visible default; the others are stacked below it in the same cell
         assertTrue(visible.contains("<div class=\"variant current\" data-period=\"ONE_YEAR\">"));
         // without scripts the sub-tab contents follow each other: the 1 year bridge and kinds and the open lots
         assertEquals(4, visible.split("class=\"variant current\"").length - 1);
         assertTrue(visible.contains("<div id=\"perf-panel\" class=\"stack\" role=\"tabpanel\""));
-        assertTrue(variant(visible, "ONE_YEAR").contains("<dt>Money-weighted return</dt><dd><span>+6.10%</span>"), visible);
+        assertTrue(variant(visible, "ONE_YEAR").contains("<dt>Money-weighted return</dt><dd><span><span class=\"up\">+6.10%</span></span>"), visible);
         assertTrue(visible.contains("<dt>Performance-driven change</dt>"));
         assertTrue(visible.contains("<dt>Benchmark return</dt>"));
         assertTrue(visible.contains("<dt>Excess return</dt>"));
         // "pp" carries its full name, and the excess names the two returns it comes from
         assertTrue(visible.contains(" <abbr title=\"percentage points\">pp</abbr></span>"));
-        assertTrue(Pattern.compile("<dt>Excess return</dt><dd><span>[^<]+<abbr[^>]*>pp</abbr></span><details class=\"hint\">"
+        assertTrue(Pattern.compile("<dt>Excess return</dt><dd><span><span class=\"(?:up|down)\">[^<]+<abbr[^>]*>pp</abbr></span></span><details class=\"hint\">"
                         + "[\\s\\S]*?</details><small>before taxes: [+\u2212][0-9.]+% vs [+\u2212][0-9.]+%</small>").matcher(visible).find(), visible);
         assertTrue(visible.contains("data-id=\"bridge\""));
         assertTrue(visible.contains("data-id=\"instruments\""));
@@ -376,7 +376,7 @@ public class PerformancePageTest
         var kinds = new ArrayList<String>();
         while (classes.find())
             kinds.add(classes.group(1));
-        assertEquals(List.of("name", "num pct sig", "num pp sig", "num bara sig", "num pct", "num pct"), kinds);
+        assertEquals(List.of("name", "num pct", "num pp sig", "num bara sig", "num pct", "num pct"), kinds);
 
         // held instruments, sorted by contribution; the sold ones in a group of their own, also sorted
         var main = between(instruments, "<tbody>", "</tbody>");
@@ -720,7 +720,7 @@ public class PerformancePageTest
         var amounts = rows.stream().map(r -> number(r.get(1))).toList();
         for (int i = 1; i < amounts.size(); i++)
             assertTrue(amounts.get(i - 1).compareTo(amounts.get(i)) >= 0);
-        // the figure in its state colour and mark (guide "Meaning markers")
+        // the figure in the colour of its sign (guide "Meaning markers")
         var bars = Pattern.compile("<td class=\"num bara sig bar\" style=\"--z:[0-9.]+%;--a:[0-9.]+%;--b:[0-9.]+%;--bc:var\\(--c-(pos|neg)\\)\">(?:<span class=\"(?:up|down)\">)?([^<]+)(?:</span>)?</td>")
                         .matcher(contributors);
         int barred = 0;

@@ -141,6 +141,77 @@ public final class MonthlyReturns
         return Optional.of(growth.subtract(BigDecimal.ONE));
     }
 
+    /** A point of the growth of 100: the portfolio before taxes, the benchmark and gold at a boundary. */
+    public record GrowthPoint(LocalDate date, double portfolio, double benchmark, java.util.OptionalDouble gold)
+    {
+    }
+
+    /**
+     * Growth of 100 from {@code opening} to {@code closing} along the intervals (change lead-chart-and-gold, D1):
+     * the portfolio's linked returns before taxes, the benchmark's and gold's price returns from the opening. Empty
+     * with fewer than two intervals or when a portfolio or benchmark value is missing; gold is left out of every
+     * point when one of its values is missing. A period that opens before the first benchmark price starts at the
+     * first boundary that has one.
+     */
+    public List<GrowthPoint> growth(LocalDate opening, LocalDate closing, BenchmarkPrices benchmark,
+                    Optional<BenchmarkPrices> gold)
+    {
+        // a period that opens before the first benchmark price starts at the first boundary with one
+        while (benchmark.priceOn(opening).isEmpty() && opening.isBefore(closing))
+        {
+            var first = byOpening.get(opening);
+            if (first == null)
+                return List.of();
+            opening = first.closing();
+        }
+        var dates = new ArrayList<LocalDate>();
+        var portfolio = new ArrayList<Double>();
+        var at = opening;
+        var value = 100.0;
+        dates.add(at);
+        portfolio.add(value);
+        while (at.isBefore(closing))
+        {
+            var interval = byOpening.get(at);
+            if (interval == null || interval.closing().isAfter(closing))
+                return List.of();
+            var r = interval.beforeTax();
+            if (r.isEmpty())
+                return List.of();
+            value *= 1 + r.get().doubleValue();
+            at = interval.closing();
+            dates.add(at);
+            portfolio.add(value);
+        }
+        if (dates.size() < 3)
+            return List.of();
+        var out = new ArrayList<GrowthPoint>();
+        var withGold = gold.isPresent();
+        var goldValues = new double[dates.size()];
+        for (int i = 0; i < dates.size(); i++)
+        {
+            var d = dates.get(i);
+            if (withGold)
+            {
+                var g = i == 0 ? Optional.of(BigDecimal.ZERO) : gold.get().returnBetween(opening, d);
+                if (g.isEmpty())
+                    withGold = false;
+                else
+                    goldValues[i] = 100 * (1 + g.get().doubleValue());
+            }
+        }
+        for (int i = 0; i < dates.size(); i++)
+        {
+            var d = dates.get(i);
+            var b = i == 0 ? Optional.of(BigDecimal.ZERO) : benchmark.returnBetween(opening, d);
+            if (b.isEmpty())
+                return List.of();
+            out.add(new GrowthPoint(d, portfolio.get(i), 100 * (1 + b.get().doubleValue()),
+                            withGold ? java.util.OptionalDouble.of(goldValues[i]) : java.util.OptionalDouble.empty()));
+        }
+        return List.copyOf(out);
+    }
+
     /** One month of the grid with the portfolio before taxes and the benchmark over the same dates. */
     public record Month(LocalDate opening, LocalDate closing, double portfolio, double benchmark)
     {

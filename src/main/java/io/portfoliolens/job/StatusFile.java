@@ -113,12 +113,23 @@ public final class StatusFile
     /** The benchmark state, the reason when it is not usable and the newest price day; never the ISIN. */
     public void benchmark(BenchmarkState state, Optional<LocalDate> lastPriceDate)
     {
-        var benchmark = new JsonObject();
-        benchmark.addProperty("state", state.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        json.add("benchmark", prices(state, lastPriceDate));
+    }
+
+    /** Gold like the benchmark: state, reason and newest price day, never the ISIN (change lead-chart-and-gold). */
+    public void gold(BenchmarkState state, Optional<LocalDate> lastPriceDate)
+    {
+        json.add("gold", prices(state, lastPriceDate));
+    }
+
+    private static JsonObject prices(BenchmarkState state, Optional<LocalDate> lastPriceDate)
+    {
+        var out = new JsonObject();
+        out.addProperty("state", state.name().toLowerCase(Locale.ROOT).replace('_', '-'));
         if (state != BenchmarkState.OK && state != BenchmarkState.NOT_CONFIGURED)
-            benchmark.addProperty("reason", reason(state));
-        lastPriceDate.ifPresent(date -> benchmark.addProperty("lastPriceDate", date.toString()));
-        json.add("benchmark", benchmark);
+            out.addProperty("reason", reason(state));
+        lastPriceDate.ifPresent(date -> out.addProperty("lastPriceDate", date.toString()));
+        return out;
     }
 
     /**

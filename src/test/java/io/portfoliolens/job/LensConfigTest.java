@@ -239,4 +239,20 @@ public class LensConfigTest
             assertTrue(errors(result).contains(LensConfig.TAX_RATE), errors(result));
         }
     }
+
+    @Test
+    public void testGoldUnsetValidAndMalformed()
+    {
+        // change lead-chart-and-gold, D2: Xetra-Gold by default, "none" turns it off, an ISIN replaces it
+        assertEquals(Optional.of(LensConfig.DEFAULT_GOLD), load(minimal()).settings().orElseThrow().gold());
+        var env = minimal();
+        env.put(LensConfig.GOLD, " None ");
+        assertEquals(Optional.empty(), load(env).settings().orElseThrow().gold());
+        env.put(LensConfig.GOLD, "IE00B579F325");
+        assertEquals(Optional.of("IE00B579F325"), load(env).settings().orElseThrow().gold());
+        env.put(LensConfig.GOLD, "GOLD");
+        var malformed = load(env);
+        assertTrue(malformed.settings().isEmpty());
+        assertTrue(errors(malformed).contains(LensConfig.GOLD), errors(malformed));
+    }
 }

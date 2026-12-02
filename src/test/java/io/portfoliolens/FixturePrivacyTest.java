@@ -24,7 +24,9 @@ public class FixturePrivacyTest
                     "US0378331005", // Apple Inc.
                     "DE0007164600", // SAP SE
                     "US5949181045", // Microsoft Corp.
-                    "US67066G1040"); // NVIDIA Corp.
+                    "US67066G1040", // NVIDIA Corp.
+                    "DE000A0S9GB0", // Xetra-Gold
+                    "IE00B579F325"); // Invesco Physical Gold ETC
 
     private static final Pattern ISIN = Pattern.compile("\\b[A-Z]{2}[A-Z0-9]{9}[0-9]\\b");
     private static final Pattern INVENTED = Pattern.compile("[A-Z]{2}0{5,}[0-9]+|SYNTHETIC[0-9]+");

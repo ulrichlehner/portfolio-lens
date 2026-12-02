@@ -311,4 +311,26 @@ public class StyleTest
         assertFalse(states.substring(0, states.indexOf("}")).contains("border-radius"));
         assertTrue(Style.CSS.contains(".lead.pos .vs.alt,.lead.neg .vs.alt,.lead.pos .table-unit,.lead.neg .table-unit{color:var(--muted)}"));
     }
+
+    @Test
+    public void testLineColoursAndStripesKeepTheirContrast()
+    {
+        // change lead-chart-and-gold, D5 and D7: chart lines at 3:1 on the card and both state tints; text at 4.5:1
+        // on the row stripe
+        for (var block : List.of(light(), dark()))
+        {
+            for (var line : List.of("--c-port", "--c-gold", "--c-bench"))
+                for (var surface : List.of("--panel", "--good-bg", "--bad-bg"))
+                    assertTrue(contrast(token(block, line), token(block, surface)) >= 3,
+                                    line + " on " + surface + ": " + contrast(token(block, line), token(block, surface)));
+            for (var text : List.of("--fg", "--muted", "--faint", "--good", "--bad"))
+                assertTrue(contrast(token(block, text), token(block, "--row-alt")) >= 4.5, text + " on --row-alt");
+            assertFalse(token(block, "--row-alt").equalsIgnoreCase(token(block, "--hover")));
+        }
+        // stripes only in tables with more than five data rows, detail, group and total rows not counted
+        assertTrue(Style.CSS.contains("table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))>td"));
+        // guide "Meaning markers": the direction mark is its own class, apart from the cell markers
+        assertTrue(Style.CSS.contains(".up::before,.down::before{display:inline-block;"));
+        assertTrue(Style.CSS.contains("content:\"\\25b2\"/\"\"")); // hidden from screen readers
+    }
 }

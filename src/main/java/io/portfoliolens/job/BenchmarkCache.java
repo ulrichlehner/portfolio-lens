@@ -82,7 +82,13 @@ public final class BenchmarkCache
 
     public BenchmarkCache(Path directory)
     {
-        this.file = directory.resolve(FILE);
+        this(directory, FILE);
+    }
+
+    /** A cache in its own file, so gold and the benchmark keep their prices apart (lead-chart-and-gold, D2). */
+    public BenchmarkCache(Path directory, String fileName)
+    {
+        this.file = directory.resolve(fileName);
     }
 
     /** The cached data for exactly this ISIN and reporting currency; anything else is deleted. */

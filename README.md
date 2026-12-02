@@ -36,14 +36,14 @@ Portfolio Performance  --(read only, local REST API)-->  Portfolio Lens  -->  in
   your holdings, trades,                                   |      ^             one page,
   prices and returns                                       v      |             works offline
                                               fund compositions, company data,
-                                              benchmark prices (Eulerpool, your key)
+                                              benchmark and gold prices (Eulerpool, your key)
                                               company headquarters (GLEIF, public)
 ```
 
 1. **Read.** Lens asks PP for the holdings, trades and returns of one open portfolio file, through
    PP's local REST API. PP answers only requests from the same computer.
 2. **Look up.** With your own Eulerpool API key, Lens asks for the companies inside each fund, for
-   company data and for the prices of the benchmark fund. GLEIF, a free public register, gives the
+   company data and for the prices of the benchmark fund and of gold. GLEIF, a free public register, gives the
    headquarters of companies. Requests contain only identifiers such as ISINs, never your amounts.
    Answers are cached, so later runs ask only for what is missing or out of date.
 3. **Calculate.** Lens combines your holdings with the fund compositions, compares your returns with
@@ -61,15 +61,18 @@ one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applie
 
 - **Overview:** the answer first. A card says whether you are ahead of or behind the benchmark, in
   money and in percentage points, after taxes. Below it: the returns after and before taxes next to
-  the benchmark's, up to three holdings that cost the most and three that helped the most, and
-  where every figure comes from. Then what lifts and drags against the benchmark, the returns per
+  the benchmark's, one line on whether you are ahead of or behind gold, up to three holdings that
+  cost the most and three that helped the most, and where every figure comes from. Beside it, or
+  below it on a small screen, a chart shows how 100 grew over the period in your portfolio, the
+  benchmark and gold. Then what lifts and drags against the benchmark, the returns per
   period, the largest contributors, the first signals and the largest companies.
 - **Performance:** every holding with its return, its return against the benchmark, its
   contribution, volatility and largest drop, plus a value bridge, contributions by kind of
   instrument and your open lots against the benchmark.
 - **Strategy:** the way of investing as a whole: what trading, taxes and fund costs cost per year,
   the result of each calendar year, whether the difference to the benchmark is more than luck, and
-  what replacing a fund or selling a position would mean, with the tax it would cost.
+  what replacing a fund or selling a position would mean, with the tax it would cost. It opens with
+  the same card and chart as the Overview, since the first trade.
 - **Signals:** the review signals (see [Signals](#signals)).
 - **Breakdown:** your look-through exposure as a treemap and a table, grouped by company, country,
   region, sector, industry, currency or revenue region, with a search.
@@ -147,6 +150,7 @@ the page or the status file.
 | `LENS_REPORTING_CURRENCY` | the file's base currency | currency of all amounts |
 | `LENS_EULERPOOL_API_KEY` / `LENS_EULERPOOL_API_KEY_FILE` | none | your Eulerpool API key |
 | `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED` | `false` | `true` confirms that your Eulerpool plan allows storing its data locally; the key has no effect without it |
+| `LENS_GOLD` | `DE000A0S9GB0` | ISIN of an exchange-traded gold product to compare the portfolio with, or `none` to turn the gold comparison off; used only with a benchmark, and needs what it needs |
 | `LENS_BENCHMARK` | `IE00BK5BQT80` | ISIN of an ETF to compare the portfolio with, or `none` to turn the benchmark off; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
 | `LENS_TAX_RATE` | inferred | rate of the tax on investment income in percent, such as `27.5`, for the comparison after taxes; without it Lens infers the rate from the taxes booked on realized gains and dividends and matches it to a known flat rate, such as the Austrian 27.5%, when close; income tax and other personal taxes are not modelled |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
@@ -257,6 +261,34 @@ measured by price only, so a distributing ETF would understate its return: use a
 such as an MSCI ACWI or FTSE All-World accumulating ETF. The benchmark costs one to three provider
 requests per day, counted against `LENS_REQUEST_BUDGET`.
 
+### Comparison with gold
+
+Gold is a second, very different yardstick. Without `LENS_GOLD` Lens prices it with Xetra-Gold,
+`DE000A0S9GB0`, a physically backed gold product traded in euros. The comparison works exactly
+like the benchmark's: the same money on the same days, the same tax rate on the gains, after taxes
+when there is a tax rate. Tax rules that treat gold differently, such as the German exemption after
+one year, are not applied. Gold appears only in the card on the Overview and in the Strategy view,
+as one line below the table and in the chart; the card's colour follows the benchmark. Gold prices
+are cached in their own file and cost one to three more provider requests per day. When gold
+prices cover another share of your invested capital than the benchmark's, the line says how much
+it compares.
+
+### The growth chart
+
+The chart shows what 100 at the start of the period became in your portfolio, the benchmark and
+gold, with one point per interval (see above). It is time-weighted and before taxes: your line is
+PP's return with the taxes added back, the others are price returns. The table beside it compares
+the same money after taxes, so the end values can differ from the table, because deposits and
+withdrawals count in the table but not in the chart. A period that opens before the first
+benchmark price starts at the first date with one. The values are listed below the chart.
+
+### Colours and marks
+
+A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an
+excess, a contribution or a gain, is green with ▲ when it is up and red with ▼ when it is down.
+Values, shares, costs, taxes and rates keep the normal text colour. Tables with more than five rows
+shade every other row.
+
 ### Look-through
 
 Lens multiplies the value of each fund you hold by the weight of each company in that fund and adds
@@ -309,7 +341,8 @@ position. The thresholds cannot be configured.
   secrets). The directory is created readable only by its owner.
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
-- `status.json` has the state of the run and of each part (`performance`, `benchmark`, `signals`
+- `status.json` has the state of the run and of each part (`performance`, `benchmark` and `gold`
+  with their state, the reason when they are not usable and the newest price day, `signals`
   with `evaluated`, `reason` and `count` per kind) and the provider units used. It has no names,
   identifiers, amounts or returns of your holdings.
 

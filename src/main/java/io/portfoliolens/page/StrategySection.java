@@ -118,9 +118,9 @@ final class StrategySection
             rows.add(new Row("", List.of(Cell.text(String.valueOf(y.year())), percent(y.portfolio()), percent(y.benchmark()),
                             new Cell(PerformanceSection.points(y.excess()), null, List.of()))));
         var table = new Table("evidence", Texts.StrategyEvidenceTitle, Texts.StrategyEvidenceHint, "", Texts.StrategyEvidenceNone,
-                        List.of(new Col(Texts.StrategyColYear, Fit.NAME, false), new Col(Texts.StrategyColPortfolio, Fit.PERCENT, false),
+                        List.of(new Col(Texts.StrategyColYear, Fit.NAME, false), Col.signed(Texts.StrategyColPortfolio, Fit.PERCENT, false),
                                         new Col(Texts.StrategyColBenchmark, Fit.PERCENT, false),
-                                        new Col(Texts.StrategyColExcess, Fit.POINTS, false)),
+                                        Col.signed(Texts.StrategyColExcess, Fit.POINTS, false)),
                         rows, List.of(), -1, "", false);
         PerformanceSection.tableHtml(out, table, "", "");
         // the measures from the monthly returns, what they say about luck, and the split by market exposure (D5)
@@ -158,7 +158,7 @@ final class StrategySection
                         new Row("", List.of(Cell.text(Texts.StrategyChainTaxes), share(-c.taxes()))));
         var fixed = List.of(new Row("total", List.of(Cell.text(Texts.StrategyChainAfterTax), share(c.afterTax()))));
         var table = new Table("chain", Texts.StrategyChainTitle, Texts.StrategyChainHint, "", "",
-                        List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), new Col(Texts.StrategyColPerYear, Fit.PERCENT, false)),
+                        List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), Col.signed(Texts.StrategyColPerYear, Fit.PERCENT, false)),
                         rows, fixed, -1, "", false);
         PerformanceSection.tableHtml(out, table, "", "");
     }
@@ -174,7 +174,7 @@ final class StrategySection
         var fixed = List.of(new Row("total", List.of(Cell.text(Texts.StrategyTaxAfter), money(t.after(), true))));
         var table = new Table("taxes", Texts.StrategyTaxTitle, Texts.StrategyTaxHint,
                         MessageFormat.format(Texts.PerformanceAmountsIn, currency), "",
-                        List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), new Col(Texts.StrategyColAmount, Fit.AMOUNT, false)),
+                        List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), Col.signed(Texts.StrategyColAmount, Fit.AMOUNT, false)),
                         rows, fixed, -1, "", false);
         PerformanceSection.tableHtml(out, table, "", "");
     }
@@ -225,7 +225,7 @@ final class StrategySection
         var table = new Table("sale", Texts.StrategySaleTitle, Texts.StrategySaleHint,
                         MessageFormat.format(Texts.PerformanceAmountsIn, currency), Texts.StrategySaleNone,
                         List.of(new Col(Texts.StrategyColPosition, Fit.NAME, false), new Col(Texts.StrategyColLots, Fit.COUNT, false),
-                                        new Col(Texts.StrategyColGain, Fit.AMOUNT, false), new Col(Texts.StrategyColTax, Fit.AMOUNT, false),
+                                        Col.signed(Texts.StrategyColGain, Fit.AMOUNT, false), new Col(Texts.StrategyColTax, Fit.AMOUNT, false),
                                         new Col(Texts.StrategyColOffsets, Fit.AMOUNT, false)),
                         rows, List.of(), -1, "", false);
         PerformanceSection.tableHtml(out, table, "", "");

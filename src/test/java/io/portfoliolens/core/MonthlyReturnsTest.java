@@ -139,4 +139,50 @@ public class MonthlyReturnsTest
         // spec "Short history": fewer than 36 months give no figures
         assertTrue(MonthlyReturns.risk(months(35, i -> 0.01, i -> 0.005)).isEmpty());
     }
+
+    private static BenchmarkPrices prices(String... dayAndPrice)
+    {
+        var map = new java.util.HashMap<LocalDate, BigDecimal>();
+        for (int i = 0; i < dayAndPrice.length; i += 2)
+            map.put(LocalDate.parse(dayAndPrice[i]), d(dayAndPrice[i + 1]));
+        return new BenchmarkPrices(map, "EUR", "EUR", java.util.Map.of());
+    }
+
+    @Test
+    public void testGrowthOf100()
+    {
+        // change lead-chart-and-gold, D1: +1.5 % and -0.5 % before taxes; benchmark and gold as price returns
+        var m = new MonthlyReturns(LocalDate.of(2026, 1, 20), LocalDate.of(2026, 3, 20),
+                        List.of(interval("2026-01-20", "2026-02-20", "0.01", "10000", "-50"),
+                                        interval("2026-02-20", "2026-03-20", "-0.005", "10000", "0")));
+        var bench = prices("2026-01-20", "50", "2026-02-20", "51", "2026-03-20", "52");
+        var gold = prices("2026-01-20", "80", "2026-02-20", "72", "2026-03-20", "88");
+        var points = m.growth(LocalDate.of(2026, 1, 20), LocalDate.of(2026, 3, 20), bench, Optional.of(gold));
+        assertEquals(3, points.size());
+        assertEquals(100, points.get(0).portfolio(), 1e-9);
+        assertEquals(101.5, points.get(1).portfolio(), 1e-9);
+        assertEquals(100.9925, points.get(2).portfolio(), 1e-9);
+        assertEquals(104, points.get(2).benchmark(), 1e-9);
+        assertEquals(90, points.get(1).gold().orElseThrow(), 1e-9);
+        assertEquals(110, points.get(2).gold().orElseThrow(), 1e-9);
+
+        // a missing gold price drops gold from every point, the rest stays
+        var gap = prices("2026-01-20", "80", "2026-03-20", "88");
+        var without = m.growth(LocalDate.of(2026, 1, 20), LocalDate.of(2026, 3, 20), bench, Optional.of(gap));
+        assertEquals(3, without.size());
+        assertTrue(without.stream().allMatch(p -> p.gold().isEmpty()));
+
+        // a period that opens before the first benchmark price starts at the first boundary with one
+        var late = new MonthlyReturns(LocalDate.of(2026, 1, 20), LocalDate.of(2026, 4, 20),
+                        List.of(interval("2026-01-20", "2026-02-20", "0.01", "10000", "0"),
+                                        interval("2026-02-20", "2026-03-20", "0.02", "10000", "0"),
+                                        interval("2026-03-20", "2026-04-20", "0.01", "10000", "0")));
+        var clipped = late.growth(LocalDate.of(2026, 1, 20), LocalDate.of(2026, 4, 20),
+                        prices("2026-02-20", "50", "2026-03-20", "51", "2026-04-20", "52"), Optional.empty());
+        assertEquals(LocalDate.of(2026, 2, 20), clipped.get(0).date());
+        assertEquals(102, clipped.get(1).portfolio(), 1e-9);
+
+        // one interval is too short for a line
+        assertTrue(m.growth(LocalDate.of(2026, 2, 20), LocalDate.of(2026, 3, 20), bench, Optional.empty()).isEmpty());
+    }
 }

@@ -369,14 +369,14 @@ public class PerformancePageTest
             heads.add(head.group(1));
         // the figures a reader scans; the others are in the opened row (design D6)
         assertEquals(List.of("Instrument", "Return", "vs benchmark", "Contribution", "Volatility", "Max drawdown"), heads);
-        assertTrue(instruments.contains("<th class=\"num bara\" title=\"Contribution\" data-sort=\"3\" tabindex=\"0\""
+        assertTrue(instruments.contains("<th class=\"num bara sig\" title=\"Contribution\" data-sort=\"3\" tabindex=\"0\""
                         + " data-dir=\"desc\" aria-sort=\"descending\">Contribution</th>"), instruments);
         assertTrue(instruments.startsWith("<table class=\"perf\" data-id=\"instruments\" style=\"min-width:calc("));
         var classes = Pattern.compile("<th class=\"([^\"]*)\"").matcher(instruments);
         var kinds = new ArrayList<String>();
         while (classes.find())
             kinds.add(classes.group(1));
-        assertEquals(List.of("name", "num pct", "num pp", "num bara", "num pct", "num pct"), kinds);
+        assertEquals(List.of("name", "num pct sig", "num pp sig", "num bara sig", "num pct", "num pct"), kinds);
 
         // held instruments, sorted by contribution; the sold ones in a group of their own, also sorted
         var main = between(instruments, "<tbody>", "</tbody>");
@@ -557,8 +557,8 @@ public class PerformancePageTest
                 assertTrue(why > table && why < sources, lead);
             var compare = between(lead, "<table class=\"lead-compare\">", "</table>");
             assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th>Difference</th>"), compare);
-            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td><span class=\"(good|bad|even)\">EUR [+\u2212]?[0-9,.]+</span>"
-                            + " <span class=\"(good|bad|even)\">[+\u2212][0-9.]+ <abbr";
+            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td><span class=\"(good up|bad down|even)\">EUR [+\u2212]?[0-9,.]+</span>"
+                            + " <span class=\"(good up|bad down|even)\">[+\u2212][0-9.]+ <abbr";
             if (m.group(3).equals("after"))
             {
                 assertTrue(Pattern.compile("<tr><th scope=\"row\">After taxes <span class=\"rate\">[0-9.]+%</span></th>" + row)
@@ -588,7 +588,7 @@ public class PerformancePageTest
                         continue;
                     var cost = list.startsWith("Cost the most against the benchmark");
                     assertTrue(cost || list.startsWith("Helped the most against the benchmark"), list);
-                    var items = Pattern.compile("<li><span>([^<]+)</span><span class=\"(good|bad)\">([+\u2212])").matcher(list);
+                    var items = Pattern.compile("<li><span>([^<]+)</span><span class=\"(good|bad) (?:up|down)\">([+\u2212])").matcher(list);
                     var count = 0;
                     while (items.find())
                     {
@@ -715,7 +715,8 @@ public class PerformancePageTest
         var amounts = rows.stream().map(r -> number(r.get(1))).toList();
         for (int i = 1; i < amounts.size(); i++)
             assertTrue(amounts.get(i - 1).compareTo(amounts.get(i)) >= 0);
-        var bars = Pattern.compile("<td class=\"num bara bar\" style=\"--z:[0-9.]+%;--a:[0-9.]+%;--b:[0-9.]+%;--bc:var\\(--c-(pos|neg)\\)\">([^<]+)</td>")
+        // the figure in its state colour and mark (guide "Meaning markers")
+        var bars = Pattern.compile("<td class=\"num bara sig bar\" style=\"--z:[0-9.]+%;--a:[0-9.]+%;--b:[0-9.]+%;--bc:var\\(--c-(pos|neg)\\)\">(?:<span class=\"(?:up|down)\">)?([^<]+)(?:</span>)?</td>")
                         .matcher(contributors);
         int barred = 0;
         while (bars.find())

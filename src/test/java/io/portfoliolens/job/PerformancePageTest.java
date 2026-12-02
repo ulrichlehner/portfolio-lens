@@ -553,9 +553,33 @@ public class PerformancePageTest
             else
                 assertTrue(lead.contains("<p class=\"vs alt\">Before taxes. No tax rate could be taken from your bookings"), lead);
             // the benchmark is named with the provider's name, when it gives one, and its identifier
-            assertTrue(Pattern.compile("Benchmark ([^<\u00b7]+ \u00b7 )?" + BENCHMARK + ", price return").matcher(lead).find(), lead);
+            assertTrue(Pattern.compile("<p class=\"vs\"><span class=\"label\">Benchmark</span> <span class=\"bench\">([^<\u00b7]+ \u00b7 )?"
+                            + BENCHMARK + "</span>, price return$").matcher(lead).find(), lead);
             assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
+            // the figures as Portfolio Performance shows them (change overview-lead-focus, D1)
+            assertTrue(Pattern.compile("<p class=\"vs\">In Portfolio Performance: TTWROR [+\u2212][0-9.]+%(, IRR [+\u2212][0-9.]+%)?, "
+                            + "after taxes and fees</p>").matcher(lead).find(), lead);
+            // the drags and lifts are the values of the ranking below, up to three each, in the state colours
+            if (lead.contains("<p class=\"vs drivers\">"))
+            {
+                var line = between(lead, "<p class=\"vs drivers\">", "</p>");
+                var ranking = table(v, "excess", true);
+                for (var part : line.split(" \u00b7 "))
+                {
+                    var names = Pattern.compile("<b>([^<]+)</b> <span class=\"(good|bad)\">([+\u2212])").matcher(part);
+                    var count = 0;
+                    while (names.find())
+                    {
+                        count++;
+                        assertTrue(ranking.contains(names.group(1)), names.group(1));
+                        assertEquals(names.group(2).equals("good"), names.group(3).equals("+"), part);
+                    }
+                    assertTrue(count >= 1 && count <= 3, part);
+                }
+                assertTrue(line.startsWith("<p class=\"vs drivers\"><span class=\"label\">Largest "), line);
+            }
         }
+        assertTrue(ov.contains("<p class=\"vs drivers\">"), "no period names drags or lifts");
         // the Performance figures name their basis
         var perf = variant(performance(page(40, true)), "ONE_YEAR");
         assertTrue(perf.contains("<small>after taxes and fees</small>"), perf);

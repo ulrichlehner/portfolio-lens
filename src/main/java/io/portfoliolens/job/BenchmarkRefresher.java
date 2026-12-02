@@ -175,9 +175,10 @@ public final class BenchmarkRefresher
             var missing = rates.isEmpty() ? Long.MAX_VALUE : ChronoUnit.DAYS.between(rates.lastKey(), today);
             rates.putAll(source.fx(cached.priceCurrency(), cached.reportingCurrency(), FxRange.covering(missing)));
         }
-        // a cache of an earlier release has no name: one profile request, once (change more-periods, design D7)
+        // a cache of an earlier release has no name, or the profile had none: one profile request with the daily
+        // update until a name arrives (change more-periods, design D7; change overview-lead-focus, D4)
         var name = cached.name();
-        if (name.isEmpty())
+        if (name.filter(n -> !n.isEmpty()).isEmpty())
         {
             try
             {

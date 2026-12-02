@@ -47,6 +47,8 @@ final class PerformanceSection
     private static final String NONE = "–";
     private static final DecimalFormatSymbols SYMBOLS = DecimalFormatSymbols.getInstance(Locale.ENGLISH);
     private static final int RANKED = 5;
+    /** Drags and lifts on each side of the lead card. */
+    private static final int DRIVERS = 3;
     /** Tab labels in period order. */
     private static final Map<Kind, String> LABELS = Map.of(Kind.YEAR_TO_DATE, "YTD", Kind.ONE_YEAR, "1 year",
                     Kind.TWO_YEARS, "2 years", Kind.THREE_YEARS, "3 years", Kind.FIVE_YEARS, "5 years", Kind.TEN_YEARS,
@@ -171,7 +173,26 @@ final class PerformanceSection
      * and their difference. The benchmark parts are empty without a benchmark return.
      */
     record Compare(Optional<BigDecimal> portfolio, Optional<BigDecimal> benchmark, Optional<BigDecimal> excess,
-                    Optional<BenchmarkComparison.BeforeTax> beforeTax)
+                    Optional<BenchmarkComparison.BeforeTax> beforeTax, Optional<BigDecimal> ttwror, Optional<BigDecimal> irr,
+                    Drivers drivers)
+    {
+    }
+
+    /**
+     * The largest drags and lifts of a period for the lead card, up to three each, largest first: the money excess
+     * against the benchmark when there is one, else the contributions (change overview-lead-focus, D1).
+     */
+    record Drivers(boolean againstBenchmark, List<Driver> drags, List<Driver> lifts)
+    {
+        Drivers
+        {
+            drags = List.copyOf(drags);
+            lifts = List.copyOf(lifts);
+        }
+    }
+
+    /** One instrument of the drags or lifts with its amount. */
+    record Driver(String name, BigDecimal amount)
     {
     }
 
@@ -359,7 +380,8 @@ final class PerformanceSection
         var compare = new Compare(benchmarkReturn.isPresent()
                         ? benchmark.flatMap(PeriodBenchmark::portfolioBeforeTax) : perf.ttwror(), benchmarkReturn,
                         benchmarkReturn.isPresent() ? benchmark.flatMap(PeriodBenchmark::excess) : Optional.empty(),
-                        benchmark.flatMap(PeriodBenchmark::beforeTax));
+                        benchmark.flatMap(PeriodBenchmark::beforeTax), perf.ttwror(), perf.irr(),
+                        drivers(result, withBenchmark));
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
         return new Panel(kind, LABELS.get(kind), range, items, notice, instruments(result, withBenchmark),
                         bridge(result), kinds(result, withBenchmark), rankings, compare);
@@ -626,6 +648,28 @@ final class PerformanceSection
     private static List<InstrumentResult> ranked(PeriodResult result)
     {
         return result.instruments().stream().filter(i -> !i.shortHolding()).toList();
+    }
+
+    /** The values of the first ranking, so the lead card names the same instruments as the table below it. */
+    static Drivers drivers(PeriodResult result, Optional<PeriodBenchmark> benchmark)
+    {
+        Function<InstrumentResult, Optional<BigDecimal>> value;
+        if (benchmark.isPresent())
+        {
+            var byUuid = new LinkedHashMap<String, InstrumentBenchmark>();
+            benchmark.get().instruments().forEach(i -> byUuid.put(i.uuid(), i));
+            value = i -> Optional.ofNullable(byUuid.get(i.uuid())).flatMap(InstrumentBenchmark::moneyExcess);
+        }
+        else
+            value = i -> Optional.of(i.contribution());
+        var items = ranked(result);
+        var drags = items.stream().filter(i -> value.apply(i).map(v -> v.signum() < 0).orElse(false))
+                        .sorted(Comparator.comparing((InstrumentResult i) -> value.apply(i).orElseThrow()))
+                        .limit(DRIVERS).map(i -> new Driver(i.performance().name(), value.apply(i).orElseThrow())).toList();
+        var lifts = items.stream().filter(i -> value.apply(i).map(v -> v.signum() > 0).orElse(false))
+                        .sorted(Comparator.comparing((InstrumentResult i) -> value.apply(i).orElseThrow()).reversed())
+                        .limit(DRIVERS).map(i -> new Driver(i.performance().name(), value.apply(i).orElseThrow())).toList();
+        return new Drivers(benchmark.isPresent(), drags, lifts);
     }
 
     private Table contributors(PeriodResult result)

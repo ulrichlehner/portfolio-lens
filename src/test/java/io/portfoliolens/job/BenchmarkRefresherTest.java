@@ -73,6 +73,8 @@ public class BenchmarkRefresherTest
         Reason failure;
         Map<LocalDate, BigDecimal> overrides = Map.of();
         LocalDate lastDay = day("2026-05-19");
+        /** The name the profile gives, empty for none. */
+        Optional<String> name = Optional.of("Synthetic World ETF");
 
         @Override
         public String priceCurrency(String isin) throws BenchmarkFailure
@@ -80,6 +82,12 @@ public class BenchmarkRefresherTest
             calls.add("profile");
             fail();
             return currency;
+        }
+
+        @Override
+        public Profile profile(String isin) throws BenchmarkFailure
+        {
+            return new Profile(priceCurrency(isin), name);
         }
 
         @Override
@@ -363,6 +371,34 @@ public class BenchmarkRefresherTest
         source.calls.clear();
         now = Instant.parse("2026-05-21T10:00:00Z");
         source.lastDay = day("2026-05-20");
+        run(true, true);
+        assertFalse(source.calls.contains("profile"), source.calls.toString());
+    }
+
+    @Test
+    public void testMissingNameIsAskedAgainOnceADay()
+    {
+        // spec "Benchmark name", scenario "Name asked again": the profile had no name, so the daily update asks
+        // again, once a day, until a name arrives
+        source.name = Optional.empty();
+        assertEquals(Optional.empty(), run(true, true).name());
+        source.calls.clear();
+        now = Instant.parse("2026-05-21T10:00:00Z");
+        source.lastDay = day("2026-05-20");
+        assertEquals(Optional.empty(), run(true, true).name());
+        assertEquals(1, source.calls.stream().filter("profile"::equals).count(), source.calls.toString());
+        source.calls.clear();
+        source.name = Optional.of("Synthetic World ETF");
+        now = Instant.parse("2026-05-22T10:00:00Z");
+        source.lastDay = day("2026-05-21");
+        assertEquals(Optional.of("Synthetic World ETF"), run(true, true).name());
+        assertTrue(source.calls.contains("profile"), source.calls.toString());
+        // the same day asks nothing, and with a name the next day asks no profile
+        source.calls.clear();
+        run(true, true);
+        assertEquals(List.of(), source.calls);
+        now = Instant.parse("2026-05-23T10:00:00Z");
+        source.lastDay = day("2026-05-22");
         run(true, true);
         assertFalse(source.calls.contains("profile"), source.calls.toString());
     }

@@ -447,6 +447,16 @@ public final class Texts
     public static final String OverviewEven = "Even with the benchmark";
     public static final String OverviewLeadVs = "Portfolio {0} vs benchmark {1}";
     public static final String OverviewBenchmarkNamed = "Benchmark {0}, price return";
+    public static final String OverviewBenchmarkLabel = "Benchmark";
+    public static final String OverviewBenchmarkKind = ", price return";
+    public static final String OverviewPpLine = "In Portfolio Performance: TTWROR {0}, IRR {1}, after taxes and fees";
+    public static final String OverviewPpLineNoIrr = "In Portfolio Performance: TTWROR {0}, after taxes and fees";
+    public static final String OverviewDrags = "Largest drags against the benchmark, {0} before taxes:";
+    public static final String OverviewLifts = "Largest lifts:";
+    public static final String OverviewLosses = "Largest losses, {0}:";
+    public static final String OverviewGains = "Largest gains:";
+    public static final String OverviewLiftsOnly = "Largest lifts against the benchmark, {0} before taxes:";
+    public static final String OverviewGainsOnly = "Largest gains, {0}:";
     public static final String OverviewReturnOnly = "Time-weighted return {0}";
     public static final String OverviewPeriodsTitle = "Returns per period";
     public static final String OverviewPeriodsHint = "The time-weighted return of the portfolio with its taxes added back, after fees, and the return of the benchmark, both before taxes, in each period, on one scale. The card at the top also compares after taxes.";

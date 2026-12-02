@@ -58,10 +58,10 @@ has the same holding window SHALL count once. The excess SHALL be the one define
 - **THEN** all its periods share one window and it does not fire.
 
 ### Requirement: Behind the portfolio
-An instrument SHALL fire `behind-portfolio` when its time-weighted return is below the portfolio's time-weighted
-return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for
-the whole period. A holding window counts as the whole period when it starts at most 7 days after the period opens
-and ends at the closing date.
+An instrument SHALL fire `behind-portfolio` when its time-weighted return is below the portfolio's return before
+taxes in at least 2 of the periods 1 year, 3 years and since the first trade in which it was held for the whole
+period: from at most 7 days after the opening to the closing date. The portfolio's return before taxes SHALL be
+linked from the monthly intervals with benchmark prices, else the period's own add-back.
 
 #### Scenario: Held for two full periods
 - **WHEN** an instrument held for 5 years returned 3 % over 1 year and 10 % over 3 years, and the portfolio returned 8 % and 21 %
@@ -70,6 +70,10 @@ and ends at the closing date.
 #### Scenario: Bought during the period
 - **WHEN** an instrument was first bought 2 years before the valuation date
 - **THEN** only the 1-year period counts for it and it does not fire.
+
+#### Scenario: Same basis
+- **WHEN** an instrument returned 7.0 % and the portfolio 6.5 % after taxes of 150 on an opening value of 10,000 without deposits
+- **THEN** the portfolio's return before taxes is 8.0 % and the instrument is behind it in that period.
 
 ### Requirement: Return for the risk taken
 An instrument SHALL fire `return-for-risk` when, over the longest period of at least 1 year in which it was held

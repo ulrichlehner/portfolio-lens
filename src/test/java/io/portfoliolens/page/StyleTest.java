@@ -257,6 +257,23 @@ public class StyleTest
                     var text = token(block, fg);
                     assertTrue(contrast(text, tint) >= 4.5, fg + " on " + bg + ": " + contrast(text, tint));
                 }
+        // the tinted text levels of each state card on its own tint
+        for (var block : List.of(light(), dark()))
+            for (var state : List.of("good", "bad"))
+                for (var level : List.of("fg", "muted"))
+                {
+                    var tint = token(block, "--" + state + "-bg");
+                    var text = token(block, "--" + state + "-" + level);
+                    assertTrue(contrast(text, tint) >= 4.5, state + "-" + level + ": " + contrast(text, tint));
+                }
+    }
+
+    @Test
+    public void testStateCardTintsItsText()
+    {
+        // guide "State colours": text levels in the state card take the hue of its tint
+        assertTrue(Style.CSS.contains(".lead.pos{--fg:var(--good-fg);--muted:var(--good-muted);color:var(--fg)}"));
+        assertTrue(Style.CSS.contains(".lead.neg{--fg:var(--bad-fg);--muted:var(--bad-muted);color:var(--fg)}"));
     }
 
     @Test

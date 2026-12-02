@@ -12,6 +12,7 @@ Branch `feature/lead-card-look`, pull request into `main`, commit type `feat`.
 - [x] 2.1 Content parts at most 760 px, table at full width of that, roomier rows, regular weight, body-size headers (D3)
 - [x] 2.2 Lists without row lines, body-size headings; sources with one line above (D3)
 - [x] 2.3 Faint text in the state card uses `--muted` (D3)
+- [x] 2.4 Text in the state card is tinted: `--good-fg`, `--good-muted`, `--bad-fg`, `--bad-muted`, light and dark (D3)
 
 ## 3. Launch configuration
 
@@ -22,8 +23,8 @@ Branch `feature/lead-card-look`, pull request into `main`, commit type `feat`.
 - [x] 4.1 `StyleTest`: contrast of `--good`, `--bad`, `--fg`, `--muted` on the tints; state card keeps the radius and uses the line tokens
 - [x] 4.2 `scripts/dev.sh test` passes
 - [x] 4.3 Real run, page at wide and narrow width, light and dark
-- [ ] 4.4 Privacy scan, commit as `feat(page): ...`; push and open the pull request when the user authorizes it
-- [ ] 4.5 `scripts/dev.sh clean`
+- [x] 4.4 Privacy scan, commit as `feat(page): ...`; push and open the pull request when the user authorizes it
+- [x] 4.5 `scripts/dev.sh clean`
 
 ## Verification
 
@@ -32,3 +33,4 @@ Branch `feature/lead-card-look`, pull request into `main`, commit type `feat`.
   outline on the stronger tint, content at most 760 px, table with regular-weight figures, lists without
   row lines, compact sources.
 - Preview with 8765 held by another container: the app moved it to 8766 and the page showed.
+- [x] 4.6 Tinted text: tests, real run, page check, commit and push to the pull request

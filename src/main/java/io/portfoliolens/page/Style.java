@@ -353,7 +353,7 @@ final class Style
                     /* a number whose sign means good or bad carries a direction mark (guide "Meaning markers") */
                     .up{color:var(--good)}.down{color:var(--bad)}.up::before,.down::before{display:inline-block;margin-right:.3em;font-size:var(--fs-s);vertical-align:.05em;content:"\\25b2";content:"\\25b2"/""}.down::before{content:"\\25bc";content:"\\25bc"/""}
                     .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
-                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 8px)}.lead-compare col.amt{width:calc(14ch + 8px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
+                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 4px)}.lead-compare col.amt{width:calc(14ch + 16px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}

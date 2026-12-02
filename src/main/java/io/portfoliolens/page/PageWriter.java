@@ -153,7 +153,7 @@ public final class PageWriter
         var quality = DataQuality.of(unconfirmed ? List.of() : statusRows, company);
         header(company);
         banner();
-        var performance = new PerformanceSection(input.performance(), input.signals());
+        var performance = new PerformanceSection(input.performance(), input.signals(), cashShare());
         var overview = new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality));
         add(overview.html());
         add(performance.html());
@@ -286,6 +286,22 @@ public final class PageWriter
     }
 
     /** One line on the data quality that leads to its view. */
+    /**
+     * The account cash as a share of cash and the valued securities at the valuation date (change
+     * benchmark-best-practice, D8); empty in another currency or without a value.
+     */
+    private Optional<BigDecimal> cashShare()
+    {
+        var cash = input.accountCash();
+        if (!cash.getCurrencyCode().equals(input.performance().reportingCurrency()))
+            return Optional.empty();
+        var amount = BigDecimal.valueOf(cash.getAmount());
+        var total = amount.add(input.result().total());
+        return amount.signum() > 0 && total.signum() > 0
+                        ? Optional.of(amount.divide(total, java.math.MathContext.DECIMAL64))
+                        : Optional.empty();
+    }
+
     private static String qualityLine(Model model, DataQuality quality)
     {
         var s = model.summary();

@@ -23,17 +23,10 @@ import io.portfoliolens.source.PpModel.Trade;
 public final class StrategyCheck
 {
     private static final MathContext MC = MathContext.DECIMAL64;
-    /** The z value of the usual 95 % level, for the years needed to tell an excess from zero. */
-    static final double Z95 = 1.96;
     /** Horizons of the break-even and the cost drag, in years. */
     public static final List<Integer> HORIZONS = List.of(5, 10);
 
     private StrategyCheck()
-    {
-    }
-
-    /** The portfolio's time-weighted return of one complete calendar year and the benchmark's price return in it. */
-    public record YearReturn(int year, BigDecimal portfolio, Optional<BigDecimal> benchmark)
     {
     }
 
@@ -44,42 +37,64 @@ public final class StrategyCheck
      *            the TER of each held fund by instrument, as a fraction; empty when the provider gave none
      * @param benchmarkTer
      *            the benchmark's TER as a fraction
+     * @param monthly
+     *            the portfolio's returns before taxes from short intervals (change benchmark-best-practice)
      * @param securitiesValue
      *            today's value of the securities
+     * @param sinceFirst
+     *            the comparison before taxes in money since the first trade, for the extra taxes
      */
     public record Input(PeriodResult history, List<Trade> trades, Optional<TaxRate> rate,
-                    Map<String, Optional<BigDecimal>> funds, Optional<BigDecimal> benchmarkTer, List<YearReturn> years,
-                    Optional<BenchmarkPrices> prices, BigDecimal securitiesValue)
+                    Map<String, Optional<BigDecimal>> funds, Optional<BigDecimal> benchmarkTer,
+                    Optional<MonthlyReturns> monthly, Optional<BenchmarkPrices> prices, BigDecimal securitiesValue,
+                    Optional<BenchmarkComparison.BeforeTax> sinceFirst)
     {
         public Input
         {
             Objects.requireNonNull(history);
             trades = List.copyOf(trades);
             funds = Map.copyOf(funds);
-            years = List.copyOf(years);
+        }
+
+        /** The step from before to after taxes since the first trade, when a rate and the comparison are known. */
+        public Optional<BenchmarkComparison.TaxStep> taxStep()
+        {
+            return sinceFirst.flatMap(b -> rate.map(r -> b.taxStep(r.rate())));
         }
     }
 
-    /** Fees and taxes on realized gains per year since the first trade, and the yearly running-cost difference. */
+    /**
+     * Fees and the portfolio's extra taxes against the benchmark per year since the first trade, and the yearly
+     * running-cost difference (change benchmark-best-practice, D7). The extra taxes are zero without a tax rate.
+     */
     public record Cost(BigDecimal fees, BigDecimal taxes, BigDecimal running, BigDecimal total, BigDecimal share,
                     List<String> unknownTer, double years)
     {
     }
 
-    /** The yearly excess returns, their mean, tracking error, information ratio and the years needed at 95 %. */
-    public record Evidence(List<YearReturn> years, Optional<Double> mean, Optional<Double> trackingError,
-                    Optional<Double> informationRatio, Optional<Double> yearsNeeded)
+    /**
+     * The excess before taxes per complete calendar year and the risk-adjusted figures from the monthly returns
+     * (change benchmark-best-practice, D5, D7); no figures below {@value MonthlyReturns#MIN_MONTHS} months.
+     */
+    public record Evidence(List<MonthlyReturns.Year> years, int months, Optional<MonthlyReturns.Risk> risk)
     {
-        public boolean tooShort()
+        public Evidence
         {
-            return mean.isEmpty();
+            years = List.copyOf(years);
         }
 
-        /** Whether the measured years exceed the years needed to tell the mean from zero. */
-        public boolean distinguishable()
+        public boolean tooShort()
         {
-            return yearsNeeded.map(n -> n <= years.size()).orElse(false);
+            return risk.isEmpty();
         }
+    }
+
+    /**
+     * The chain per year from the excess before costs to the excess after taxes, as fractions of the securities value
+     * (design D7). It mixes time-weighted and money figures, so it is approximate.
+     */
+    public record Chain(double beforeCosts, double fees, double running, double beforeTax, double taxes, double afterTax)
+    {
     }
 
     /**
@@ -115,21 +130,19 @@ public final class StrategyCheck
     {
     }
 
-    public record Result(Cost cost, Evidence evidence, Optional<Range> range, List<Switch> switches, List<Sale> sales,
-                    List<Drag> drags)
+    public record Result(Cost cost, Evidence evidence, Optional<Chain> chain, Optional<BenchmarkComparison.TaxStep> taxStep,
+                    Optional<Range> range, List<Switch> switches, List<Sale> sales, List<Drag> drags)
     {
-        /** The hurdle: the excess per year the strategy needs to cover its cost of activity, as a fraction. */
-        public BigDecimal hurdle()
-        {
-            return cost.share();
-        }
     }
 
     public static Result evaluate(Input in)
     {
         var lots = openLots(in.trades());
         var range = in.prices().flatMap(StrategyCheck::range);
-        return new Result(cost(in), evidence(in.years()), range, switches(in), sales(in, lots), drags(in, range));
+        var cost = cost(in);
+        var evidence = evidence(in);
+        return new Result(cost, evidence, chain(cost, evidence, in.securitiesValue()), in.taxStep(), range, switches(in),
+                        sales(in, lots), drags(in, range));
     }
 
     // ---- cost of activity (design D2)
@@ -139,18 +152,11 @@ public final class StrategyCheck
         var period = in.history().period();
         var years = Math.max(ChronoUnit.DAYS.between(period.opening(), period.closing()) / 365.25, 1.0 / 365.25);
         var fees = BigDecimal.ZERO;
-        var realized = BigDecimal.ZERO;
         for (var item : in.history().instruments())
-        {
-            var perf = item.performance();
-            fees = fees.add(perf.expenses().map(e -> e.fees()).orElse(BigDecimal.ZERO));
-            realized = realized.add(perf.gains().map(g -> g.realizedCapitalGains()).orElse(BigDecimal.ZERO)
-                            .max(BigDecimal.ZERO));
-        }
-        var rate = in.rate().map(TaxRate::rate).orElse(BigDecimal.ZERO);
+            fees = fees.add(item.performance().expenses().map(e -> e.fees()).orElse(BigDecimal.ZERO));
         var y = BigDecimal.valueOf(years);
         var feesPerYear = fees.divide(y, MC);
-        var taxesPerYear = rate.multiply(realized).divide(y, MC);
+        var taxesPerYear = in.taxStep().map(t -> t.extra().divide(y, MC)).orElse(BigDecimal.ZERO);
         var running = BigDecimal.ZERO;
         var unknown = new ArrayList<String>();
         for (var item : in.history().instruments())
@@ -179,25 +185,27 @@ public final class StrategyCheck
 
     // ---- evidence (design D3)
 
-    static Evidence evidence(List<YearReturn> years)
+    static Evidence evidence(Input in)
     {
-        var used = years.stream().filter(y -> y.benchmark().isPresent()).toList();
-        if (used.size() < 3)
-            return new Evidence(used, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
-        var excess = used.stream().mapToDouble(y -> y.portfolio().subtract(y.benchmark().get()).doubleValue()).toArray();
-        double mean = 0;
-        for (var x : excess)
-            mean += x;
-        mean /= excess.length;
-        double sum = 0;
-        for (var x : excess)
-            sum += (x - mean) * (x - mean);
-        var sd = Math.sqrt(sum / (excess.length - 1));
-        if (sd == 0)
-            return new Evidence(used, Optional.of(mean), Optional.of(sd), Optional.empty(), Optional.empty());
-        var ir = mean / sd;
-        var needed = ir == 0 ? Double.POSITIVE_INFINITY : Math.pow(Z95 / ir, 2);
-        return new Evidence(used, Optional.of(mean), Optional.of(sd), Optional.of(ir), Optional.of(needed));
+        if (in.monthly().isEmpty() || in.prices().isEmpty())
+            return new Evidence(List.of(), 0, Optional.empty());
+        var monthly = in.monthly().get();
+        var prices = in.prices().get();
+        var months = monthly.months(prices);
+        return new Evidence(monthly.years(prices), months.size(), MonthlyReturns.risk(months));
+    }
+
+    /** The chain from the mean excess before taxes and the cost parts; empty without the risk figures. */
+    static Optional<Chain> chain(Cost cost, Evidence evidence, BigDecimal securities)
+    {
+        if (evidence.risk().isEmpty() || securities.signum() <= 0)
+            return Optional.empty();
+        var m = evidence.risk().get().meanExcess();
+        var v = securities.doubleValue();
+        var f = cost.fees().doubleValue() / v;
+        var c = cost.running().doubleValue() / v;
+        var x = cost.taxes().doubleValue() / v;
+        return Optional.of(new Chain(m + f + c, f, c, m, x, m - x));
     }
 
     // ---- keep or switch (design D4)

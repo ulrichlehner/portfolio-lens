@@ -165,6 +165,12 @@ public final class BenchmarkComparison
             return beforeTax.subtract(earned);
         }
 
+        /** The step from before to after taxes on the liquidation basis, over the whole history (design D6). */
+        public TaxStep taxStep(BigDecimal rate)
+        {
+            return new TaxStep(difference(), taxesPaid, liquidationTax(rate), rate.multiply(earned.max(BigDecimal.ZERO)));
+        }
+
         /** The portfolio's earnings as a return on the compared capital. */
         public BigDecimal portfolioReturn()
         {
@@ -186,13 +192,17 @@ public final class BenchmarkComparison
 
     /**
      * @param portfolioReturn
-     *            PP's time-weighted return of the portfolio for the period
+     *            PP's time-weighted return of the portfolio for the period, after taxes and fees
      * @param excess
-     *            portfolio return less benchmark return, as a fraction
+     *            the portfolio's return before taxes less the benchmark return, as a fraction (change
+     *            benchmark-best-practice, D1)
+     * @param portfolioBeforeTax
+     *            the portfolio's time-weighted return before taxes and after fees (design D3)
      */
     public record PeriodBenchmark(Period period, Optional<BigDecimal> portfolioReturn,
                     Optional<BigDecimal> benchmarkReturn, Optional<BigDecimal> excess,
-                    List<InstrumentBenchmark> instruments, Optional<BeforeTax> beforeTax)
+                    List<InstrumentBenchmark> instruments, Optional<BeforeTax> beforeTax,
+                    Optional<BigDecimal> portfolioBeforeTax)
     {
         public PeriodBenchmark
         {
@@ -200,9 +210,39 @@ public final class BenchmarkComparison
         }
 
         public PeriodBenchmark(Period period, Optional<BigDecimal> portfolioReturn, Optional<BigDecimal> benchmarkReturn,
+                        Optional<BigDecimal> excess, List<InstrumentBenchmark> instruments, Optional<BeforeTax> beforeTax)
+        {
+            this(period, portfolioReturn, benchmarkReturn, excess, instruments, beforeTax, portfolioReturn);
+        }
+
+        public PeriodBenchmark(Period period, Optional<BigDecimal> portfolioReturn, Optional<BigDecimal> benchmarkReturn,
                         Optional<BigDecimal> excess, List<InstrumentBenchmark> instruments)
         {
             this(period, portfolioReturn, benchmarkReturn, excess, instruments, Optional.empty());
+        }
+    }
+
+    /**
+     * The step from the money excess before taxes to the one after taxes since the first trade (design D6).
+     *
+     * @param paid
+     *            the taxes the portfolio paid
+     * @param sale
+     *            the tax a sale today would add for the portfolio
+     * @param benchmark
+     *            the tax the benchmark would owe at a sale today
+     */
+    public record TaxStep(BigDecimal before, BigDecimal paid, BigDecimal sale, BigDecimal benchmark)
+    {
+        /** The portfolio's extra taxes against the benchmark; negative when it owes less. */
+        public BigDecimal extra()
+        {
+            return paid.add(sale).subtract(benchmark);
+        }
+
+        public BigDecimal after()
+        {
+            return before.subtract(extra());
         }
     }
 
@@ -231,15 +271,35 @@ public final class BenchmarkComparison
 
     public static PeriodBenchmark compare(PeriodResult result, BenchmarkPrices prices)
     {
+        return compare(result, prices, Optional.empty());
+    }
+
+    /**
+     * The period against the benchmark before taxes on both sides (change benchmark-best-practice, D1): the
+     * portfolio's return linked from the monthly intervals when they cover the period, else the period's own return
+     * with its taxes added back over its average capital.
+     */
+    public static PeriodBenchmark compare(PeriodResult result, BenchmarkPrices prices, Optional<MonthlyReturns> monthly)
+    {
         var period = result.period();
         var benchmark = prices.returnBetween(period.opening(), period.closing());
         var portfolio = result.performance().ttwror();
-        var excess = benchmark.flatMap(b -> portfolio.map(p -> p.subtract(b)));
+        var beforeTax = monthly.flatMap(m -> m.beforeTax(period.opening(), period.closing()))
+                        .or(() -> periodBeforeTax(result.performance()));
+        var excess = benchmark.flatMap(b -> beforeTax.map(p -> p.subtract(b)));
         var instruments = new ArrayList<InstrumentBenchmark>();
         for (var instrument : result.instruments())
             instruments.add(instrument(instrument, prices));
-        return new PeriodBenchmark(period, portfolio, benchmark, excess, instruments,
-                        beforeTax(result, instruments));
+        return new PeriodBenchmark(period, portfolio, benchmark, excess, instruments, beforeTax(result, instruments),
+                        beforeTax);
+    }
+
+    /** A period's return with its taxes added back over its average capital (design D3). */
+    static Optional<BigDecimal> periodBeforeTax(io.portfoliolens.source.PpModel.Performance performance)
+    {
+        var b = performance.breakdown();
+        return new MonthlyReturns.Interval(performance.openingDate(), performance.closingDate(), performance.ttwror(),
+                        b.openingValue(), b.netDeposits(), b.taxes()).beforeTax();
     }
 
     /**
@@ -307,7 +367,6 @@ public final class BenchmarkComparison
         var windowClosing = instrument.holdingWindow().orElseThrow().end();
         var benchmark = prices.returnBetween(windowOpening, windowClosing);
         var own = instrument.performance().timeWeighted().flatMap(t -> t.ttwror());
-        var excessReturn = benchmark.flatMap(b -> own.map(o -> o.subtract(b)));
 
         var earned = BigDecimal.ZERO;
         var capital = BigDecimal.ZERO;
@@ -328,6 +387,13 @@ public final class BenchmarkComparison
         // before taxes: the instrument's taxes are added back, fees stay in (change fair-benchmark, D1)
         var taxes = instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
         var beforeTax = instrument.contribution().add(taxes);
+        // the excess return before taxes: the instrument's taxes added back over the capital of its compared lots,
+        // the same capital as the money excess (change benchmark-best-practice, D4)
+        var finalCapital = capital;
+        var ownBeforeTax = taxes.signum() == 0 ? own
+                        : finalCapital.signum() > 0 ? own.map(o -> o.add(taxes.divide(finalCapital, MathContext.DECIMAL64)))
+                                        : Optional.<BigDecimal>empty();
+        var excessReturn = benchmark.flatMap(b -> ownBeforeTax.map(o -> o.subtract(b)));
         var money = any ? Optional.of(beforeTax.subtract(earned)) : Optional.<BigDecimal>empty();
         var unrealized = instrument.performance().gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
         var taxBase = instrument.performance().gains().map(g -> g.realizedCapitalGains()).orElse(BigDecimal.ZERO)

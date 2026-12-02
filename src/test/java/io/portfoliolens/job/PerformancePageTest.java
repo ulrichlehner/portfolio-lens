@@ -232,6 +232,56 @@ public class PerformancePageTest
         return new BigDecimal(text.replace("−", "-").replace("+", "").replace(",", ""));
     }
 
+    /** The opening and closing dates of the portfolio performance requests, without the instrument requests. */
+    private static List<String[]> performanceWindows(FakePpServer pp)
+    {
+        var out = new ArrayList<String[]>();
+        for (var r : pp.requests())
+        {
+            var parts = r.path().split("\\?");
+            if (!parts[0].endsWith("/performance") || parts.length < 2)
+                continue;
+            String from = null, to = null;
+            for (var q : parts[1].split("&"))
+            {
+                if (q.startsWith("openingDate="))
+                    from = q.substring(12);
+                if (q.startsWith("closingDate="))
+                    to = q.substring(12);
+            }
+            out.add(new String[] { from, to });
+        }
+        return out;
+    }
+
+    @Test
+    public void testIntervalsBeforeTaxesChainFromTheFirstTradeOnlyWithABenchmark() throws Exception
+    {
+        // change benchmark-best-practice, design D2: one request per interval, only with benchmark prices
+        int periods;
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 3);
+            run(pp, false);
+            periods = performanceWindows(pp).size();
+        }
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 3);
+            run(pp, true);
+            var windows = performanceWindows(pp);
+            var intervals = windows.subList(periods, windows.size()).stream()
+                            .sorted(java.util.Comparator.comparing((String[] w) -> w[0])).toList();
+            assertTrue(intervals.size() > 12, String.valueOf(intervals.size()));
+            for (int i = 1; i < intervals.size(); i++)
+                assertEquals(intervals.get(i - 1)[1], intervals.get(i)[0], "the intervals chain");
+            assertEquals("2026-07-20", intervals.get(intervals.size() - 1)[1]);
+            for (var w : intervals)
+                assertTrue(java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(w[0]),
+                                java.time.LocalDate.parse(w[1])) <= 31, w[0] + " " + w[1]);
+        }
+    }
+
     @Test
     public void testSectionOrderAndTopBar() throws Exception
     {
@@ -291,7 +341,7 @@ public class PerformancePageTest
         // "pp" carries its full name, and the excess names the two returns it comes from
         assertTrue(visible.contains(" <abbr title=\"percentage points\">pp</abbr></span>"));
         assertTrue(Pattern.compile("<dt>Excess return</dt><dd><span>[^<]+<abbr[^>]*>pp</abbr></span><details class=\"hint\">"
-                        + "[\\s\\S]*?</details><small>[+\u2212][0-9.]+% vs [+\u2212][0-9.]+%</small>").matcher(visible).find(), visible);
+                        + "[\\s\\S]*?</details><small>before taxes: [+\u2212][0-9.]+% vs [+\u2212][0-9.]+%</small>").matcher(visible).find(), visible);
         assertTrue(visible.contains("data-id=\"bridge\""));
         assertTrue(visible.contains("data-id=\"instruments\""));
         // the rankings are in the Overview

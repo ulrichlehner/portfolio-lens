@@ -71,7 +71,9 @@ final class StrategySection
         if (!verdict.isEmpty())
             out.append("<h3 class=\"perf-period\">").append(e(Texts.StrategyVerdictTitle)).append("</h3>").append(verdict);
         cost(out, r.cost());
+        r.taxStep().ifPresent(t -> taxStep(out, t));
         evidence(out, r);
+        r.chain().ifPresent(c -> chain(out, c));
         replacements(out, r.switches());
         sales(out, r.sales());
         drags(out, r);
@@ -83,7 +85,7 @@ final class StrategySection
     {
         var rows = new ArrayList<Row>();
         rows.add(new Row("", List.of(Cell.text(Texts.StrategyCostFees), money(c.fees(), false))));
-        rows.add(new Row("", List.of(Cell.text(Texts.StrategyCostTaxes), money(c.taxes(), false))));
+        rows.add(new Row("", List.of(Cell.text(Texts.StrategyCostTaxes), money(c.taxes(), true))));
         rows.add(new Row("", List.of(Cell.text(Texts.StrategyCostRunning), money(c.running(), true))));
         var fixed = List.of(new Row("total", List.of(Cell.text(MessageFormat.format(Texts.StrategyCostTotal,
                         PerformanceSection.percent(c.share(), false))), money(c.total(), false))));
@@ -98,42 +100,83 @@ final class StrategySection
                             String.join(", ", c.unknownTer())))).append("</p>");
     }
 
+    private static String unsigned(double fraction)
+    {
+        return pct(fraction).replace("+", "");
+    }
+
+    private static String decimal(double value)
+    {
+        return String.format(java.util.Locale.ROOT, "%.2f", value).replace('-', '\u2212');
+    }
+
     private void evidence(StringBuilder out, StrategyCheck.Result r)
     {
         var ev = r.evidence();
         var rows = new ArrayList<Row>();
         for (var y : ev.years())
-            rows.add(new Row("", List.of(Cell.text(String.valueOf(y.year())), percent(y.portfolio()),
-                            percent(y.benchmark().orElseThrow()), new Cell(PerformanceSection.points(y.portfolio()
-                                            .subtract(y.benchmark().get())), null, List.of()))));
+            rows.add(new Row("", List.of(Cell.text(String.valueOf(y.year())), percent(y.portfolio()), percent(y.benchmark()),
+                            new Cell(PerformanceSection.points(y.excess()), null, List.of()))));
         var table = new Table("evidence", Texts.StrategyEvidenceTitle, Texts.StrategyEvidenceHint, "", Texts.StrategyEvidenceNone,
                         List.of(new Col(Texts.StrategyColYear, Fit.NAME, false), new Col(Texts.StrategyColPortfolio, Fit.PERCENT, false),
                                         new Col(Texts.StrategyColBenchmark, Fit.PERCENT, false),
                                         new Col(Texts.StrategyColExcess, Fit.POINTS, false)),
                         rows, List.of(), -1, "", false);
         PerformanceSection.tableHtml(out, table, "", "");
-        // the measures and what they say, then the hurdle against the cost of activity
+        // the measures from the monthly returns, what they say about luck, and the split by market exposure (D5)
         var lines = new ArrayList<String>();
-        if (ev.tooShort())
-            lines.add(Texts.StrategyEvidenceShort);
+        if (ev.risk().isEmpty())
+            lines.add(MessageFormat.format(Texts.StrategyEvidenceShort, String.valueOf(ev.months())));
         else
         {
-            var mean = ev.mean().orElseThrow();
-            lines.add(MessageFormat.format(Texts.StrategyEvidenceMeasures, pct(mean),
-                            pct(ev.trackingError().orElse(0.0)).replace("+", ""),
-                            ev.informationRatio().map(ir -> String.format(java.util.Locale.ROOT, "%.2f", ir).replace('-', '−'))
-                                            .orElse("–"),
-                            ev.yearsNeeded().map(n -> n > 999 ? "more than 999" : "about " + Math.round(n)).orElse("–")));
-            lines.add(ev.distinguishable() ? MessageFormat.format(Texts.StrategyDistinguishable, ev.years().size())
-                            : MessageFormat.format(Texts.StrategyLuck, ev.years().size()));
-            // the measured excess is after the costs already paid, so the excess before them is the sum (design D3)
-            var hurdle = r.hurdle().doubleValue();
-            lines.add(MessageFormat.format(Texts.StrategyHurdle, pct(hurdle).replace("+", ""), pct(mean + hurdle)));
+            var k = ev.risk().get();
+            lines.add(MessageFormat.format(Texts.StrategyEvidenceMeasures, String.valueOf(k.months()), pct(k.meanExcess()),
+                            unsigned(k.trackingError()), k.informationRatio().map(StrategySection::decimal).orElse("\u2013"),
+                            k.yearsNeeded().map(n -> n > 999 ? "more than 999" : "about " + Math.round(n)).orElse("\u2013")));
+            var years = String.format(java.util.Locale.ROOT, "%.1f", k.months() / 12.0);
+            lines.add(MessageFormat.format(k.distinguishable() ? Texts.StrategyDistinguishable : Texts.StrategyLuck, years));
+            lines.add(MessageFormat.format(Texts.StrategyHurdle, decimal(k.beta()), pct(k.exposure()), pct(k.alpha())));
         }
         out.append("<div class=\"perf-block\"><h3>").append(e(Texts.StrategyHurdleTitle)).append("</h3>");
         for (var line : lines)
             out.append("<p>").append(e(line)).append("</p>");
         out.append("</div>");
+    }
+
+    private static Cell share(double fraction)
+    {
+        return new Cell(pct(fraction), String.valueOf(fraction), List.of());
+    }
+
+    /** The chain per year from the excess before costs to the excess after taxes (design D7). */
+    private void chain(StringBuilder out, StrategyCheck.Chain c)
+    {
+        var rows = List.of(new Row("", List.of(Cell.text(Texts.StrategyChainBeforeCosts), share(c.beforeCosts()))),
+                        new Row("", List.of(Cell.text(Texts.StrategyChainFees), share(-c.fees()))),
+                        new Row("", List.of(Cell.text(Texts.StrategyChainRunning), share(-c.running()))),
+                        new Row("total", List.of(Cell.text(Texts.StrategyChainBeforeTax), share(c.beforeTax()))),
+                        new Row("", List.of(Cell.text(Texts.StrategyChainTaxes), share(-c.taxes()))));
+        var fixed = List.of(new Row("total", List.of(Cell.text(Texts.StrategyChainAfterTax), share(c.afterTax()))));
+        var table = new Table("chain", Texts.StrategyChainTitle, Texts.StrategyChainHint, "", "",
+                        List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), new Col(Texts.StrategyColPerYear, Fit.PERCENT, false)),
+                        rows, fixed, -1, "", false);
+        PerformanceSection.tableHtml(out, table, "", "");
+    }
+
+    /** From the money excess before taxes to the one after taxes since the first trade (design D6). */
+    private void taxStep(StringBuilder out, io.portfoliolens.core.BenchmarkComparison.TaxStep t)
+    {
+        var rows = List.of(new Row("", List.of(Cell.text(Texts.StrategyTaxBefore), money(t.before(), true))),
+                        new Row("", List.of(Cell.text(Texts.StrategyTaxPaid), money(t.paid().negate(), true))),
+                        new Row("", List.of(Cell.text(Texts.StrategyTaxSale), money(t.sale().negate(), true))),
+                        new Row("", List.of(Cell.text(Texts.StrategyTaxBenchmark), money(t.benchmark(), true))),
+                        new Row("total", List.of(Cell.text(Texts.StrategyTaxExtra), money(t.extra().negate(), true))));
+        var fixed = List.of(new Row("total", List.of(Cell.text(Texts.StrategyTaxAfter), money(t.after(), true))));
+        var table = new Table("taxes", Texts.StrategyTaxTitle, Texts.StrategyTaxHint,
+                        MessageFormat.format(Texts.PerformanceAmountsIn, currency), "",
+                        List.of(new Col(Texts.StrategyColStep, Fit.NAME, false), new Col(Texts.StrategyColAmount, Fit.AMOUNT, false)),
+                        rows, fixed, -1, "", false);
+        PerformanceSection.tableHtml(out, table, "", "");
     }
 
     private void replacements(StringBuilder out, List<StrategyCheck.Switch> list)

@@ -200,7 +200,7 @@ final class OverviewSection
                                 PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
             performance.input().benchmarkLabel().ifPresent(id -> out.append(" \u00b7 ")
                             .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
-            out.append("</p>");
+            out.append(e(performance.cashNote())).append("</p>");
             // the other basis as a second line: before taxes with a rate, how to get one without
             if (after.isPresent())
             {
@@ -231,7 +231,7 @@ final class OverviewSection
                             .append(" \u00b7 ").append(e(Texts.OverviewAfterTaxBasis));
             performance.input().benchmarkLabel().ifPresent(id -> out.append(" \u00b7 ")
                             .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
-            out.append("</p>");
+            out.append(e(performance.cashNote())).append("</p>");
         }
         else
         {

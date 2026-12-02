@@ -520,8 +520,13 @@ public final class LensRun
                                 currency);
                 results.add(PerformanceAnalysis.analyse(period, performance, instruments, trades, kindOf));
             }
+            // the portfolio before taxes from short intervals, only with prices to compare with (change
+            // benchmark-best-practice, design D2); a recalculation reads them again, because a changed file can
+            // change any of them
+            var monthly = benchmark.prices().isPresent() ? monthly(client, model.file().id(), currency, periods, date)
+                            : Optional.<io.portfoliolens.core.MonthlyReturns>empty();
             var comparisons = benchmark.prices().map(prices -> results.stream()
-                            .map(result -> BenchmarkComparison.compare(result, prices)).toList()).orElse(List.of());
+                            .map(result -> BenchmarkComparison.compare(result, prices, monthly)).toList()).orElse(List.of());
             var openLots = benchmark.prices().map(prices -> BenchmarkComparison.openLots(trades, prices, date))
                             .orElse(List.of());
             var input = new PerformanceInput(State.OK, Optional.empty(), currency, periods, results,
@@ -533,30 +538,7 @@ public final class LensRun
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
-            // one GET per complete calendar year since the first trade, only with benchmark prices to compare with; a
-            // year PP cannot deliver is left out
-            var years = new java.util.TreeMap<Integer, BigDecimal>();
-            var since = periods.stream().filter(p -> p.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
-                            .findFirst();
-            if (since.isPresent() && benchmark.prices().isPresent())
-                for (int y = since.get().opening().getYear() + 1; !LocalDate.of(y, 12, 31).isAfter(date); y++)
-                {
-                    var opening = LocalDate.of(y - 1, 12, 31);
-                    if (opening.isBefore(since.get().opening()))
-                        continue;
-                    try
-                    {
-                        var performance = client.performance(model.file().id(), opening, LocalDate.of(y, 12, 31),
-                                        Optional.of(currency));
-                        var year = y;
-                        performance.ttwror().ifPresent(r -> years.put(year, r));
-                    }
-                    catch (PpException e)
-                    {
-                        // the year is left out of the evidence
-                    }
-                }
-            return new PerformanceRead(input, trades, years);
+            return new PerformanceRead(input, trades, monthly);
         }
         catch (PpException e)
         {
@@ -574,16 +556,54 @@ public final class LensRun
 
     /** The performance part with the trades it was built from; the trades are empty when none were read. */
     /**
-     * @param years
-     *            the portfolio's time-weighted return per complete calendar year since the first trade, for the
-     *            strategy check (change strategy-check, design D3)
+     * @param monthly
+     *            the portfolio's returns before taxes from short intervals since the first trade, read only with
+     *            benchmark prices (change benchmark-best-practice, design D2)
      */
-    private record PerformanceRead(PerformanceInput input, Trades trades, java.util.SortedMap<Integer, BigDecimal> years)
+    private record PerformanceRead(PerformanceInput input, Trades trades,
+                    Optional<io.portfoliolens.core.MonthlyReturns> monthly)
     {
         PerformanceRead(PerformanceInput input, Trades trades)
         {
-            this(input, trades, new java.util.TreeMap<>());
+            this(input, trades, Optional.empty());
         }
+    }
+
+    /**
+     * One performance GET per interval between the boundaries since the first trade: the monthly grid on the
+     * valuation date's day, every 31 December and every period opening. An interval PP cannot deliver stays out, so
+     * the periods and months that need it fall back or are left out. Empty without the period since the first trade.
+     */
+    private static Optional<io.portfoliolens.core.MonthlyReturns> monthly(PpClient client, String file, String currency,
+                    List<io.portfoliolens.core.PerformancePeriods.Period> periods, LocalDate valuation) throws PpException
+    {
+        var since = periods.stream().filter(p -> p.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE
+                        && p.available()).findFirst();
+        if (since.isEmpty())
+            return Optional.empty();
+        var first = since.get().opening();
+        var openings = periods.stream().filter(p -> p.available()).map(p -> p.opening()).toList();
+        var bounds = io.portfoliolens.core.MonthlyReturns.boundaries(first, valuation, openings);
+        var intervals = new ArrayList<io.portfoliolens.core.MonthlyReturns.Interval>();
+        for (int i = 1; i < bounds.size(); i++)
+        {
+            var from = bounds.get(i - 1);
+            var to = bounds.get(i);
+            try
+            {
+                var p = client.performance(file, from, to, Optional.of(currency));
+                var b = p.breakdown();
+                intervals.add(new io.portfoliolens.core.MonthlyReturns.Interval(from, to, p.ttwror(), b.openingValue(),
+                                b.netDeposits(), b.taxes()));
+            }
+            catch (PpException e)
+            {
+                if (e.kind() == PpException.Kind.UNAUTHORIZED || e.kind() == PpException.Kind.FORBIDDEN
+                                || e.kind() == PpException.Kind.INCOMPATIBLE)
+                    throw e;
+            }
+        }
+        return Optional.of(new io.portfoliolens.core.MonthlyReturns(first, valuation, intervals));
     }
 
     /**
@@ -614,22 +634,26 @@ public final class LensRun
             var funds = new HashMap<String, Optional<BigDecimal>>();
             fundIsins.forEach((uuid, isin) -> funds.put(uuid, Optional.ofNullable(ters.get(isin)).flatMap(e -> e.ter())));
             var benchmarkTer = settings.benchmark().map(ters::get).flatMap(e -> e == null ? Optional.empty() : e.ter());
-            var years = new ArrayList<io.portfoliolens.core.StrategyCheck.YearReturn>();
-            read.years().forEach((year, r) -> years.add(new io.portfoliolens.core.StrategyCheck.YearReturn(year, r,
-                            benchmark.prices().flatMap(p -> p.returnBetween(LocalDate.of(year - 1, 12, 31),
-                                            LocalDate.of(year, 12, 31))))));
             var value = history.get().instruments().stream()
                             .map(i -> i.performance().valuation().map(v -> v.closingValue()).orElse(BigDecimal.ZERO))
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
             return Optional.of(io.portfoliolens.core.StrategyCheck.evaluate(new io.portfoliolens.core.StrategyCheck.Input(
-                            history.get(), read.trades().items(), input.taxRate(), funds, benchmarkTer, years,
-                            benchmark.prices(), value)));
+                            history.get(), read.trades().items(), input.taxRate(), funds, benchmarkTer, read.monthly(),
+                            benchmark.prices(), value, sinceFirst(input))));
         }
         catch (RuntimeException e)
         {
             LOG.warning("strategy check: left out (" + e.getClass().getSimpleName() + ")");
             return Optional.empty();
         }
+    }
+
+    /** The comparison before taxes in money since the first trade, for the tax step of the strategy check. */
+    private static Optional<BenchmarkComparison.BeforeTax> sinceFirst(PerformanceInput input)
+    {
+        return input.benchmarks().stream()
+                        .filter(b -> b.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
+                        .findFirst().flatMap(BenchmarkComparison.PeriodBenchmark::beforeTax);
     }
 
     /**

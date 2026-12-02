@@ -28,8 +28,8 @@ Branch `feature/overview-lead-focus`, pull request into `main`, commit type `fea
 - [x] 4.2 `scripts/dev.sh test` passes
 - [x] 4.3 Real run with `scripts/dev.sh run`, then the page in the browser in light and dark: line order, colours, tints, the benchmark name
 - [x] 4.4 Measure the contrast of `--good`, `--bad`, `--muted` and `--faint` on the tints in both themes (4.5:1 or more)
-- [ ] 4.5 Privacy scan of the diff, commit as `feat(page): ...`, push and open the pull request when the user authorizes it
-- [ ] 4.6 `scripts/dev.sh clean`, stop the `lens-page` container
+- [x] 4.5 Privacy scan of the diff, commit as `feat(page): ...`, push and open the pull request when the user authorizes it
+- [x] 4.6 `scripts/dev.sh clean`, stop the `lens-page` container
 
 ## Verification
 

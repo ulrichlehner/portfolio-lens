@@ -198,8 +198,6 @@ final class OverviewSection
             if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
                 out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
                                 PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
-            performance.input().benchmarkLabel().ifPresent(id -> out.append(" \u00b7 ")
-                            .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
             out.append(e(performance.cashNote())).append("</p>");
             // the other basis as a second line: before taxes with a rate, how to get one without
             if (after.isPresent())
@@ -213,6 +211,7 @@ final class OverviewSection
             }
             else
                 out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
+            details(out, c);
             out.append("</div>");
             return;
         }
@@ -229,9 +228,8 @@ final class OverviewSection
                                             PerformanceSection.percent(c.portfolio().get(), true),
                                             PerformanceSection.percent(c.benchmark().get(), true))))
                             .append(" \u00b7 ").append(e(Texts.OverviewAfterTaxBasis));
-            performance.input().benchmarkLabel().ifPresent(id -> out.append(" \u00b7 ")
-                            .append(e(MessageFormat.format(Texts.OverviewBenchmarkNamed, id))));
             out.append(e(performance.cashNote())).append("</p>");
+            details(out, c);
         }
         else
         {
@@ -241,8 +239,67 @@ final class OverviewSection
                             .append("</p>");
             if (!panel.notice().isEmpty())
                 out.append("<p class=\"vs\">").append(e(panel.notice())).append("</p>");
+            drivers(out, c.drivers());
         }
         out.append("</div>");
+    }
+
+    /**
+     * The lines below the comparison (change overview-lead-focus, D1): the figures as Portfolio Performance shows
+     * them, the largest drags and lifts, and the benchmark by name.
+     */
+    private void details(StringBuilder out, PerformanceSection.Compare c)
+    {
+        c.ttwror().ifPresent(t -> out.append("<p class=\"vs\">").append(e(c.irr()
+                        .map(i -> MessageFormat.format(Texts.OverviewPpLine, PerformanceSection.percent(t, true),
+                                        PerformanceSection.percent(i, true)))
+                        .orElseGet(() -> MessageFormat.format(Texts.OverviewPpLineNoIrr, PerformanceSection.percent(t, true)))))
+                        .append("</p>"));
+        drivers(out, c.drivers());
+        performance.input().benchmarkId().ifPresent(id -> out.append("<p class=\"vs\"><span class=\"label\">")
+                        .append(e(Texts.OverviewBenchmarkLabel)).append("</span> <span class=\"bench\">")
+                        .append(e(performance.input().benchmarkLabel().orElse(id))).append("</span>")
+                        .append(e(Texts.OverviewBenchmarkKind)).append("</p>"));
+    }
+
+    /** Up to three drags and three lifts, each side left out when empty; the amounts in the state colours. */
+    private void drivers(StringBuilder out, PerformanceSection.Drivers d)
+    {
+        if (d.drags().isEmpty() && d.lifts().isEmpty())
+            return;
+        var currency = performance.input().reportingCurrency();
+        out.append("<p class=\"vs drivers\">");
+        var first = true;
+        if (!d.drags().isEmpty())
+        {
+            side(out, MessageFormat.format(d.againstBenchmark() ? Texts.OverviewDrags : Texts.OverviewLosses, currency),
+                            d.drags(), "bad");
+            first = false;
+        }
+        if (!d.lifts().isEmpty())
+        {
+            var label = d.againstBenchmark() ? Texts.OverviewLifts : Texts.OverviewGains;
+            if (first)
+                label = MessageFormat.format(d.againstBenchmark() ? Texts.OverviewLiftsOnly : Texts.OverviewGainsOnly,
+                                currency);
+            else
+                out.append(" \u00b7 ");
+            side(out, label, d.lifts(), "good");
+        }
+        out.append("</p>");
+    }
+
+    private static void side(StringBuilder out, String label, List<PerformanceSection.Driver> items, String state)
+    {
+        out.append("<span class=\"label\">").append(e(label)).append("</span> ");
+        for (int i = 0; i < items.size(); i++)
+        {
+            var item = items.get(i);
+            out.append(i == 0 ? "" : ", ").append("<b>").append(e(item.name())).append("</b> <span class=\"")
+                            .append(state).append("\">").append(PerformanceSection.figure(
+                                            PerformanceSection.amount(item.amount(), true)))
+                            .append("</span>");
+        }
     }
 
     /**

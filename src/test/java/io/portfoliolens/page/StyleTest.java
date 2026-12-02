@@ -236,4 +236,25 @@ public class StyleTest
         assertTrue(Style.CSS.contains("td:first-child>details>summary::before,#quality>.status>details:not(.hint)>summary::before{left:-14px}"));
         assertTrue(Style.CSS.contains(".perf-block .perf-scroll{margin-left:calc(-1 * var(--sp-3));padding-left:var(--sp-3)}"));
     }
+
+    private static double contrast(String a, String b)
+    {
+        var x = luminance(a);
+        var y = luminance(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
+    @Test
+    public void testStateColoursKeepTheContrastOnTheirTints()
+    {
+        // guide "State colours": every text level keeps 4.5:1 on the state backgrounds, in both themes
+        for (var block : List.of(light(), dark()))
+            for (var bg : List.of("--good-bg", "--bad-bg", "--panel"))
+                for (var fg : List.of("--good", "--bad", "--fg", "--muted", "--faint"))
+                {
+                    var tint = token(block, bg);
+                    var text = token(block, fg);
+                    assertTrue(contrast(text, tint) >= 4.5, fg + " on " + bg + ": " + contrast(text, tint));
+                }
+    }
 }

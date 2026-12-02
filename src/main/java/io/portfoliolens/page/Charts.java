@@ -11,7 +11,7 @@ import java.util.Locale;
  * holds the value, and a Review chart is a stack of background layers on one element. Positions are percentages of
  * the element's width, so the charts follow the fixed column widths and need no script.
  * <p>
- * Colours are the data colour tokens of {@code Style}: {@code --c-pos} and {@code --c-neg} for the sign of a value,
+ * Colours are the data colour tokens of {@code Style}: {@code --c-pos} (green) and {@code --c-neg} (red) for the sign of a value,
  * {@code --c-bench} for the benchmark, the exposure colours for shares. A threshold is a dashed line in the text
  * colour, because it is a rule rather than data.
  */

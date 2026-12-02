@@ -37,3 +37,5 @@ Branch `feature/lead-card-look`, pull request into `main`, commit type `feat`.
 - [x] 4.7 Saturated tints, lines and tinted text, light and dark (D1)
 - [x] 4.8 Bold headline row and driver amounts (D5)
 - [x] 4.9 Tests, real run, page check of the whole Overview, commit and push to the pull request
+- [x] 4.10 Signals card: names regular, kind of signal as a label on the right (D6)
+- [x] 4.11 Tests, real run, page check, commit and push to the pull request

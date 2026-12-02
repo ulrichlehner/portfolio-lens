@@ -519,6 +519,9 @@ public class PerformancePageTest
         var n = occurrences(list, "<li>");
         assertTrue(n >= 1 && n <= 5, list);
         assertEquals(n, occurrences(list, "data-signal=\""));
+        // names are content, not headings: no bold in the list (change lead-card-look, D6)
+        assertFalse(list.contains("<b>"), list);
+        assertEquals(n, occurrences(list, "</a><small>"));
         assertTrue(ov.contains("<h3>Signals<a class=\"to-view\" href=\"#review\" data-view=\"review\">Signals</a></h3>"));
         // the five largest exposures and the data quality line, each leading to its view
         var exposures = table(ov, "exposures", true);
@@ -556,9 +559,11 @@ public class PerformancePageTest
             if (why >= 0)
                 assertTrue(why > table && why < sources, lead);
             var compare = between(lead, "<table class=\"lead-compare\">", "</table>");
-            assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th>Difference</th>"), compare);
-            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td><span class=\"(good up|bad down|even)\">EUR [+\u2212]?[0-9,.]+</span>"
-                            + " <span class=\"(good up|bad down|even)\">[+\u2212][0-9.]+ <abbr";
+            assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th colspan=\"2\">Difference</th>"), compare);
+            // fixed columns from the width tokens: money and points each have their own
+            assertTrue(compare.contains("<table class=\"lead-compare\"><colgroup><col><col class=\"pct\"><col class=\"pct\"><col class=\"amt\"><col class=\"pp\"></colgroup>"), compare);
+            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td class=\"money\"><span class=\"(good up|bad down|even)\">EUR [+\u2212]?[0-9,.]+</span>"
+                            + "</td><td class=\"pp\"><span class=\"(good up|bad down|even)\">[+\u2212][0-9.]+ <abbr";
             if (m.group(3).equals("after"))
             {
                 assertTrue(Pattern.compile("<tr><th scope=\"row\">After taxes <span class=\"rate\">[0-9.]+%</span></th>" + row)

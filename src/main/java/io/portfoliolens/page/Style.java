@@ -316,7 +316,9 @@ final class Style
                     .lead-compare tbody th{color:var(--fg);font-size:var(--fs-m)}
                     .lead-compare th:first-child{padding-left:0;text-align:left;white-space:normal}
                     .lead-compare thead th{border-top:0;padding-top:0;color:var(--muted);font-size:var(--fs-m);white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal}
-                    .lead-compare td>span+span{margin-left:var(--sp-3)}
+                    /* fixed columns sized by the width tokens, money and points in columns of their own, so the Difference
+                       column fits its figures and they align across the rows; fixed, so a period switch moves no column */
+                    .lead-compare col.pct{width:var(--w-pct)}.lead-compare col.amt{width:var(--w-amt)}.lead-compare col.pp{width:var(--w-pp)}
                     /* the headline row is bold, the second row stays regular in the label level (change lead-card-look, D5) */
                     .lead-compare tbody tr:not(.alt)>*{font-weight:600}.lead-compare .rate{font-weight:400}
                     .lead-compare tr.alt th,.lead-compare tr.alt td{color:var(--muted)}.lead-compare .rate{color:var(--muted);font-size:var(--fs-s)}
@@ -351,7 +353,7 @@ final class Style
                     /* a number whose sign means good or bad carries a direction mark (guide "Meaning markers") */
                     .up{color:var(--good)}.down{color:var(--bad)}.up::before,.down::before{display:inline-block;margin-right:.3em;font-size:var(--fs-s);vertical-align:.05em;content:"\\25b2";content:"\\25b2"/""}.down::before{content:"\\25bc";content:"\\25bc"/""}
                     .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
-                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare td>span{display:block}.lead-compare td>span+span{margin-left:0}
+                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 8px)}.lead-compare col.amt{width:calc(14ch + 8px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
@@ -445,6 +447,10 @@ final class Style
                     .sigs>p.group{margin:0;padding:10px 0 2px;font-weight:600;border-top:1px solid var(--line)}
                     .chip .cov{display:inline-block;width:80px;height:8px;border-radius:2px;flex:none}
                     ul.signals{margin:0 0 8px;padding:0;list-style:none}
+                    /* a signal row like a driver row of the lead card: name regular in --fg, its kind as a label (lead-card-look, D6) */
+                    ul.signals li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3);padding:var(--sp-1) 0}
+                    ul.signals li>a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    ul.signals li>small{flex:none;color:var(--muted);font-size:var(--fs-s)}
                     li.signal{margin:0 0 4px;padding:2px 4px;scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
                     li.signal small{display:block;color:var(--muted);font-size:var(--fs-s)}
                     li.signal:target,li.signal.selected{background:var(--target)}

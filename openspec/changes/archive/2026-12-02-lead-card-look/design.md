@@ -64,6 +64,13 @@ regular in `--muted`. This follows the guide: bold marks headings, figures and t
 `-p 127.0.0.1:${PORT:-8765}:8765`: the app sets `PORT` when it moves the preview. Tested with 8765 held by another
 container: the preview moved to 8766 and showed the page.
 
+### D6 Signals card on the Overview
+
+The Signals card set each instrument name in bold, followed by the kind of signal in small text. The guide keeps bold
+for headings, figures and totals, and five bold names made the card heavier than the lead card above it. Each row now
+reads like a driver row of the lead card: the name in regular weight in `--fg`, cut with an ellipsis when it is too
+long, and the kind of signal on the right as a label in `--muted` at `--fs-s`, rows padded `--sp-1`.
+
 ## Verification
 
 - `StyleTest`: `--good`, `--bad`, `--fg` and `--muted` at 4.5:1 on both tints and the panel, and the tinted levels on

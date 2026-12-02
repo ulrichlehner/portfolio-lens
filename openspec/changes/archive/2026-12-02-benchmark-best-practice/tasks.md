@@ -25,4 +25,4 @@
 - [x] 4.2 Measure a recalculation against the real PP and check the page in the browser; apply the cache from the design's risks only if needed: a full run took 10 seconds with the build, no cache needed
 - [x] 4.3 Update the README (bases, monthly requests, statistics)
 - [x] 4.4 Scan the diff for real values, run `scripts/dev.sh clean`, and commit on `feature/benchmark-best-practice`
-- [ ] 4.5 Push and open the pull request into `main` after the user agrees
+- [x] 4.5 Push and open the pull request into `main` after the user agrees

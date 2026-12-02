@@ -26,8 +26,8 @@ Branch `feature/lead-card-layout`, pull request into `main`, commit type `feat`.
 - [x] 4.1 `PerformancePageTest`: verdict with money and points, four parts in order, table rows with and without a rate, lists against the ranking, sources
 - [x] 4.2 `scripts/dev.sh test` passes
 - [x] 4.3 Real run, then the page in the browser at wide and narrow width, light and dark
-- [ ] 4.4 Privacy scan of the diff, commit as `feat(page): ...`; push and open the pull request when the user authorizes it
-- [ ] 4.5 `scripts/dev.sh clean`
+- [x] 4.4 Privacy scan of the diff, commit as `feat(page): ...`; push and open the pull request when the user authorizes it
+- [x] 4.5 `scripts/dev.sh clean`
 
 ## Verification
 

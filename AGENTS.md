@@ -199,6 +199,20 @@ The tokens and blocks are in `src/main/java/io/portfoliolens/page/Style.java`.
 - Chart colours are data colours. Do not use them for controls, and do not use the accent for data.
 - Every colour token has a light and a dark value.
 
+## Keeping the README current
+
+The README is the user's documentation. It explains in plain terms what Lens does and how, and it is
+the reference for settings, commands, exit statuses, `status.json`, signals and releases.
+
+- Every change that users notice updates the README in the same pull request: a setting, command,
+  exit status, field of `status.json`, signal, view or figure on the page, request to PP or a
+  provider, or release step. Every OpenSpec change has a task for it; if the README needs no
+  change, the task says why.
+- Do this without being asked. The user should never have to remind an agent.
+- Keep the section "Notice" word for word and the headings "Configuration" and "Releases": the
+  release workflow copies the notice and links to both.
+- State only what the code and the specs do now. Check a claim against them before writing it.
+
 ## Writing texts
 
 - Code, comments, commits, docs and specs in English.

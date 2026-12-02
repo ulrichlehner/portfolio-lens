@@ -1,14 +1,25 @@
 # Portfolio Lens
 
-Look-through analysis for [Portfolio Performance](https://github.com/portfolio-performance/portfolio):
-decompose the funds of a portfolio into their companies and see the combined exposure by company,
-sector, country and region.
+Portfolio Lens shows what you really own when you invest through funds, and whether your way of
+investing pays off.
 
-Portfolio Lens runs next to Portfolio Performance and reads the open portfolio through its local
-REST API. It never changes the portfolio.
+It works next to [Portfolio Performance](https://github.com/portfolio-performance/portfolio) (PP).
+It reads your portfolio from PP, looks inside each of your funds and ETFs, and writes one web page
+that answers three questions:
 
-**Status:** early development. The command-line job has been tested against synthetic data and once
-against Portfolio Performance 0.90.0. The plan is in [`openspec/`](openspec/).
+- **Am I doing better than a simple world ETF?** The page compares your portfolio with a benchmark
+  fund, with the same money on the same dates, before and after taxes, and names the holdings that
+  helped or cost the most.
+- **What do I own in total?** If you hold an S&P 500 ETF, a world ETF and Apple shares, you hold
+  Apple three times. Lens adds it all up by company, country, region, sector, industry and currency.
+- **What deserves a second look?** Signals point at things such as two funds that overlap heavily,
+  a position that has trailed the benchmark for years, or costs that eat a large part of the gains.
+  They are measurements against fixed rules, never advice.
+
+Lens only reads. It never changes your portfolio.
+
+**Status:** early development, tested against Portfolio Performance 0.90.0. The plans are in
+[`openspec/`](openspec/).
 
 ## Notice
 
@@ -18,52 +29,108 @@ Fund and company data comes from providers using your own account. Provider perm
 completeness are not verified: make sure your plan allows your use, including local caching. Use at
 your own risk.
 
-## What it does
+## How it works
 
-The `run` command is a job that runs once and exits:
+```
+Portfolio Performance  --(read only, local REST API)-->  Portfolio Lens  -->  index.html
+  your holdings, trades,                                   |      ^             one page,
+  prices and returns                                       v      |             works offline
+                                              fund compositions, company data,
+                                              benchmark prices (Eulerpool, your key)
+                                              company headquarters (GLEIF, public)
+```
 
-1. It reads the holdings and instruments of one portfolio file from Portfolio Performance (GET
-   requests only).
-2. It asks Eulerpool, with your own API key, for the compositions of your funds and for company
-   data, and GLEIF (public, CC0) for company headquarters.
-3. It calculates the combined exposure by company.
-4. It writes a static page, `index.html`, with charts and a table, and `status.json` for monitoring.
+1. **Read.** Lens asks PP for the holdings, trades and returns of one open portfolio file, through
+   PP's local REST API. PP answers only requests from the same computer.
+2. **Look up.** With your own Eulerpool API key, Lens asks for the companies inside each fund, for
+   company data and for the prices of the benchmark fund. GLEIF, a free public register, gives the
+   headquarters of companies. Requests contain only identifiers such as ISINs, never your amounts.
+   Answers are cached, so later runs ask only for what is missing or out of date.
+3. **Calculate.** Lens combines your holdings with the fund compositions, compares your returns with
+   the benchmark and checks the signal rules.
+4. **Write.** Lens writes `index.html`, a single file that loads nothing from the internet, and
+   `status.json` for monitoring.
 
-Run it every 5 to 15 minutes from a scheduler. A run whose inputs did not change and that has no
-provider work due does nothing except record the time of the check. Provider requests stay within a
-request budget and a 24-hour cadence per fund across runs.
+Lens is a job that runs once and exits. Run it every 5 to 15 minutes from a scheduler; a run whose
+inputs did not change does almost nothing.
 
-The first fill needs about two Eulerpool requests per company (profile and revenue regions) plus a
-few per fund: about 8,000 of the default 20,000 daily units for 4,000 companies. Because each run
-stops provider work after `LENS_RUN_TIMEOUT`, a first fill usually spreads over several runs; funds
-are filled largest first, and nothing resolved in an earlier run is lost while the rest follows.
-`status.json` and the page show the units used.
+## The page
 
-Some funds report holdings that add up to slightly more than 100%, balanced by negative cash and
-currency rows without a security identifier. Lens uses such a composition with its real weights
-when these rows net to at most -10% of the fund, and shows the net as "Net cash of funds" in the
-table, the summary and the fund's row in the fund table; the charts do not draw it and name it in a note. A
-larger negative net likely means leverage, and the fund stays unresolved. After upgrading to a
-version with this rule, the first run requests the compositions of funds that were rejected or
-failed before once more, instead of waiting for their 24-hour cadence.
+The page follows the light or dark setting of your system and has seven views. A period picked in
+one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applies to the others.
 
-The page is one self-contained file. It loads nothing from the network, follows the light or dark
-system setting, and shows when it was generated. Grouping by country, region, sector, industry,
-currency and revenue region needs JavaScript; without it the company breakdown is shown.
-Grouping by market classification (developed, emerging) is not available yet; it could come back
-from a source with a compatible license, for example the World Bank income groups (CC BY 4.0).
+- **Overview:** the answer first. A card says whether you are ahead of or behind the benchmark, in
+  money and in percentage points, after taxes. Below it: the returns after and before taxes next to
+  the benchmark's, up to three holdings that cost the most and three that helped the most, and
+  where every figure comes from. Then what lifts and drags against the benchmark, the returns per
+  period, the largest contributors, the first signals and the largest companies.
+- **Performance:** every holding with its return, its return against the benchmark, its
+  contribution, volatility and largest drop, plus a value bridge, contributions by kind of
+  instrument and your open lots against the benchmark.
+- **Strategy:** the way of investing as a whole: what trading, taxes and fund costs cost per year,
+  the result of each calendar year, whether the difference to the benchmark is more than luck, and
+  what replacing a fund or selling a position would mean, with the tax it would cost.
+- **Signals:** the review signals (see [Signals](#signals)).
+- **Breakdown:** your look-through exposure as a treemap and a table, grouped by company, country,
+  region, sector, industry, currency or revenue region, with a search.
+- **Funds:** your funds with their size, number of companies, composition date and how much they
+  overlap with each other.
+- **Data quality:** how much of your portfolio Lens could look through, and what is missing and why.
 
-## Set up Portfolio Performance
+Every chart has its values as text next to it, and the page works without scripts, then showing the
+1 year figures and the company table.
 
-Portfolio Lens needs Portfolio Performance 0.89.0 or newer, running and with the file open.
+The page contains your holdings and values. Keep it private: open it as a local file or serve it
+only behind a login.
+
+## Quick start
+
+You need Portfolio Performance 0.89.0 or newer and a Java 21 runtime. An Eulerpool API key is
+needed for the look-through and the benchmark; without it Lens shows your holdings and returns only.
+
+### 1. Turn on PP's REST API
+
+In Portfolio Performance, with your file open:
 
 1. Preferences > **MCP Server & REST API**: tick *Enable MCP server and REST API (localhost only)*.
-2. Enable the portfolio file there, optionally with an alias.
-3. Click **Add client** and copy the token. It is shown once.
+2. Enable your portfolio file there, optionally with an alias.
+3. Click **Add client** and copy the token. It is shown only once.
 
-Portfolio Performance answers only requests to `127.0.0.1`, `[::1]` or `localhost`, so Lens must run
-on the same machine or in the same network namespace (a container started with
-`--network container:<pp>`).
+### 2. Download Lens
+
+Download `portfolio-lens-<version>.tar.gz` and its `.sha256` file from the
+[releases page](https://github.com/ulrichlehner/portfolio-lens/releases), then verify and unpack
+it as described in [Releases](#releases).
+
+### 3. Configure
+
+Put the settings into a file, for example `lens.env`, and keep secrets in files of their own:
+
+```bash
+LENS_PP_TOKEN_FILE=/path/to/pp-token
+LENS_EULERPOOL_API_KEY_FILE=/path/to/eulerpool-key
+LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true
+LENS_OUTPUT_DIR=/path/to/output
+```
+
+Set `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` only if your Eulerpool plan allows storing its
+data locally (see [Local storage confirmation](#local-storage-confirmation)). All settings are in
+[Configuration](#configuration).
+
+### 4. Check and run
+
+```bash
+set -a; . ./lens.env; set +a
+java -jar portfolio-lens-<version>/portfolio-lens.jar check
+```
+
+```bash
+java -jar portfolio-lens-<version>/portfolio-lens.jar run
+```
+
+Open `index.html` in the output directory. The first run with a new key fills the cache over
+several runs, largest funds first, so the page gets more complete with each run. Then schedule it
+(see [Scheduling](#scheduling)).
 
 ## Configuration
 
@@ -81,7 +148,7 @@ the page or the status file.
 | `LENS_EULERPOOL_API_KEY` / `LENS_EULERPOOL_API_KEY_FILE` | none | your Eulerpool API key |
 | `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED` | `false` | `true` confirms that your Eulerpool plan allows storing its data locally; the key has no effect without it |
 | `LENS_BENCHMARK` | `IE00BK5BQT80` | ISIN of an ETF to compare the portfolio with, or `none` to turn the benchmark off; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
-| `LENS_TAX_RATE` | inferred | Rate of the tax on investment income in percent, such as `27.5`, for the comparison with the benchmark after taxes. Without it Lens infers the rate from the taxes booked per instrument on realized gains and dividends, matched to a known flat rate such as the Austrian 27.5% when close. Income tax and other personal taxes are not modelled |
+| `LENS_TAX_RATE` | inferred | rate of the tax on investment income in percent, such as `27.5`, for the comparison after taxes; without it Lens infers the rate from the taxes booked on realized gains and dividends and matches it to a known flat rate, such as the Austrian 27.5%, when close; income tax and other personal taxes are not modelled |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
@@ -108,96 +175,7 @@ left in its cache, and shows the holdings without a breakdown. This state does n
 Turning the confirmation off later deletes the stored provider data on the next run. Register data
 from GLEIF is kept.
 
-### Benchmark
-
-The Performance and Overview views of the page show, for year to date, 1, 2, 3, 5 and 10 years and
-since the first trade, the time-weighted and money-weighted return of the portfolio, the change in
-value, and the contribution of each instrument. Both views have the period tabs, and a period picked in
-one applies to both. A period that would start before the first trade is shown as not available. The
-page holds the default period as markup and the others as data its script builds on first use, so
-more periods add little to its size; without scripts it shows the 1-year figures. With the Eulerpool
-key and the local storage confirmation it also shows the benchmark return and the difference to it per
-period, per instrument and per open lot, and names the benchmark with the name its provider gives it.
-Every period shows the same key figures; a figure a period cannot show reads "not available" with the
-reason.
-
-- Without `LENS_BENCHMARK`, the benchmark is the Vanguard FTSE All-World UCITS ETF (USD)
-  Accumulating, `IE00BK5BQT80`: a broad world equity ETF that reinvests its dividends. Set
-  `LENS_BENCHMARK` to another ISIN to compare with another ETF, or to `none` to turn the benchmark
-  off.
-
-- Prices come from Eulerpool and start in 2020; a window that opens earlier has no benchmark
-  return. They are converted to the reporting currency with the provider's FX rates.
-- The benchmark costs one to three provider requests per day (three on the first fill), counted
-  against `LENS_REQUEST_BUDGET`. Lens stores the prices in `LENS_CACHE_DIR`.
-- The benchmark is measured by price only, so a distributing ETF understates its return. An
-  accumulating broad index ETF is recommended, for example an MSCI ACWI or FTSE All-World
-  accumulating ETF.
-- `status.json` has a `performance` object and a `benchmark` object with the state of each part.
-
-Every comparison with the benchmark uses the same basis on both sides and names it, following the
-practice of the investment industry (GIPS):
-
-- The primary comparison is before your taxes and after fees and fund costs. Portfolio Performance
-  reports the time-weighted return after the taxes you paid, so Lens adds the taxes of each interval
-  back over its average capital and links the intervals. The intervals end on the valuation date's
-  day of each month, on every 31 December and at every period's start. With benchmark prices this
-  costs one GET request to Portfolio Performance per interval, about 13 per year of history, made
-  only when the portfolio changed. Portfolio Performance calculates an instrument's return without
-  its taxes, so an instrument is compared as reported.
-- The comparison after taxes on the liquidation basis is the net outcome, shown in the Overview and,
-  since the first trade, as a step from before to after taxes in the Strategy view.
-- From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha
-  against the benchmark, with a risk-free rate of zero. Beta shows how much of the excess comes from
-  more or less market exposure, including the cash the benchmark does not hold.
-- From 5% upward the cash share of the portfolio is named next to the comparison.
-
-### Review signals
-
-The Review section lists review signals: measurements against fixed rules, never recommendations.
-It opens with one tile per group of kinds (performance, structure, lots, costs) that lists each kind
-with its number of signals. Each group is a card. A kind with signals has its heading with the
-threshold, the rule behind an info hint, an axis that labels its scale (always zero, the threshold
-and both ends, amounts with their currency), and one row per signal: the subject with a line of
-context, the key value in bold right after it, and a chart of the measured values against the
-threshold that takes the rest of the row. Charts with one track per period name the
-tracks (1Y, 3Y, Max), and a legend per card names each colour and mark. Opening a row shows the
-measured values, one per line with the window it was measured over, and the rule it meets on a line
-of its own. A sold instrument says "sold" with the date in its context line. Losing lots are grouped
-per instrument, each lot with its shares and purchase date. Kinds without a signal and kinds that
-were not evaluated are named with their threshold or reason in one line at the end of their card.
-The thresholds are fixed and cannot be configured. Rows in the Performance, open lot and Funds
-tables carry one chip with the number of their signals that links to the first and names the kinds.
-
-| Kind | Rule | Threshold |
-| :--- | :--- | :--- |
-| `behind-benchmark` | excess return before taxes over the benchmark is below zero in the holding windows of the periods 1 year, 3 years and since the first trade; identical windows count once | 2 windows |
-| `behind-portfolio` | time-weighted return is below the portfolio's, both before taxes, in the periods 1 year, 3 years and since the first trade that the instrument was held for the whole period | 2 periods |
-| `return-for-risk` | over the longest period held for the whole period, the return is lower and the maximum drawdown larger than the benchmark's | period of at least 1 year |
-| `fund-duplication` | overlap of two decomposed funds | 50 % |
-| `held-via-funds` | a company held directly whose exposure through funds is at least this share of the portfolio's look-through total | 1 % |
-| `small-position` | value of a held instrument as a share of the securities value on the valuation date | below 0.5 % |
-| `lot-at-loss` | return of an open lot since purchase, as reported by Portfolio Performance | -10 % or lower |
-| `costs-vs-result` | fees and taxes as a share of the gross result over 1 year (money contribution plus fees and taxes), when that result is positive | 25 % |
-
-- Holdings with a holding window under 30 days, open lots held under 30 days, and instruments with
-  trade warnings from Portfolio Performance fire no signal that depends on their performance or
-  lots. The section states how many were left out for each reason that applies, or that nothing
-  was left out.
-- A kind whose input is missing is listed as not evaluated with the reason, for example no
-  benchmark prices for `behind-benchmark` and `return-for-risk` (with the cause: turned off, no
-  key, no confirmation or prices not loaded), fewer than two decomposed
-  funds for `fund-duplication`, or no look-through for `held-via-funds`.
-- `costs-vs-result` covers transaction fees and taxes only, because fund running costs are not
-  available. The signal says so.
-- Evaluation uses data the run has already read and sends no additional requests.
-- `status.json` has a `signals` object with the state and, per kind identifier, whether it was
-  evaluated (`evaluated`), the reason when it was not (`reason`), and the number of signals that
-  fired (`count`). It has no names, identifiers, amounts or returns.
-
 ## Commands and exit statuses
-
-The build produces `target/portfolio-lens.jar` with its library in `target/lib/`:
 
 ```bash
 java -jar portfolio-lens.jar check   # configuration, PP version and file; no provider request, no page
@@ -216,8 +194,6 @@ java -jar portfolio-lens.jar run     # one complete run
 | 73 | output or cache directory cannot be written |
 
 A failed run leaves the previous page in place and records the failure in `status.json`.
-
-To run a published release instead of a build from source, see [Releases](#releases).
 
 Each run logs one line with its provider and register requests by type (fund composition, company
 profile, classification search, revenue split, GLEIF register) and outcome (found, not found,
@@ -241,79 +217,104 @@ while true; do java -jar portfolio-lens.jar run; sleep 600; done
 A systemd timer with `OnUnitActiveSec=10min` and `EnvironmentFile=` works the same way.
 Overlapping runs are safe: a run that finds another one active exits without changes.
 
+PP answers only requests to `127.0.0.1`, `[::1]` or `localhost`, so Lens must run on the same
+machine as PP or in the same network namespace (a container started with
+`--network container:<pp>`).
+
+## How the numbers are calculated
+
+### Comparison with the benchmark
+
+The benchmark is a fund you could have bought instead. Without `LENS_BENCHMARK` it is the Vanguard
+FTSE All-World UCITS ETF (USD) Accumulating, `IE00BK5BQT80`, a broad world equity ETF that
+reinvests its dividends. Set `LENS_BENCHMARK` to another ISIN to compare with another ETF, or to
+`none` to turn it off.
+
+Lens asks: what if every euro you put in or took out had gone into the benchmark on the same day?
+Both sides use the same basis, following the practice of the investment industry (GIPS):
+
+- **Before taxes**, after fees and fund costs, is the fair comparison of the investments. PP reports
+  returns after the taxes you paid, so Lens adds the taxes of each interval back and links the
+  intervals. The intervals end on the valuation date's day of each month, on every 31 December and
+  at every period's start. This costs one request to PP per interval, about 13 per year of
+  history, made only when the portfolio changed.
+- **After taxes** is what you would keep if both sides were sold on the valuation date. The
+  benchmark pays your tax rate on its gains. Your portfolio counts the taxes you actually paid
+  plus the tax a sale today would cost, since the first trade; in a shorter period it is taxed at
+  the rate on that period's gains, like the benchmark, and the page says which basis it uses.
+  Without a tax rate there is no comparison after taxes. The Overview leads with this figure.
+- The figures as PP shows them (time-weighted and money-weighted return, after taxes and fees) are
+  named next to the comparison, so you can match them with PP.
+- From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha,
+  with a risk-free rate of zero. Beta shows how much of the difference comes from more or less
+  market exposure, including cash the benchmark does not hold.
+- From 5% upward the cash share of the portfolio is named next to the comparison. Cash and
+  holdings that cannot be compared in full do not count, and the page says so below 100%.
+
+Benchmark prices come from Eulerpool, start in 2020 and are converted to your currency with the
+provider's exchange rates; a period that opens earlier has no benchmark return. The benchmark is
+measured by price only, so a distributing ETF would understate its return: use an accumulating ETF,
+such as an MSCI ACWI or FTSE All-World accumulating ETF. The benchmark costs one to three provider
+requests per day, counted against `LENS_REQUEST_BUDGET`.
+
+### Look-through
+
+Lens multiplies the value of each fund you hold by the weight of each company in that fund and adds
+everything up with your direct holdings.
+
+Some funds report holdings that add up to slightly more than 100%, balanced by negative cash and
+currency rows without a security identifier. Lens uses such a composition with its real weights
+when these rows net to at most -10% of the fund, and shows the net as "Net cash of funds". A larger
+negative net likely means leverage, and the fund stays unresolved.
+
+The first fill needs about two Eulerpool requests per company (profile and revenue regions) plus a
+few per fund: about 8,000 of the default 20,000 daily units for 4,000 companies. Each run stops
+provider work after `LENS_RUN_TIMEOUT`, so a first fill spreads over several runs; funds are filled
+largest first, and nothing resolved in an earlier run is lost. Fund compositions are refreshed at
+most once a day, fund running costs (TER) at most every 30 days. `status.json` and the page show
+the units used.
+
+Grouping by market classification (developed, emerging) is not available yet.
+
+### Signals
+
+Signals are measurements against fixed rules. They are not recommendations and do not rate any
+position. The thresholds cannot be configured.
+
+| Kind | Rule | Threshold |
+| :--- | :--- | :--- |
+| `behind-benchmark` | excess return before taxes over the benchmark is below zero in the holding windows of the periods 1 year, 3 years and since the first trade; identical windows count once | 2 windows |
+| `behind-portfolio` | time-weighted return is below the portfolio's, both before taxes, in the periods 1 year, 3 years and since the first trade that the instrument was held for the whole period | 2 periods |
+| `return-for-risk` | over the longest period held for the whole period, the return is lower and the maximum drawdown larger than the benchmark's | period of at least 1 year |
+| `fund-duplication` | overlap of two decomposed funds | 50 % |
+| `held-via-funds` | a company held directly whose exposure through funds is at least this share of the portfolio's look-through total | 1 % |
+| `small-position` | value of a held instrument as a share of the securities value on the valuation date | below 0.5 % |
+| `lot-at-loss` | return of an open lot since purchase, as reported by Portfolio Performance | -10 % or lower |
+| `costs-vs-result` | fees and taxes as a share of the gross result over 1 year (money contribution plus fees and taxes), when that result is positive | 25 % |
+
+- Holdings and open lots held under 30 days, and instruments with trade warnings from PP, fire no
+  signal that depends on their performance or lots. The Signals view says how many were left out
+  and why.
+- A kind whose input is missing is listed as not evaluated with the reason, for example no
+  benchmark prices, fewer than two decomposed funds, or no look-through.
+- `costs-vs-result` covers transaction fees and taxes only, because fund running costs are not
+  available. The signal says so.
+- Signals use data the run has already read and send no additional requests.
+
 ## Data on disk
 
-- `LENS_CACHE_DIR`: compositions, company profiles, revenue splits and fund running costs (only with the confirmation),
-  GLEIF register data, and `state.json` (request budget, backoff, attempt times, lookups on hold by
-  identifier, input fingerprint; no amounts, no provider payloads, no secrets). The directory is created readable only by its owner.
+- `LENS_CACHE_DIR`: compositions, company profiles, revenue splits and fund running costs (only
+  with the confirmation), GLEIF register data, and `state.json` (request budget, backoff, attempt
+  times, lookups on hold by identifier, input fingerprint; no amounts, no provider payloads, no
+  secrets). The directory is created readable only by its owner.
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
+- `status.json` has the state of the run and of each part (`performance`, `benchmark`, `signals`
+  with `evaluated`, `reason` and `count` per kind) and the provider units used. It has no names,
+  identifiers, amounts or returns of your holdings.
 
-The page has six views (Overview, Performance, Signals, Breakdown, Funds, Data quality). A bar that
-stays at the top holds one tab per view, with the number of signals as a badge on the Signals tab, and
-the generation time. Earlier page addresses keep working: the Signals and Breakdown views keep the
-ids `review` and `exposure`. One view is shown at a time, and the view is kept in the page address. Controls
-that belong to one view are in its toolbar below the bar: the grouping and the company search in
-Breakdown, the period tabs in Performance.
-
-- Overview: first whether the portfolio is ahead of or behind the benchmark in the selected period,
-  before taxes and after fees: what the instruments earned with their taxes added back, against what
-  the same money would have earned in the benchmark over the same dates, as an amount and as a return
-  on that money, with the benchmark named. Taxes depend on when gains are realized and dividends
-  received, while an accumulating ETF held unsold defers them, so they are left out. Cash and
-  instruments that cannot be compared in full do not count, and the card says so below 100%. Then what lifts
-  and drags against the benchmark (money excess) next to the portfolio and benchmark return of
-  every period, the largest gains and losses, the first five signals next to the five largest
-  companies, and the data quality line with a small coverage bar. Each part leads to its view.
-- Performance: the key figures of the selected period and the instrument table with return,
-  return against the benchmark, contribution with a bar, volatility and maximum drawdown. The
-  time-weighted returns there are after taxes and fees, as Portfolio Performance books them; the
-  excess compares before taxes on both sides and names the portfolio's return before taxes. A name
-  opens the other figures of its row. Instruments sold in the period form their own group with the
-  sale date. Tabs below show the value bridge as a waterfall from zero, the contributions by
-  instrument kind and, with a benchmark, the open lots against the benchmark.
-- Strategy: measurements and conditions about the way of investing as a whole, not recommendations.
-  First the comparison since the first trade from the Overview. Then the cost of activity per year:
-  fees, the extra taxes against the benchmark and the funds' running costs above the benchmark's, also
-  as a share of the securities value, and the step from the excess before taxes to the one after taxes.
-  Then the excess before taxes for each complete calendar year, the measures from the monthly returns
-  with the years it would take to tell the mean excess from luck at the 95% level and the split by
-  market exposure, and the chain from the excess before costs to the excess after taxes. Last, one
-  table per action and position: the tax
-  and the break-even of replacing a fund with the benchmark over 5 and 10 years, the lots, gain and tax
-  of a sale with lots elsewhere at a loss, and what each fund's running costs add up to over 5 and 10
-  years at a low, middle and high return taken from the benchmark's history. The running costs (TER)
-  come from the provider's fund profile, one request per fund at most every 30 days, kept in
-  `fund-costs.json` in `LENS_CACHE_DIR`.
-- Signals: the review signals, described in "Review signals" above.
-- Breakdown: the summary, one line on data quality, and on screens at least 1100 pixels wide two
-  panes: the charts on the left stay in view while the table on the right scrolls. In a window at
-  least 960 pixels high the treemap and the 20 largest are shown below each other; in a lower one
-  tabs switch between them. "Group by" chooses companies, countries, regions, sectors, industries,
-  currencies or revenue regions.
-- Funds: key figures, a table of the held funds with value, share, number of companies, looked-through share,
-  composition date and status, and the overlap matrix of the funds.
-- Data quality: key figures, the coverage bar, the notes on the calculation and the data status.
-
-Switching a view, period or tab does not move table columns, because every period is rendered into
-the page and the tables have fixed column widths. Every chart has its values as text next to it and
-works without scripts.
-
-The data quality line shows a warning only when a lookup failed, a composition was rejected, a fund
-has no composition, a security has no valuation or at least 1% of the value is unresolved. A smaller
-unresolved value is shown as a note.
-
-In a grouped treemap a click on a group shows that group's companies; a breadcrumb, the Back
-button or Escape lead back. Companies too small for their own tile share one tile whose area is their
-total value; it shows their number and share, and clicking it (or Enter) explores them. On an
-explored level that tile covers at most half of the chart, and the other companies are drawn as
-small tiles without label, so every company is reached after a few levels. Grouping, chart tab and
-treemap level are kept in the page address.
-
-The page holds every company once, in its embedded data, and renders the 200 largest rows; further
-rows, the companies of a group, search results and treemap levels are built on demand. Without
-scripts it shows all views below each other, the Company grouping with both charts below each other, and the 1 year figures. For 4,000 companies
-it is about 1.6 MB, about 0.3 MB compressed. Serve it compressed, for example with Caddy:
+For 4,000 companies the page is about 1.6 MB, about 0.3 MB compressed. To serve it, compress it,
+for example with Caddy:
 
 ```
 handle_path /lens/* {
@@ -322,58 +323,6 @@ handle_path /lens/* {
 	file_server
 }
 ```
-
-## Development
-
-Requirements on the host: git and Docker. No Java or Maven.
-
-```bash
-scripts/dev.sh            # list of commands
-scripts/dev.sh test       # unit and integration tests
-scripts/openspec list     # OpenSpec changes
-```
-
-Or open the folder in VS Code and choose "Dev Containers: Reopen in Container". The rules for
-contributors and AI agents are in [AGENTS.md](AGENTS.md).
-
-### Running against Portfolio Performance on this machine
-
-Portfolio Performance on the host accepts only loopback requests. `scripts/dev.sh check` and
-`scripts/dev.sh run` start a forwarder inside the container (`.devcontainer/pp-forward.sh`, socat) that listens on the
-container's `127.0.0.1:5712` and connects to `host.docker.internal:5712`, so Lens keeps talking to
-`http://127.0.0.1:5712`. With Docker Desktop on macOS this reaches Portfolio Performance on the
-Mac's loopback; this was checked with Portfolio Performance 0.90.0. If it does not work, enable
-host networking in Docker Desktop and run the container with `--network host`.
-
-1. Copy [`docs/lens.env.example`](docs/lens.env.example) to `scratch/lens.env` (gitignored).
-2. Put the PP token into `scratch/pp-token` and, if you use Eulerpool, the key into
-   `scratch/eulerpool-key`.
-3. Start Portfolio Performance with the file open, then check the configuration:
-
-```bash
-scripts/dev.sh check
-```
-
-4. Make a run:
-
-```bash
-scripts/dev.sh run
-```
-
-The page is written to `scratch/out/index.html`; `scripts/dev.sh page` opens it in the browser on
-the Mac. In a dev container terminal in VS Code it serves the page inside the container on
-`localhost:8765` (loopback only) and opens it through VS Code, which forwards the port to the Mac. The cache lives in the Docker volume
-`portfolio-lens-cache` (`scripts/dev.sh purge` removes it). Options after the command go to Lens,
-for example `scripts/dev.sh run --config <file>`.
-
-In VS Code, *Run and Debug* has the same commands: "Lens check (Docker)", "Lens run (Docker)",
-"Lens run and open the page (Docker)", "Open the page" and "Tests (Docker)" work in a window on
-the Mac and in the dev container. "Lens run (debug)" and "Lens check (debug)" start Lens in the Java
-debugger and work only in the dev container; they keep their cache in `scratch/cache`.
-
-A fresh Portfolio Performance workspace has no exchange rates until its first ECB download; until
-then Portfolio Performance converts foreign currencies 1:1, and Lens marks those holdings as
-missing conversion instead of using the values.
 
 ## Releases
 
@@ -421,6 +370,58 @@ commit types of a merged pull request decide the version: a breaking change rais
 version, `feat` the minor version, `fix` and `perf` the patch version. The commands, settings, exit
 statuses, `status.json` and the cache format are the interface the version number describes. Builds
 made during development report `0.0.0-SNAPSHOT`. Details are in [AGENTS.md](AGENTS.md#versioning).
+
+## Development
+
+Requirements on the host: git and Docker. No Java or Maven: everything runs in a container.
+
+```bash
+scripts/dev.sh            # list of commands
+scripts/dev.sh test       # unit and integration tests
+scripts/openspec list     # OpenSpec changes
+```
+
+Or open the folder in VS Code and choose "Dev Containers: Reopen in Container". The rules for
+contributors and AI agents are in [AGENTS.md](AGENTS.md). New features are planned with
+[OpenSpec](https://openspec.dev) in [`openspec/`](openspec/) before code is written.
+
+### Running against Portfolio Performance on this machine
+
+PP on the host accepts only loopback requests. `scripts/dev.sh check` and `scripts/dev.sh run`
+start a forwarder inside the container (`.devcontainer/pp-forward.sh`, socat) that listens on the
+container's `127.0.0.1:5712` and connects to `host.docker.internal:5712`, so Lens keeps talking to
+`http://127.0.0.1:5712`. With Docker Desktop on macOS this reaches PP on the Mac's loopback. If it
+does not work, enable host networking in Docker Desktop and run the container with
+`--network host`.
+
+1. Copy [`docs/lens.env.example`](docs/lens.env.example) to `scratch/lens.env` (gitignored).
+2. Put the PP token into `scratch/pp-token` and, if you use Eulerpool, the key into
+   `scratch/eulerpool-key`.
+3. Start PP with the file open, then check the configuration and make a run:
+
+```bash
+scripts/dev.sh check
+```
+
+```bash
+scripts/dev.sh run
+```
+
+The page is written to `scratch/out/index.html`; `scripts/dev.sh page` opens it in the browser on
+the Mac. In a dev container terminal it serves the page on `localhost:8765` (loopback only) and
+opens it through VS Code. In the Claude desktop app, the `lens-page` entry of
+`.claude/launch.json` serves it in the browser pane. The cache lives in the Docker volume
+`portfolio-lens-cache` (`scripts/dev.sh purge` removes it). Options after the command go to Lens,
+for example `scripts/dev.sh run --config <file>`.
+
+In VS Code, *Run and Debug* has the same commands: "Lens check (Docker)", "Lens run (Docker)",
+"Lens run and open the page (Docker)", "Open the page" and "Tests (Docker)" work in a window on
+the Mac and in the dev container. "Lens run (debug)" and "Lens check (debug)" start Lens in the Java
+debugger and work only in the dev container; they keep their cache in `scratch/cache`.
+
+A fresh PP workspace has no exchange rates until its first ECB download; until then PP converts
+foreign currencies 1:1, and Lens marks those holdings as missing conversion instead of using the
+values.
 
 ## License
 

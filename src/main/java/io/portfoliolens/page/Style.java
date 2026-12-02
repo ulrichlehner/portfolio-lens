@@ -316,7 +316,9 @@ final class Style
                     .lead-compare tbody th{color:var(--fg);font-size:var(--fs-m)}
                     .lead-compare th:first-child{padding-left:0;text-align:left;white-space:normal}
                     .lead-compare thead th{border-top:0;padding-top:0;color:var(--muted);font-size:var(--fs-m);white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal}
-                    .lead-compare td>span+span{margin-left:var(--sp-3)}
+                    /* fixed columns sized by the width tokens, money and points in columns of their own, so the Difference
+                       column fits its figures and they align across the rows; fixed, so a period switch moves no column */
+                    .lead-compare col.pct{width:var(--w-pct)}.lead-compare col.amt{width:var(--w-amt)}.lead-compare col.pp{width:var(--w-pp)}
                     /* the headline row is bold, the second row stays regular in the label level (change lead-card-look, D5) */
                     .lead-compare tbody tr:not(.alt)>*{font-weight:600}.lead-compare .rate{font-weight:400}
                     .lead-compare tr.alt th,.lead-compare tr.alt td{color:var(--muted)}.lead-compare .rate{color:var(--muted);font-size:var(--fs-s)}
@@ -328,7 +330,7 @@ final class Style
                     .lead-sources{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px var(--sp-3);margin:var(--sp-3) 0 0;
                     padding-top:var(--sp-2);border-top:1px solid var(--line);font-size:var(--fs-s)}
                     .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
-                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare td>span{display:block}.lead-compare td>span+span{margin-left:0}
+                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 8px)}.lead-compare col.amt{width:calc(14ch + 8px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}

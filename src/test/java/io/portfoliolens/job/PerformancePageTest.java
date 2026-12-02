@@ -559,9 +559,11 @@ public class PerformancePageTest
             if (why >= 0)
                 assertTrue(why > table && why < sources, lead);
             var compare = between(lead, "<table class=\"lead-compare\">", "</table>");
-            assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th>Difference</th>"), compare);
-            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td><span class=\"(good|bad|even)\">EUR [+\u2212]?[0-9,.]+</span>"
-                            + " <span class=\"(good|bad|even)\">[+\u2212][0-9.]+ <abbr";
+            assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th colspan=\"2\">Difference</th>"), compare);
+            // fixed columns from the width tokens: money and points each have their own
+            assertTrue(compare.contains("<table class=\"lead-compare\"><colgroup><col><col class=\"pct\"><col class=\"pct\"><col class=\"amt\"><col class=\"pp\"></colgroup>"), compare);
+            var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td class=\"money\"><span class=\"(good|bad|even)\">EUR [+\u2212]?[0-9,.]+</span>"
+                            + "</td><td class=\"pp\"><span class=\"(good|bad|even)\">[+\u2212][0-9.]+ <abbr";
             if (m.group(3).equals("after"))
             {
                 assertTrue(Pattern.compile("<tr><th scope=\"row\">After taxes <span class=\"rate\">[0-9.]+%</span></th>" + row)

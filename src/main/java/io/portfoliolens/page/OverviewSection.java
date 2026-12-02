@@ -254,25 +254,28 @@ final class OverviewSection
 
     private static void compareHead(StringBuilder out)
     {
-        out.append("<table class=\"lead-compare\"><thead><tr><th></th><th>").append(e(Texts.OverviewColPortfolio))
-                        .append("</th><th>").append(e(Texts.OverviewColBenchmark)).append("</th><th>")
+        out.append("<table class=\"lead-compare\"><colgroup><col><col class=\"pct\"><col class=\"pct\"><col class=\"amt\"><col class=\"pp\"></colgroup><thead><tr><th></th><th>").append(e(Texts.OverviewColPortfolio))
+                        .append("</th><th>").append(e(Texts.OverviewColBenchmark)).append("</th><th colspan=\"2\">")
                         .append(e(Texts.OverviewColDifference)).append("</th></tr></thead><tbody>");
     }
 
-    /** One row of the comparison table; the differences in the colour of their own sign. */
+    /**
+     * One row of the comparison table; the differences in the colour of their own sign, money and percentage points
+     * in columns of their own so both align across the rows.
+     */
     private void compareRow(StringBuilder out, String cls, String label, BigDecimal portfolio, BigDecimal benchmark,
                     Optional<BigDecimal> money, BigDecimal points)
     {
         out.append("<tr").append(cls.isEmpty() ? "" : " class=\"" + cls + "\"").append("><th scope=\"row\">")
                         .append(label).append("</th><td>").append(e(PerformanceSection.percent(portfolio, true)))
-                        .append("</td><td>").append(e(PerformanceSection.percent(benchmark, true))).append("</td><td>");
+                        .append("</td><td>").append(e(PerformanceSection.percent(benchmark, true))).append("</td><td class=\"money\">");
         money.ifPresent(m -> {
             var v = m.setScale(2, java.math.RoundingMode.HALF_UP);
             out.append("<span class=\"").append(tone(v.signum())).append("\">")
                             .append(e(performance.input().reportingCurrency() + " " + PerformanceSection.amount(v, true)))
                             .append("</span>");
         });
-        out.append(" <span class=\"").append(tone(points.signum())).append("\">")
+        out.append("</td><td class=\"pp\"><span class=\"").append(tone(points.signum())).append("\">")
                         .append(PerformanceSection.figure(PerformanceSection.points(points))).append("</span></td></tr>");
     }
 

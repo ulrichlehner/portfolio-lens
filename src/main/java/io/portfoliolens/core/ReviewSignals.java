@@ -528,6 +528,10 @@ public final class ReviewSignals
 
         private List<Signal> behindPortfolio()
         {
+            // both sides before taxes (change instrument-return-basis): PP's instrument return is without taxes, the
+            // portfolio's return gets its taxes added back, from the monthly intervals when there is a benchmark
+            var comparison = new EnumMap<Kind, PeriodBenchmark>(Kind.class);
+            input.benchmark().ifPresent(b -> b.periods().forEach(p -> comparison.put(p.period().kind(), p)));
             var signals = new ArrayList<Signal>();
             for (var uuid : instrumentOrder())
             {
@@ -542,7 +546,9 @@ public final class ReviewSignals
                         continue;
                     any = instrument.get();
                     var own = ttwror(instrument.get());
-                    var portfolio = period.performance().ttwror();
+                    var portfolio = Optional.ofNullable(comparison.get(period.period().kind()))
+                                    .flatMap(PeriodBenchmark::portfolioBeforeTax)
+                                    .or(() -> BenchmarkComparison.periodBeforeTax(period.performance()));
                     if (own.isEmpty() || portfolio.isEmpty() || own.get().compareTo(portfolio.get()) >= 0)
                         continue;
                     var window = new Window(period.period().opening(), period.period().closing());

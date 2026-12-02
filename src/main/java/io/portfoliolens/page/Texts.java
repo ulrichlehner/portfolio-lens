@@ -553,13 +553,13 @@ public final class Texts
 
     public static final String PerformanceInstrumentsTitle = "Instruments";
 
-    public static final String PerformanceInstrumentsHint = "Return: the time-weighted return of the instrument in the period.\n"
+    public static final String PerformanceInstrumentsHint = "Return: the time-weighted return of the instrument in the period, which Portfolio Performance calculates before taxes and after fees.\n"
                     + "Contribution: realized and unrealized gains plus dividends less fees and taxes.\n"
                     + "Currency part: the share of the gains that comes from exchange rate changes.\n"
                     + "Costs: fees and taxes.\n"
                     + "Benchmark: the benchmark return over the time the instrument was held in the period.\n"
-                    + "Excess: the return less the benchmark return, in percentage points.\n"
-                    + "Money excess: the contribution less what the benchmark would have earned on the same capital over the same time.\n"
+                    + "Excess: the return less the benchmark return, both before taxes, in percentage points.\n"
+                    + "Money excess: the contribution with its taxes added back, less what the benchmark would have earned on the same capital over the same time.\n"
                     + "Sold: the position was closed in the period.\n"
                     + "Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.\n"
                     + "Incomplete lot data: Portfolio Performance reported a trade warning, so figures based on lots are missing.\n"
@@ -779,9 +779,9 @@ public final class Texts
 
     public static final String ReviewLabelCostsVsResult = "Costs vs result";
 
-    public static final String ReviewRuleBehindBenchmark = "The return of an instrument is below the benchmark return in at least 2 of its holding windows in the periods 1 year, 3 years and since the first trade. Periods with the same holding window count once. The instrument's return is after taxes and fees, the benchmark's a price return before taxes.";
+    public static final String ReviewRuleBehindBenchmark = "The return of an instrument is below the benchmark return in at least 2 of its holding windows in the periods 1 year, 3 years and since the first trade. Periods with the same holding window count once. Both returns are before taxes and after fees.";
 
-    public static final String ReviewRuleBehindPortfolio = "The time-weighted return of an instrument is below the portfolio return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for the whole period.";
+    public static final String ReviewRuleBehindPortfolio = "The time-weighted return of an instrument is below the portfolio return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for the whole period. Both returns are before taxes: Portfolio Performance calculates the instrument's without taxes, and Lens adds the portfolio's taxes back.";
 
     public static final String ReviewRuleReturnForRisk = "Over the longest period of at least 1 year in which an instrument was held for the whole period, its return is lower than the benchmark return and its maximum drawdown is larger than the benchmark maximum drawdown.";
 

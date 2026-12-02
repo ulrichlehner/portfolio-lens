@@ -363,11 +363,14 @@ public class BenchmarkComparisonTest
     @Test
     public void testInstrumentExcessIsBeforeTaxes()
     {
-        // spec "Excess before taxes": +6.0 % with taxes of 40 on a capital of 5,000, the benchmark +9.0 %
+        // spec "Excess before taxes" (change instrument-return-basis): PP's +6.0 % is already before the taxes of
+        // 40, so nothing is added back against the benchmark's +9.0 %
         var series = prices(Map.of(LocalDate.of(2026, 2, 9), d("100"), CLOSING, d("109")));
         var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "340", "40")),
                         lot("u-1", "2026-02-10", "5000", "5300")), series);
-        assertNumber("-0.022", result.instruments().get(0).excessReturn());
+        assertNumber("-0.03", result.instruments().get(0).excessReturn());
+        // the money excess still adds the taxes back, because the contribution is after them
+        assertNumber("-110", result.instruments().get(0).moneyExcess());
     }
 
     @Test

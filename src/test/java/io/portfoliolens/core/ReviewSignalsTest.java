@@ -380,6 +380,54 @@ public class ReviewSignalsTest
         assertEquals("x", ((ReviewSignals.InstrumentSubject) signals.get(0).subject()).uuid());
     }
 
+    private static PeriodResult taxedResult(Period period, String portfolioReturn, String taxes, Item... items)
+    {
+        // an opening value of 10,000 and no deposits, so taxes of 100 add 1 percentage point back
+        var zero = d("0");
+        var performance = new Performance(period.opening(), period.closing(), "EUR", Optional.of(d(portfolioReturn)),
+                        Optional.empty(), new PerformanceBreakdown(d("10000"), zero, zero, zero, zero, d(taxes), zero,
+                                        zero, d("10000")));
+        var list = new ArrayList<InstrumentResult>();
+        for (var item : items)
+            list.add(item.build());
+        return new PeriodResult(period, performance, list, zero, zero, List.of());
+    }
+
+    @Test
+    public void testBehindThePortfolioComparesBeforeTaxes()
+    {
+        // change instrument-return-basis, spec scenario "Same basis": PP's instrument return is before taxes, so the
+        // portfolio's taxes are added back: +6.5% after taxes of 150 is +8.0% before taxes
+        var one = item("x", ONE_YEAR).ret("0.07");
+        var three = item("x", THREE_YEARS).ret("0.19");
+        var periods = List.of(taxedResult(P1, "0.065", "-150", one), taxedResult(P3, "0.18", "-150", three));
+        assertEquals(1, kind(ReviewSignals.evaluate(input(periods, Optional.empty(), SOME_TRADES)),
+                        SignalKind.BEHIND_PORTFOLIO).count());
+        var measures = kind(ReviewSignals.evaluate(input(periods, Optional.empty(), SOME_TRADES)),
+                        SignalKind.BEHIND_PORTFOLIO).signals().get(0).measures();
+        assertEquals(0, d("0.08").compareTo(measures.get(1).value()));
+        // without taxes the instrument is ahead in both periods
+        var untaxed = List.of(taxedResult(P1, "0.065", "0", one), taxedResult(P3, "0.18", "0", three));
+        assertEquals(0, kind(ReviewSignals.evaluate(input(untaxed, Optional.empty(), SOME_TRADES)),
+                        SignalKind.BEHIND_PORTFOLIO).count());
+    }
+
+    @Test
+    public void testBehindThePortfolioUsesTheMonthlyReturnWithABenchmark()
+    {
+        // with a benchmark the portfolio's return before taxes comes from the comparison, linked from the intervals
+        var one = item("x", ONE_YEAR).ret("0.07");
+        var three = item("x", THREE_YEARS).ret("0.19");
+        var periods = List.of(taxedResult(P1, "0.065", "-150", one), taxedResult(P3, "0.18", "-150", three));
+        var bench = benchmark(
+                        new PeriodBenchmark(P1, Optional.empty(), Optional.empty(), Optional.empty(), List.of(),
+                                        Optional.empty(), Optional.of(d("0.068"))),
+                        new PeriodBenchmark(P3, Optional.empty(), Optional.empty(), Optional.empty(), List.of(),
+                                        Optional.empty(), Optional.of(d("0.19"))));
+        assertEquals(0, kind(ReviewSignals.evaluate(input(periods, bench, SOME_TRADES)),
+                        SignalKind.BEHIND_PORTFOLIO).count());
+    }
+
     // --- 2.5 return-for-risk ---
 
     @Test

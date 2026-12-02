@@ -143,8 +143,8 @@ practice of the investment industry (GIPS):
   back over its average capital and links the intervals. The intervals end on the valuation date's
   day of each month, on every 31 December and at every period's start. With benchmark prices this
   costs one GET request to Portfolio Performance per interval, about 13 per year of history, made
-  only when the portfolio changed. An instrument's excess adds its taxes of the period back over the
-  capital of its compared lots.
+  only when the portfolio changed. Portfolio Performance calculates an instrument's return without
+  its taxes, so an instrument is compared as reported.
 - The comparison after taxes on the liquidation basis is the net outcome, shown in the Overview and,
   since the first trade, as a step from before to after taxes in the Strategy view.
 - From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha
@@ -171,8 +171,8 @@ tables carry one chip with the number of their signals that links to the first a
 
 | Kind | Rule | Threshold |
 | :--- | :--- | :--- |
-| `behind-benchmark` | excess return over the benchmark is below zero in the holding windows of the periods 1 year, 3 years and since the first trade; identical windows count once | 2 windows |
-| `behind-portfolio` | time-weighted return is below the portfolio's in the periods 1 year, 3 years and since the first trade that the instrument was held for the whole period | 2 periods |
+| `behind-benchmark` | excess return before taxes over the benchmark is below zero in the holding windows of the periods 1 year, 3 years and since the first trade; identical windows count once | 2 windows |
+| `behind-portfolio` | time-weighted return is below the portfolio's, both before taxes, in the periods 1 year, 3 years and since the first trade that the instrument was held for the whole period | 2 periods |
 | `return-for-risk` | over the longest period held for the whole period, the return is lower and the maximum drawdown larger than the benchmark's | period of at least 1 year |
 | `fund-duplication` | overlap of two decomposed funds | 50 % |
 | `held-via-funds` | a company held directly whose exposure through funds is at least this share of the portfolio's look-through total | 1 % |

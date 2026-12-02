@@ -333,4 +333,15 @@ public class StyleTest
         assertTrue(Style.CSS.contains(".up::before,.down::before{display:inline-block;"));
         assertTrue(Style.CSS.contains("content:\"\\25b2\"/\"\"")); // hidden from screen readers
     }
+
+    @Test
+    public void testNarrowScreensKeepThePageWidth()
+    {
+        // on a phone the lead table puts the row label on its own line and the figures in a grid that never cuts
+        // them, and the period tabs scroll sideways like the view tabs instead of widening the page
+        var narrow = Style.CSS.substring(Style.CSS.indexOf("@media (max-width:640px){.lead-compare"));
+        assertTrue(narrow.contains(".lead-compare tr{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto;"));
+        assertTrue(narrow.contains(".lead-compare tbody th{grid-column:1/-1;"));
+        assertTrue(Style.CSS.contains(".tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;"));
+    }
 }

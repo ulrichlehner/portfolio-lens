@@ -10,4 +10,4 @@
 - [x] 2.1 `scripts/dev.sh test` passes
 - [x] 2.2 One run against the real PP; check in the browser that the instrument excess of an index fund is close to its tracking difference and that the signals are plausible
 - [x] 2.3 Scan the diff for personal data; `scripts/dev.sh clean`
-- [ ] 2.4 Push and open the pull request into `main` after the user agrees
+- [x] 2.4 Push and open the pull request into `main` after the user agrees

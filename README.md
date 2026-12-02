@@ -282,12 +282,13 @@ the same money after taxes, so the end values can differ from the table, because
 withdrawals count in the table but not in the chart. A period that opens before the first
 benchmark price starts at the first date with one. The values are listed below the chart.
 
-### Colours and marks
+### Colours
 
 A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an
-excess, a contribution or a gain, is green with ▲ when it is up and red with ▼ when it is down.
-Values, shares, costs, taxes and rates keep the normal text colour. Tables with more than five rows
-shade every other row.
+excess, a contribution, a gain or the return of a holding, is green when it is up and red when it
+is down; the sign stays in the text. Where your return stands next to the benchmark's, only the
+difference is coloured. Values, shares, costs, fees, taxes, rates and risk measures keep the normal
+text colour. Tables with more than five rows shade every other row.
 
 ### Look-through
 

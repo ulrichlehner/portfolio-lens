@@ -54,7 +54,9 @@ public class PerformanceTableParityTest
                                         Cell.none()), "Currency part: 0.00\nDividends: 1.00"),
                         new Row("", List.of(new Cell("Synthetic O'Neil\u0001", "Synthetic O", List.of(), List.of()),
                                         new Cell("−2.00%", "-0.02", List.of("partial")),
-                                        new Cell("−10.00", "-10", List.of()), Cell.text("12%")), null));
+                                        new Cell("−10.00", "-10", List.of()), Cell.text("12%")), null),
+                        new Row("cost", List.of(Cell.text("Synthetic fees"), new Cell("−0.50%", "-0.005", List.of()),
+                                        Cell.none(), Cell.none()), null));
         var sold = List.of(new Row("", List.of(new Cell("Synthetic Sold", "Synthetic Sold", List.of("sold 2026-03-12"), List.of()),
                         Cell.none(), new Cell("+1.00", "1", List.of()), Cell.none()), "Costs: −1.00"));
         var fixed = List.of(new Row("total", List.of(Cell.text("Total"), Cell.none(), new Cell("+1.00", "1", List.of()),
@@ -85,7 +87,7 @@ public class PerformanceTableParityTest
     @Test
     public void testMeaningMarkers()
     {
-        // guide "Meaning markers": signed columns get the state colour and a direction mark, others stay plain
+        // guide "Meaning markers": signed columns get the colour of their sign, others and cost rows stay plain
         var server = new StringBuilder();
         PerformanceSection.tableHtml(server, table(), "YEAR_TO_DATE-", "");
         var html = server.toString();
@@ -95,5 +97,8 @@ public class PerformanceTableParityTest
         assertFalse(html.contains("<span class=\"up\">+10.00"));
         assertFalse(html.contains("<span class=\"up\">12%"));
         assertEquals("0.00%", PerformanceSection.signed("0.00%"));
+        // a cost row keeps its figure plain
+        assertTrue(html.contains("data-v=\"-0.005\">\u22120.50%</td>"), html);
+        assertEquals("<span class=\"up\">EUR +1.00</span>", PerformanceSection.signedFigure("EUR +1.00"));
     }
 }

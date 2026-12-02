@@ -110,8 +110,8 @@ final class PerformanceSection
     }
 
     /**
-     * A column; {@code meaning} marks figures whose sign means good or bad for the user, shown in the state colour
-     * with a direction mark (guide "Meaning markers").
+     * A column; {@code meaning} marks figures whose sign means good or bad for the user, shown in the colour of
+     * their sign (guide "Meaning markers").
      */
     record Col(String label, Fit fit, boolean sortable, boolean meaning)
     {
@@ -170,8 +170,14 @@ final class PerformanceSection
         }
     }
 
-    record Item(String label, String value, String note, String hint)
+    /** A key figure; {@code signed} when its sign means good or bad for the user (guide "Meaning markers"). */
+    record Item(String label, String value, String note, String hint, boolean signed)
     {
+        Item(String label, String value, String note, String hint)
+        {
+            this(label, value, note, hint, false);
+        }
+
     }
 
     /**
@@ -349,12 +355,12 @@ final class PerformanceSection
         var perf = result.performance();
         // the time-weighted return names its basis (change fair-benchmark, D4)
         items.add(new Item(Texts.PerformanceTtwror, perf.ttwror().map(v -> percent(v, true)).orElse(Texts.PerformanceNotAvailable),
-                        Texts.PerformanceAfterTaxes, Texts.PerformanceTtwrorHint));
+                        Texts.PerformanceAfterTaxes, Texts.PerformanceTtwrorHint, true));
         items.add(new Item(Texts.PerformanceIrr, perf.irr().map(v -> percent(v, true)).orElse(Texts.PerformanceNotAvailable),
-                        "", Texts.PerformanceIrrHint));
+                        "", Texts.PerformanceIrrHint, true));
         items.add(new Item(Texts.PerformanceChange,
                         input.reportingCurrency() + " " + amount(result.performanceChange(), true), "",
-                        Texts.PerformanceChangeHint));
+                        Texts.PerformanceChangeHint, true));
         var benchmarkReturn = benchmark.flatMap(PeriodBenchmark::benchmarkReturn);
         var notice = "";
         if (benchmarkReturn.isPresent())
@@ -379,7 +385,7 @@ final class PerformanceSection
             items.add(new Item(Texts.PerformanceExcessReturn,
                             benchmark.flatMap(PeriodBenchmark::excess).map(PerformanceSection::points)
                                             .orElse(Texts.PerformanceNotAvailable),
-                            vs, Texts.PerformanceExcessReturnHint));
+                            vs, Texts.PerformanceExcessReturnHint, true));
         }
         else if (!input.benchmarks().isEmpty())
         {
@@ -587,8 +593,10 @@ final class PerformanceSection
         var byUuid = new LinkedHashMap<String, InstrumentBenchmark>();
         benchmark.ifPresent(b -> b.instruments().forEach(i -> byUuid.put(i.uuid(), i)));
         // the figures a reader scans; the others are in the opened row (design D6)
+        // next to its difference to the benchmark the return stays plain (guide "Meaning markers")
         var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColInstrument, Fit.NAME, true),
-                        Col.signed(Texts.PerformanceColReturn, Fit.PERCENT, true)));
+                        (withBenchmark ? new Col(Texts.PerformanceColReturn, Fit.PERCENT, true)
+                                        : Col.signed(Texts.PerformanceColReturn, Fit.PERCENT, true))));
         if (withBenchmark)
             cols.add(Col.signed(Texts.PerformanceColVsBenchmark, Fit.POINTS, true));
         var contributionCol = cols.size();
@@ -818,7 +826,7 @@ final class PerformanceSection
                         new Col(Texts.PerformanceColPurchased, Fit.DATE, true),
                         new Col(Texts.PerformanceColEntry, Fit.AMOUNT, true),
                         new Col(Texts.PerformanceColCurrentValue, Fit.AMOUNT, true),
-                        Col.signed(Texts.PerformanceColReturn, Fit.PERCENT, true),
+                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true),
                         new Col(Texts.PerformanceColBenchmarkSince, Fit.PERCENT, true),
                         Col.signed(Texts.PerformanceColDifference, Fit.AMOUNT, true));
         var sorted = input.openLots().stream()
@@ -849,8 +857,8 @@ final class PerformanceSection
     // ---- HTML
 
     /**
-     * The class that gives a figure its state colour and direction mark (guide "Meaning markers"): " up" or " down",
-     * empty for zero. The mark is drawn by the style, so the text keeps only the figure and its sign.
+     * The class that gives a figure the colour of its sign (guide "Meaning markers"): " up" or " down", empty for
+     * zero.
      */
     static String dir(int sign)
     {
@@ -858,8 +866,8 @@ final class PerformanceSection
     }
 
     /**
-     * A formatted figure in the colour and with the mark of its sign, read from its first character: "+" up, a minus
-     * down, anything else plain (guide "Meaning markers"). The script's {@code sig} does the same.
+     * A formatted figure in the colour of its sign, read from its first character: "+" up, a minus down, anything
+     * else plain (guide "Meaning markers"). The script's {@code sig} does the same.
      */
     static String signed(String text)
     {
@@ -1007,7 +1015,7 @@ final class PerformanceSection
         out.append("<div class=\"summary perf-summary\"><dl>");
         for (var item : panel.items())
             out.append(item.value().equals(Texts.PerformanceNotAvailable) ? "<div class=\"na\"><dt>" : "<div><dt>")
-                            .append(e(item.label())).append("</dt><dd><span>").append(figure(item.value()))
+                            .append(e(item.label())).append("</dt><dd><span>").append(item.signed() ? signedFigure(item.value()) : figure(item.value()))
                             .append("</span>").append(item.hint().isEmpty() ? "" : PageWriter.hint(item.hint()))
                             .append(item.note().isEmpty() ? "" : "<small>" + e(item.note()) + "</small>")
                             .append("</dd></div>");
@@ -1062,6 +1070,22 @@ final class PerformanceSection
     }
 
     /** A figure as HTML; the unit "pp" carries its full name as a title. */
+    /** A figure in the colour of its sign, read from its first character; see {@link #signed}. */
+    static String signedFigure(String value)
+    {
+        // an amount starts with its currency code: the sign follows it
+        var number = value.matches("[A-Z]{3} .*") ? value.substring(4) : value;
+        var c = number.isEmpty() ? ' ' : number.charAt(0);
+        var cls = c == '+' ? "up" : c == '\u2212' || c == '-' ? "down" : "";
+        return cls.isEmpty() ? figure(value) : "<span class=\"" + cls + "\">" + figure(value) + "</span>";
+    }
+
+    /** A row of costs, fees or taxes in a column of signed figures: its figures stay plain (guide "Meaning markers"). */
+    static boolean costRow(Row row)
+    {
+        return (" " + row.cls() + " ").contains(" cost ");
+    }
+
     static String figure(String value)
     {
         return value.endsWith(" pp") ? e(value.substring(0, value.length() - 3)) + " " + PP : e(value);
@@ -1233,7 +1257,7 @@ final class PerformanceSection
                 }
                 else
                 {
-                    out.append(col.meaning() ? signed(cell.text()) : e(cell.text()));
+                    out.append(col.meaning() && !costRow(row) ? signed(cell.text()) : e(cell.text()));
                     for (var mark : cell.marks())
                         out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
                 }

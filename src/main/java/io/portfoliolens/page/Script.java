@@ -153,7 +153,7 @@ final class Script
                     // The escaping of Html.escape, for text the script writes into markup.
                     function esc(t){if(t==null)return '';return String(t).replace(/[&<>"']/g,function(c){
                       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/g,' ');}
-                    // A figure in the colour and with the mark of its sign, as PerformanceSection.signed (guide "Meaning markers").
+                    // A figure in the colour of its sign, as PerformanceSection.signed (guide "Meaning markers").
                     function sig(t){t=String(t);var c=t.charAt(0);return c==='+'?'<span class="up">'+esc(t)+'</span>':c==='\u2212'||c==='-'?'<span class="down">'+esc(t)+'</span>':esc(t);}
                     // The rows of a Performance table from PerformanceSection.tableData, the same markup as tableBody.
                     function perfRows(t,rows){var out='';rows.forEach(function(row){var cls=row[0],detail=row[1],cells=row[2];
@@ -166,7 +166,7 @@ final class Script
                         if(col[2]&&(marks.length||t.chips||detail!=null)){if(t.chips)out+=chip||'';
                           marks.slice().reverse().forEach(function(m){out+='<span class="mark">'+esc(m)+'</span>';});
                           out+=detail==null?esc(text):'<details><summary>'+esc(text)+'</summary></details>';}
-                        else{out+=/ sig$| sig /.test(col[0])?sig(text):esc(text);marks.forEach(function(m){out+='<span class="mark">'+esc(m)+'</span>';});}
+                        else{out+=/ sig$| sig /.test(col[0])&&!/(^| )cost( |$)/.test(cls)?sig(text):esc(text);marks.forEach(function(m){out+='<span class="mark">'+esc(m)+'</span>';});}
                         out+='</td>';});
                       out+='</tr>';
                       if(detail!=null)out+='<tr class="detail"><td class="dtext" colspan="'+t.cols.length+'">'+esc(detail)+'</td></tr>';});
@@ -391,6 +391,14 @@ final class Script
                       if(t.closest('button.back')){back();return;}
                       // delegated, so tiles of a zoomed level select their rows too
                       var a=t.closest('a[data-row]');if(a){ev.preventDefault();selectRow(a.dataset.row);}});
+                    // an opened hint stays inside the window: its text moves in by the part that would run past an edge
+                    document.addEventListener('toggle',function(ev){var h=ev.target;
+                      if(!h.matches||!h.matches('details.hint')||!h.open)return;
+                      var p=h.querySelector(':scope>p');if(!p)return;p.style.translate='';
+                      var gap=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sp-4'))||16;
+                      var r=p.getBoundingClientRect(),w=document.documentElement.clientWidth,dx=0;
+                      if(r.right>w-gap)dx=w-gap-r.right;if(r.left+dx<gap)dx=gap-r.left;
+                      if(dx)p.style.translate=Math.round(dx)+'px 0';},true);
                     document.addEventListener('keydown',function(ev){var t=ev.target;
                       var m=t.closest&&t.closest('g.tm-merged[role=button]');
                       if(m&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();enter(m);return;}

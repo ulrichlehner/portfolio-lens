@@ -350,8 +350,9 @@ final class Style
                     .growth-values table{margin:var(--sp-1) 0 0}.growth-values th,.growth-values td{text-align:right;padding:2px 0 2px var(--sp-2)}
                     .growth-values th:first-child,.growth-values td:first-child{text-align:left;padding-left:0}
                     .lead-gold{display:flex;align-items:baseline;gap:var(--sp-1);margin:var(--sp-2) 0 0;font-size:var(--fs-m)}.lead-gold .hint{position:relative}.lead-cov{color:var(--muted);font-size:var(--fs-s)}
-                    /* a number whose sign means good or bad carries a direction mark (guide "Meaning markers") */
-                    .up{color:var(--good)}.down{color:var(--bad)}.up::before,.down::before{display:inline-block;margin-right:.3em;font-size:var(--fs-s);vertical-align:.05em;content:"\\25b2";content:"\\25b2"/""}.down::before{content:"\\25bc";content:"\\25bc"/""}
+                    /* a number whose sign means good or bad has the colour of its sign; the sign stays in the text (guide "Meaning
+                       markers") */
+                    .up{color:var(--good)}.down{color:var(--bad)}
                     .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
                     @media (max-width:640px){.lead-compare,.lead-compare thead,.lead-compare tbody{display:block}.lead-compare colgroup{display:none}.lead-compare tr{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto;column-gap:var(--sp-3);row-gap:2px;padding:var(--sp-2) 0;border-top:1px solid var(--line)}.lead.pos .lead-compare tr{border-color:var(--good-line)}.lead.neg .lead-compare tr{border-color:var(--bad-line)}.lead-compare thead tr{border-top:0;padding-top:0}.lead-compare thead th:first-child{display:none}.lead-compare th,.lead-compare td{padding:0;border:0}.lead-compare thead th{font-size:var(--fs-s)}.lead-compare tbody th{grid-column:1/-1;margin-bottom:2px}.lead-compare td.pp{grid-column:3}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
@@ -470,6 +471,15 @@ final class Style
                     table.funds tr.top>td:nth-child(2),table.funds tr.top>td:nth-child(3),table.funds tr.top>td:nth-child(5),
                     table.funds tr.top>td:nth-child(7){width:0;padding:0;font-size:0;overflow:hidden;visibility:hidden}
                     .sections{order:1;margin-left:0;flex:1 1 100%;gap:var(--sp-3)}
-                    .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:var(--sp-3)}}
+                    .tabs{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;gap:var(--sp-3)}
+                    .sections,.tabs{padding-right:var(--sp-4);-webkit-mask-image:linear-gradient(to left,transparent,black var(--sp-4));mask-image:linear-gradient(to left,transparent,black var(--sp-4))}}
+                    /* rows that scroll sideways scroll only sideways: no vertical panning or bounce on touch screens, and the
+                       swipe does not carry over to the page */
+                    .sections,.perf-scroll,.sigs{overflow-y:hidden;overscroll-behavior-x:contain}
+                    /* touch screens: targets of at least 40px for tabs and controls, 24px for the info hint, and inputs at
+                       17px so the browser does not zoom in on focus */
+                    @media (pointer:coarse){:root{--ctl-h:40px;--bar-h:78px}.bar-main{height:42px}select,input[type=search]{font-size:var(--fs-l)}
+                    .hint>summary{padding:4px 7px;margin:-4px -4px}}
+                    @media (pointer:coarse) and (max-width:700px){:root{--bar-h:108px}.bar-main{height:72px}.js{--bar-h:78px}.js .bar-main{height:42px}}
                     """;
 }

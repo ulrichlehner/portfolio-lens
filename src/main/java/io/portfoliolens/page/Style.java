@@ -421,6 +421,10 @@ final class Style
                     .sigs>p.group{margin:0;padding:10px 0 2px;font-weight:600;border-top:1px solid var(--line)}
                     .chip .cov{display:inline-block;width:80px;height:8px;border-radius:2px;flex:none}
                     ul.signals{margin:0 0 8px;padding:0;list-style:none}
+                    /* a signal row like a driver row of the lead card: name regular in --fg, its kind as a label (lead-card-look, D6) */
+                    ul.signals li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3);padding:var(--sp-1) 0}
+                    ul.signals li>a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    ul.signals li>small{flex:none;color:var(--muted);font-size:var(--fs-s)}
                     li.signal{margin:0 0 4px;padding:2px 4px;scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
                     li.signal small{display:block;color:var(--muted);font-size:var(--fs-s)}
                     li.signal:target,li.signal.selected{background:var(--target)}

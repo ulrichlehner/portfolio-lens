@@ -32,3 +32,7 @@ mark headings, figures and totals only.
 #### Scenario: Key figures of the lead card
 - **WHEN** the lead card shows the comparison table and the largest drivers
 - **THEN** the verdict, the headline row and the driver amounts are bold, and the second row, the list headings and the sources are regular.
+
+#### Scenario: Names in a list
+- **WHEN** the Signals card on the Overview lists signals
+- **THEN** each instrument name is regular in `--fg` and the kind of signal is a label in `--muted`, with no bold in the list.

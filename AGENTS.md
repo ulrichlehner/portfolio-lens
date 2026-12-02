@@ -43,6 +43,7 @@ portfolio-lens/
 | Check the configuration against the local PP | `scripts/dev.sh check` |
 | One Lens run against the local PP | `scripts/dev.sh run` |
 | Open the page in the browser on the Mac | `scripts/dev.sh page` |
+| Serve the page in the Claude app's browser pane | `lens-page` in `.claude/launch.json` (dev image, `127.0.0.1:8765`) |
 | Shell in the container | `scripts/dev.sh shell` |
 | OpenSpec | `scripts/openspec list` |
 | Delete build output | `scripts/dev.sh clean` |

@@ -348,6 +348,8 @@ public class StyleTest
     @Test
     public void testTouchScreens()
     {
+        // an opened info hint is moved back inside the window
+        assertTrue(Script.JS.contains("matches('details.hint')") && Script.JS.contains("p.style.translate="));
         // rows that scroll sideways do not pan vertically or pass the swipe to the page
         assertTrue(Style.CSS.contains(".sections,.perf-scroll,.sigs{overflow-y:hidden;overscroll-behavior-x:contain}"));
         // touch targets of 40px for tabs and controls and room for them in the top bar; inputs at 17px, so iOS does not

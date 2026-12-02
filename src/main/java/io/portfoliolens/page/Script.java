@@ -391,6 +391,14 @@ final class Script
                       if(t.closest('button.back')){back();return;}
                       // delegated, so tiles of a zoomed level select their rows too
                       var a=t.closest('a[data-row]');if(a){ev.preventDefault();selectRow(a.dataset.row);}});
+                    // an opened hint stays inside the window: its text moves in by the part that would run past an edge
+                    document.addEventListener('toggle',function(ev){var h=ev.target;
+                      if(!h.matches||!h.matches('details.hint')||!h.open)return;
+                      var p=h.querySelector(':scope>p');if(!p)return;p.style.translate='';
+                      var gap=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sp-4'))||16;
+                      var r=p.getBoundingClientRect(),w=document.documentElement.clientWidth,dx=0;
+                      if(r.right>w-gap)dx=w-gap-r.right;if(r.left+dx<gap)dx=gap-r.left;
+                      if(dx)p.style.translate=Math.round(dx)+'px 0';},true);
                     document.addEventListener('keydown',function(ev){var t=ev.target;
                       var m=t.closest&&t.closest('g.tm-merged[role=button]');
                       if(m&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();enter(m);return;}

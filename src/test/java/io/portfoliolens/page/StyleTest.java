@@ -257,4 +257,16 @@ public class StyleTest
                     assertTrue(contrast(text, tint) >= 4.5, fg + " on " + bg + ": " + contrast(text, tint));
                 }
     }
+
+    @Test
+    public void testViewTabCountIsNotClipped()
+    {
+        // change lead-card-layout, D4: the scrolling tab row has room above for the lifted count, and takes it back
+        var lift = Pattern.compile("\\.sections \\.count\\{[^}]*transform:translateY\\(-([0-9]+)px\\)").matcher(Style.CSS);
+        assertTrue(lift.find());
+        var row = Pattern.compile("\\.sections\\{[^}]*overflow-x:auto;[^}]*padding-top:([0-9]+)px;margin-top:-([0-9]+)px").matcher(Style.CSS);
+        assertTrue(row.find());
+        assertTrue(Integer.parseInt(row.group(1)) >= Integer.parseInt(lift.group(1)));
+        assertEquals(row.group(1), row.group(2));
+    }
 }

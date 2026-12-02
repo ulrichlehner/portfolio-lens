@@ -5,6 +5,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import io.portfoliolens.core.PerformancePeriods.Kind;
 import io.portfoliolens.core.ReviewSignals;
@@ -148,88 +149,33 @@ final class OverviewSection
     }
 
     /**
-     * Ahead of or behind the benchmark in the period, by how many percentage points, both returns and the
-     * benchmark; without a benchmark the return and how to set one.
+     * The lead card in four parts (change lead-card-layout, D1): the verdict with the difference in money and points
+     * and what it compares, a table of both returns after and before taxes, the largest drags and lifts, and the
+     * sources. Without a money comparison the time-weighted returns; without a benchmark the return alone.
      */
     private void lead(StringBuilder out, Panel panel)
     {
         var c = panel.compare();
-        // the fair comparison in money on the same capital and dates: after taxes on the liquidation basis when a
-        // tax rate is known (change after-tax-comparison), else before taxes (change fair-benchmark)
         if (c.beforeTax().isPresent())
         {
-            var b = c.beforeTax().get();
-            var currency = performance.input().reportingCurrency();
-            var rate = performance.input().taxRate();
-            // actual taxes over the whole history; the period's own earnings taxed in a shorter period
-            var whole = panel.kind() == Kind.SINCE_FIRST_TRADE;
-            var after = rate.map(r -> b.afterTax(r.rate(), whole));
-            var diff = after.map(a -> a.difference()).orElse(b.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
-            var sign = diff.signum();
-            var money = currency + " " + PerformanceSection.amount(diff.abs(), false);
-            String headline;
-            if (after.isPresent())
-                headline = MessageFormat.format(sign > 0 ? Texts.OverviewAheadAfterTax
-                                : sign < 0 ? Texts.OverviewBehindAfterTax : Texts.OverviewEvenAfterTax, money);
-            else
-                headline = MessageFormat.format(sign > 0 ? Texts.OverviewAheadBeforeTax
-                                : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax, money);
-            out.append("<div class=\"lead").append(sign > 0 ? " pos" : sign < 0 ? " neg" : "")
-                            .append("\"><div class=\"verdict\">").append(e(headline))
-                            .append(PageWriter.hint(after.isPresent() ? Texts.OverviewAfterTaxHint : Texts.OverviewBeforeTaxHint))
-                            .append("</div><p class=\"vs\">");
-            if (after.isPresent())
-            {
-                var r = rate.get();
-                out.append(e(MessageFormat.format(Texts.OverviewAfterTaxLine,
-                                PerformanceSection.percent(after.get().portfolioReturn(), true),
-                                PerformanceSection.percent(after.get().benchmarkReturn(), true),
-                                PerformanceSection.percent(r.rate(), false),
-                                r.set() ? Texts.OverviewRateSet
-                                                : r.name().map(n -> MessageFormat.format(Texts.OverviewRateMatched, n))
-                                                                .orElse(Texts.OverviewRateInferred))));
-                if (!whole)
-                    out.append(" \u00b7 ").append(e(Texts.OverviewPeriodTax));
-            }
-            else
-                out.append(e(MessageFormat.format(Texts.OverviewSameMoney,
-                                PerformanceSection.percent(b.portfolioReturn(), true),
-                                PerformanceSection.percent(b.benchmarkReturn(), true))));
-            if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
-                out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
-                                PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
-            out.append(e(performance.cashNote())).append("</p>");
-            // the other basis as a second line: before taxes with a rate, how to get one without
-            if (after.isPresent())
-            {
-                var before = b.difference().setScale(2, java.math.RoundingMode.HALF_UP);
-                out.append("<p class=\"vs alt\">").append(e(MessageFormat.format(Texts.OverviewBeforeTaxLine,
-                                before.signum() >= 0 ? Texts.OverviewAheadBy : Texts.OverviewBehindBy,
-                                currency + " " + PerformanceSection.amount(before.abs(), false),
-                                PerformanceSection.percent(b.portfolioReturn(), true),
-                                PerformanceSection.percent(b.benchmarkReturn(), true)))).append("</p>");
-            }
-            else
-                out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
-            details(out, c);
-            out.append("</div>");
+            moneyLead(out, panel, c);
             return;
         }
         var excess = c.excess();
         var sign = excess.map(BigDecimal::signum).orElse(0);
-        out.append("<div class=\"lead").append(sign > 0 ? " pos" : sign < 0 ? " neg" : "").append("\"><p class=\"verdict\">");
+        out.append("<div class=\"lead").append(state(sign)).append("\"><p class=\"verdict\">");
         if (excess.isPresent() && c.portfolio().isPresent() && c.benchmark().isPresent())
         {
-            var by = PerformanceSection.points(excess.get().abs()).substring(1);
             var text = MessageFormat.format(sign > 0 ? Texts.OverviewAhead : sign < 0 ? Texts.OverviewBehind
                             : Texts.OverviewEven, "@@");
-            out.append(e(text).replace("@@", PerformanceSection.figure(by))).append("</p><p class=\"vs\">")
-                            .append(e(MessageFormat.format(Texts.OverviewLeadVs,
-                                            PerformanceSection.percent(c.portfolio().get(), true),
-                                            PerformanceSection.percent(c.benchmark().get(), true))))
-                            .append(" \u00b7 ").append(e(Texts.OverviewAfterTaxBasis));
-            out.append(e(performance.cashNote())).append("</p>");
-            details(out, c);
+            out.append(e(text).replace("@@", byPoints(excess.get()))).append("</p><p class=\"vs\">")
+                            .append(e(Texts.OverviewAfterTaxBasis)).append(e(performance.cashNote())).append("</p>");
+            compareHead(out);
+            compareRow(out, "", e(Texts.OverviewRowTimeWeighted), c.portfolio().get(), c.benchmark().get(),
+                            Optional.empty(), excess.get());
+            out.append("</tbody></table>");
+            why(out, c.drivers());
+            sources(out, c, Optional.empty());
         }
         else
         {
@@ -239,67 +185,162 @@ final class OverviewSection
                             .append("</p>");
             if (!panel.notice().isEmpty())
                 out.append("<p class=\"vs\">").append(e(panel.notice())).append("</p>");
-            drivers(out, c.drivers());
+            why(out, c.drivers());
+            sources(out, c, Optional.empty());
         }
         out.append("</div>");
     }
 
     /**
-     * The lines below the comparison (change overview-lead-focus, D1): the figures as Portfolio Performance shows
-     * them, the largest drags and lifts, and the benchmark by name.
+     * The fair comparison in money on the same capital and dates: after taxes on the liquidation basis when a tax
+     * rate is known (change after-tax-comparison), else before taxes (change fair-benchmark).
      */
-    private void details(StringBuilder out, PerformanceSection.Compare c)
+    private void moneyLead(StringBuilder out, Panel panel, PerformanceSection.Compare c)
     {
-        c.ttwror().ifPresent(t -> out.append("<p class=\"vs\">").append(e(c.irr()
-                        .map(i -> MessageFormat.format(Texts.OverviewPpLine, PerformanceSection.percent(t, true),
-                                        PerformanceSection.percent(i, true)))
-                        .orElseGet(() -> MessageFormat.format(Texts.OverviewPpLineNoIrr, PerformanceSection.percent(t, true)))))
-                        .append("</p>"));
-        drivers(out, c.drivers());
-        performance.input().benchmarkId().ifPresent(id -> out.append("<p class=\"vs\"><span class=\"label\">")
-                        .append(e(Texts.OverviewBenchmarkLabel)).append("</span> <span class=\"bench\">")
-                        .append(e(performance.input().benchmarkLabel().orElse(id))).append("</span>")
-                        .append(e(Texts.OverviewBenchmarkKind)).append("</p>"));
+        var b = c.beforeTax().get();
+        var currency = performance.input().reportingCurrency();
+        var rate = performance.input().taxRate();
+        // actual taxes over the whole history; the period's own earnings taxed in a shorter period
+        var whole = panel.kind() == Kind.SINCE_FIRST_TRADE;
+        var after = rate.map(r -> b.afterTax(r.rate(), whole));
+        var diff = after.map(a -> a.difference()).orElse(b.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
+        var points = after.map(a -> a.portfolioReturn().subtract(a.benchmarkReturn()))
+                        .orElse(b.portfolioReturn().subtract(b.benchmarkReturn()));
+        var sign = diff.signum();
+        // money and points at the same weight in the verdict (change lead-card-layout, D1.1)
+        var by = e(currency + " " + PerformanceSection.amount(diff.abs(), false)) + " " + e(Texts.OverviewAnd) + " "
+                        + byPoints(points);
+        String template;
+        if (after.isPresent())
+            template = sign > 0 ? Texts.OverviewAheadAfterTax : sign < 0 ? Texts.OverviewBehindAfterTax : Texts.OverviewEvenAfterTax;
+        else
+            template = sign > 0 ? Texts.OverviewAheadBeforeTax : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax;
+        out.append("<div class=\"lead").append(state(sign)).append("\"><div class=\"verdict\">")
+                        .append(e(MessageFormat.format(template, "@@")).replace("@@", by))
+                        .append(PageWriter.hint(after.isPresent() ? Texts.OverviewAfterTaxHint : Texts.OverviewBeforeTaxHint))
+                        .append("</div><p class=\"vs\">").append(e(Texts.OverviewScope));
+        if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
+            out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
+                            PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
+        out.append(e(performance.cashNote())).append("</p>");
+        compareHead(out);
+        if (after.isPresent())
+        {
+            var a = after.get();
+            compareRow(out, "", e(Texts.OverviewRowAfterTax) + " <span class=\"rate\">"
+                            + e(PerformanceSection.percent(rate.get().rate(), false)) + "</span>", a.portfolioReturn(),
+                            a.benchmarkReturn(), Optional.of(a.difference()), a.portfolioReturn().subtract(a.benchmarkReturn()));
+        }
+        compareRow(out, after.isPresent() ? "alt" : "", e(Texts.OverviewRowBeforeTax), b.portfolioReturn(),
+                        b.benchmarkReturn(), Optional.of(b.difference()), b.portfolioReturn().subtract(b.benchmarkReturn()));
+        out.append("</tbody></table>");
+        if (after.isEmpty())
+            out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
+        why(out, c.drivers());
+        sources(out, c, after.isPresent() ? Optional.of(whole) : Optional.empty());
+        out.append("</div>");
     }
 
-    /** Up to three drags and three lifts, each side left out when empty; the amounts in the state colours. */
-    private void drivers(StringBuilder out, PerformanceSection.Drivers d)
+    private static String state(int sign)
+    {
+        return sign > 0 ? " pos" : sign < 0 ? " neg" : "";
+    }
+
+    /** A difference of two returns without its sign, as the verdict states it, with the unit's full name. */
+    private static String byPoints(BigDecimal difference)
+    {
+        return PerformanceSection.figure(PerformanceSection.points(difference.abs()).substring(1));
+    }
+
+    private static void compareHead(StringBuilder out)
+    {
+        out.append("<table class=\"lead-compare\"><thead><tr><th></th><th>").append(e(Texts.OverviewColPortfolio))
+                        .append("</th><th>").append(e(Texts.OverviewColBenchmark)).append("</th><th>")
+                        .append(e(Texts.OverviewColDifference)).append("</th></tr></thead><tbody>");
+    }
+
+    /** One row of the comparison table; the differences in the colour of their own sign. */
+    private void compareRow(StringBuilder out, String cls, String label, BigDecimal portfolio, BigDecimal benchmark,
+                    Optional<BigDecimal> money, BigDecimal points)
+    {
+        out.append("<tr").append(cls.isEmpty() ? "" : " class=\"" + cls + "\"").append("><th scope=\"row\">")
+                        .append(label).append("</th><td>").append(e(PerformanceSection.percent(portfolio, true)))
+                        .append("</td><td>").append(e(PerformanceSection.percent(benchmark, true))).append("</td><td>");
+        money.ifPresent(m -> {
+            var v = m.setScale(2, java.math.RoundingMode.HALF_UP);
+            out.append("<span class=\"").append(tone(v.signum())).append("\">")
+                            .append(e(performance.input().reportingCurrency() + " " + PerformanceSection.amount(v, true)))
+                            .append("</span>");
+        });
+        out.append(" <span class=\"").append(tone(points.signum())).append("\">")
+                        .append(PerformanceSection.figure(PerformanceSection.points(points))).append("</span></td></tr>");
+    }
+
+    private static String tone(int sign)
+    {
+        return sign > 0 ? "good" : sign < 0 ? "bad" : "even";
+    }
+
+    /**
+     * The largest drags and lifts as two lists side by side (change lead-card-layout, D1.4); a side without entries
+     * is left out and the other takes the width.
+     */
+    private void why(StringBuilder out, PerformanceSection.Drivers d)
     {
         if (d.drags().isEmpty() && d.lifts().isEmpty())
             return;
-        var currency = performance.input().reportingCurrency();
-        out.append("<p class=\"vs drivers\">");
-        var first = true;
+        var bench = d.againstBenchmark();
+        out.append("<div class=\"lead-why\">");
         if (!d.drags().isEmpty())
-        {
-            side(out, MessageFormat.format(d.againstBenchmark() ? Texts.OverviewDrags : Texts.OverviewLosses, currency),
-                            d.drags(), "bad");
-            first = false;
-        }
+            list(out, bench ? Texts.OverviewCostMost : Texts.OverviewLargestLosses, d.drags(), "bad");
         if (!d.lifts().isEmpty())
-        {
-            var label = d.againstBenchmark() ? Texts.OverviewLifts : Texts.OverviewGains;
-            if (first)
-                label = MessageFormat.format(d.againstBenchmark() ? Texts.OverviewLiftsOnly : Texts.OverviewGainsOnly,
-                                currency);
-            else
-                out.append(" \u00b7 ");
-            side(out, label, d.lifts(), "good");
-        }
-        out.append("</p>");
+            list(out, bench ? Texts.OverviewHelpedMost : Texts.OverviewLargestGains, d.lifts(), "good");
+        out.append("</div><p class=\"table-unit\">").append(e(MessageFormat.format(
+                        bench ? Texts.OverviewWhyUnitExcess : Texts.OverviewWhyUnitContribution,
+                        performance.input().reportingCurrency()))).append("</p>");
     }
 
-    private static void side(StringBuilder out, String label, List<PerformanceSection.Driver> items, String state)
+    private static void list(StringBuilder out, String heading, List<PerformanceSection.Driver> items, String state)
     {
-        out.append("<span class=\"label\">").append(e(label)).append("</span> ");
-        for (int i = 0; i < items.size(); i++)
-        {
-            var item = items.get(i);
-            out.append(i == 0 ? "" : ", ").append("<b>").append(e(item.name())).append("</b> <span class=\"")
-                            .append(state).append("\">").append(PerformanceSection.figure(
-                                            PerformanceSection.amount(item.amount(), true)))
-                            .append("</span>");
-        }
+        out.append("<div><p class=\"lead-h\">").append(e(heading)).append("</p><ul>");
+        for (var item : items)
+            out.append("<li><span>").append(e(item.name())).append("</span><span class=\"").append(state).append("\">")
+                            .append(PerformanceSection.figure(PerformanceSection.amount(item.amount(), true)))
+                            .append("</span></li>");
+        out.append("</ul></div>");
+    }
+
+    /**
+     * The sources (change lead-card-layout, D1.5): the benchmark by name, the figures as Portfolio Performance shows
+     * them, and the tax rate with its source; {@code whole} is present with a tax rate and says whether the period is
+     * the whole history.
+     */
+    private void sources(StringBuilder out, PerformanceSection.Compare c, Optional<Boolean> whole)
+    {
+        var rows = new StringBuilder();
+        performance.input().benchmarkId().ifPresent(id -> source(rows, Texts.OverviewSourceBenchmark,
+                        "<span class=\"bench\">" + e(performance.input().benchmarkLabel().orElse(id)) + "</span>"
+                                        + e(Texts.OverviewBenchmarkKind)));
+        c.ttwror().ifPresent(t -> source(rows, Texts.OverviewSourcePp, e(c.irr()
+                        .map(i -> MessageFormat.format(Texts.OverviewPpValue, PerformanceSection.percent(t, true),
+                                        PerformanceSection.percent(i, true)))
+                        .orElseGet(() -> MessageFormat.format(Texts.OverviewPpValueNoIrr, PerformanceSection.percent(t, true))))));
+        whole.ifPresent(w -> {
+            var r = performance.input().taxRate().get();
+            var text = PerformanceSection.percent(r.rate(), false) + ", " + (r.set() ? Texts.OverviewRateSet
+                            : r.name().map(n -> MessageFormat.format(Texts.OverviewRateMatched, n))
+                                            .orElse(Texts.OverviewRateInferred));
+            if (!w)
+                text += " \u00b7 " + Texts.OverviewPeriodTax;
+            source(rows, Texts.OverviewSourceTax, e(text));
+        });
+        if (!rows.isEmpty())
+            out.append("<dl class=\"lead-sources\">").append(rows).append("</dl>");
+    }
+
+    private static void source(StringBuilder out, String label, String html)
+    {
+        out.append("<div><dt>").append(e(label)).append("</dt><dd>").append(html).append("</dd></div>");
     }
 
     /**

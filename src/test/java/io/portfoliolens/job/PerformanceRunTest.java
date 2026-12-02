@@ -193,6 +193,9 @@ public class PerformanceRunTest
         var benchmark = status.getAsJsonObject("benchmark");
         assertEquals("unavailable", benchmark.get("state").getAsString());
         assertTrue(benchmark.has("reason"));
+        // gold has no prices either and does not stop the run (change lead-chart-and-gold)
+        assertEquals("unavailable", status.getAsJsonObject("gold").get("state").getAsString());
+        assertTrue(Files.isDirectory(temp.resolve("cache/gold")));
         assertEquals("written", status.get("result").getAsString());
 
         var lines = logLines().stream().filter(l -> l.contains("performance:")).toList();
@@ -311,6 +314,8 @@ public class PerformanceRunTest
         assertTrue(performance.get("reason").getAsString().contains("http-error"));
         assertEquals(0, performance.getAsJsonArray("periods").size());
         assertEquals("not-configured", status.getAsJsonObject("benchmark").get("state").getAsString());
+        // without a benchmark no gold prices are requested
+        assertEquals("not-configured", status.getAsJsonObject("gold").get("state").getAsString());
     }
 
     @Test

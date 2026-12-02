@@ -109,8 +109,23 @@ final class PerformanceSection
         }
     }
 
-    record Col(String label, Fit fit, boolean sortable)
+    /**
+     * A column; {@code meaning} marks figures whose sign means good or bad for the user, shown in the state colour
+     * with a direction mark (guide "Meaning markers").
+     */
+    record Col(String label, Fit fit, boolean sortable, boolean meaning)
     {
+        Col(String label, Fit fit, boolean sortable)
+        {
+            this(label, fit, sortable, false);
+        }
+
+        /** A column of figures whose sign means good or bad. */
+        static Col signed(String label, Fit fit, boolean sortable)
+        {
+            return new Col(label, fit, sortable, true);
+        }
+
         boolean numeric()
         {
             return fit.numeric;
@@ -119,7 +134,7 @@ final class PerformanceSection
         /** The class list of the header and the cells of the column. */
         String classes()
         {
-            return fit.numeric ? "num " + fit.css : fit.css;
+            return (fit.numeric ? "num " + fit.css : fit.css) + (meaning ? " sig" : "");
         }
     }
 
@@ -174,8 +189,13 @@ final class PerformanceSection
      */
     record Compare(Optional<BigDecimal> portfolio, Optional<BigDecimal> benchmark, Optional<BigDecimal> excess,
                     Optional<BenchmarkComparison.BeforeTax> beforeTax, Optional<BigDecimal> ttwror, Optional<BigDecimal> irr,
-                    Drivers drivers)
+                    Drivers drivers, Optional<BenchmarkComparison.BeforeTax> gold,
+                    List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> growth)
     {
+        Compare
+        {
+            growth = List.copyOf(growth);
+        }
     }
 
     /**
@@ -381,7 +401,13 @@ final class PerformanceSection
                         ? benchmark.flatMap(PeriodBenchmark::portfolioBeforeTax) : perf.ttwror(), benchmarkReturn,
                         benchmarkReturn.isPresent() ? benchmark.flatMap(PeriodBenchmark::excess) : Optional.empty(),
                         benchmark.flatMap(PeriodBenchmark::beforeTax), perf.ttwror(), perf.irr(),
-                        drivers(result, withBenchmark));
+                        drivers(result, withBenchmark),
+                        // gold and the growth only next to the money comparison with the benchmark (change
+                        // lead-chart-and-gold); it also exists when the period opens before the first benchmark price
+                        benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent()
+                                        ? input.gold().flatMap(g -> g.of(kind)).flatMap(PeriodBenchmark::beforeTax)
+                                        : Optional.empty(),
+                        benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent() ? input.growthOf(kind) : List.of());
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
         return new Panel(kind, LABELS.get(kind), range, items, notice, instruments(result, withBenchmark),
                         bridge(result), kinds(result, withBenchmark), rankings, compare);
@@ -562,11 +588,11 @@ final class PerformanceSection
         benchmark.ifPresent(b -> b.instruments().forEach(i -> byUuid.put(i.uuid(), i)));
         // the figures a reader scans; the others are in the opened row (design D6)
         var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColInstrument, Fit.NAME, true),
-                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true)));
+                        Col.signed(Texts.PerformanceColReturn, Fit.PERCENT, true)));
         if (withBenchmark)
-            cols.add(new Col(Texts.PerformanceColVsBenchmark, Fit.POINTS, true));
+            cols.add(Col.signed(Texts.PerformanceColVsBenchmark, Fit.POINTS, true));
         var contributionCol = cols.size();
-        cols.addAll(List.of(new Col(Texts.PerformanceColContribution, Fit.BAR_AMOUNT, true),
+        cols.addAll(List.of(Col.signed(Texts.PerformanceColContribution, Fit.BAR_AMOUNT, true),
                         new Col(Texts.PerformanceColVolatility, Fit.PERCENT, true),
                         new Col(Texts.PerformanceColDrawdown, Fit.PERCENT, true)));
         var sorted = result.instruments().stream()
@@ -713,7 +739,7 @@ final class PerformanceSection
         }
         return new Table(id, title, hint, unit(input.reportingCurrency()), empty,
                         List.of(new Col(Texts.PerformanceColInstrument, Fit.NAME, false),
-                                        new Col(column, Fit.BAR_AMOUNT, false)),
+                                        Col.signed(column, Fit.BAR_AMOUNT, false)),
                         withBars(rows, 1, null), List.of(), -1, "", false);
     }
 
@@ -724,10 +750,10 @@ final class PerformanceSection
         benchmark.ifPresent(b -> b.instruments().forEach(i -> byUuid.put(i.uuid(), i)));
         var cols = new ArrayList<Col>(List.of(new Col(Texts.PerformanceColKind, Fit.NAME, false),
                         new Col(Texts.PerformanceColCount, Fit.COUNT, false),
-                        new Col(Texts.PerformanceColContribution, Fit.BAR_AMOUNT, false),
+                        Col.signed(Texts.PerformanceColContribution, Fit.BAR_AMOUNT, false),
                         new Col(Texts.PerformanceColCurrency, Fit.AMOUNT, false)));
         if (withBenchmark)
-            cols.add(new Col(Texts.PerformanceColMoneyExcess, Fit.AMOUNT_MARKED, false));
+            cols.add(Col.signed(Texts.PerformanceColMoneyExcess, Fit.AMOUNT_MARKED, false));
         var rows = new ArrayList<Row>();
         for (var total : result.kinds())
         {
@@ -792,9 +818,9 @@ final class PerformanceSection
                         new Col(Texts.PerformanceColPurchased, Fit.DATE, true),
                         new Col(Texts.PerformanceColEntry, Fit.AMOUNT, true),
                         new Col(Texts.PerformanceColCurrentValue, Fit.AMOUNT, true),
-                        new Col(Texts.PerformanceColReturn, Fit.PERCENT, true),
+                        Col.signed(Texts.PerformanceColReturn, Fit.PERCENT, true),
                         new Col(Texts.PerformanceColBenchmarkSince, Fit.PERCENT, true),
-                        new Col(Texts.PerformanceColDifference, Fit.AMOUNT, true));
+                        Col.signed(Texts.PerformanceColDifference, Fit.AMOUNT, true));
         var sorted = input.openLots().stream()
                         .sorted(Comparator.comparing((OpenLotBenchmark l) -> l.moneyDifference().isEmpty())
                                         .thenComparing(l -> l.moneyDifference().orElse(BigDecimal.ZERO)))
@@ -821,6 +847,28 @@ final class PerformanceSection
     }
 
     // ---- HTML
+
+    /**
+     * The class that gives a figure its state colour and direction mark (guide "Meaning markers"): " up" or " down",
+     * empty for zero. The mark is drawn by the style, so the text keeps only the figure and its sign.
+     */
+    static String dir(int sign)
+    {
+        return sign > 0 ? " up" : sign < 0 ? " down" : "";
+    }
+
+    /**
+     * A formatted figure in the colour and with the mark of its sign, read from its first character: "+" up, a minus
+     * down, anything else plain (guide "Meaning markers"). The script's {@code sig} does the same.
+     */
+    static String signed(String text)
+    {
+        if (text.startsWith("+"))
+            return "<span class=\"up\">" + e(text) + "</span>";
+        if (text.startsWith("\u2212") || text.startsWith("-"))
+            return "<span class=\"down\">" + e(text) + "</span>";
+        return e(text);
+    }
 
     private static String e(String text)
     {
@@ -1185,7 +1233,7 @@ final class PerformanceSection
                 }
                 else
                 {
-                    out.append(e(cell.text()));
+                    out.append(col.meaning() ? signed(cell.text()) : e(cell.text()));
                     for (var mark : cell.marks())
                         out.append("<span class=\"mark\">").append(e(mark)).append("</span>");
                 }

@@ -218,10 +218,18 @@ public final class LensRun
             // the benchmark first: a new price day changes the fingerprint and so recalculates the page
             var benchmarkCache = new BenchmarkCache(createPrivateDirectory(settings.cacheDir().resolve("benchmark"),
                             LensConfig.CACHE_DIR));
-            var benchmark = refreshBenchmark(model.holdings().reportingCurrency(), benchmarkCache, session.budget(),
-                            providerHttp, executor, deadline);
+            var benchmark = refreshBenchmark(settings.benchmark(), model.holdings().reportingCurrency(), benchmarkCache,
+                            session.budget(), providerHttp, executor, deadline);
+            // gold the same way, in a cache file of its own (change lead-chart-and-gold, D2); it is shown only next to
+            // the benchmark, so without one no gold prices are requested
+            var goldIsin = settings.benchmark().isPresent() ? settings.gold() : Optional.<String>empty();
+            var goldCache = new BenchmarkCache(createPrivateDirectory(settings.cacheDir().resolve("gold"),
+                            LensConfig.CACHE_DIR), "gold.json");
+            var gold = refreshBenchmark(goldIsin, model.holdings().reportingCurrency(), goldCache,
+                            session.budget(), providerHttp, executor, deadline);
             var fingerprint = fingerprint(model, settings.benchmark()
-                            .flatMap(isin -> benchmarkCache.latestDay(isin, model.holdings().reportingCurrency())));
+                            .flatMap(isin -> benchmarkCache.latestDay(isin, model.holdings().reportingCurrency())),
+                            goldIsin.flatMap(isin -> goldCache.latestDay(isin, model.holdings().reportingCurrency())));
 
             // skip when nothing changed and no provider work is due
             if (state.fingerprint().equals(Optional.of(fingerprint)) && state.nextDueAt().filter(started::isBefore).isPresent()
@@ -230,6 +238,7 @@ public final class LensRun
                 LOG.info("inputs unchanged and no provider work due; page left as it is");
                 status.checked(started, providerState());
                 status.benchmark(benchmark.state(), benchmark.lastPriceDate());
+                status.gold(gold.state(), gold.lastPriceDate());
                 writeStatus(status);
                 // a benchmark request of this run counts against the budget of the next one
                 state.setBudget(session.budget().snapshot());
@@ -353,7 +362,7 @@ public final class LensRun
             PerformanceRead performanceRead;
             try
             {
-                performanceRead = readPerformance(model, kindOf(model, session.classifications()), benchmark);
+                performanceRead = readPerformance(model, kindOf(model, session.classifications()), benchmark, gold);
             }
             catch (PpException e)
             {
@@ -365,6 +374,7 @@ public final class LensRun
             var performance = performanceRead.input();
             status.performance(performance);
             status.benchmark(benchmark.state(), benchmark.lastPriceDate());
+            status.gold(gold.state(), gold.lastPriceDate());
             // a pure calculation over what this run already holds; it sends no request
             var overlap = FundOverlap.of(result);
             var signals = ReviewSignals.evaluate(new ReviewSignals.Input(performance.results(),
@@ -438,14 +448,14 @@ public final class LensRun
      * Brings the benchmark prices up to date within the run time limit and the shared request budget. The
      * refresher decides by its own day rule whether it requests anything; it never throws.
      */
-    private BenchmarkRefresher.Outcome refreshBenchmark(String reportingCurrency, BenchmarkCache cache,
+    private BenchmarkRefresher.Outcome refreshBenchmark(Optional<String> isin, String reportingCurrency, BenchmarkCache cache,
                     CompositionRequestBudget budget, CountingHttpGet http, ExecutorService executor, Instant deadline)
     {
         var source = new EulerpoolBenchmarkSource(ACCOUNT, this::key,
                         EulerpoolFundCompositionProvider.transport(http), environment.clock(),
                         settings::localStorageConfirmed, budget);
         var refresher = new BenchmarkRefresher(source, cache, environment.clock());
-        var work = executor.submit(() -> refresher.refresh(settings.benchmark(), reportingCurrency,
+        var work = executor.submit(() -> refresher.refresh(isin, reportingCurrency,
                         settings.eulerpoolKey().isPresent(), settings.localStorageConfirmed()));
         try
         {
@@ -465,7 +475,7 @@ public final class LensRun
         }
         work.cancel(true);
         // fall back to what is cached, as the refresher does after a failed request
-        var cached = settings.benchmark().flatMap(isin -> cache.load(isin, reportingCurrency));
+        var cached = isin.flatMap(id -> cache.load(id, reportingCurrency));
         return cached.map(data -> new BenchmarkRefresher.Outcome(BenchmarkState.STALE, data.lastPriceDate(),
                         Optional.of(data.toPrices()), data.name().filter(n -> !n.isEmpty())))
                         .orElseGet(() -> new BenchmarkRefresher.Outcome(BenchmarkState.UNAVAILABLE, Optional.empty(),
@@ -494,7 +504,7 @@ public final class LensRun
      * ends in a failed performance state with a short reason, never in a failed run (design D8).
      */
     private PerformanceRead readPerformance(PpModel model, Function<String, InstrumentKind> kindOf,
-                    BenchmarkRefresher.Outcome benchmark) throws PpException
+                    BenchmarkRefresher.Outcome benchmark, BenchmarkRefresher.Outcome gold) throws PpException
     {
         var currency = model.holdings().reportingCurrency();
         var date = model.holdings().date();
@@ -529,12 +539,28 @@ public final class LensRun
                             .map(result -> BenchmarkComparison.compare(result, prices, monthly)).toList()).orElse(List.of());
             var openLots = benchmark.prices().map(prices -> BenchmarkComparison.openLots(trades, prices, date))
                             .orElse(List.of());
+            // gold on the same basis, and the growth of 100 per period for the lead card chart (lead-chart-and-gold)
+            var goldInput = benchmark.prices().isPresent() ? settings.benchmark().flatMap(b -> settings.gold()).map(id -> new PerformanceInput.Gold(id,
+                            gold.name(), gold.state(), gold.lastPriceDate(), gold.prices().map(prices -> results.stream()
+                                            .map(result -> BenchmarkComparison.compare(result, prices, monthly)).toList())
+                                            .orElse(List.of())))
+                            : Optional.<PerformanceInput.Gold>empty();
+            var growth = new ArrayList<PerformanceInput.Growth>();
+            if (monthly.isPresent() && benchmark.prices().isPresent())
+                for (var result : results)
+                {
+                    var points = monthly.get().growth(result.period().opening(), result.period().closing(),
+                                    benchmark.prices().get(), gold.prices());
+                    if (!points.isEmpty())
+                        growth.add(new PerformanceInput.Growth(result.period().kind(), points));
+                }
             var input = new PerformanceInput(State.OK, Optional.empty(), currency, periods, results,
                             benchmark.state(), benchmark.lastPriceDate(), comparisons, openLots,
                             trades.warnings().size(), settings.benchmark(), benchmark.name(),
                             io.portfoliolens.core.TaxRate.of(settings.taxRate(), results.stream()
                                             .filter(r -> r.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
-                                            .findFirst()));
+                                            .findFirst()),
+                            goldInput, growth);
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
@@ -813,6 +839,15 @@ public final class LensRun
      */
     String fingerprint(PpModel model, Optional<LocalDate> benchmarkDay)
     {
+        return fingerprint(model, benchmarkDay, Optional.empty());
+    }
+
+    /**
+     * @param goldDay
+     *            the newest cached gold price day, so a new gold price recalculates the page too
+     */
+    String fingerprint(PpModel model, Optional<LocalDate> benchmarkDay, Optional<LocalDate> goldDay)
+    {
         var text = new StringBuilder();
         var holdings = model.holdings();
         text.append(holdings.date()).append('|').append(holdings.reportingCurrency()).append('|')
@@ -831,7 +866,8 @@ public final class LensRun
                         .append('|').append(i.name()).append('|').append(i.isin().orElse("")).append('|')
                         .append(i.currencyCode().orElse("")).append('\n'));
         text.append(settings.fingerprintPart()).append('|').append(holdings.reportingCurrency()).append('|')
-                        .append(benchmarkDay.map(Object::toString).orElse("")).append('|').append(Version.get()).append("|rules ")
+                        .append(benchmarkDay.map(Object::toString).orElse("")).append('|')
+                        .append(goldDay.map(d -> "gold " + d).orElse("")).append('|').append(Version.get()).append("|rules ")
                         .append(CompositionValidator.RULES_VERSION);
         try
         {

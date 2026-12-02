@@ -37,6 +37,9 @@ public final class LensConfig
     public static final String DEFAULT_BENCHMARK = "IE00BK5BQT80";
     /** The value of {@code LENS_BENCHMARK} that turns the benchmark off. */
     public static final String NO_BENCHMARK = "none";
+    public static final String GOLD = "LENS_GOLD";
+    /** Gold without {@code LENS_GOLD}: Xetra-Gold, physically backed, in EUR (change lead-chart-and-gold, D2). */
+    public static final String DEFAULT_GOLD = "DE000A0S9GB0";
     public static final String REGISTER_LOOKUP = "LENS_REGISTER_LOOKUP";
     public static final String REQUEST_BUDGET = "LENS_REQUEST_BUDGET";
     public static final String RUN_TIMEOUT = "LENS_RUN_TIMEOUT";
@@ -63,7 +66,8 @@ public final class LensConfig
     public record Settings(URI ppUrl, Optional<String> ppToken, Optional<String> ppFile,
                     Optional<String> reportingCurrency, Optional<String> eulerpoolKey, boolean localStorageConfirmed,
                     boolean registerLookup, long requestBudget, Duration runTimeout, Path cacheDir,
-                    Optional<Path> outputDir, Optional<String> benchmark, Optional<java.math.BigDecimal> taxRate)
+                    Optional<Path> outputDir, Optional<String> benchmark, Optional<java.math.BigDecimal> taxRate,
+                    Optional<String> gold)
     {
         /** A key is set but the confirmation is not: provider data is not used (design D6). */
         public boolean unconfirmedKey()
@@ -88,7 +92,7 @@ public final class LensConfig
         {
             return String.join("|", ppUrl.toString(), ppFile.orElse(""), reportingCurrency.orElse(""),
                             String.valueOf(eulerpoolKey.isPresent()), String.valueOf(localStorageConfirmed),
-                            String.valueOf(registerLookup), String.valueOf(requestBudget), benchmark.orElse(""));
+                            String.valueOf(registerLookup), String.valueOf(requestBudget), benchmark.orElse(""), gold.orElse(""));
         }
 
         @Override
@@ -227,6 +231,14 @@ public final class LensConfig
             errors.add(new Error(BENCHMARK, "must be an ISIN: 12 characters with a valid check digit, or none"));
             benchmark = Optional.empty();
         }
+        // gold the same way: a default, "none" turns it off (change lead-chart-and-gold)
+        var gold = Optional.of(text(GOLD).map(String::trim).orElse(DEFAULT_GOLD))
+                        .filter(value -> !value.equalsIgnoreCase(NO_BENCHMARK));
+        if (gold.isPresent() && !Isin.isValid(gold.get()))
+        {
+            errors.add(new Error(GOLD, "must be an ISIN: 12 characters with a valid check digit, or none"));
+            gold = Optional.empty();
+        }
         Optional<java.math.BigDecimal> taxRate = Optional.empty();
         var taxText = text(TAX_RATE).map(String::trim).filter(t -> !t.isEmpty());
         if (taxText.isPresent())
@@ -248,7 +260,7 @@ public final class LensConfig
             errors.add(new Error(OUTPUT_DIR, "is required: the directory where index.html is written"));
 
         return new Settings(ppUrl, token, text(PP_FILE).map(String::trim), currency, key, confirmed, register, budget,
-                        timeout, cacheDir, outputDir, benchmark, taxRate);
+                        timeout, cacheDir, outputDir, benchmark, taxRate, gold);
     }
 
     private Optional<String> text(String name)

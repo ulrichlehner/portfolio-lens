@@ -1,6 +1,8 @@
 package io.portfoliolens.page;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
@@ -43,7 +45,7 @@ public class PerformanceTableParityTest
     private static Table table()
     {
         var chips = List.of(new ReviewSection.Chip("Behind benchmark", "sig-a"), new ReviewSection.Chip("Lot at loss", "sig-b"));
-        var cols = List.of(new Col("Instrument", Fit.NAME, true), new Col("Return", Fit.PERCENT, true),
+        var cols = List.of(new Col("Instrument", Fit.NAME, true), Col.signed("Return", Fit.PERCENT, true),
                         new Col("Contribution", Fit.BAR_AMOUNT, true), new Col("Volatility", Fit.PERCENT, false));
         var held = List.of(
                         new Row("", List.of(new Cell("Synthetic \"A\" & <B>", "Synthetic A", List.of("short holding"), chips),
@@ -78,5 +80,20 @@ public class PerformanceTableParityTest
         var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertEquals(0, process.waitFor(), output);
         assertEquals(server.toString(), output);
+    }
+
+    @Test
+    public void testMeaningMarkers()
+    {
+        // guide "Meaning markers": signed columns get the state colour and a direction mark, others stay plain
+        var server = new StringBuilder();
+        PerformanceSection.tableHtml(server, table(), "YEAR_TO_DATE-", "");
+        var html = server.toString();
+        assertTrue(html.contains("<span class=\"up\">+1.00%</span>"), html);
+        assertTrue(html.contains("<span class=\"down\">\u22122.00%</span>"), html);
+        // the contribution column is not signed in this table, the volatility never
+        assertFalse(html.contains("<span class=\"up\">+10.00"));
+        assertFalse(html.contains("<span class=\"up\">12%"));
+        assertEquals("0.00%", PerformanceSection.signed("0.00%"));
     }
 }

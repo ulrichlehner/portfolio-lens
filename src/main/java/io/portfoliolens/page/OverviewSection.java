@@ -223,6 +223,10 @@ final class OverviewSection
             out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
                             PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
         out.append(e(performance.cashNote())).append("</p>");
+        // the chart next to the table on wide screens, below it on narrow ones (change lead-chart-and-gold, D4)
+        var gold = performance.input().gold();
+        var chart = GrowthChart.html(c.growth(), gold.map(PerformanceInput.Gold::label).orElse(Texts.OverviewSourceGold));
+        out.append("<div class=\"lead-body").append(chart.isEmpty() ? "" : " with-chart").append("\"><div class=\"lead-main\">");
         compareHead(out);
         if (after.isPresent())
         {
@@ -234,11 +238,43 @@ final class OverviewSection
         compareRow(out, after.isPresent() ? "alt" : "", e(Texts.OverviewRowBeforeTax), b.portfolioReturn(),
                         b.benchmarkReturn(), Optional.of(b.difference()), b.portfolioReturn().subtract(b.benchmarkReturn()));
         out.append("</tbody></table>");
+        c.gold().ifPresent(g -> goldLine(out, g, rate.map(r -> g.afterTax(r.rate(), whole)), currency, b.coverage()));
         if (after.isEmpty())
             out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
         why(out, c.drivers());
         sources(out, c, after.isPresent() ? Optional.of(whole) : Optional.empty());
-        out.append("</div>");
+        out.append("</div>").append(chart).append("</div></div>");
+    }
+
+    /**
+     * The portfolio against gold in one line below the table, after taxes when the table is (change
+     * lead-chart-and-gold, D3); its state shows in its colour and mark, the card's state follows the benchmark.
+     */
+    static void goldLine(StringBuilder out, io.portfoliolens.core.BenchmarkComparison.BeforeTax g,
+                    Optional<io.portfoliolens.core.BenchmarkComparison.AfterTax> after, String currency,
+                    BigDecimal benchmarkCoverage)
+    {
+        var diff = after.map(a -> a.difference()).orElse(g.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
+        var points = after.map(a -> a.portfolioReturn().subtract(a.benchmarkReturn()))
+                        .orElse(g.portfolioReturn().subtract(g.benchmarkReturn()));
+        var sign = diff.signum();
+        String template;
+        if (after.isPresent())
+            template = sign > 0 ? Texts.OverviewGoldAheadAfterTax : sign < 0 ? Texts.OverviewGoldBehindAfterTax : Texts.OverviewGoldEvenAfterTax;
+        else
+            template = sign > 0 ? Texts.OverviewGoldAheadBeforeTax : sign < 0 ? Texts.OverviewGoldBehindBeforeTax : Texts.OverviewGoldEvenBeforeTax;
+        var by = e(currency + " " + PerformanceSection.amount(diff.abs(), false)) + " " + e(Texts.OverviewAnd) + " "
+                        + byPoints(points);
+        // the share of the capital gold compares, when it differs from the benchmark's named above (gold prices may
+        // start later)
+        var coverage = g.coverage().subtract(benchmarkCoverage).abs().compareTo(new BigDecimal("0.005")) >= 0
+                        ? "<span class=\"lead-cov\">" + e(MessageFormat.format(Texts.OverviewCoverage,
+                                        PerformanceSection.percent(g.coverage(), false).replaceAll("\\.\\d+%", "%")))
+                                        + "</span>"
+                        : "";
+        out.append("<div class=\"lead-gold\"><span class=\"").append(tone(sign)).append("\">")
+                        .append(e(MessageFormat.format(template, "@@")).replace("@@", by))
+                        .append("</span>").append(coverage).append(PageWriter.hint(Texts.OverviewGoldHint)).append("</div>");
     }
 
     private static String state(int sign)
@@ -281,7 +317,7 @@ final class OverviewSection
 
     private static String tone(int sign)
     {
-        return sign > 0 ? "good" : sign < 0 ? "bad" : "even";
+        return sign > 0 ? "good up" : sign < 0 ? "bad down" : "even";
     }
 
     /**
@@ -307,7 +343,7 @@ final class OverviewSection
     {
         out.append("<div><p class=\"lead-h\">").append(e(heading)).append("</p><ul>");
         for (var item : items)
-            out.append("<li><span>").append(e(item.name())).append("</span><span class=\"").append(state).append("\">")
+            out.append("<li><span>").append(e(item.name())).append("</span><span class=\"").append(state).append(PerformanceSection.dir(item.amount().signum())).append("\">")
                             .append(PerformanceSection.figure(PerformanceSection.amount(item.amount(), true)))
                             .append("</span></li>");
         out.append("</ul></div>");
@@ -324,6 +360,11 @@ final class OverviewSection
         performance.input().benchmarkId().ifPresent(id -> source(rows, Texts.OverviewSourceBenchmark,
                         "<span class=\"bench\">" + e(performance.input().benchmarkLabel().orElse(id)) + "</span>"
                                         + e(Texts.OverviewBenchmarkKind)));
+        // gold named like the benchmark, when it is compared (change lead-chart-and-gold)
+        if (c.gold().isPresent())
+            performance.input().gold().ifPresent(g -> source(rows, Texts.OverviewSourceGold,
+                            "<span class=\"bench\">" + e(g.name().map(n -> n + " \u00b7 " + g.id()).orElse(g.id()))
+                                            + "</span>" + e(Texts.OverviewBenchmarkKind)));
         c.ttwror().ifPresent(t -> source(rows, Texts.OverviewSourcePp, e(c.irr()
                         .map(i -> MessageFormat.format(Texts.OverviewPpValue, PerformanceSection.percent(t, true),
                                         PerformanceSection.percent(i, true)))

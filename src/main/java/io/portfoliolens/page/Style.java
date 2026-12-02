@@ -11,7 +11,7 @@ package io.portfoliolens.page;
  * <ul>
  * <li>Tokens on {@code :root}, each with a light and a dark value:
  * <ul>
- * <li>surfaces {@code --bg}, {@code --panel}, {@code --line}, {@code --hover}</li>
+ * <li>surfaces {@code --bg}, {@code --panel}, {@code --line}, {@code --hover}, {@code --row-alt} for row stripes</li>
  * <li>text by emphasis: {@code --fg}, {@code --muted}, {@code --faint}</li>
  * <li>{@code --accent} for everything interactive, {@code --on-accent} on it</li>
  * <li>state colours {@code --good}, {@code --bad} for text and {@code --good-bg}, {@code --bad-bg}, {@code --good-line}, {@code --bad-line} for the lead card, and its text levels {@code --good-fg}, {@code --good-muted}, {@code --bad-fg}, {@code --bad-muted}</li>
@@ -35,7 +35,7 @@ final class Style
                     --c-direct:#2CA02C;--c-indirect:#1F77B4;--tm-bg:#1F77B4;--tm-label:#ffffff;--tm-other:#7d9bb8;
                     --cov-companies:#7b5ea7;--cov-ungrouped:#a3b84a;--cov-cash:#9aa1a8;--cov-unverified:#e0a43a;
                     --cov-unresolved:#c4473a;--warn-bg:#fff4dc;--warn-line:#d79a1e;--info-bg:#eef4fb;--target:#fff1b8;
-                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--on-accent:#ffffff;--faint:#666d73;--c-pos:#2e9a50;--c-neg:#d2462e;--c-bench:#6250d6;--c-share:#2a78d6;--c-share-2:#9cc3ef;--good:#2f6b1f;--bad:#a32d2d;--good-bg:#d4ecd0;--bad-bg:#f8d2ce;--good-line:#9ccd94;--bad-line:#e9a39b;--good-fg:#14260f;--bad-fg:#3a1411;--good-muted:#3d5c38;--bad-muted:#76403b;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
+                    --mx-0:#eef3f8;--mx-1:#1f4e89;--mx-on:#ffffff;--on-accent:#ffffff;--faint:#666d73;--c-pos:#2e9a50;--c-neg:#d2462e;--c-bench:#6250d6;--c-share:#2a78d6;--c-share-2:#9cc3ef;--good:#2f6b1f;--bad:#a32d2d;--good-bg:#d4ecd0;--bad-bg:#f8d2ce;--good-line:#9ccd94;--bad-line:#e9a39b;--good-fg:#14260f;--bad-fg:#3a1411;--good-muted:#3d5c38;--bad-muted:#76403b;--c-port:#1d2125;--c-gold:#9a6f00;--row-alt:#f6f7f8;--c-cost:#8a8f95;--hover:#f1f2f3;--bar-h:68px;
                     --accent:#2563a8;--r:6px;--r-l:10px;--r-pill:999px;--ctl-h:30px;--shadow:0 4px 14px rgba(0,0,0,.18);
                     --tool-h:40px;--stick:var(--bar-h);
                     --fs-s:12px;--fs-m:14px;--fs-l:17px;--fs-xl:22px;--sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:32px;
@@ -46,7 +46,7 @@ final class Style
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
                     --cov-unresolved:#e0675a;--warn-bg:#3a2e12;--warn-line:#d79a1e;--info-bg:#1c2b3b;--target:#4a4214;
-                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--faint:#858c93;--c-pos:#4cbf78;--c-neg:#ec7356;--c-bench:#a99ff0;--c-share:#5b9be6;--c-share-2:#2d4f78;--good:#5cc884;--bad:#f2836a;--good-bg:#173d25;--bad-bg:#4a201b;--good-line:#2f6b42;--bad-line:#83403a;--good-fg:#e1f3e5;--bad-fg:#fde6e2;--good-muted:#a6d2b1;--bad-muted:#e3aba3;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
+                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--faint:#858c93;--c-pos:#4cbf78;--c-neg:#ec7356;--c-bench:#a99ff0;--c-share:#5b9be6;--c-share-2:#2d4f78;--good:#5cc884;--bad:#f2836a;--good-bg:#173d25;--bad-bg:#4a201b;--good-line:#2f6b42;--bad-line:#83403a;--good-fg:#e1f3e5;--bad-fg:#fde6e2;--good-muted:#a6d2b1;--bad-muted:#e3aba3;--c-port:#e6e8ea;--c-gold:#e0b341;--row-alt:#212529;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5)}}
                     *{box-sizing:border-box}
                     html{scrollbar-gutter:stable}
                     body{margin:0 auto;max-width:1680px;padding:0 16px 16px;background:var(--bg);color:var(--fg);
@@ -329,8 +329,31 @@ final class Style
                     .lead-h{margin:0 0 var(--sp-1);color:var(--muted);font-size:var(--fs-m)}.lead .table-unit{margin:var(--sp-1) 0 0}
                     .lead-sources{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px var(--sp-3);margin:var(--sp-3) 0 0;
                     padding-top:var(--sp-2);border-top:1px solid var(--line);font-size:var(--fs-s)}
+                    /* the growth chart next to the table on wide screens, below it on narrow ones (lead-chart-and-gold, D4) */
+                    .lead-body.with-chart{display:grid;grid-template-columns:minmax(0,760px) minmax(280px,1fr);gap:var(--sp-4);align-items:start}
+                    @media (max-width:1100px){.lead-body.with-chart{grid-template-columns:minmax(0,1fr)}}
+                    .growth{margin:var(--sp-3) 0 0;min-width:0}.growth figcaption{display:flex;align-items:baseline;gap:var(--sp-1);color:var(--muted);font-size:var(--fs-m)}
+                    .growth .hint{position:relative}
+                    .growth-legend{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);margin:var(--sp-1) 0 var(--sp-2);padding:0;list-style:none;font-size:var(--fs-s);color:var(--muted)}
+                    .growth-legend li::before,.growth-end::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle}
+                    .growth-end::before{width:10px;margin-right:4px}
+                    .growth .port::before{border-top:3px solid var(--c-port)}.growth .bench::before{border-top:2px dashed var(--c-bench)}.growth .gold::before{border-top:3px dotted var(--c-gold)}
+                    .growth-plot{position:relative;height:200px;padding-right:9ch}
+                    .growth-plot svg{display:block;width:100%;height:100%;overflow:visible}
+                    .growth-plot line.base{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4}
+                    .growth-plot polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+                    .growth-plot polyline.port{stroke:var(--c-port);stroke-width:2.5}.growth-plot polyline.bench{stroke:var(--c-bench);stroke-width:1.75;stroke-dasharray:7 5}
+                    .growth-plot polyline.gold{stroke:var(--c-gold);stroke-width:2.5;stroke-dasharray:0.5 5}
+                    .growth-end{position:absolute;right:0;transform:translateY(-50%);font-size:var(--fs-s);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
+                    .growth-axis{display:flex;justify-content:space-between;padding-right:9ch;margin-top:var(--sp-1);font-size:var(--fs-s);color:var(--muted)}
+                    .growth-values{margin-top:var(--sp-2);font-size:var(--fs-s)}.growth-values>summary{color:var(--muted);cursor:pointer}
+                    .growth-values table{margin:var(--sp-1) 0 0}.growth-values th,.growth-values td{text-align:right;padding:2px 0 2px var(--sp-2)}
+                    .growth-values th:first-child,.growth-values td:first-child{text-align:left;padding-left:0}
+                    .lead-gold{display:flex;align-items:baseline;gap:var(--sp-1);margin:var(--sp-2) 0 0;font-size:var(--fs-m)}.lead-gold .hint{position:relative}.lead-cov{color:var(--muted);font-size:var(--fs-s)}
+                    /* a number whose sign means good or bad carries a direction mark (guide "Meaning markers") */
+                    .up{color:var(--good)}.down{color:var(--bad)}.up::before,.down::before{display:inline-block;margin-right:.3em;font-size:var(--fs-s);vertical-align:.05em;content:"\\25b2";content:"\\25b2"/""}.down::before{content:"\\25bc";content:"\\25bc"/""}
                     .lead-sources>div{display:contents}.lead-sources dt{color:var(--muted)}.lead-sources dd{margin:0;color:var(--fg)}
-                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 8px)}.lead-compare col.amt{width:calc(14ch + 8px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
+                    @media (max-width:640px){.lead-compare th,.lead-compare td{padding-left:var(--sp-2)}.lead-compare col.pct{width:calc(8ch + 4px)}.lead-compare col.amt{width:calc(14ch + 16px)}.lead-compare col.pp{width:0}.lead-compare td.money,.lead-compare td.pp{display:block;padding:0}.lead-compare td.money{padding-top:var(--sp-2)}.lead-compare td.pp{padding-bottom:var(--sp-2);border-top:0}.lead-compare thead th{font-size:var(--fs-s)}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
@@ -346,6 +369,7 @@ final class Style
                     .periods .pr.off{color:var(--muted)}.periods .pr.off .pv{grid-column:2/4}
                     .perf-scroll{overflow-x:auto}
                     table.perf{table-layout:fixed;margin:0 0 8px}
+                    table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))>td,table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))+tr.detail>td{background:var(--row-alt)}
                     th.chips{width:var(--w-chips)}
                     table.perf th.rank{width:var(--w-rank)}table.perf th.cnt{width:var(--w-cnt)}
                     table.perf th.amt{width:var(--w-amt)}table.perf th.amtm{width:var(--w-amtm)}

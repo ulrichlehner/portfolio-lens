@@ -45,8 +45,61 @@ import io.portfoliolens.core.PerformancePeriods.Period;
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
-                Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate)
+                Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
+                Optional<Gold> gold, List<Growth> growth)
 {
+    /**
+     * Gold as a second yardstick (change lead-chart-and-gold): its identifier and name, the state of its prices and
+     * the comparison per period, on the same basis as the benchmark.
+     */
+    public record Gold(String id, Optional<String> name, BenchmarkState state, Optional<LocalDate> lastPriceDate,
+                    List<PeriodBenchmark> comparisons)
+    {
+        public Gold
+        {
+            Objects.requireNonNull(id);
+            Objects.requireNonNull(name);
+            comparisons = List.copyOf(comparisons);
+        }
+
+        /** The comparison of a period, when its prices cover it. */
+        public Optional<PeriodBenchmark> of(io.portfoliolens.core.PerformancePeriods.Kind kind)
+        {
+            return comparisons.stream().filter(c -> c.period().kind() == kind).findFirst();
+        }
+
+        /** Gold as the page names it: its name, else its identifier. */
+        public String label()
+        {
+            return name.orElse(id);
+        }
+    }
+
+    /** The growth of 100 of one period for the lead card chart (change lead-chart-and-gold, D1). */
+    public record Growth(io.portfoliolens.core.PerformancePeriods.Kind kind,
+                    List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> points)
+    {
+        public Growth
+        {
+            points = List.copyOf(points);
+        }
+    }
+
+    public PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
+                    List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
+                    List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
+                    Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate)
+    {
+        this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
+                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, Optional.empty(), List.of());
+    }
+
+    /** The growth of a period, empty when it has none. */
+    public List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> growthOf(io.portfoliolens.core.PerformancePeriods.Kind kind)
+    {
+        return growth.stream().filter(g -> g.kind() == kind).findFirst().map(Growth::points).orElse(List.of());
+    }
+
     /** The benchmark as the page names it: its name and identifier, or the identifier alone (change more-periods). */
     public Optional<String> benchmarkLabel()
     {
@@ -77,6 +130,8 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         results = List.copyOf(results);
         benchmarks = List.copyOf(benchmarks);
         openLots = List.copyOf(openLots);
+        Objects.requireNonNull(gold);
+        growth = List.copyOf(growth);
     }
 
     /** A result without periods: no trades, or a failure with its reason. */

@@ -14,19 +14,20 @@ the first row are bold, list rows have top lines, and list headings and sources 
 | :--- | :--- | :--- | :--- |
 | `--bad` | `#a32d2d` | `#f2836a` | light darker |
 | `--good` | `#2f6b1f` | `#5cc884` | light darker |
-| `--bad-bg` | `#fbe4e2` | `#3a1f1c` | stronger tint |
-| `--good-bg` | `#e4f2e2` | `#1b3222` | stronger tint |
-| `--bad-line` | `#efb8b2` | `#6b3530` | new: outline of the bad state card and its row lines |
-| `--good-fg` | `#1a261b` | `#e2ede4` | new: body text in the good state card |
-| `--bad-fg` | `#2b1c1b` | `#f2e3e0` | new: body text in the bad state card |
-| `--good-muted` | `#4d6150` | `#a4bba9` | new: labels in the good state card |
-| `--bad-muted` | `#6d5552` | `#c9aca7` | new: labels in the bad state card |
-| `--good-line` | `#b5d9ae` | `#2f5a3a` | new: outline of the good state card |
+| `--bad-bg` | `#f8d2ce` | `#4a201b` | stronger tint |
+| `--good-bg` | `#d4ecd0` | `#173d25` | stronger tint |
+| `--bad-line` | `#e9a39b` | `#83403a` | new: outline of the bad state card and its row lines |
+| `--good-fg` | `#14260f` | `#e1f3e5` | new: body text in the good state card |
+| `--bad-fg` | `#3a1411` | `#fde6e2` | new: body text in the bad state card |
+| `--good-muted` | `#3d5c38` | `#a6d2b1` | new: labels in the good state card |
+| `--bad-muted` | `#76403b` | `#e3aba3` | new: labels in the bad state card |
+| `--good-line` | `#9ccd94` | `#2f6b42` | new: outline of the good state card |
 
-Measured contrast on the tints: `--bad` 5.82 / 5.91, `--good` 5.58 / 6.59, `--fg` above 11, `--muted` 4.94 and 5.17
-light, 6.27 and 5.72 dark. `--faint` falls to 4.32 light and 4.04 dark, so the card does not use it (D3).
-The tinted text levels on their own tint: `--good-fg` 13.54 / 11.45, `--bad-fg` 13.46 / 12.09, `--good-muted` 5.76 /
-6.72, `--bad-muted` 5.63 / 7.14 (light / dark).
+Measured contrast on the tints (light / dark): `--bad` 5.08 / 5.44 on its own tint, `--good` 5.15 / 5.81 on its own
+tint, the other state colour at least 4.66 / 4.76; `--good-fg` 12.72 / 10.49, `--bad-fg` 11.72 / 11.62,
+`--good-muted` 6.00 / 7.21, `--bad-muted` 5.88 / 7.02. The neutral `--muted` and `--faint` are not used in the card.
+The tints are more saturated than in the first build: the pale tints read as a faint wash, the user wanted the
+saturated look of the draft.
 
 ### D2 State card
 
@@ -50,6 +51,14 @@ panel card.
   `.lead.neg` set `--fg` and `--muted` to `--good-fg`/`--good-muted` or `--bad-fg`/`--bad-muted` and set `color` to
   `--fg`, so every rule inside the card that uses these levels follows without its own state selector.
 
+### D5 Bold for the key figures
+
+The eye goes first to the verdict, then to the headline row of the table, then to the largest drivers. The verdict
+is bold already. The headline row (after taxes, or the only row without a tax rate) is bold in its label and figures,
+the tax rate in it stays regular. The second row stays regular in `--muted`. The driver amounts are bold, the names
+regular, so the colour and the weight of the amounts carry the list. Headings of the lists and the sources stay
+regular in `--muted`. This follows the guide: bold marks headings, figures and totals.
+
 ### D4 Launch configuration
 
 `-p 127.0.0.1:${PORT:-8765}:8765`: the app sets `PORT` when it moves the preview. Tested with 8765 held by another
@@ -59,5 +68,5 @@ container: the preview moved to 8766 and showed the page.
 
 - `StyleTest`: `--good`, `--bad`, `--fg` and `--muted` at 4.5:1 on both tints and the panel, and the tinted levels on
   their own tint, light and dark; the card overrides `--fg` and `--muted` with the tinted levels, keeps the radius and
-  uses the line tokens.
+  uses the line tokens; the headline row and the driver amounts are bold.
 - Real run, page at wide and narrow width, light and dark, next to the approved draft.

@@ -248,10 +248,10 @@ public class StyleTest
     public void testStateColoursKeepTheContrastOnTheirTints()
     {
         // guide "State colours": every text level used in the state card keeps 4.5:1 on the state backgrounds, in both
-        // themes; faint is not used there (change lead-card-look, D3)
+        // themes; faint is not used there, and the neutral levels are replaced by the tinted ones (lead-card-look, D3)
         for (var block : List.of(light(), dark()))
             for (var bg : List.of("--good-bg", "--bad-bg", "--panel"))
-                for (var fg : List.of("--good", "--bad", "--fg", "--muted"))
+                for (var fg : List.of("--good", "--bad"))
                 {
                     var tint = token(block, bg);
                     var text = token(block, fg);
@@ -266,6 +266,14 @@ public class StyleTest
                     var text = token(block, "--" + state + "-" + level);
                     assertTrue(contrast(text, tint) >= 4.5, state + "-" + level + ": " + contrast(text, tint));
                 }
+    }
+
+    @Test
+    public void testLeadCardBoldsTheHeadlineRowAndTheAmounts()
+    {
+        // change lead-card-look, D5: the eye goes to the verdict, the headline row and the largest drivers
+        assertTrue(Style.CSS.contains(".lead-compare tbody tr:not(.alt)>*{font-weight:600}.lead-compare .rate{font-weight:400}"));
+        assertTrue(Style.CSS.contains(".lead-why li>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}"));
     }
 
     @Test

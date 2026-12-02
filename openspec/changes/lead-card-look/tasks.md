@@ -34,3 +34,6 @@ Branch `feature/lead-card-look`, pull request into `main`, commit type `feat`.
   row lines, compact sources.
 - Preview with 8765 held by another container: the app moved it to 8766 and the page showed.
 - [x] 4.6 Tinted text: tests, real run, page check, commit and push to the pull request
+- [x] 4.7 Saturated tints, lines and tinted text, light and dark (D1)
+- [x] 4.8 Bold headline row and driver amounts (D5)
+- [x] 4.9 Tests, real run, page check of the whole Overview, commit and push to the pull request

@@ -18,6 +18,8 @@ the preview to another port, the pane stayed blank.
 - Inside the card: the content is at most 760 px wide, so figures stay near their labels on wide screens; the table
   spans that width with roomier rows and regular-weight figures, its headers in `--muted` at the body size; the lists
   have no row lines and their headings are at the body size in `--muted`; the sources keep one line above them.
+- The tints, outlines and tinted text are saturated like the draft.
+- The headline row of the table and the driver amounts are bold, so the eye goes from the verdict to the key figures.
 - Text in the tinted card takes the hue of the tint: new tokens `--good-fg`, `--good-muted`, `--bad-fg` and `--bad-muted`
   replace `--fg` and `--muted` inside it.
 - Text that is faint elsewhere uses `--muted` inside the tinted card, because the stronger tint leaves faint below

@@ -135,6 +135,23 @@ reason.
   accumulating ETF.
 - `status.json` has a `performance` object and a `benchmark` object with the state of each part.
 
+Every comparison with the benchmark uses the same basis on both sides and names it, following the
+practice of the investment industry (GIPS):
+
+- The primary comparison is before your taxes and after fees and fund costs. Portfolio Performance
+  reports the time-weighted return after the taxes you paid, so Lens adds the taxes of each interval
+  back over its average capital and links the intervals. The intervals end on the valuation date's
+  day of each month, on every 31 December and at every period's start. With benchmark prices this
+  costs one GET request to Portfolio Performance per interval, about 13 per year of history, made
+  only when the portfolio changed. An instrument's excess adds its taxes of the period back over the
+  capital of its compared lots.
+- The comparison after taxes on the liquidation basis is the net outcome, shown in the Overview and,
+  since the first trade, as a step from before to after taxes in the Strategy view.
+- From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha
+  against the benchmark, with a risk-free rate of zero. Beta shows how much of the excess comes from
+  more or less market exposure, including the cash the benchmark does not hold.
+- From 5% upward the cash share of the portfolio is named next to the comparison.
+
 ### Review signals
 
 The Review section lists review signals: measurements against fixed rules, never recommendations.
@@ -250,23 +267,24 @@ Breakdown, the period tabs in Performance.
   companies, and the data quality line with a small coverage bar. Each part leads to its view.
 - Performance: the key figures of the selected period and the instrument table with return,
   return against the benchmark, contribution with a bar, volatility and maximum drawdown. The
-  time-weighted returns there are after taxes and fees, as Portfolio Performance books them, and the
-  benchmark return is its price change before taxes; each figure says so. A name
+  time-weighted returns there are after taxes and fees, as Portfolio Performance books them; the
+  excess compares before taxes on both sides and names the portfolio's return before taxes. A name
   opens the other figures of its row. Instruments sold in the period form their own group with the
   sale date. Tabs below show the value bridge as a waterfall from zero, the contributions by
   instrument kind and, with a benchmark, the open lots against the benchmark.
 - Strategy: measurements and conditions about the way of investing as a whole, not recommendations.
   First the comparison since the first trade from the Overview. Then the cost of activity per year:
-  fees, taxes on realized gains and the funds' running costs above the benchmark's, also as a share of
-  the securities value. Then the excess over the benchmark for each complete calendar year, its mean,
-  tracking error and information ratio, the years it would take to tell that mean from luck at the 95%
-  level, and the excess before the cost of activity. Last, one table per action and position: the tax
+  fees, the extra taxes against the benchmark and the funds' running costs above the benchmark's, also
+  as a share of the securities value, and the step from the excess before taxes to the one after taxes.
+  Then the excess before taxes for each complete calendar year, the measures from the monthly returns
+  with the years it would take to tell the mean excess from luck at the 95% level and the split by
+  market exposure, and the chain from the excess before costs to the excess after taxes. Last, one
+  table per action and position: the tax
   and the break-even of replacing a fund with the benchmark over 5 and 10 years, the lots, gain and tax
   of a sale with lots elsewhere at a loss, and what each fund's running costs add up to over 5 and 10
   years at a low, middle and high return taken from the benchmark's history. The running costs (TER)
   come from the provider's fund profile, one request per fund at most every 30 days, kept in
-  `fund-costs.json` in `LENS_CACHE_DIR`. With benchmark prices, Lens asks Portfolio Performance for
-  the return of each complete calendar year since the first trade, one GET request per year.
+  `fund-costs.json` in `LENS_CACHE_DIR`.
 - Signals: the review signals, described in "Review signals" above.
 - Breakdown: the summary, one line on data quality, and on screens at least 1100 pixels wide two
   panes: the charts on the left stay in view while the table on the right scrolls. In a window at

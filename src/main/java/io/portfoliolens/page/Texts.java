@@ -441,7 +441,7 @@ public final class Texts
     public static final String OverviewSameMoney = "{0} vs {1} on the same money and dates \u00b7 before taxes, after fees";
     public static final String OverviewCoverage = "compares {0} of the invested capital";
     public static final String OverviewBeforeTaxHint = "What your instruments earned with their taxes added back, against what the same money would have earned in the benchmark over the same dates. Taxes depend on when you sell and receive dividends, so they are left out; fees stay in. Cash and instruments that cannot be compared in full do not count. The time-weighted returns after taxes are in the Performance view.";
-    public static final String OverviewAfterTaxBasis = "time-weighted, after taxes and fees, against the benchmark price before taxes";
+    public static final String OverviewAfterTaxBasis = "time-weighted, before taxes and after fees on both sides";
     public static final String PerformanceAfterTaxes = "after taxes and fees";
     public static final String OverviewBehind = "Behind the benchmark by {0}";
     public static final String OverviewEven = "Even with the benchmark";
@@ -449,7 +449,7 @@ public final class Texts
     public static final String OverviewBenchmarkNamed = "Benchmark {0}, price return";
     public static final String OverviewReturnOnly = "Time-weighted return {0}";
     public static final String OverviewPeriodsTitle = "Returns per period";
-    public static final String OverviewPeriodsHint = "The time-weighted return of the portfolio, after taxes and fees, and the price return of the benchmark, before taxes, in each period, on one scale. The card at the top compares before taxes.";
+    public static final String OverviewPeriodsHint = "The time-weighted return of the portfolio with its taxes added back, after fees, and the return of the benchmark, both before taxes, in each period, on one scale. The card at the top also compares after taxes.";
     public static final String OverviewPeriodAria = "{0}: portfolio {1}, benchmark {2}";
     public static final String OverviewLegendGain = "Portfolio, gain";
     public static final String OverviewLegendLoss = "Portfolio, loss";
@@ -501,8 +501,12 @@ public final class Texts
     public static final String PerformanceExcessReturn = "Excess return";
 
     public static final String PerformanceVs = "{0} vs {1}";
+
+    public static final String PerformanceExcessBasis = "before taxes: {0} vs {1}";
+
+    public static final String BenchmarkCashShare = "cash {0} of the value, the benchmark holds none";
     public static final String PercentagePoints = "percentage points";
-    public static final String PerformanceExcessReturnHint = "pp means percentage points: the time-weighted return of the portfolio, after taxes and fees, less the price return of the benchmark, before taxes. +11% against +14% is \u22123 pp. The Overview compares before taxes, in money.";
+    public static final String PerformanceExcessReturnHint = "pp means percentage points: the time-weighted return of the portfolio with its taxes added back, after fees, less the return of the benchmark, both before taxes. +11% against +14% is \u22123 pp. The Overview also compares after taxes, in money.";
 
     public static final String PerformanceBenchmarkCaveat = "The benchmark is measured by price only, so a distributing ETF understates its return. An accumulating ETF is recommended as the benchmark.";
 
@@ -835,13 +839,13 @@ public final class Texts
 
     public static final String StrategyCostTitle = "Cost of activity";
 
-    public static final String StrategyCostHint = "What the chosen way of investing costs per year compared with the same money in the benchmark: fees and taxes on realized gains per year since the first trade, and the yearly running costs of the funds above the benchmark's at today's values.";
+    public static final String StrategyCostHint = "What the chosen way of investing costs per year compared with the same money in the benchmark: fees and the extra taxes against the benchmark (paid, and owed at a sale today, less what the benchmark would owe) per year since the first trade, and the yearly running costs of the funds above the benchmark's at today's values.";
 
     public static final String StrategyCostBasis = "per year over {0} years";
 
     public static final String StrategyCostFees = "Fees";
 
-    public static final String StrategyCostTaxes = "Taxes on realized gains";
+    public static final String StrategyCostTaxes = "Extra taxes against the benchmark";
 
     public static final String StrategyCostRunning = "Fund running costs above the benchmark";
 
@@ -853,9 +857,9 @@ public final class Texts
 
     public static final String StrategyColPerYear = "Per year";
 
-    public static final String StrategyEvidenceTitle = "Excess per calendar year";
+    public static final String StrategyEvidenceTitle = "Excess per calendar year, before taxes";
 
-    public static final String StrategyEvidenceHint = "The portfolio's time-weighted return from Portfolio Performance, after fees and taxes paid, less the benchmark's return, for each complete calendar year.";
+    public static final String StrategyEvidenceHint = "The portfolio's time-weighted return with its taxes added back, after fees and fund costs, against the benchmark's return, for each complete calendar year. Both sides are before your taxes.";
 
     public static final String StrategyEvidenceNone = "No complete calendar year with a benchmark return yet.";
 
@@ -867,17 +871,53 @@ public final class Texts
 
     public static final String StrategyColExcess = "Excess";
 
-    public static final String StrategyHurdleTitle = "Luck and costs";
+    public static final String StrategyHurdleTitle = "Luck and market exposure";
 
-    public static final String StrategyEvidenceShort = "The history is too short: at least three complete calendar years are needed to measure the excess.";
+    public static final String StrategyEvidenceShort = "The history is too short for the measures: they need at least 36 months with a benchmark return, {0} are available.";
 
-    public static final String StrategyEvidenceMeasures = "Mean excess {0} a year, tracking error {1}, information ratio {2}. Telling this mean from zero at the 95% level takes {3} years.";
+    public static final String StrategyEvidenceMeasures = "From {0} months before taxes: mean excess {1} a year, tracking error {2}, information ratio {3}. Telling this mean from zero at the 95% level takes {4} years.";
 
     public static final String StrategyLuck = "With {0} years measured, the excess is consistent with luck.";
 
     public static final String StrategyDistinguishable = "With {0} years measured, the excess is distinguishable from luck at the 95% level.";
 
-    public static final String StrategyHurdle = "The measured excess is after the costs already paid. Before its cost of activity of {0} a year, the strategy earned about {1} a year against the benchmark.";
+    public static final String StrategyHurdle = "Beta {0} against the benchmark: about {1} a year of the excess comes from the market exposure and about {2} a year (alpha) at the same exposure. The risk-free rate is taken as zero.";
+
+    public static final String StrategyChainTitle = "From before costs to after taxes";
+
+    public static final String StrategyChainHint = "Per year, as a share of the securities value. The mean excess before taxes comes from the monthly returns, the costs from the money since the first trade, so the chain is approximate.";
+
+    public static final String StrategyChainBeforeCosts = "Excess before costs";
+
+    public static final String StrategyChainFees = "Fees";
+
+    public static final String StrategyChainRunning = "Fund running costs above the benchmark";
+
+    public static final String StrategyChainBeforeTax = "Excess before taxes";
+
+    public static final String StrategyChainTaxes = "Extra taxes against the benchmark";
+
+    public static final String StrategyChainAfterTax = "Excess after taxes";
+
+    public static final String StrategyTaxTitle = "Before and after taxes since the first trade";
+
+    public static final String StrategyTaxHint = "On the same money and dates as the Overview. The benchmark owes its taxes only at a sale; taxes the portfolio paid earlier are part of the cost of its activity.";
+
+    public static final String StrategyTaxBefore = "Excess before taxes";
+
+    public static final String StrategyTaxPaid = "Taxes the portfolio paid";
+
+    public static final String StrategyTaxSale = "Tax a sale today adds for the portfolio";
+
+    public static final String StrategyTaxBenchmark = "Tax the benchmark would owe at a sale today";
+
+    public static final String StrategyTaxExtra = "Extra taxes of the portfolio";
+
+    public static final String StrategyTaxAfter = "Excess after taxes";
+
+    public static final String StrategyColStep = "Step";
+
+    public static final String StrategyColAmount = "Amount";
 
     public static final String StrategyReplaceTitle = "Keep a fund or replace it with the benchmark";
 

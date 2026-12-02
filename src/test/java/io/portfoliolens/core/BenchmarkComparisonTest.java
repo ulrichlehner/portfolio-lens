@@ -328,4 +328,61 @@ public class BenchmarkComparisonTest
                         Optional.of(new io.portfoliolens.source.PpModel.InstrumentExpenses(zero, d(taxes))), Optional.empty(),
                         Optional.empty(), Optional.empty());
     }
+
+    // ---- change benchmark-best-practice
+
+    @Test
+    public void testPeriodExcessIsBeforeTaxes()
+    {
+        // spec "Portfolio ahead": 8.2 % after taxes, taxes of 80 on 10,000 give 9.0 % before taxes; the benchmark 7.5 %
+        var zero = d("0");
+        var performance = new Performance(OPENING, CLOSING, "EUR", Optional.of(d("0.082")), Optional.empty(),
+                        new PerformanceBreakdown(d("10000"), zero, zero, zero, zero, d("-80"), zero, zero, d("10820")));
+        var result = PerformanceAnalysis.analyse(YTD, performance,
+                        new InstrumentPerformances(OPENING, CLOSING, "EUR", List.of(item("u-1", "0", "0.09"))),
+                        new Trades("EUR", CLOSING, List.of(lot("u-1", "2026-02-10", "5000", "5300")), List.of()),
+                        uuid -> InstrumentKind.OTHER);
+        var compared = BenchmarkComparison.compare(result, prices(Map.of(OPENING, d("100"), CLOSING, d("107.5"))));
+        assertNumber("0.09", compared.portfolioBeforeTax());
+        assertNumber("0.082", compared.portfolioReturn());
+        assertNumber("0.015", compared.excess());
+    }
+
+    @Test
+    public void testMonthlyReturnsDecideThePeriod()
+    {
+        // linked months take the place of the period's own add-back
+        var monthly = new MonthlyReturns(OPENING, CLOSING, List.of(new MonthlyReturns.Interval(OPENING, CLOSING,
+                        Optional.of(d("0.1")), d("10000"), d("0"), d("0"))));
+        var compared = BenchmarkComparison.compare(analyse("0.09", item("u-1", "0", "0.09"),
+                        lot("u-1", "2026-02-10", "5000", "5300")), prices(Map.of(OPENING, d("100"), CLOSING, d("107.5"))),
+                        Optional.of(monthly));
+        assertNumber("0.025", compared.excess());
+    }
+
+    @Test
+    public void testInstrumentExcessIsBeforeTaxes()
+    {
+        // spec "Excess before taxes": +6.0 % with taxes of 40 on a capital of 5,000, the benchmark +9.0 %
+        var series = prices(Map.of(LocalDate.of(2026, 2, 9), d("100"), CLOSING, d("109")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "340", "40")),
+                        lot("u-1", "2026-02-10", "5000", "5300")), series);
+        assertNumber("-0.022", result.instruments().get(0).excessReturn());
+    }
+
+    @Test
+    public void testTaxStepFromBeforeToAfterTaxes()
+    {
+        // spec "Benchmark gains from taxes": behind by 500 before taxes, paid 900, a sale adds 750, the benchmark
+        // owes 1,850 at 25 %
+        var before = new BenchmarkComparison.BeforeTax(d("6900"), d("7400"), d("70000"), d("70000"), d("900"), d("3000"),
+                        List.of(new BenchmarkComparison.TaxItem(d("900"), d("3600"), d("3000"))));
+        var step = before.taxStep(d("0.25"));
+        assertNumber("-500", Optional.of(step.before()));
+        assertNumber("750", Optional.of(step.sale()));
+        assertNumber("1850", Optional.of(step.benchmark()));
+        assertNumber("-200", Optional.of(step.extra()));
+        assertNumber("-300", Optional.of(step.after()));
+        assertNumber(before.afterTax(d("0.25")).difference().toPlainString(), Optional.of(step.after()));
+    }
 }

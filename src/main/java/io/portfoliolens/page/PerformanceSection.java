@@ -181,15 +181,33 @@ final class PerformanceSection
     private final Kind defaultKind;
     private final Optional<Table> lots;
 
+    /** The cash share of the portfolio value, shown with the comparison from 5 % on (change benchmark-best-practice, D8). */
+    private final Optional<BigDecimal> cashShare;
+
     PerformanceSection(PerformanceInput input, ReviewSignals.Result signals)
+    {
+        this(input, signals, Optional.empty());
+    }
+
+    PerformanceSection(PerformanceInput input, ReviewSignals.Result signals, Optional<BigDecimal> cashShare)
     {
         this.input = input;
         this.signals = signals;
+        this.cashShare = cashShare;
         if (input.state() == State.OK)
             for (var result : input.results())
                 panels.add(panel(result, benchmarkOf(result)));
         defaultKind = defaultKind();
         lots = input.state() == State.OK && !input.benchmarks().isEmpty() ? Optional.of(lotsTable()) : Optional.empty();
+    }
+
+    /** " · cash 8% of the value, ..." when cash is at least 5 % of the value, else empty. */
+    String cashNote()
+    {
+        return cashShare.filter(c -> c.compareTo(new BigDecimal("0.05")) >= 0)
+                        .map(c -> " \u00b7 " + MessageFormat.format(Texts.BenchmarkCashShare,
+                                        c.movePointRight(2).setScale(0, java.math.RoundingMode.HALF_UP) + "%"))
+                        .orElse("");
     }
 
     /** Whether there is anything to switch between. */
@@ -313,8 +331,10 @@ final class PerformanceSection
             items.add(new Item(Texts.PerformanceBenchmarkReturn, percent(benchmarkReturn.get(), true), note,
                             Texts.PerformanceBenchmarkCaveat));
             // the two returns the difference is taken from, so "pp" explains itself
-            var vs = perf.ttwror().map(t -> MessageFormat.format(Texts.PerformanceVs, percent(t, true),
-                            percent(benchmarkReturn.get(), true))).orElse("");
+            // both sides before taxes (change benchmark-best-practice, D1, D9); the cash the benchmark does not hold
+            var vs = benchmark.flatMap(PeriodBenchmark::portfolioBeforeTax).map(t -> MessageFormat.format(
+                            Texts.PerformanceExcessBasis, percent(t, true), percent(benchmarkReturn.get(), true))).orElse("")
+                            + cashNote();
             items.add(new Item(Texts.PerformanceExcessReturn,
                             benchmark.flatMap(PeriodBenchmark::excess).map(PerformanceSection::points)
                                             .orElse(Texts.PerformanceNotAvailable),
@@ -336,7 +356,8 @@ final class PerformanceSection
         var rankings = new ArrayList<Table>();
         withBenchmark.ifPresent(b -> rankings.add(excessRanking(result, b)));
         rankings.add(contributors(result));
-        var compare = new Compare(perf.ttwror(), benchmarkReturn,
+        var compare = new Compare(benchmarkReturn.isPresent()
+                        ? benchmark.flatMap(PeriodBenchmark::portfolioBeforeTax) : perf.ttwror(), benchmarkReturn,
                         benchmarkReturn.isPresent() ? benchmark.flatMap(PeriodBenchmark::excess) : Optional.empty(),
                         benchmark.flatMap(PeriodBenchmark::beforeTax));
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());

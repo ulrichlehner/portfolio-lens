@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import io.portfoliolens.core.PerformancePeriods.Kind;
 import io.portfoliolens.core.PerformancePeriods.Period;
-import io.portfoliolens.core.StrategyCheck.YearReturn;
 import io.portfoliolens.source.PpModel.InstrumentExpenses;
 import io.portfoliolens.source.PpModel.InstrumentGains;
 import io.portfoliolens.source.PpModel.InstrumentPerformance;
@@ -74,18 +72,29 @@ public class StrategyCheckTest
     private static StrategyCheck.Input input(List<InstrumentPerformance> items, List<Trade> trades,
                     Map<String, Optional<BigDecimal>> funds, String securities)
     {
+        return input(items, trades, funds, securities, Optional.empty());
+    }
+
+    private static StrategyCheck.Input input(List<InstrumentPerformance> items, List<Trade> trades,
+                    Map<String, Optional<BigDecimal>> funds, String securities,
+                    Optional<BenchmarkComparison.BeforeTax> sinceFirst)
+    {
         return new StrategyCheck.Input(history(items, trades), trades, Optional.of(RATE), funds, Optional.of(d("0.002")),
-                        List.of(), Optional.empty(), d(securities));
+                        Optional.empty(), Optional.empty(), d(securities), sinceFirst);
     }
 
     @Test
     public void testCostOfActivityHasThreeParts()
     {
-        // spec "Three parts": fees 400 and taxes 2,000 (25 % of 8,000 realized) over 4 years, a fund of 50,000 that
-        // costs 0.2 % a year more than the benchmark, securities of 80,000
+        // spec "Three parts": fees 400 and extra taxes of 2,000 against the benchmark over 4 years (paid 2,000, nothing
+        // owed at a sale, the benchmark owes nothing), a fund of 50,000 that costs 0.2 % a year more than the
+        // benchmark, securities of 80,000
         var fund = item("f-1", "50000", "8000", "0", "300");
         var share = item("s-1", "30000", "0", "0", "100");
-        var cost = StrategyCheck.cost(input(List.of(fund, share), List.of(), Map.of("f-1", Optional.of(d("0.004"))), "80000"));
+        var sinceFirst = new BenchmarkComparison.BeforeTax(d("10000"), d("0"), d("80000"), d("80000"), d("2000"), d("0"),
+                        List.of());
+        var cost = StrategyCheck.cost(input(List.of(fund, share), List.of(), Map.of("f-1", Optional.of(d("0.004"))), "80000",
+                        Optional.of(sinceFirst)));
         assertEquals(4.0, cost.years(), 1e-9);
         assertNumber("100", cost.fees());
         assertNumber("500", cost.taxes());
@@ -105,31 +114,25 @@ public class StrategyCheckTest
     }
 
     @Test
-    public void testSmallSteadyExcessIsConsistentWithLuck()
+    public void testChainFromBeforeCostsToAfterTaxes()
     {
-        // spec "Small steady excess": mean +0.4 %, sample standard deviation 3 %
-        var excess = new double[] { 0.004 + 0.03 * Math.sqrt(2), 0.004, 0.004, 0.004, 0.004 - 0.03 * Math.sqrt(2) };
-        var years = new ArrayList<YearReturn>();
-        for (int i = 0; i < excess.length; i++)
-            years.add(new YearReturn(2021 + i, BigDecimal.valueOf(0.05 + excess[i]), Optional.of(d("0.05"))));
-        var ev = StrategyCheck.evidence(years);
-        assertEquals(0.004, ev.mean().orElseThrow(), 1e-9);
-        assertEquals(0.03, ev.trackingError().orElseThrow(), 1e-9);
-        assertEquals(0.13, ev.informationRatio().orElseThrow(), 0.005);
-        assertEquals(216, ev.yearsNeeded().orElseThrow(), 1.0);
-        assertFalse(ev.distinguishable());
-        assertFalse(ev.tooShort());
+        // spec "Excess before costs": mean excess before taxes +0.6 %, fees 0.125 %, running costs 0.125 %, extra
+        // taxes 0.25 % of a securities value of 80,000
+        var cost = new StrategyCheck.Cost(d("100"), d("200"), d("100"), d("400"), d("0.005"), List.of(), 4);
+        var risk = new MonthlyReturns.Risk(60, 0.006, 0.03, Optional.of(0.2), 1.0, 0.006, 0, Optional.of(96.0));
+        var chain = StrategyCheck.chain(cost, new StrategyCheck.Evidence(List.of(), 60, Optional.of(risk)), d("80000"))
+                        .orElseThrow();
+        assertEquals(0.0085, chain.beforeCosts(), 1e-9);
+        assertEquals(0.006, chain.beforeTax(), 1e-9);
+        assertEquals(0.0035, chain.afterTax(), 1e-9);
     }
 
     @Test
-    public void testFewerThanThreeYearsIsTooShort()
+    public void testNoChainWithoutTheMeasures()
     {
-        var years = List.of(new YearReturn(2024, d("0.1"), Optional.of(d("0.08"))),
-                        new YearReturn(2025, d("0.1"), Optional.of(d("0.08"))),
-                        new YearReturn(2023, d("0.1"), Optional.empty()));
-        var ev = StrategyCheck.evidence(years);
-        assertTrue(ev.tooShort());
-        assertEquals(2, ev.years().size());
+        var cost = new StrategyCheck.Cost(d("100"), d("200"), d("100"), d("400"), d("0.005"), List.of(), 4);
+        assertTrue(StrategyCheck.chain(cost, new StrategyCheck.Evidence(List.of(), 20, Optional.empty()), d("80000"))
+                        .isEmpty());
     }
 
     @Test

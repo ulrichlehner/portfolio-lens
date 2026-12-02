@@ -34,7 +34,7 @@ public final class BenchmarkComparison
      * @param benchmarkReturn
      *            the benchmark return over the instrument's holding window
      * @param excessReturn
-     *            the instrument's time-weighted return less the benchmark return
+     *            the instrument's time-weighted return, which PP calculates before taxes, less the benchmark return
      * @param moneyExcess
      *            the money excess before taxes: the contribution with the instrument's taxes added back, less
      *            what the benchmark would have earned on the capital of each lot over its window; empty when no lot
@@ -387,13 +387,9 @@ public final class BenchmarkComparison
         // before taxes: the instrument's taxes are added back, fees stay in (change fair-benchmark, D1)
         var taxes = instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
         var beforeTax = instrument.contribution().add(taxes);
-        // the excess return before taxes: the instrument's taxes added back over the capital of its compared lots,
-        // the same capital as the money excess (change benchmark-best-practice, D4)
-        var finalCapital = capital;
-        var ownBeforeTax = taxes.signum() == 0 ? own
-                        : finalCapital.signum() > 0 ? own.map(o -> o.add(taxes.divide(finalCapital, MathContext.DECIMAL64)))
-                                        : Optional.<BigDecimal>empty();
-        var excessReturn = benchmark.flatMap(b -> ownBeforeTax.map(o -> o.subtract(b)));
+        // PP calculates an instrument's time-weighted return without its taxes, so it is already before taxes and
+        // after fees, the basis of the comparison (change instrument-return-basis)
+        var excessReturn = benchmark.flatMap(b -> own.map(o -> o.subtract(b)));
         var money = any ? Optional.of(beforeTax.subtract(earned)) : Optional.<BigDecimal>empty();
         var unrealized = instrument.performance().gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
         var taxBase = instrument.performance().gains().map(g -> g.realizedCapitalGains()).orElse(BigDecimal.ZERO)

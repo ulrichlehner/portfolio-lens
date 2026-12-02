@@ -40,9 +40,17 @@ before taxes and say how to set one.
 - **WHEN** no instrument has a positive money excess
 - **THEN** only the list "Cost the most" is shown, at the full width.
 
-#### Scenario: Sources
-- **WHEN** the benchmark has a name and PP reports a TTWROR of +8.00% and an IRR of +7.50%
-- **THEN** the sources show "Benchmark" with the name and ISIN and "In Portfolio Performance" with "TTWROR +8.00% · IRR +7.50%".
+#### Scenario: Figures of Portfolio Performance
+- **WHEN** PP reports a TTWROR of +8.00% and an IRR of +7.50% for the period
+- **THEN** the sources show "In Portfolio Performance" with "TTWROR +8.00% · IRR +7.50% · after taxes and fees".
+
+#### Scenario: Benchmark named
+- **WHEN** the benchmark has the name "Vanguard FTSE All-World UCITS ETF (USD) Accumulating"
+- **THEN** the sources show "Benchmark" with "Vanguard FTSE All-World UCITS ETF (USD) Accumulating · IE00BK5BQT80, price return".
+
+#### Scenario: Without benchmark
+- **WHEN** no benchmark is configured and the period has contributions
+- **THEN** the lead card lists the largest losses and gains by contribution instead of what cost and helped the most.
 
 #### Scenario: Without a tax rate
 - **WHEN** no tax rate is set or matched

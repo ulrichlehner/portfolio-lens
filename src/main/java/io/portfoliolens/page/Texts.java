@@ -961,7 +961,11 @@ public final class Texts
 
     public static final String StrategyReplaceTitle = "Keep a fund or replace it with the benchmark";
 
-    public static final String StrategyReplaceHint = "Replacing a fund means a sale today, taxed at the rate on its unrealized gain. The break-even is the approximate excess per year, after the fund's costs, above which keeping the fund ends ahead over that horizon.";
+    public static final String StrategyReplaceHint = "Replacing a fund means a sale today, taxed at the rate on its unrealized gain, less tax the fund already paid on deemed income. The break-even is the excess per year, after the fund's costs, above which keeping the fund ends ahead over that horizon, with both sides sold at its end and taxed at the same rate. Keeping only postpones the tax, so the break-even is zero when the benchmark is flat and below zero when it rises: the fund can trail the benchmark by that much and still end even.";
+
+    public static final String StrategyReplaceReturn = "break-even at a benchmark return of {0} a year, the middle of its rolling returns";
+
+    public static final String StrategyReplaceNoReturn = "break-even at a benchmark return of 0% a year, because the benchmark's history is too short for a range of returns";
 
     public static final String StrategyReplaceNone = "No fund in the portfolio.";
 

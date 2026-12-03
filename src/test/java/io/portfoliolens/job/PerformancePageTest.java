@@ -976,6 +976,21 @@ public class PerformancePageTest
     }
 
     @Test
+    public void testReplaceTableNamesTheAssumedReturn() throws Exception
+    {
+        // change switch-break-even: the table names the benchmark return it assumes; the synthetic funds are at a loss,
+        // so a switch costs no tax and the break-even is 0.00% without a sign (spec "No gain to tax"). The negative
+        // break-even of a fund with a gain is covered by StrategyCheckTest.
+        var section = strategy(page(40, true));
+        assertTrue(section.contains("break-even at a benchmark return of"), section);
+        var replace = table(section, "replace", true);
+        var rows = dataRows(replace);
+        assertFalse(rows.isEmpty(), replace);
+        for (var row : rows)
+            assertEquals(List.of("0.00", "0.00%", "0.00%"), List.of(row.get(2), row.get(4), row.get(5)), row.toString());
+    }
+
+    @Test
     public void testStrategyHasNoRecommendationWords() throws Exception
     {
         // spec "Measurements and conditions only": the stricter list of the Signals view, the notice names it once

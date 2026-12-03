@@ -71,8 +71,13 @@ one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applie
   instrument and your open lots against the benchmark.
 - **Strategy:** the way of investing as a whole: what trading, taxes and fund costs cost per year,
   the result of each calendar year, whether the difference to the benchmark is more than luck, and
-  what replacing a fund or selling a position would mean, with the tax it would cost. It opens with
-  the same card and chart as the Overview, since the first trade.
+  what replacing a fund or selling a position would mean, with the tax it would cost. For each fund
+  a break-even over 5 and 10 years gives the excess per year, after the fund's costs, above which
+  keeping it ends ahead of replacing it with the benchmark. Both sides are assumed sold at the end
+  and taxed at the same rate, so keeping only postpones the tax: the break-even is zero when the
+  benchmark is flat and below zero when it rises. The benchmark is assumed to return the middle of
+  its rolling returns, or 0% when its history is too short. It opens with the same card and chart
+  as the Overview, since the first trade.
 - **Signals:** the review signals (see [Signals](#signals)).
 - **Breakdown:** your look-through exposure as a treemap and a table, grouped by company, country,
   region, sector, industry, currency or revenue region, with a search.

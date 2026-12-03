@@ -154,18 +154,81 @@ public class StrategyCheckTest
                         .isEmpty());
     }
 
+    private static Optional<StrategyCheck.Range> middle(double r)
+    {
+        return Optional.of(new StrategyCheck.Range(r - 0.05, r, r + 0.05, 20, 5));
+    }
+
+    private static StrategyCheck.Switch onlySwitch(StrategyCheck.Input in, Optional<StrategyCheck.Range> range)
+    {
+        var switches = StrategyCheck.switches(in, range);
+        assertEquals(1, switches.size());
+        return switches.get(0);
+    }
+
     @Test
     public void testBreakEvenOfKeepingAFund()
     {
-        // spec "Break-even": 20,000 with 4,000 unrealized gains at 25 %, TER 0.6 % against 0.2 %
+        // spec "Break-even": 20,000 with 4,000 unrealized gains at 25 %, TER 0.6 % against 0.2 %, middle return 6 %;
+        // both sides sold at the end, so keeping does better unless the fund trails by more than about 0.27 % (5 years)
+        // and 0.24 % (10 years) a year
         var fund = item("f-1", "20000", "0", "4000", "0");
-        var switches = StrategyCheck.switches(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.006"))), "20000"));
-        assertEquals(1, switches.size());
-        var s = switches.get(0);
+        var s = onlySwitch(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.006"))), "20000"), middle(0.06));
         assertNumber("1000", s.taxNow());
         assertNumber("0.004", s.costDifference().orElseThrow());
-        assertNumber("0.006", s.breakEven().get(5));
-        assertNumber("0.001", s.breakEven().get(10));
+        assertNumber("-0.002693", s.breakEven().get(5));
+        assertNumber("-0.002364", s.breakEven().get(10));
+    }
+
+    @Test
+    public void testBreakEvenInAFlatMarketIsZero()
+    {
+        // spec "Flat benchmark": keeping only postpones the tax
+        var fund = item("f-1", "20000", "0", "4000", "0");
+        var s = onlySwitch(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.006"))), "20000"), middle(0.0));
+        assertNumber("1000", s.taxNow());
+        assertNumber("0", s.breakEven().get(5));
+        assertNumber("0", s.breakEven().get(10));
+    }
+
+    @Test
+    public void testBreakEvenWithoutARangeAssumesZero()
+    {
+        // spec "No return range": 0 % is assumed
+        assertEquals(0.0, StrategyCheck.assumedReturn(Optional.empty()));
+        assertEquals(0.06, StrategyCheck.assumedReturn(middle(0.06)), 1e-12);
+        var fund = item("f-1", "20000", "0", "4000", "0");
+        var s = onlySwitch(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.006"))), "20000"),
+                        Optional.empty());
+        assertNumber("0", s.breakEven().get(5));
+        assertNumber("0", s.breakEven().get(10));
+    }
+
+    @Test
+    public void testSwitchTaxLessTaxPrepaidOnDeemedIncome()
+    {
+        // spec "Tax prepaid on deemed income": 1,000 unrealized at 27.5 %, 150 paid without a sale or dividend
+        var zero = d("0");
+        var fund = new InstrumentPerformance("f-1", "Synthetic f-1", "EUR",
+                        Optional.of(new InstrumentValuation(d("10"), zero, d("10000"), zero)),
+                        Optional.of(new InstrumentGains(zero, zero, d("1000"), zero)), Optional.empty(),
+                        Optional.of(new InstrumentExpenses(zero, d("150"))), Optional.empty(), Optional.empty(),
+                        Optional.empty());
+        var in = new StrategyCheck.Input(history(List.of(fund), List.of()), List.of(),
+                        Optional.of(new TaxRate(d("0.275"), true)), Map.of("f-1", Optional.of(d("0.006"))),
+                        Optional.of(d("0.002")), Optional.empty(), Optional.empty(), d("10000"), Optional.empty());
+        assertNumber("125", onlySwitch(in, middle(0.06)).taxNow());
+    }
+
+    @Test
+    public void testNoGainToTax()
+    {
+        // spec "No gain to tax": no tax now, so keeping and switching are equal at the benchmark's return
+        var fund = item("f-1", "20000", "0", "-500", "0");
+        var s = onlySwitch(input(List.of(fund), List.of(), Map.of("f-1", Optional.of(d("0.006"))), "20000"), middle(0.06));
+        assertNumber("0", s.taxNow());
+        assertNumber("0", s.breakEven().get(5));
+        assertNumber("0", s.breakEven().get(10));
     }
 
     @Test

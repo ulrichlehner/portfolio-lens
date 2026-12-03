@@ -135,7 +135,8 @@ public final class StrategyCheck
 
     /**
      * Keeping a fund against switching to the benchmark: the tax a sale today would cost, the yearly running-cost
-     * difference, and per horizon the excess per year above which keeping does better.
+     * difference, and per horizon the excess per year after the fund's costs above which keeping does better, both
+     * sides sold at the end (change switch-break-even).
      */
     public record Switch(String uuid, String name, BigDecimal value, BigDecimal taxNow, Optional<BigDecimal> costDifference,
                     Map<Integer, BigDecimal> breakEven)
@@ -177,7 +178,7 @@ public final class StrategyCheck
         var range = in.prices().flatMap(StrategyCheck::range);
         var cost = cost(in);
         var evidence = evidence(in);
-        return new Result(cost, evidence, chain(cost, evidence, in.securitiesValue()), in.taxStep(), range, switches(in),
+        return new Result(cost, evidence, chain(cost, evidence, in.securitiesValue()), in.taxStep(), range, switches(in, range),
                         sales(in, lots), drags(in, range));
     }
 
@@ -244,11 +245,18 @@ public final class StrategyCheck
         return Optional.of(new Chain(m + f + c, f, c, m, x, m - x));
     }
 
-    // ---- keep or switch (design D4)
+    // ---- keep or switch (design D4; change switch-break-even)
 
-    static List<Switch> switches(Input in)
+    /** The benchmark return a break-even assumes: the middle of the range, 0 without one (change switch-break-even, D3). */
+    public static double assumedReturn(Optional<Range> range)
+    {
+        return range.map(Range::middle).orElse(0.0);
+    }
+
+    static List<Switch> switches(Input in, Optional<Range> range)
     {
         var rate = in.rate().map(TaxRate::rate).orElse(BigDecimal.ZERO);
+        var r = assumedReturn(range);
         var out = new ArrayList<Switch>();
         for (var item : in.history().instruments())
         {
@@ -257,20 +265,37 @@ public final class StrategyCheck
             var value = value(item);
             if (value.signum() <= 0)
                 continue;
-            var unrealized = item.performance().gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
-            var tax = rate.multiply(unrealized.max(BigDecimal.ZERO));
+            var performance = item.performance();
+            var unrealized = performance.gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
+            var taxes = performance.expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
+            var base = performance.gains().map(g -> g.realizedCapitalGains()).orElse(BigDecimal.ZERO)
+                            .add(performance.income().map(i -> i.dividends()).orElse(BigDecimal.ZERO));
+            // the same basis as the liquidation tax of the benchmark comparison (D4)
+            var tax = BenchmarkComparison.saleTax(rate, taxes, base, unrealized);
             var cost = in.funds().get(item.uuid()).flatMap(t -> in.benchmarkTer().map(t::subtract));
             var breakEven = new java.util.LinkedHashMap<Integer, BigDecimal>();
             for (var h : HORIZONS)
-            {
-                // keeping does better when the fund's yearly excess after its own costs exceeds this
-                var b = tax.divide(value.multiply(BigDecimal.valueOf(h)), MC);
-                breakEven.put(h, cost.map(b::subtract).orElse(b));
-            }
-            out.add(new Switch(item.uuid(), item.performance().name(), value, tax, cost, breakEven));
+                breakEven.put(h, BigDecimal.valueOf(breakEven(value.doubleValue(), tax.doubleValue(), r, h)));
+            out.add(new Switch(item.uuid(), performance.name(), value, tax, cost, breakEven));
         }
         out.sort(Comparator.comparing(Switch::value).reversed());
         return out;
+    }
+
+    /**
+     * The yearly excess after the fund's costs at which keeping a fund and switching to the benchmark end equal after
+     * taxes, both sides selling at the end of the horizon (D1). Keeping grows {@code value} by {@code K}, switching grows
+     * {@code value - tax} by the benchmark's {@code G = (1 + r)^h}; the growth of each side is taxed at the end and the
+     * keeper still owes {@code tax}. Equal ends give {@code K = G - (tax / value) (G - 1)}, independent of the rate.
+     * Zero in a flat market, negative in a rising one, because keeping earns on the postponed tax.
+     */
+    static double breakEven(double value, double tax, double r, int h)
+    {
+        var g = Math.pow(1 + r, h);
+        var k = g - tax / value * (g - 1);
+        if (k <= 0)
+            return -(1 + r);
+        return Math.pow(k, 1.0 / h) - (1 + r);
     }
 
     // ---- sell a position (design D5)

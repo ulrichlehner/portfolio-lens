@@ -122,10 +122,7 @@ public final class BenchmarkComparison
         {
             var total = BigDecimal.ZERO;
             for (var i : items)
-            {
-                var prepaid = i.taxes().subtract(rate.multiply(i.base().max(BigDecimal.ZERO))).max(BigDecimal.ZERO);
-                total = total.add(rate.multiply(i.unrealized().max(BigDecimal.ZERO)).subtract(prepaid).max(BigDecimal.ZERO));
-            }
+                total = total.add(saleTax(rate, i.taxes(), i.base(), i.unrealized()));
             return total;
         }
 
@@ -261,6 +258,24 @@ public final class BenchmarkComparison
                     Optional<BigDecimal> benchmarkReturn, Optional<BigDecimal> excessReturn,
                     Optional<BigDecimal> moneyDifference, boolean shortHolding)
     {
+    }
+
+    /**
+     * The tax a sale today would cost for one instrument: the rate times its unrealized gains, less the taxes it paid
+     * beyond what its realized gains and dividends explain, which were prepaid on that unrealized income (for example
+     * on deemed income of an accumulating fund). Never below zero.
+     *
+     * @param taxes
+     *            the taxes the instrument paid
+     * @param base
+     *            its realized gains and dividends, the income those taxes stand against
+     * @param unrealized
+     *            its unrealized gains
+     */
+    public static BigDecimal saleTax(BigDecimal rate, BigDecimal taxes, BigDecimal base, BigDecimal unrealized)
+    {
+        var prepaid = taxes.subtract(rate.multiply(base.max(BigDecimal.ZERO))).max(BigDecimal.ZERO);
+        return rate.multiply(unrealized.max(BigDecimal.ZERO)).subtract(prepaid).max(BigDecimal.ZERO);
     }
 
     /** The date at which the benchmark window of a lot opens. */

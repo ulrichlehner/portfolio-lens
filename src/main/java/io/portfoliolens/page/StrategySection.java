@@ -84,7 +84,7 @@ final class StrategySection
         r.taxStep().ifPresent(t -> taxStep(out, t));
         evidence(out, r);
         r.chain().ifPresent(c -> chain(out, c));
-        replacements(out, r.switches());
+        replacements(out, r.switches(), r.range());
         sales(out, r.sales());
         drags(out, r);
         out.append("</section>\n");
@@ -195,8 +195,11 @@ final class StrategySection
         PerformanceSection.tableHtml(out, table, "", "");
     }
 
-    private void replacements(StringBuilder out, List<StrategyCheck.Switch> list)
+    private void replacements(StringBuilder out, List<StrategyCheck.Switch> list, Optional<StrategyCheck.Range> range)
     {
+        // the benchmark return the break-even assumes (change switch-break-even, D3, D5)
+        var assumed = range.map(g -> MessageFormat.format(Texts.StrategyReplaceReturn, pct(StrategyCheck.assumedReturn(range))))
+                        .orElse(Texts.StrategyReplaceNoReturn);
         var rows = new ArrayList<Row>();
         for (var s : list)
         {
@@ -210,7 +213,7 @@ final class StrategySection
             rows.add(new Row("", cells));
         }
         var table = new Table("replace", Texts.StrategyReplaceTitle, Texts.StrategyReplaceHint,
-                        MessageFormat.format(Texts.PerformanceAmountsIn, currency), Texts.StrategyReplaceNone,
+                        MessageFormat.format(Texts.PerformanceAmountsIn, currency) + " · " + assumed, Texts.StrategyReplaceNone,
                         List.of(new Col(Texts.StrategyColFund, Fit.NAME, false), new Col(Texts.StrategyColValue, Fit.AMOUNT, false),
                                         new Col(Texts.StrategyColTaxNow, Fit.AMOUNT, false),
                                         new Col(Texts.StrategyColTerDifference, Fit.PERCENT, false),

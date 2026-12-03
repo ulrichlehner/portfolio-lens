@@ -256,7 +256,7 @@ final class Style
                     .perf-block .perf-scroll{margin-left:calc(-1 * var(--sp-3));padding-left:var(--sp-3)}
                     tr:has(>td:first-child>details>summary):hover>td:first-child{box-shadow:calc(-1 * var(--sp-3)) 0 0 var(--hover)}
                     tr:has(>td>details>summary):hover>td,tr:has(>td>.toggle):hover>td,.status details:not(.hint)>summary:hover,
-                    .sigs>details>summary:hover{background:var(--hover)}
+                    .sigs>details>summary:hover{background-color:var(--hover)}
                     .show-more{margin-left:8px}
                     tr.child td:nth-child(2){padding-left:26px}
                     table.searching tbody:not(.result){display:none}
@@ -279,7 +279,7 @@ final class Style
                     table.funds tr.top>td:nth-child(7){white-space:nowrap}table.securities th.state{width:60%}
                     .health-ok{color:var(--cov-companies)}.health-warning{color:var(--warn-line)}.health-error{color:var(--cov-unresolved)}
                     .tabs button:disabled{opacity:.45;cursor:not-allowed}.tabs button:disabled:hover{color:var(--muted)}
-                    .perf-period{font-size:var(--fs-m);margin:0 0 var(--sp-2)}.perf-range{margin-left:8px;font-size:var(--fs-s);font-weight:400;color:var(--faint)}
+                    .perf-period{font-size:var(--fs-m);margin:var(--sp-3) 0 var(--sp-2)}.perf-range{margin-left:8px;font-size:var(--fs-s);font-weight:400;color:var(--faint)}
                     .perf-summary{margin:0}
                     ul.signals a{color:var(--fg);text-decoration:none}
                     .summary dt a{color:inherit;text-decoration:none}
@@ -370,7 +370,7 @@ final class Style
                     .periods .pr.off{color:var(--muted)}.periods .pr.off .pv{grid-column:2/4}
                     .perf-scroll{overflow-x:auto}
                     table.perf{table-layout:fixed;margin:0 0 8px}
-                    table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))>td,table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))+tr.detail>td{background:var(--row-alt)}
+                    table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))>td,table.perf:has(>tbody>tr:nth-child(6 of :not(.detail,.group,.total))) tbody>tr:nth-child(even of :not(.detail,.group,.total))+tr.detail>td{background-color:var(--row-alt)}
                     th.chips{width:var(--w-chips)}
                     table.perf th.rank{width:var(--w-rank)}table.perf th.cnt{width:var(--w-cnt)}
                     table.perf th.amt{width:var(--w-amt)}table.perf th.amtm{width:var(--w-amtm)}
@@ -413,7 +413,8 @@ final class Style
                     .review-group{margin:var(--sp-3) 0 0;padding:var(--sp-2) var(--sp-3) var(--sp-1);background:var(--panel);border:1px solid var(--line);
                     border-radius:var(--r-l);scroll-margin-top:calc(var(--bar-h) + 8px)}
                     .review-group>h3{font-size:var(--fs-l);margin:4px 0}
-                    .review-kind{margin:8px 0 0}.review-kind>h4{font-size:var(--fs-m);margin:0 0 2px}.review-kind .hint{position:relative}
+                    /* a heading sits closer to its own content than to the rows before it (guide "Space above headings") */
+                    .review-kind{margin:var(--sp-4) 0 0}.legend+.review-kind,h3+.review-kind{margin-top:var(--sp-3)}.review-kind>h4{font-size:var(--fs-m);margin:0 0 2px}.review-kind .hint{position:relative}
                     .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 4px;font-size:var(--fs-s);color:var(--muted)}
                     .legend>span::before{content:"";display:inline-block;width:14px;height:6px;margin-right:6px;vertical-align:1px;
                     background:var(--lc)}

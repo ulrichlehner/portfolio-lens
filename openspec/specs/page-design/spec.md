@@ -113,6 +113,16 @@ SHALL take the stripe of its row, and group headings and total rows SHALL NOT be
 - **WHEN** a row of the Performance table is opened to show its detail
 - **THEN** the detail row takes the stripe of its row and the rows below keep their alternation.
 
+### Requirement: Space above headings
+A heading SHALL sit closer to the content it introduces than to the content before it: the space above a heading
+SHALL be at least twice the space below it and more than the space between the rows before it. A block heading SHALL
+have `--sp-4` above it. A heading inside a block, such as a signal kind, SHALL have `--sp-4` above it after rows and
+`--sp-3` after its block's own heading or legend. The first heading in a card SHALL have no extra space above it.
+
+#### Scenario: Signal kinds
+- **WHEN** the Signals view lists "Behind benchmark" and then "Behind portfolio" in the Performance card
+- **THEN** "Behind portfolio" is `--sp-4` below the last "Behind benchmark" row and close above its own rows.
+
 ### Requirement: Touch screens
 On a touch screen (`pointer: coarse`) tabs and controls SHALL be at least 40px high (`--ctl-h`), with the top bar
 grown to fit, the info hint SHALL be at least 24px, and text inputs SHALL use at least 16px text so the browser does

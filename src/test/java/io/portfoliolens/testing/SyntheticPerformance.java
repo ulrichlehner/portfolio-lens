@@ -87,18 +87,29 @@ public final class SyntheticPerformance
      */
     public static void serve(FakePpServer pp, int n, boolean losingLots)
     {
+        serve(pp, n, losingLots, VALUATION);
+    }
+
+    /**
+     * As above, for periods that close on {@code closing}, the comparison date when the benchmark prices end before
+     * the valuation date (change comparison-date).
+     */
+    public static void serve(FakePpServer pp, int n, boolean losingLots, LocalDate closing)
+    {
         pp.answerPath(FILE + "/trades", 200, trades(n, losingLots));
+        var openings = new String[] { OPENINGS[0], closing.minusYears(1).toString(), closing.minusYears(2).toString(),
+                        closing.minusYears(3).toString(), OPENINGS[4] };
         for (int p = 0; p < OPENINGS.length; p++)
         {
-            var query = "?openingDate=" + OPENINGS[p] + "&closingDate=" + VALUATION;
+            var query = "?openingDate=" + openings[p] + "&closingDate=" + closing;
             pp.answer(FILE + "/performance" + query + "&reportingCurrency=EUR&costMethod=fifo", 200,
-                            performance(n, OPENINGS[p], SCALES[p]));
+                            performance(n, openings[p], SCALES[p]));
             pp.answer(FILE + "/performance/instruments" + query + "&reportingCurrency=EUR&costMethod=fifo"
                             + "&taxesAndFees=excluded&metrics=valuation,gains,income,expenses,moneyWeighted,"
-                            + "timeWeighted,risk", 200, instruments(n, OPENINGS[p], SCALES[p]));
+                            + "timeWeighted,risk", 200, instruments(n, openings[p], SCALES[p]));
         }
         // a file whose first trade is on 2024-03-06 opens its since-first-trade period here
-        var late = "?openingDate=2024-03-05&closingDate=" + VALUATION;
+        var late = "?openingDate=2024-03-05&closingDate=" + closing;
         pp.answer(FILE + "/performance" + late + "&reportingCurrency=EUR&costMethod=fifo", 200,
                         performance(n, "2024-03-05", 1.8));
         pp.answer(FILE + "/performance/instruments" + late + "&reportingCurrency=EUR&costMethod=fifo"
@@ -238,6 +249,12 @@ public final class SyntheticPerformance
     /** Answers the benchmark profile and daily quotes of {@code isin}; every other request goes to {@code delegate}. */
     public static HttpGet withBenchmark(HttpGet delegate, String isin)
     {
+        return withBenchmark(delegate, isin, VALUATION);
+    }
+
+    /** As above, with quotes up to {@code lastDay}, such as the day before the valuation date. */
+    public static HttpGet withBenchmark(HttpGet delegate, String isin, LocalDate lastDay)
+    {
         return new HttpGet()
         {
             @Override
@@ -248,18 +265,18 @@ public final class SyntheticPerformance
                     return new Response(200, "{\"currency\":\"EUR\",\"name\":\"Synthetic All-World Accumulating ETF\"}",
                                     Map.of());
                 if ("api.eulerpool.com".equals(uri.getHost()) && path.endsWith("/etf/quotes/" + isin))
-                    return new Response(200, quotes(), Map.of());
+                    return new Response(200, quotes(lastDay), Map.of());
                 return delegate.get(uri, headers);
             }
         };
     }
 
-    private static String quotes()
+    private static String quotes(LocalDate lastDay)
     {
         var out = new StringBuilder("[");
         boolean first = true;
         int day = 0;
-        for (var date = LocalDate.of(2020, 1, 1); !date.isAfter(VALUATION); date = date.plusDays(1), day++)
+        for (var date = LocalDate.of(2020, 1, 1); !date.isAfter(lastDay); date = date.plusDays(1), day++)
         {
             if (date.getDayOfWeek().getValue() > 5)
                 continue;

@@ -283,6 +283,50 @@ public class PerformancePageTest
     }
 
     @Test
+    public void testComparisonEndsOnTheLastDayWithBenchmarkPrices() throws Exception
+    {
+        // change comparison-date: the valuation date is Monday 2026-07-20, the benchmark prices end on Friday
+        var friday = java.time.LocalDate.of(2026, 7, 17);
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 6, false, friday);
+            var env = new HashMap<String, String>();
+            env.put(LensConfig.PP_URL, pp.baseUrl().toString());
+            env.put(LensConfig.PP_TOKEN, TOKEN);
+            env.put(LensConfig.EULERPOOL_API_KEY, KEY);
+            env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
+            env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
+            env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
+            env.put(LensConfig.BENCHMARK, BENCHMARK);
+            var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
+            new LensRun(settings, new LensRun.Environment(
+                            SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK, friday),
+                            Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
+                            })).run();
+            var windows = performanceWindows(pp);
+            assertTrue(windows.size() > 12, String.valueOf(windows.size()));
+            for (var w : windows)
+                assertFalse(java.time.LocalDate.parse(w[1]).isAfter(friday), w[0] + " " + w[1]);
+            assertTrue(windows.stream().anyMatch(w -> w[1].equals("2026-07-17")));
+
+            var page = Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+            var section = performance(page);
+            assertTrue(section.contains("Valuation date 2026-07-20 · Compared up to 2026-07-17, the last day with"
+                            + " benchmark prices · Cost basis"), section);
+            var overview = between(expanded(page), "<section id=\"overview\"", "<section id=\"performance\"");
+            assertTrue(overview.contains("<dt>Compared up to</dt><dd>2026-07-17, the last day with benchmark prices</dd>"),
+                            overview);
+        }
+    }
+
+    @Test
+    public void testComparisonOnTheValuationDateIsNotNamed() throws Exception
+    {
+        var page = page(6, true);
+        assertFalse(page.contains("Compared up to"));
+    }
+
+    @Test
     public void testSectionOrderAndTopBar() throws Exception
     {
         var page = page(12, true);

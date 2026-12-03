@@ -472,6 +472,10 @@ public final class Texts
     public static final String GrowthDate = "Date";
     public static final String OverviewSourcePp = "In Portfolio Performance";
     public static final String OverviewSourceTax = "Tax rate";
+
+    public static final String OverviewSourceCompared = "Compared up to";
+
+    public static final String OverviewComparedValue = "{0}, the last day with benchmark prices";
     public static final String OverviewPpValue = "TTWROR {0} \u00b7 IRR {1} \u00b7 after taxes and fees";
     public static final String OverviewPpValueNoIrr = "TTWROR {0} \u00b7 after taxes and fees";
     public static final String OverviewReturnOnly = "Time-weighted return {0}";
@@ -693,6 +697,8 @@ public final class Texts
     public static final String PerformanceLotsNone = "No lot is open.";
 
     public static final String PerformanceStatusValuation = "Valuation date {0}";
+
+    public static final String PerformanceStatusCompared = "Compared up to {0}, the last day with benchmark prices";
 
     public static final String PerformanceStatusCostBasis = "Cost basis: FIFO, taxes and fees are excluded from it";
 

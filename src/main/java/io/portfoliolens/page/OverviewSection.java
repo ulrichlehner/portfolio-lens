@@ -378,6 +378,9 @@ final class OverviewSection
                 text += " \u00b7 " + Texts.OverviewPeriodTax;
             source(rows, Texts.OverviewSourceTax, e(text));
         });
+        // the comparison ends before the holdings date on the newest price day of the yardsticks (change comparison-date)
+        performance.input().comparedUpTo().ifPresent(d -> source(rows, Texts.OverviewSourceCompared,
+                        e(MessageFormat.format(Texts.OverviewComparedValue, Values.Date.format(d)))));
         if (!rows.isEmpty())
             out.append("<dl class=\"lead-sources\">").append(rows).append("</dl>");
     }

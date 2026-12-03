@@ -239,10 +239,10 @@ Both sides use the same basis, following the practice of the investment industry
 
 - **Before taxes**, after fees and fund costs, is the fair comparison of the investments. PP reports
   returns after the taxes you paid, so Lens adds the taxes of each interval back and links the
-  intervals. The intervals end on the valuation date's day of each month, on every 31 December and
-  at every period's start. This costs one request to PP per interval, about 13 per year of
-  history, made only when the portfolio changed.
-- **After taxes** is what you would keep if both sides were sold on the valuation date. The
+  intervals. The intervals end on the comparison date's day of each month (see below), on every
+  31 December and at every period's start. This costs one request to PP per interval, about 13 per
+  year of history, made only when the portfolio changed.
+- **After taxes** is what you would keep if both sides were sold on the comparison date. The
   benchmark pays your tax rate on its gains. Your portfolio counts the taxes you actually paid
   plus the tax a sale today would cost, since the first trade; in a shorter period it is taxed at
   the rate on that period's gains, like the benchmark, and the page says which basis it uses.
@@ -260,6 +260,16 @@ provider's exchange rates; a period that opens earlier has no benchmark return. 
 measured by price only, so a distributing ETF would understate its return: use an accumulating ETF,
 such as an MSCI ACWI or FTSE All-World accumulating ETF. The benchmark costs one to three provider
 requests per day, counted against `LENS_REQUEST_BUDGET`.
+
+Eulerpool has closing prices only, so during the day the newest benchmark price is usually from the
+day before. Both sides must end on the same day, so the performance periods, and with them every
+figure of the Overview card, the Performance view and the Strategy view, end on the comparison
+date: the valuation date, or the newest benchmark price day when that is earlier. With gold, its
+newest price day counts as well. A price more than 7 days older than the valuation date does not
+hold the date back, because that yardstick is not compared at all. The page then says "Compared up
+to" with that date. The holdings views and the open lots stay on the valuation date, because PP
+reports the current value of an open lot only for that day. Once the next price arrives, the next
+run recalculates up to it.
 
 ### Comparison with gold
 

@@ -41,12 +41,15 @@ import io.portfoliolens.core.PerformancePeriods.Period;
  *            the name the provider gives the benchmark, when it gives one
  * @param taxRate
  *            the rate of the comparison after taxes, set or inferred; empty when neither applies
+ * @param valuationDate
+ *            the holdings valuation date when the periods close earlier on the comparison date, the newest price
+ *            day of the yardsticks; empty when they close on the valuation date (change comparison-date)
  */
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
                 Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
-                Optional<Gold> gold, List<Growth> growth)
+                Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate)
 {
     /**
      * Gold as a second yardstick (change lead-chart-and-gold): its identifier and name, the state of its prices and
@@ -94,6 +97,25 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
                         openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, Optional.empty(), List.of());
     }
 
+    public PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
+                    List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
+                    List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
+                    Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
+                    Optional<Gold> gold, List<Growth> growth)
+    {
+        this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
+                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, Optional.empty());
+    }
+
+    /**
+     * The day the periods close on when it is earlier than the valuation date, the last day with prices for the
+     * yardsticks; empty when they close on the valuation date (change comparison-date, D4).
+     */
+    public Optional<LocalDate> comparedUpTo()
+    {
+        return valuationDate.isEmpty() ? Optional.empty() : periods.stream().map(Period::closing).findFirst();
+    }
+
     /** The growth of a period, empty when it has none. */
     public List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> growthOf(io.portfoliolens.core.PerformancePeriods.Kind kind)
     {
@@ -132,6 +154,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         openLots = List.copyOf(openLots);
         Objects.requireNonNull(gold);
         growth = List.copyOf(growth);
+        Objects.requireNonNull(valuationDate);
     }
 
     /** A result without periods: no trades, or a failure with its reason. */

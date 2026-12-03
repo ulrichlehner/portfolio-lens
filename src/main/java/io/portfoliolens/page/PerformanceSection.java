@@ -1274,7 +1274,10 @@ final class PerformanceSection
     {
         var parts = new ArrayList<String>();
         var closing = input.periods().stream().map(Period::closing).findFirst();
-        closing.ifPresent(d -> parts.add(MessageFormat.format(Texts.PerformanceStatusValuation, Values.Date.format(d))));
+        input.valuationDate().or(() -> closing).ifPresent(d -> parts.add(MessageFormat.format(Texts.PerformanceStatusValuation,
+                        Values.Date.format(d))));
+        // the periods close before the valuation date on the newest price day of the yardsticks (change comparison-date)
+        input.comparedUpTo().ifPresent(d -> parts.add(MessageFormat.format(Texts.PerformanceStatusCompared, Values.Date.format(d))));
         parts.add(Texts.PerformanceStatusCostBasis);
         input.benchmarkLastPriceDate().ifPresent(d -> parts.add(MessageFormat
                         .format(Texts.PerformanceStatusLastPrice, Values.Date.format(d))));

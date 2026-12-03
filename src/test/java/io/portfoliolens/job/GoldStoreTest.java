@@ -51,19 +51,35 @@ public class GoldStoreTest
     }
 
     @Test
+    public void testStatusHasTheGoldPriceRange() throws Exception
+    {
+        var status = StatusFile.read(temp);
+        status.gold(BenchmarkState.OK, Optional.of(LocalDate.of(2017, 6, 26)), Optional.of(LocalDate.of(2026, 12, 2)));
+        status.write(temp);
+        var gold = JsonParser.parseString(Files.readString(temp.resolve(StatusFile.FILE))).getAsJsonObject()
+                        .getAsJsonObject("gold");
+        assertEquals("2017-06-26", gold.get("firstPriceDate").getAsString());
+        assertEquals("2026-12-02", gold.get("lastPriceDate").getAsString());
+    }
+
+    @Test
     public void testStatusHasAGoldObjectWithoutTheIsin() throws Exception
     {
         var status = StatusFile.read(temp);
-        status.benchmark(BenchmarkState.OK, Optional.of(LocalDate.of(2026, 3, 2)));
-        status.gold(BenchmarkState.UNAVAILABLE, Optional.empty());
+        status.benchmark(BenchmarkState.OK, Optional.of(LocalDate.of(2020, 1, 2)), Optional.of(LocalDate.of(2026, 3, 2)));
+        status.gold(BenchmarkState.UNAVAILABLE, Optional.empty(), Optional.empty());
         status.write(temp);
         var text = Files.readString(temp.resolve(StatusFile.FILE));
         var json = JsonParser.parseString(text).getAsJsonObject();
         assertEquals("ok", json.getAsJsonObject("benchmark").get("state").getAsString());
+        // the oldest and the newest cached price day (change comparison-start, D6)
+        assertEquals("2020-01-02", json.getAsJsonObject("benchmark").get("firstPriceDate").getAsString());
+        assertEquals("2026-03-02", json.getAsJsonObject("benchmark").get("lastPriceDate").getAsString());
         var gold = json.getAsJsonObject("gold");
         assertEquals("unavailable", gold.get("state").getAsString());
         assertEquals("prices unavailable", gold.get("reason").getAsString());
         assertFalse(gold.has("lastPriceDate"));
+        assertFalse(gold.has("firstPriceDate"));
         assertFalse(text.contains(LensConfig.DEFAULT_GOLD), text);
     }
 }

@@ -320,6 +320,64 @@ public class PerformancePageTest
     }
 
     @Test
+    public void testComparisonStartsOnTheFirstDayWithBenchmarkPrices() throws Exception
+    {
+        // change comparison-start: the first trade is on 2023-03-06, the benchmark prices start on 2024-01-02
+        var start = java.time.LocalDate.of(2024, 1, 2);
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 6);
+            SyntheticPerformance.serveWindow(pp, 6, start);
+            var env = new HashMap<String, String>();
+            env.put(LensConfig.PP_URL, pp.baseUrl().toString());
+            env.put(LensConfig.PP_TOKEN, TOKEN);
+            env.put(LensConfig.EULERPOOL_API_KEY, KEY);
+            env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
+            env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
+            env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
+            env.put(LensConfig.BENCHMARK, BENCHMARK);
+            env.put(LensConfig.GOLD, LensConfig.NO_BENCHMARK);
+            var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
+            new LensRun(settings, new LensRun.Environment(
+                            SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK, start,
+                                            SyntheticPerformance.VALUATION),
+                            Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
+                            })).run();
+            // exactly one read of the compared window, with its instruments
+            assertEquals(1, pp.requests().stream().filter(r -> r.path().contains("/performance/instruments?openingDate="
+                            + start + "&closingDate=2026-07-20")).count());
+
+            var page = Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+            var overview = between(expanded(page), "<section id=\"overview\"", "<section id=\"performance\"");
+            var named = "<dt>Compared from</dt><dd>2024-01-02, the first day with benchmark prices; positions held then"
+                            + " count at their value on that day</dd>";
+            assertTrue(overview.contains(named), overview);
+            var strategy = strategy(page);
+            assertTrue(strategy.contains(named), strategy);
+            // the Strategy view repeats the since-first-trade card: every lot held on the comparison start enters with
+            // its value then, so no capital is left out
+            assertTrue(strategy.contains("Same money and dates in the benchmark"), strategy);
+            assertFalse(strategy.contains("of the invested capital"), strategy);
+            assertTrue(strategy.contains("Extra taxes estimated from 2024-01-02, the comparison start"), strategy);
+            assertFalse(strategy.contains(Texts.StrategyTaxTitle), strategy);
+        }
+    }
+
+    @Test
+    public void testComparisonStartIsNotNamedWhenThePricesCoverTheFirstTrade() throws Exception
+    {
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 6);
+            var page = run(pp, true);
+            assertFalse(page.contains("Compared from"));
+            assertFalse(page.contains("Extra taxes estimated from"));
+            assertEquals(0, pp.requests().stream().filter(r -> r.path().contains("openingDate=2020-01-01")
+                            || r.path().contains("openingDate=2020-01-02")).count());
+        }
+    }
+
+    @Test
     public void testComparisonOnTheValuationDateIsNotNamed() throws Exception
     {
         var page = page(6, true);

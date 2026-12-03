@@ -105,6 +105,25 @@ public class StrategyCheckTest
     }
 
     @Test
+    public void testExtraTaxesFromTheComparisonStartUseTheShorterPeriodBasis()
+    {
+        // change comparison-start, D4: compared from 2024-05-20, two years before the closing; the portfolio earned
+        // 8,000 in the window (3,000 realized and dividends, 5,000 unrealized), the benchmark 6,000; at 25 % that is
+        // 2,000 against 1,500, so 500 extra taxes over two years. The taxes actually paid are not used.
+        var sinceFirst = new BenchmarkComparison.BeforeTax(d("8000"), d("6000"), d("80000"), d("80000"), d("9999"),
+                        d("5000"), List.of(new BenchmarkComparison.TaxItem(d("9999"), d("3000"), d("5000"))));
+        var in = new StrategyCheck.Input(history(List.of(), List.of()), List.of(), Optional.of(RATE), Map.of(),
+                        Optional.of(d("0.002")), Optional.empty(), Optional.empty(), d("80000"), Optional.of(sinceFirst),
+                        Optional.of(LocalDate.of(2024, 5, 20)));
+        assertTrue(in.taxStep().isEmpty());
+        assertEquals(500 / (730 / 365.25), StrategyCheck.cost(in).taxes().doubleValue(), 1e-6);
+
+        var whole = new StrategyCheck.Input(history(List.of(), List.of()), List.of(), Optional.of(RATE), Map.of(),
+                        Optional.of(d("0.002")), Optional.empty(), Optional.empty(), d("80000"), Optional.of(sinceFirst));
+        assertTrue(whole.taxStep().isPresent());
+    }
+
+    @Test
     public void testUnknownTerIsNamedAndLeftOut()
     {
         var fund = item("f-1", "50000", "0", "0", "0");

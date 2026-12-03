@@ -117,6 +117,20 @@ public final class SyntheticPerformance
                         + "timeWeighted,risk", 200, instruments(n, "2024-03-05", 1.8));
     }
 
+    /**
+     * Registers the answers of a compared window opening on {@code opening} and closing on the valuation date (change
+     * comparison-start).
+     */
+    public static void serveWindow(FakePpServer pp, int n, LocalDate opening)
+    {
+        var query = "?openingDate=" + opening + "&closingDate=" + VALUATION;
+        pp.answer(FILE + "/performance" + query + "&reportingCurrency=EUR&costMethod=fifo", 200,
+                        performance(n, opening.toString(), 2.0));
+        pp.answer(FILE + "/performance/instruments" + query + "&reportingCurrency=EUR&costMethod=fifo"
+                        + "&taxesAndFees=excluded&metrics=valuation,gains,income,expenses,moneyWeighted,"
+                        + "timeWeighted,risk", 200, instruments(n, opening.toString(), 2.0));
+    }
+
     public static String trades(int n)
     {
         return trades(n, false);
@@ -255,6 +269,12 @@ public final class SyntheticPerformance
     /** As above, with quotes up to {@code lastDay}, such as the day before the valuation date. */
     public static HttpGet withBenchmark(HttpGet delegate, String isin, LocalDate lastDay)
     {
+        return withBenchmark(delegate, isin, LocalDate.of(2020, 1, 1), lastDay);
+    }
+
+    /** As above, with quotes from {@code firstDay}, such as a history that starts after the first trade. */
+    public static HttpGet withBenchmark(HttpGet delegate, String isin, LocalDate firstDay, LocalDate lastDay)
+    {
         return new HttpGet()
         {
             @Override
@@ -265,18 +285,18 @@ public final class SyntheticPerformance
                     return new Response(200, "{\"currency\":\"EUR\",\"name\":\"Synthetic All-World Accumulating ETF\"}",
                                     Map.of());
                 if ("api.eulerpool.com".equals(uri.getHost()) && path.endsWith("/etf/quotes/" + isin))
-                    return new Response(200, quotes(lastDay), Map.of());
+                    return new Response(200, quotes(firstDay, lastDay), Map.of());
                 return delegate.get(uri, headers);
             }
         };
     }
 
-    private static String quotes(LocalDate lastDay)
+    private static String quotes(LocalDate firstDay, LocalDate lastDay)
     {
         var out = new StringBuilder("[");
         boolean first = true;
         int day = 0;
-        for (var date = LocalDate.of(2020, 1, 1); !date.isAfter(lastDay); date = date.plusDays(1), day++)
+        for (var date = firstDay; !date.isAfter(lastDay); date = date.plusDays(1), day++)
         {
             if (date.getDayOfWeek().getValue() > 5)
                 continue;

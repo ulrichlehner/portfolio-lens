@@ -255,8 +255,10 @@ Both sides use the same basis, following the practice of the investment industry
 - From 5% upward the cash share of the portfolio is named next to the comparison. Cash and
   holdings that cannot be compared in full do not count, and the page says so below 100%.
 
-Benchmark prices come from Eulerpool, start in 2020 and are converted to your currency with the
-provider's exchange rates; a period that opens earlier has no benchmark return. The benchmark is
+Benchmark prices come from Eulerpool and are converted to your currency with the provider's
+exchange rates. Lens asks for the whole history once, from 2000, and then only for new days; how far
+back it goes depends on the provider (for the default benchmark, 2 January 2020). A period that
+opens earlier has no benchmark return. The benchmark is
 measured by price only, so a distributing ETF would understate its return: use an accumulating ETF,
 such as an MSCI ACWI or FTSE All-World accumulating ETF. The benchmark costs one to three provider
 requests per day, counted against `LENS_REQUEST_BUDGET`.
@@ -270,6 +272,17 @@ hold the date back, because that yardstick is not compared at all. The page then
 to" with that date. The holdings views and the open lots stay on the valuation date, because PP
 reports the current value of an open lot only for that day. Once the next price arrives, the next
 run recalculates up to it.
+
+Since the first trade, the comparison in money starts on the comparison start: the first day with
+benchmark prices, and with gold the first day with both, when that is after your first trade. A
+position you held on that day counts with its value on that day, as if you had put that amount in
+then, so the comparison covers all of your capital instead of leaving out what you bought earlier.
+This costs one more request to PP. The page says "Compared from" with that date. Your own figures
+since the first trade (the time-weighted and money-weighted return, the value bridge and the
+contributions) still cover the whole history. After taxes, a comparison from the comparison start
+uses the basis of a shorter period, because some of the taxes you paid belong to earlier years; the
+Strategy view then estimates the extra taxes per year on that basis and leaves out the step from
+before to after taxes.
 
 ### Comparison with gold
 
@@ -353,7 +366,8 @@ position. The thresholds cannot be configured.
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;
   serve it only behind authentication.
 - `status.json` has the state of the run and of each part (`performance`, `benchmark` and `gold`
-  with their state, the reason when they are not usable and the newest price day, `signals`
+  with their state, the reason when they are not usable, the oldest and the newest price day
+  as `firstPriceDate` and `lastPriceDate`, `signals`
   with `evaluated`, `reason` and `count` per kind) and the provider units used. It has no names,
   identifiers, amounts or returns of your holdings.
 

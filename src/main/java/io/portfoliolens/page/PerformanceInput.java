@@ -44,12 +44,15 @@ import io.portfoliolens.core.PerformancePeriods.Period;
  * @param valuationDate
  *            the holdings valuation date when the periods close earlier on the comparison date, the newest price
  *            day of the yardsticks; empty when they close on the valuation date (change comparison-date)
+ * @param comparisonStart
+ *            the day the comparisons since the first trade open on when it is after the first trade, the first day
+ *            with prices of every yardstick; empty when they open at the first trade (change comparison-start)
  */
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
                 Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
-                Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate)
+                Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate, Optional<LocalDate> comparisonStart)
 {
     /**
      * Gold as a second yardstick (change lead-chart-and-gold): its identifier and name, the state of its prices and
@@ -104,7 +107,19 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
                     Optional<Gold> gold, List<Growth> growth)
     {
         this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
-                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, Optional.empty());
+                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, Optional.empty(),
+                        Optional.empty());
+    }
+
+    public PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
+                    List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
+                    List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
+                    Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
+                    Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate)
+    {
+        this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
+                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, valuationDate,
+                        Optional.empty());
     }
 
     /**
@@ -155,6 +170,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         Objects.requireNonNull(gold);
         growth = List.copyOf(growth);
         Objects.requireNonNull(valuationDate);
+        Objects.requireNonNull(comparisonStart);
     }
 
     /** A result without periods: no trades, or a failure with its reason. */

@@ -42,24 +42,60 @@ public final class StrategyCheck
      * @param securitiesValue
      *            today's value of the securities
      * @param sinceFirst
-     *            the comparison before taxes in money since the first trade, for the extra taxes
+     *            the comparison before taxes in money since the first trade, for the extra taxes; from the comparison
+     *            start when there is one
+     * @param comparisonStart
+     *            the later opening of the comparison since the first trade (change comparison-start, D2)
      */
     public record Input(PeriodResult history, List<Trade> trades, Optional<TaxRate> rate,
                     Map<String, Optional<BigDecimal>> funds, Optional<BigDecimal> benchmarkTer,
                     Optional<MonthlyReturns> monthly, Optional<BenchmarkPrices> prices, BigDecimal securitiesValue,
-                    Optional<BenchmarkComparison.BeforeTax> sinceFirst)
+                    Optional<BenchmarkComparison.BeforeTax> sinceFirst, Optional<LocalDate> comparisonStart)
     {
         public Input
         {
             Objects.requireNonNull(history);
             trades = List.copyOf(trades);
             funds = Map.copyOf(funds);
+            Objects.requireNonNull(comparisonStart);
         }
 
-        /** The step from before to after taxes since the first trade, when a rate and the comparison are known. */
+        public Input(PeriodResult history, List<Trade> trades, Optional<TaxRate> rate,
+                        Map<String, Optional<BigDecimal>> funds, Optional<BigDecimal> benchmarkTer,
+                        Optional<MonthlyReturns> monthly, Optional<BenchmarkPrices> prices, BigDecimal securitiesValue,
+                        Optional<BenchmarkComparison.BeforeTax> sinceFirst)
+        {
+            this(history, trades, rate, funds, benchmarkTer, monthly, prices, securitiesValue, sinceFirst, Optional.empty());
+        }
+
+        /**
+         * The step from before to after taxes since the first trade, when a rate and the comparison are known. It needs
+         * the taxes actually paid since the first trade, so it is empty with a comparison start (D4).
+         */
         public Optional<BenchmarkComparison.TaxStep> taxStep()
         {
+            if (comparisonStart.isPresent())
+                return Optional.empty();
             return sinceFirst.flatMap(b -> rate.map(r -> b.taxStep(r.rate())));
+        }
+
+        /**
+         * The portfolio's extra taxes against the benchmark per year, or zero without a rate or comparison. With a
+         * comparison start they are estimated on the shorter-period basis over the compared window (D4): the rate
+         * times each side's positive earnings in it.
+         */
+        BigDecimal extraTaxesPerYear(double yearsSinceFirstTrade)
+        {
+            if (comparisonStart.isEmpty())
+                return taxStep().map(t -> t.extra().divide(BigDecimal.valueOf(yearsSinceFirstTrade), MC)).orElse(BigDecimal.ZERO);
+            var start = comparisonStart.get();
+            var years = Math.max(ChronoUnit.DAYS.between(start, history.period().closing()) / 365.25, 1.0 / 365.25);
+            return sinceFirst.flatMap(b -> rate.map(r -> {
+                var after = b.afterTax(r.rate(), false);
+                var portfolioTax = b.beforeTax().subtract(after.portfolio());
+                var benchmarkTax = b.earned().subtract(after.benchmark());
+                return portfolioTax.subtract(benchmarkTax).divide(BigDecimal.valueOf(years), MC);
+            })).orElse(BigDecimal.ZERO);
         }
     }
 
@@ -156,7 +192,7 @@ public final class StrategyCheck
             fees = fees.add(item.performance().expenses().map(e -> e.fees()).orElse(BigDecimal.ZERO));
         var y = BigDecimal.valueOf(years);
         var feesPerYear = fees.divide(y, MC);
-        var taxesPerYear = in.taxStep().map(t -> t.extra().divide(y, MC)).orElse(BigDecimal.ZERO);
+        var taxesPerYear = in.extraTaxesPerYear(years);
         var running = BigDecimal.ZERO;
         var unknown = new ArrayList<String>();
         for (var item : in.history().instruments())

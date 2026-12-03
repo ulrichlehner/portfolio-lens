@@ -175,7 +175,7 @@ final class OverviewSection
                             Optional.empty(), excess.get());
             out.append("</tbody></table>");
             why(out, c.drivers());
-            sources(out, c, Optional.empty());
+            sources(out, c, Optional.empty(), false);
         }
         else
         {
@@ -186,7 +186,7 @@ final class OverviewSection
             if (!panel.notice().isEmpty())
                 out.append("<p class=\"vs\">").append(e(panel.notice())).append("</p>");
             why(out, c.drivers());
-            sources(out, c, Optional.empty());
+            sources(out, c, Optional.empty(), false);
         }
         out.append("</div>");
     }
@@ -200,8 +200,10 @@ final class OverviewSection
         var b = c.beforeTax().get();
         var currency = performance.input().reportingCurrency();
         var rate = performance.input().taxRate();
-        // actual taxes over the whole history; the period's own earnings taxed in a shorter period
-        var whole = panel.kind() == Kind.SINCE_FIRST_TRADE;
+        // actual taxes over the whole history; the period's own earnings taxed in a shorter period, also since the first
+        // trade when the comparison opens on a later comparison start (change comparison-start, D4)
+        var since = panel.kind() == Kind.SINCE_FIRST_TRADE;
+        var whole = since && performance.input().comparisonStart().isEmpty();
         var after = rate.map(r -> b.afterTax(r.rate(), whole));
         var diff = after.map(a -> a.difference()).orElse(b.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
         var points = after.map(a -> a.portfolioReturn().subtract(a.benchmarkReturn()))
@@ -242,7 +244,7 @@ final class OverviewSection
         if (after.isEmpty())
             out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
         why(out, c.drivers());
-        sources(out, c, after.isPresent() ? Optional.of(whole) : Optional.empty());
+        sources(out, c, after.isPresent() ? Optional.of(whole) : Optional.empty(), since);
         out.append("</div>").append(chart).append("</div></div>");
     }
 
@@ -354,7 +356,7 @@ final class OverviewSection
      * them, and the tax rate with its source; {@code whole} is present with a tax rate and says whether the period is
      * the whole history.
      */
-    private void sources(StringBuilder out, PerformanceSection.Compare c, Optional<Boolean> whole)
+    private void sources(StringBuilder out, PerformanceSection.Compare c, Optional<Boolean> whole, boolean since)
     {
         var rows = new StringBuilder();
         performance.input().benchmarkId().ifPresent(id -> source(rows, Texts.OverviewSourceBenchmark,
@@ -375,9 +377,15 @@ final class OverviewSection
                             : r.name().map(n -> MessageFormat.format(Texts.OverviewRateMatched, n))
                                             .orElse(Texts.OverviewRateInferred));
             if (!w)
-                text += " \u00b7 " + Texts.OverviewPeriodTax;
+                text += " \u00b7 " + (since ? Texts.OverviewComparedFromTax : Texts.OverviewPeriodTax);
             source(rows, Texts.OverviewSourceTax, e(text));
         });
+        // since the first trade the comparison opens on the first common price day of the yardsticks when it is later
+        // (change comparison-start, D3)
+        if (since)
+            performance.input().comparisonStart().ifPresent(d -> source(rows, Texts.OverviewSourceComparedFrom,
+                            e(MessageFormat.format(c.gold().isPresent() ? Texts.OverviewComparedFromValueGold
+                                            : Texts.OverviewComparedFromValue, Values.Date.format(d)))));
         // the comparison ends before the holdings date on the newest price day of the yardsticks (change comparison-date)
         performance.input().comparedUpTo().ifPresent(d -> source(rows, Texts.OverviewSourceCompared,
                         e(MessageFormat.format(Texts.OverviewComparedValue, Values.Date.format(d)))));

@@ -294,6 +294,18 @@ public final class BenchmarkComparison
                         beforeTax);
     }
 
+    /**
+     * The comparison since the first trade when it opens on a later comparison start (change comparison-start, design
+     * D1, D3): the period and its returns stay those of the whole history, where the yardstick has no return, so the
+     * period's own figures and tiles are unchanged; the money comparison and the instruments come from the compared
+     * window, in which every lot held on the comparison start counts with its value on that day.
+     */
+    public static PeriodBenchmark since(PeriodBenchmark whole, PeriodBenchmark compared)
+    {
+        return new PeriodBenchmark(whole.period(), whole.portfolioReturn(), whole.benchmarkReturn(), whole.excess(),
+                        compared.instruments(), compared.beforeTax(), whole.portfolioBeforeTax());
+    }
+
     /** A period's return with its taxes added back over its average capital (design D3). */
     static Optional<BigDecimal> periodBeforeTax(io.portfoliolens.source.PpModel.Performance performance)
     {

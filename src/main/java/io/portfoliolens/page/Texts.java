@@ -430,6 +430,7 @@ public final class Texts
     public static final String OverviewRateSet = "set with LENS_TAX_RATE";
     public static final String OverviewRateMatched = "{0}, matched from your bookings";
     public static final String OverviewPeriodTax = "tax on this period's earnings; your actual taxes count since the first trade";
+    public static final String OverviewComparedFromTax = "tax on the earnings from the comparison start; your actual taxes are not used, because some of them belong to earlier years";
     public static final String OverviewNoTaxRate = "Before taxes. No tax rate could be taken from your bookings; set LENS_TAX_RATE to compare after taxes.";
     public static final String OverviewAfterTaxHint = "Both sides as if everything were sold today. Your side: what your instruments earned, less the taxes you paid and the tax a sale today would cost on their gains. The benchmark: what the same money would have earned over the same dates, less the same tax, since it sells when you sold and today for the rest. Taxes your funds already paid on deemed income count against the tax of a sale today, and the benchmark is taxed at the same rate on all it earned, which covers its own yearly fund tax. Only the tax on investment income is modelled, at one rate, with losses offsetting gains within the period. Cash and instruments that cannot be compared in full do not count.";
     public static final String OverviewBehindBeforeTax = "Behind the benchmark by {0} before taxes";
@@ -476,6 +477,9 @@ public final class Texts
     public static final String OverviewSourceCompared = "Compared up to";
 
     public static final String OverviewComparedValue = "{0}, the last day with benchmark prices";
+    public static final String OverviewSourceComparedFrom = "Compared from";
+    public static final String OverviewComparedFromValue = "{0}, the first day with benchmark prices; positions held then count at their value on that day";
+    public static final String OverviewComparedFromValueGold = "{0}, the first day with benchmark and gold prices; positions held then count at their value on that day";
     public static final String OverviewPpValue = "TTWROR {0} \u00b7 IRR {1} \u00b7 after taxes and fees";
     public static final String OverviewPpValueNoIrr = "TTWROR {0} \u00b7 after taxes and fees";
     public static final String OverviewReturnOnly = "Time-weighted return {0}";
@@ -883,6 +887,9 @@ public final class Texts
     public static final String StrategyCostRunning = "Fund running costs above the benchmark";
 
     public static final String StrategyCostTotal = "Total, {0} of the securities value";
+
+    /** Change comparison-start, D4. */
+    public static final String StrategyTaxesFrom = "Extra taxes estimated from {0}, the comparison start: the tax rate on each side's earnings since then. Your actual taxes are not used, because some of them belong to earlier years, so the step from before to after taxes is left out.";
 
     public static final String StrategyUnknownTer = "Running costs unknown, left out: {0}.";
 

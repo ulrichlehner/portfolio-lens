@@ -150,7 +150,7 @@ public class BenchmarkRefresherTest
         var outcome = run(true, true);
         assertEquals(BenchmarkState.OK, outcome.state());
         assertEquals(Optional.of(day("2026-05-19")), outcome.lastPriceDate());
-        assertEquals(List.of("profile", "quotes 2020-01-01 2026-05-20"), source.calls);
+        assertEquals(List.of("profile", "quotes 2000-01-01 2026-05-20"), source.calls);
         assertTrue(Files.exists(temp.resolve(BenchmarkCache.FILE)));
     }
 
@@ -159,7 +159,7 @@ public class BenchmarkRefresherTest
     {
         source.currency = "USD";
         run(true, true);
-        assertEquals(List.of("profile", "quotes 2020-01-01 2026-05-20", "fx USD EUR max"), source.calls);
+        assertEquals(List.of("profile", "quotes 2000-01-01 2026-05-20", "fx USD EUR max"), source.calls);
     }
 
     @Test
@@ -201,7 +201,7 @@ public class BenchmarkRefresherTest
         now = Instant.parse("2026-06-19T10:00:00Z");
         source.lastDay = day("2026-06-18");
         run(true, true);
-        assertEquals(List.of("profile", "quotes 2020-01-01 2026-06-19"), source.calls);
+        assertEquals(List.of("profile", "quotes 2000-01-01 2026-06-19"), source.calls);
     }
 
     @Test
@@ -214,7 +214,7 @@ public class BenchmarkRefresherTest
         source.overrides = Map.of(day("2026-05-20"), d("59"));
         var outcome = run(true, true);
         assertEquals(BenchmarkState.OK, outcome.state());
-        assertEquals(List.of("quotes 2026-05-19 2026-05-21", "profile", "quotes 2020-01-01 2026-05-21"),
+        assertEquals(List.of("quotes 2026-05-19 2026-05-21", "profile", "quotes 2000-01-01 2026-05-21"),
                         source.calls);
     }
 
@@ -237,7 +237,7 @@ public class BenchmarkRefresherTest
         source.calls.clear();
         var outcome = refresher().refresh(Optional.of("IE00B4L5Y983"), "EUR", true, true);
         assertEquals(BenchmarkState.OK, outcome.state());
-        assertEquals(List.of("profile", "quotes 2020-01-01 2026-05-20"), source.calls);
+        assertEquals(List.of("profile", "quotes 2000-01-01 2026-05-20"), source.calls);
         assertEquals(Optional.empty(), new BenchmarkCache(temp).load(ISIN, "EUR"));
     }
 
@@ -247,7 +247,7 @@ public class BenchmarkRefresherTest
         run(true, true);
         source.calls.clear();
         refresher().refresh(BENCHMARK, "USD", true, true);
-        assertEquals(List.of("profile", "quotes 2020-01-01 2026-05-20", "fx EUR USD max"), source.calls);
+        assertEquals(List.of("profile", "quotes 2000-01-01 2026-05-20", "fx EUR USD max"), source.calls);
     }
 
     @Test
@@ -259,7 +259,7 @@ public class BenchmarkRefresherTest
         source.calls.clear();
         var outcome = run(true, true);
         assertEquals(BenchmarkState.OK, outcome.state());
-        assertEquals(List.of("profile", "quotes 2020-01-01 2026-05-20"), source.calls);
+        assertEquals(List.of("profile", "quotes 2000-01-01 2026-05-20"), source.calls);
     }
 
     @Test

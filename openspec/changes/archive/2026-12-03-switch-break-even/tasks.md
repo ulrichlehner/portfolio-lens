@@ -41,7 +41,7 @@
 - [x] 6.1 Run the whole suite with `scripts/dev.sh test` and verify that it passes.
 - [x] 6.2 Scan the diff for personal data (names, amounts, holdings, ISINs of real portfolios, keys); verify that only
   synthetic values appear.
-- [ ] 6.3 Commit as `fix(strategy): correct keep-or-switch break-even`, push, and open a pull request into `main`,
+- [x] 6.3 Commit as `fix(strategy): correct keep-or-switch break-even`, push, and open a pull request into `main`,
   only when the user authorizes it; verify that the CI job "Release preview" announces a PATCH release.
 
 ## Workflow follow-up

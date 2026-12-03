@@ -192,8 +192,9 @@ final class OverviewSection
     }
 
     /**
-     * The fair comparison in money on the same capital and dates: after taxes on the liquidation basis when a tax
-     * rate is known (change after-tax-comparison), else before taxes (change fair-benchmark).
+     * The fair comparison in money: the instruments' cash flows mirrored in the benchmark, led by the figure before
+     * taxes, with the figure after taxes on the liquidation basis in the second row when a tax rate is known (change
+     * trade-mirror, design D7).
      */
     private void moneyLead(StringBuilder out, Panel panel, PerformanceSection.Compare c)
     {
@@ -205,42 +206,40 @@ final class OverviewSection
         var since = panel.kind() == Kind.SINCE_FIRST_TRADE;
         var whole = since && performance.input().comparisonStart().isEmpty();
         var after = rate.map(r -> b.afterTax(r.rate(), whole));
-        var diff = after.map(a -> a.difference()).orElse(b.difference()).setScale(2, java.math.RoundingMode.HALF_UP);
-        var points = after.map(a -> a.portfolioReturn().subtract(a.benchmarkReturn()))
-                        .orElse(b.portfolioReturn().subtract(b.benchmarkReturn()));
+        var diff = b.difference().setScale(2, java.math.RoundingMode.HALF_UP);
+        var points = b.portfolioReturn().subtract(b.benchmarkReturn());
         var sign = diff.signum();
         // money and points at the same weight in the verdict (change lead-card-layout, D1.1)
         var by = e(currency + " " + PerformanceSection.amount(diff.abs(), false)) + " " + e(Texts.OverviewAnd) + " "
                         + byPoints(points);
-        String template;
-        if (after.isPresent())
-            template = sign > 0 ? Texts.OverviewAheadAfterTax : sign < 0 ? Texts.OverviewBehindAfterTax : Texts.OverviewEvenAfterTax;
-        else
-            template = sign > 0 ? Texts.OverviewAheadBeforeTax : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax;
+        var template = sign > 0 ? Texts.OverviewAheadBeforeTax
+                        : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax;
         out.append("<div class=\"lead").append(state(sign)).append("\"><div class=\"verdict\">")
                         .append(e(MessageFormat.format(template, "@@")).replace("@@", by))
-                        .append(PageWriter.hint(after.isPresent() ? Texts.OverviewAfterTaxHint : Texts.OverviewBeforeTaxHint))
+                        .append(PageWriter.hint(Texts.OverviewBeforeTaxHint))
                         .append("</div><p class=\"vs\">").append(e(Texts.OverviewScope));
-        if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
-            out.append(" \u00b7 ").append(e(MessageFormat.format(Texts.OverviewCoverage,
-                            PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%"))));
+        var compared = compared(b);
+        if (!compared.isEmpty())
+            out.append(" \u00b7 ").append(e(compared));
         out.append(e(performance.cashNote())).append("</p>");
         // the chart next to the table on wide screens, below it on narrow ones (change lead-chart-and-gold, D4)
         var gold = performance.input().gold();
         var chart = GrowthChart.html(c.growth(), gold.map(PerformanceInput.Gold::label).orElse(Texts.OverviewSourceGold));
         out.append("<div class=\"lead-body").append(chart.isEmpty() ? "" : " with-chart").append("\"><div class=\"lead-main\">");
         compareHead(out);
+        compareRow(out, "", e(Texts.OverviewRowBeforeTax), b.portfolioReturn(), b.benchmarkReturn(),
+                        Optional.of(b.difference()), b.portfolioReturn().subtract(b.benchmarkReturn()));
         if (after.isPresent())
         {
             var a = after.get();
-            compareRow(out, "", e(Texts.OverviewRowAfterTax) + " <span class=\"rate\">"
-                            + e(PerformanceSection.percent(rate.get().rate(), false)) + "</span>", a.portfolioReturn(),
-                            a.benchmarkReturn(), Optional.of(a.difference()), a.portfolioReturn().subtract(a.benchmarkReturn()));
+            compareRow(out, "alt", e(Texts.OverviewRowAfterTax) + " <span class=\"rate\">"
+                            + e(PerformanceSection.percent(rate.get().rate(), false)) + "</span>"
+                            + PageWriter.hint(Texts.OverviewAfterTaxHint), a.portfolioReturn(), a.benchmarkReturn(),
+                            Optional.of(a.difference()), a.portfolioReturn().subtract(a.benchmarkReturn()));
         }
-        compareRow(out, after.isPresent() ? "alt" : "", e(Texts.OverviewRowBeforeTax), b.portfolioReturn(),
-                        b.benchmarkReturn(), Optional.of(b.difference()), b.portfolioReturn().subtract(b.benchmarkReturn()));
         out.append("</tbody></table>");
-        c.gold().ifPresent(g -> goldLine(out, g, rate.map(r -> g.afterTax(r.rate(), whole)), currency, b.coverage()));
+        // gold before taxes like the verdict (change trade-mirror, design D7)
+        c.gold().ifPresent(g -> goldLine(out, g, Optional.empty(), currency, b.coverage()));
         if (after.isEmpty())
             out.append("<p class=\"vs alt\">").append(e(Texts.OverviewNoTaxRate)).append("</p>");
         why(out, c.drivers());
@@ -270,6 +269,7 @@ final class OverviewSection
         // the share of the capital gold compares, when it differs from the benchmark's named above (gold prices may
         // start later)
         var coverage = g.coverage().subtract(benchmarkCoverage).abs().compareTo(new BigDecimal("0.005")) >= 0
+                        && g.coverage().compareTo(new BigDecimal("0.995")) < 0
                         ? "<span class=\"lead-cov\">" + e(MessageFormat.format(Texts.OverviewCoverage,
                                         PerformanceSection.percent(g.coverage(), false).replaceAll("\\.\\d+%", "%")))
                                         + "</span>"
@@ -277,6 +277,29 @@ final class OverviewSection
         out.append("<div class=\"lead-gold\"><span class=\"").append(tone(sign)).append("\">")
                         .append(e(MessageFormat.format(template, "@@")).replace("@@", by))
                         .append("</span>").append(coverage).append(PageWriter.hint(Texts.OverviewGoldHint)).append("</div>");
+    }
+
+    /**
+     * The compared share below 100% and how many instruments were left out for each reason (change trade-mirror,
+     * design D5); empty when every instrument is compared.
+     */
+    static String compared(io.portfoliolens.core.BenchmarkComparison.BeforeTax b)
+    {
+        var parts = new java.util.ArrayList<String>();
+        if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
+            parts.add(MessageFormat.format(Texts.OverviewCoverage,
+                            PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%")));
+        var reasons = new java.util.ArrayList<String>();
+        for (var reason : io.portfoliolens.core.TradeMirror.Exclusion.values())
+        {
+            var count = b.leftOut().getOrDefault(reason, 0);
+            if (count > 0)
+                reasons.add(MessageFormat.format(count == 1 ? Texts.OverviewLeftOutOne : Texts.OverviewLeftOutMany,
+                                count, Texts.leftOutReason(reason)));
+        }
+        if (!reasons.isEmpty())
+            parts.add(MessageFormat.format(Texts.OverviewLeftOut, String.join(", ", reasons)));
+        return String.join(" \u00b7 ", parts);
     }
 
     private static String state(int sign)

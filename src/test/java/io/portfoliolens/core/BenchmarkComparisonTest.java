@@ -221,36 +221,94 @@ public class BenchmarkComparisonTest
         assertTrue(instrument.comparedInFull());
     }
 
-    @Test
-    public void testPortfolioBeforeTaxesSumsTheInstrumentsComparedInFull()
+    /** An instrument held at the opening with the given values, gains, dividends and taxes. */
+    private static InstrumentPerformance held(String uuid, String opening, String closing, String unrealized,
+                    String dividends, String taxes)
     {
-        // two instruments: 6,000 after taxes of 900 on 70,000 in total; the benchmark gains 10.5714...% on each lot
-        var series = prices(Map.of(LocalDate.of(2026, 2, 9), d("100"), CLOSING, d("110.5714285714")));
-        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "4500", "600"), taxed("u-2", "2400", "300")),
-                        lot("u-1", "2026-02-10", "50000", "54500"), lot("u-2", "2026-02-10", "20000", "22400")), series);
+        var zero = d("0");
+        return new InstrumentPerformance(uuid, "Name " + uuid, "EUR",
+                        Optional.of(new InstrumentValuation(d("50"), d(opening), d(closing), zero)),
+                        Optional.of(new InstrumentGains(zero, zero, d(unrealized), zero)),
+                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentIncome(d(dividends), 1, Optional.empty())),
+                        Optional.of(new io.portfoliolens.source.PpModel.InstrumentExpenses(zero, d(taxes))),
+                        Optional.empty(), Optional.of(new InstrumentTimeWeighted(Optional.of(d("0.06")), Optional.empty())),
+                        Optional.empty());
+    }
+
+    @Test
+    public void testPortfolioBeforeTaxesAgainstTheMirroredAccount()
+    {
+        // spec scenario "Behind before taxes": worth 70,000 at the opening, 6,000 earned after taxes of 900, the
+        // account would have earned 7,400
+        var series = prices(Map.of(OPENING, d("100"), CLOSING, d("110.5714285714")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(held("u-1", "50000", "54500", "4500", "0", "600"),
+                        held("u-2", "20000", "22400", "2400", "0", "300")), lot("u-1", "2025-05-02", "45000", "54500"),
+                        lot("u-2", "2025-05-02", "18000", "22400")), series);
         var b = result.beforeTax().orElseThrow();
         assertNumber("6900", Optional.of(b.beforeTax()));
         assertNumber("70000", Optional.of(b.capital()));
-        // spec scenario "Behind before taxes": behind by 500, +9.86% against +10.57% on the same money
         assertEquals(-500, b.difference().doubleValue(), 0.01);
         assertEquals(0.0986, b.portfolioReturn().doubleValue(), 0.00005);
         assertEquals(0.1057, b.benchmarkReturn().doubleValue(), 0.00005);
         assertNumber("1", Optional.of(b.coverage()));
+        assertTrue(b.leftOut().isEmpty());
     }
 
     @Test
-    public void testInstrumentNotComparedInFullDoesNotCount()
+    public void testInstrumentWithAPurchaseWithoutValueDoesNotCount()
     {
-        // spec scenario "Instrument with a lot that cannot be compared": u-2 has a lot before the price history
-        var series = prices(Map.of(LocalDate.of(2026, 2, 20), d("100"), CLOSING, d("110")));
-        var result = BenchmarkComparison.compare(analyseAll(List.of(taxed("u-1", "300", "0"), taxed("u-2", "300", "0")),
-                        lot("u-1", "2026-02-25", "1000", "1300"), lot("u-2", "2026-02-10", "5000", "5300"),
-                        lot("u-2", "2026-02-25", "1000", "1100")), series);
+        // spec scenario "Instrument with a lot that cannot be compared": u-2 has a purchase without a value
+        var series = prices(Map.of(OPENING, d("100"), LocalDate.of(2026, 2, 25), d("104"), CLOSING, d("110")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(held("u-1", "1000", "1300", "300", "0", "0"),
+                        held("u-2", "5000", "5300", "300", "0", "0")), lot("u-1", "2025-05-02", "900", "1300"),
+                        lot("u-2", "2025-05-02", "4000", "4400"), lot("u-2", "2026-02-25", null, "900")), series);
         var b = result.beforeTax().orElseThrow();
         // only u-1 counts: 300 against 1,000 x 10 %
         assertNumber("1000", Optional.of(b.capital()));
         assertEquals(200, b.difference().doubleValue(), 0.01);
         assertTrue(b.coverage().doubleValue() < 1);
+        assertEquals(Map.of(TradeMirror.Exclusion.NO_VALUE, 1), b.leftOut());
+    }
+
+    @Test
+    public void testDividendTakenOut()
+    {
+        // spec scenario "Dividend taken out": bought for 10,000 at 100, 200 paid out at 110, worth 10,500 at 121
+        var bought = LocalDate.of(2026, 2, 10);
+        var paid = LocalDate.of(2026, 4, 1);
+        var series = prices(Map.of(OPENING, d("98"), bought, d("100"), paid, d("110"), CLOSING, d("121")));
+        var result = BenchmarkComparison.compare(analyseAll(List.of(held("u-1", "0", "10500", "500", "200", "0")),
+                        lot("u-1", "2026-02-10", "10000", "10500")), series, Optional.empty(),
+                        Map.of("u-1", List.of(new TradeMirror.Dividend(paid, d("200")))));
+        var b = result.beforeTax().orElseThrow();
+        assertNumber("700", Optional.of(b.beforeTax()));
+        assertEquals(2080, b.earned().doubleValue(), 0.01);
+        assertEquals(-1380, b.difference().doubleValue(), 0.01);
+    }
+
+    @Test
+    public void testDepositKeptInCashChangesNothing()
+    {
+        // spec scenario "Deposit kept in cash": the portfolio's cash is not part of either side
+        var series = prices(Map.of(OPENING, d("100"), CLOSING, d("110")));
+        var instruments = List.of(held("u-1", "10000", "10600", "600", "0", "0"));
+        var lots = new Trade[] { lot("u-1", "2025-05-02", "9000", "10600") };
+        var withoutCash = BenchmarkComparison.compare(analyseAll(instruments, lots), series).beforeTax().orElseThrow();
+        var withCash = BenchmarkComparison.compare(PerformanceAnalysis.analyse(YTD, cash("50000"),
+                        new InstrumentPerformances(OPENING, CLOSING, "EUR", instruments),
+                        new Trades("EUR", CLOSING, List.of(lots), List.of()), uuid -> InstrumentKind.OTHER), series)
+                        .beforeTax().orElseThrow();
+        assertEquals(0, withoutCash.difference().compareTo(withCash.difference()));
+        assertEquals(0, withoutCash.capital().compareTo(withCash.capital()));
+    }
+
+    /** A portfolio with a deposit of {@code deposit} kept in cash for the whole period. */
+    private static Performance cash(String deposit)
+    {
+        var zero = d("0");
+        return new Performance(OPENING, CLOSING, "EUR", Optional.of(d("0.01")), Optional.empty(),
+                        new PerformanceBreakdown(d("10000").add(d(deposit)), zero, zero, zero, zero, zero, zero, zero,
+                                        d("10600").add(d(deposit))));
     }
 
     @Test

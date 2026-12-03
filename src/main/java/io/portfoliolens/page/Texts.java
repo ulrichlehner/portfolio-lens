@@ -432,18 +432,21 @@ public final class Texts
     public static final String OverviewPeriodTax = "tax on this period's earnings; your actual taxes count since the first trade";
     public static final String OverviewComparedFromTax = "tax on the earnings from the comparison start; your actual taxes are not used, because some of them belong to earlier years";
     public static final String OverviewNoTaxRate = "Before taxes. No tax rate could be taken from your bookings; set LENS_TAX_RATE to compare after taxes.";
-    public static final String OverviewAfterTaxHint = "Both sides as if everything were sold today. Your side: what your instruments earned, less the taxes you paid and the tax a sale today would cost on their gains. The benchmark: what the same money would have earned over the same dates, less the same tax, since it sells when you sold and today for the rest. Taxes your funds already paid on deemed income count against the tax of a sale today, and the benchmark is taxed at the same rate on all it earned, which covers its own yearly fund tax. Only the tax on investment income is modelled, at one rate, with losses offsetting gains within the period. Cash and instruments that cannot be compared in full do not count.";
+    public static final String OverviewAfterTaxHint = "Both sides as if everything were sold today. Your side: what your instruments earned, less the taxes you paid and the tax a sale today would cost on their gains. The benchmark: what the same money would have earned over the same dates, less the same tax, since it sells when you sold and today for the rest. Taxes your funds already paid on deemed income count against the tax of a sale today, and the benchmark is taxed at the same rate on all it earned, which covers its own yearly fund tax. Only the tax on investment income is modelled, at one rate, with losses offsetting gains within the period. Cash and instruments whose trades are not all known do not count.";
     public static final String OverviewBehindBeforeTax = "Behind the benchmark by {0} before taxes";
     public static final String OverviewEvenBeforeTax = "Even with the benchmark before taxes";
-    public static final String OverviewCoverage = "compares {0} of the invested capital";
-    public static final String OverviewBeforeTaxHint = "What your instruments earned with their taxes added back, against what the same money would have earned in the benchmark over the same dates. Taxes depend on when you sell and receive dividends, so they are left out; fees stay in. Cash and instruments that cannot be compared in full do not count. The time-weighted returns after taxes are in the Performance view.";
+    public static final String OverviewCoverage = "compares {0} of the value in your instruments";
+    public static final String OverviewLeftOut = "left out: {0}";
+    public static final String OverviewLeftOutOne = "{0} instrument for {1}";
+    public static final String OverviewLeftOutMany = "{0} instruments for {1}";
+    public static final String OverviewBeforeTaxHint = "What your instruments earned with their taxes added back, against a benchmark account that copies their cash flows: their value at the start of the period, each purchase, each sale and each dividend, at the benchmark price of that day. Both are returns on the same average money. Taxes depend on the dates of sales and dividends, so they are left out; fees stay in. Cash is not part of it, and instruments whose trades are not all known are left out. The lists below compare each instrument lot by lot, so they need not add up to this figure. The time-weighted returns after taxes are in the Performance view.";
     public static final String OverviewAfterTaxBasis = "time-weighted, before taxes and after fees on both sides";
     public static final String PerformanceAfterTaxes = "after taxes and fees";
     public static final String OverviewBehind = "Behind the benchmark by {0}";
     public static final String OverviewEven = "Even with the benchmark";
     public static final String OverviewBenchmarkKind = ", price return";
     public static final String OverviewAnd = "and";
-    public static final String OverviewScope = "Same money and dates in the benchmark";
+    public static final String OverviewScope = "Your purchases, sales and dividends mirrored in the benchmark";
     public static final String OverviewColPortfolio = "Your portfolio";
     public static final String OverviewColBenchmark = "Benchmark";
     public static final String OverviewColDifference = "Difference";
@@ -464,7 +467,21 @@ public final class Texts
     public static final String OverviewGoldAheadBeforeTax = "Ahead of gold by {0} before taxes";
     public static final String OverviewGoldBehindBeforeTax = "Behind gold by {0} before taxes";
     public static final String OverviewGoldEvenBeforeTax = "Even with gold before taxes";
-    public static final String OverviewGoldHint = "The same money on the same dates in gold, taxed at the same rate as the benchmark.";
+    public static final String OverviewGoldHint = "The same purchases, sales and dividends mirrored in gold at the gold price of each day, before taxes like the verdict.";
+
+    /** Why an instrument is left out of the mirror, completing "1 instrument for ...". */
+    public static String leftOutReason(io.portfoliolens.core.TradeMirror.Exclusion reason)
+    {
+        return switch (reason)
+        {
+            case INCOMPLETE_TRADES -> "incomplete trade data";
+            case SHORT -> "a short position";
+            case UNKNOWN_DIRECTION -> "an unknown position type";
+            case NO_VALUE -> "a purchase or sale without a value";
+            case NO_OPENING_VALUE -> "no value at the start";
+            case NO_PRICE -> "a day without a benchmark price";
+        };
+    }
     public static final String GrowthTitle = "Growth of 100";
     public static final String GrowthHint = "What 100 at the start of the period grew to, time-weighted and before taxes, with the month intervals linked. It shows the path of the returns; the table compares the same money, so its figures can differ from the end of the lines.";
     public static final String GrowthPortfolio = "Your portfolio";

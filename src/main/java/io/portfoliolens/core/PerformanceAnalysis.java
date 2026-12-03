@@ -102,14 +102,27 @@ public final class PerformanceAnalysis
      *            empty when the instrument has no included lot, or is incomplete
      * @param lots
      *            all lots open in the period, with exclusions marked
+     * @param trades
+     *            the instrument's per-lot trades as PP reported them, for the mirror of its cash flows (change
+     *            trade-mirror); empty when PP reported a trade warning
      */
     public record InstrumentResult(InstrumentPerformance performance, InstrumentKind kind, BigDecimal contribution,
                     BigDecimal currencyPart, Optional<BigDecimal> annualizedReturn, Optional<HoldingWindow> holdingWindow,
-                    boolean shortHolding, boolean incomplete, List<LotWindow> lots)
+                    boolean shortHolding, boolean incomplete, List<LotWindow> lots, List<Trade> trades)
     {
         public InstrumentResult
         {
             lots = List.copyOf(lots);
+            trades = List.copyOf(trades);
+        }
+
+        public InstrumentResult(InstrumentPerformance performance, InstrumentKind kind, BigDecimal contribution,
+                        BigDecimal currencyPart, Optional<BigDecimal> annualizedReturn,
+                        Optional<HoldingWindow> holdingWindow, boolean shortHolding, boolean incomplete,
+                        List<LotWindow> lots)
+        {
+            this(performance, kind, contribution, currencyPart, annualizedReturn, holdingWindow, shortHolding, incomplete,
+                            lots, List.of());
         }
 
         public String uuid()
@@ -237,7 +250,7 @@ public final class PerformanceAnalysis
         var annualized = item.timeWeighted().flatMap(t -> t.ttwrorAnnualized())
                         .filter(v -> window.map(HoldingWindow::atLeastOneYear).orElse(false));
         return new InstrumentResult(item, kind, contribution(item), currencyPart(item), annualized, window,
-                        window.map(HoldingWindow::shortHolding).orElse(false), warned, lots);
+                        window.map(HoldingWindow::shortHolding).orElse(false), warned, lots, warned ? List.of() : trades);
     }
 
     private static List<LotWindow> lots(Period period, InstrumentPerformance item, List<Trade> trades)

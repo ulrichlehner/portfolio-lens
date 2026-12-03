@@ -60,7 +60,7 @@ The page follows the light or dark setting of your system and has seven views. A
 one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applies to the others.
 
 - **Overview:** the answer first. A card says whether you are ahead of or behind the benchmark, in
-  money and in percentage points, after taxes. Below it: the returns after and before taxes next to
+  money and in percentage points, before taxes. Below it: the returns before and after taxes next to
   the benchmark's, one line on whether you are ahead of or behind gold, up to three holdings that
   cost the most and three that helped the most, and where every figure comes from. Beside it, or
   below it on a small screen, a chart shows how 100 grew over the period in your portfolio, the
@@ -239,26 +239,57 @@ FTSE All-World UCITS ETF (USD) Accumulating, `IE00BK5BQT80`, a broad world equit
 reinvests its dividends. Set `LENS_BENCHMARK` to another ISIN to compare with another ETF, or to
 `none` to turn it off.
 
-Lens asks: what if every euro you put in or took out had gone into the benchmark on the same day?
+Lens asks: what if every euro that went into or came out of your holdings had gone into or come out
+of the benchmark on the same day? It keeps one benchmark account per period that copies the cash
+flows of your holdings:
+
+- what each holding was worth at the start of the period goes in on that day,
+- each purchase goes in with its amount, and each sale comes out with its amount,
+- each dividend comes out on its day,
+- each amount buys or sells benchmark units at the benchmark price of that day.
+
+Amounts of the same day are netted first. If you take out more than the account holds, its balance
+goes below zero and the figures stay defined. Your side is what your holdings earned, with the
+taxes they paid added back. The benchmark side is what the account earned: its value at the end,
+plus what came out, less what went in. Both are shown as returns on the same average capital, in
+which each amount counts for the share of the period it stayed in. Purchases and sales are copied
+without their fees, so the fees count against your side only.
+
+Cash is not part of either side: a deposit that stays in a cash account changes nothing. A holding
+is left out of both sides when PP reports incomplete trade data for it, when it has a short
+position or a position type Lens does not know, when a purchase or sale has no value, when it has
+no value at the start although it was held, or when a day with one of its cash flows has no
+benchmark price. The page then names the compared share of your holdings, each weighed by the
+larger of its value at the start and at the end, and how many holdings were left out for each
+reason. The holdings that cost or helped the most, in the card and in the Performance view, are
+compared lot by lot, so their figures need not add up to the card's.
+
 Both sides use the same basis, following the practice of the investment industry (GIPS):
 
-- **Before taxes**, after fees and fund costs, is the fair comparison of the investments. PP reports
-  returns after the taxes you paid, so Lens adds the taxes of each interval back and links the
-  intervals. The intervals end on the comparison date's day of each month (see below), on every
-  31 December and at every period's start. This costs one request to PP per interval, about 13 per
-  year of history, made only when the portfolio changed.
+- **Before taxes**, after fees and fund costs, is the fair comparison of the investments. The
+  Overview leads with this figure.
 - **After taxes** is what you would keep if both sides were sold on the comparison date. The
   benchmark pays your tax rate on its gains. Your portfolio counts the taxes you actually paid
   plus the tax a sale today would cost, since the first trade; in a shorter period it is taxed at
   the rate on that period's gains, like the benchmark, and the page says which basis it uses.
-  Without a tax rate there is no comparison after taxes. The Overview leads with this figure.
+  It is the second row of the card's table. Without a tax rate there is no comparison after taxes.
 - The figures as PP shows them (time-weighted and money-weighted return, after taxes and fees) are
   named next to the comparison, so you can match them with PP.
+- The time-weighted return before taxes, used for the returns per period against the benchmark and
+  the growth chart, comes from short intervals: PP reports returns after the taxes you paid, so
+  Lens adds the taxes of each interval back and links the intervals. The intervals end on the
+  comparison date's day of each month (see below), on every 31 December and at every period's
+  start.
 - From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha,
   with a risk-free rate of zero. Beta shows how much of the difference comes from more or less
   market exposure, including cash the benchmark does not hold.
-- From 5% upward the cash share of the portfolio is named next to the comparison. Cash and
-  holdings that cannot be compared in full do not count, and the page says so below 100%.
+- From 5% upward the cash share of the portfolio is named next to the comparison.
+
+For each interval Lens makes two requests to PP: one for the portfolio's return and one for the
+dividends of each holding. A holding with one dividend in an interval has it taken out of the
+account on its date; several dividends in one interval are taken out together on the interval's
+last day, because PP reports only their sum and the date of the last one. That is about 26
+requests per year of history, made only with a benchmark and only when the portfolio changed.
 
 Benchmark prices come from Eulerpool and are converted to your currency with the provider's
 exchange rates. Lens asks for the whole history once, from 2000, and then only for new days; how far
@@ -293,21 +324,23 @@ before to after taxes.
 
 Gold is a second, very different yardstick. Without `LENS_GOLD` Lens prices it with Xetra-Gold,
 `DE000A0S9GB0`, a physically backed gold product traded in euros. The comparison works exactly
-like the benchmark's: the same money on the same days, the same tax rate on the gains, after taxes
-when there is a tax rate. Tax rules that treat gold differently, such as the German exemption after
+like the benchmark's: the same purchases, sales and dividends copied into one gold account at the
+gold price of each day, from the same start. The line below the card's table compares before taxes,
+like the verdict. Tax rules that treat gold differently, such as the German exemption after
 one year, are not applied. Gold appears only in the card on the Overview and in the Strategy view,
 as one line below the table and in the chart; the card's colour follows the benchmark. Gold prices
 are cached in their own file and cost one to three more provider requests per day. When gold
-prices cover another share of your invested capital than the benchmark's, the line says how much
-it compares.
+prices cover another share of your holdings than the benchmark's, the line says how much it
+compares.
 
 ### The growth chart
 
 The chart shows what 100 at the start of the period became in your portfolio, the benchmark and
 gold, with one point per interval (see above). It is time-weighted and before taxes: your line is
-PP's return with the taxes added back, the others are price returns. The table beside it compares
-the same money after taxes, so the end values can differ from the table, because deposits and
-withdrawals count in the table but not in the chart. A period that opens before the first
+PP's return with the taxes added back, the others are price returns. The table beside it copies the
+cash flows of your holdings into the benchmark, so the end values can differ from the table,
+because purchases, sales and dividends count in the table but not in the chart, and cash counts in
+the chart but not in the table. A period that opens before the first
 benchmark price starts at the first date with one. The values are listed below the chart.
 
 ### Colours

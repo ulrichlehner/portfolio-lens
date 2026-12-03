@@ -159,10 +159,26 @@ public final class PpClient
     public InstrumentPerformances instrumentPerformance(String file, LocalDate openingDate, LocalDate closingDate,
                     String reportingCurrency) throws PpException
     {
+        return instrumentPerformance(file, openingDate, closingDate, reportingCurrency,
+                        "valuation,gains,income,expenses,moneyWeighted,timeWeighted,risk");
+    }
+
+    /**
+     * Every instrument the period touched with only its income: the gross dividends, their count and the date of the
+     * last one (change trade-mirror, design D4).
+     */
+    public InstrumentPerformances instrumentIncome(String file, LocalDate openingDate, LocalDate closingDate,
+                    String reportingCurrency) throws PpException
+    {
+        return instrumentPerformance(file, openingDate, closingDate, reportingCurrency, "income");
+    }
+
+    private InstrumentPerformances instrumentPerformance(String file, LocalDate openingDate, LocalDate closingDate,
+                    String reportingCurrency, String metrics) throws PpException
+    {
         var endpoint = "performance/instruments";
         var query = "?openingDate=" + openingDate + "&closingDate=" + closingDate + "&reportingCurrency="
-                        + encode(reportingCurrency) + "&costMethod=fifo&taxesAndFees=excluded"
-                        + "&metrics=valuation,gains,income,expenses,moneyWeighted,timeWeighted,risk";
+                        + encode(reportingCurrency) + "&costMethod=fifo&taxesAndFees=excluded&metrics=" + metrics;
         var json = get("/v1/files/" + encode(file) + "/performance/instruments" + query, true, endpoint);
         return parse(() -> {
             var items = items(json, endpoint, item -> new InstrumentPerformance(string(item, "uuid", endpoint),

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import io.portfoliolens.core.PerformanceAnalysis.InstrumentResult;
@@ -91,25 +92,38 @@ public final class BenchmarkComparison
      * @param earned
      *            what the same capital would have earned in the benchmark over the same lot windows
      * @param capital
-     *            the capital of their lots
-     * @param totalCapital
-     *            the capital of every lot of the period that has one, for the coverage
+     *            the average capital of the account that mirrors their cash flows (change trade-mirror, design D3)
+     * @param comparedWeight
+     *            the weight of the compared instruments, each the larger of its opening and closing value (design D5)
+     * @param totalWeight
+     *            the weight of every instrument of the period, for the coverage
      * @param taxesPaid
      *            the taxes those instruments paid in the period
      * @param unrealized
      *            their unrealized gains of the period
+     * @param leftOut
+     *            the number of instruments left out per reason
      */
-    public record BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalCapital,
-                    BigDecimal taxesPaid, BigDecimal unrealized, List<TaxItem> items)
+    public record BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal comparedWeight,
+                    BigDecimal totalWeight, BigDecimal taxesPaid, BigDecimal unrealized, List<TaxItem> items,
+                    Map<TradeMirror.Exclusion, Integer> leftOut)
     {
         public BeforeTax
         {
             items = List.copyOf(items);
+            leftOut = Map.copyOf(leftOut);
         }
 
-        public BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalCapital)
+        /** Weighed by the capital itself, with nothing left out by reason. */
+        public BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalWeight,
+                        BigDecimal taxesPaid, BigDecimal unrealized, List<TaxItem> items)
         {
-            this(beforeTax, earned, capital, totalCapital, BigDecimal.ZERO, BigDecimal.ZERO, List.of());
+            this(beforeTax, earned, capital, capital, totalWeight, taxesPaid, unrealized, items, Map.of());
+        }
+
+        public BeforeTax(BigDecimal beforeTax, BigDecimal earned, BigDecimal capital, BigDecimal totalWeight)
+        {
+            this(beforeTax, earned, capital, totalWeight, BigDecimal.ZERO, BigDecimal.ZERO, List.of());
         }
 
 
@@ -180,10 +194,11 @@ public final class BenchmarkComparison
             return earned.divide(capital, MathContext.DECIMAL64);
         }
 
-        /** The compared share of the capital, from 0 to 1. */
+        /** The compared share of the instruments' weight, from 0 to 1. */
         public BigDecimal coverage()
         {
-            return totalCapital.signum() == 0 ? BigDecimal.ONE : capital.divide(totalCapital, MathContext.DECIMAL64);
+            return totalWeight.signum() == 0 ? BigDecimal.ONE
+                            : comparedWeight.min(totalWeight).divide(totalWeight, MathContext.DECIMAL64);
         }
     }
 
@@ -296,6 +311,16 @@ public final class BenchmarkComparison
      */
     public static PeriodBenchmark compare(PeriodResult result, BenchmarkPrices prices, Optional<MonthlyReturns> monthly)
     {
+        return compare(result, prices, monthly, Map.of());
+    }
+
+    /**
+     * As above, with the instruments' dated dividends per uuid, which leave the benchmark account on their dates (change
+     * trade-mirror, design D4). The portfolio in money comes from the account that mirrors the instruments' cash flows.
+     */
+    public static PeriodBenchmark compare(PeriodResult result, BenchmarkPrices prices, Optional<MonthlyReturns> monthly,
+                    Map<String, List<TradeMirror.Dividend>> dividends)
+    {
         var period = result.period();
         var benchmark = prices.returnBetween(period.opening(), period.closing());
         var portfolio = result.performance().ttwror();
@@ -305,7 +330,8 @@ public final class BenchmarkComparison
         var instruments = new ArrayList<InstrumentBenchmark>();
         for (var instrument : result.instruments())
             instruments.add(instrument(instrument, prices));
-        return new PeriodBenchmark(period, portfolio, benchmark, excess, instruments, beforeTax(result, instruments),
+        return new PeriodBenchmark(period, portfolio, benchmark, excess, instruments,
+                        beforeTax(TradeMirror.of(result, dividends, prices)),
                         beforeTax);
     }
 
@@ -356,30 +382,47 @@ public final class BenchmarkComparison
         }
     }
 
-    /** The sums over the instruments compared in full; empty when none is (design D2). */
-    static Optional<BeforeTax> beforeTax(PeriodResult result, List<InstrumentBenchmark> instruments)
+    /**
+     * The compared instruments against the account that mirrors their cash flows (change trade-mirror, design D6): their
+     * earnings with their taxes added back against the account's earnings, both on the account's average capital. Fees
+     * stay in. Empty when no instrument is compared or the average capital is not positive.
+     */
+    static Optional<BeforeTax> beforeTax(TradeMirror.Mirror mirror)
     {
+        var account = mirror.account();
+        if (mirror.compared().isEmpty() || account.averageCapital().signum() <= 0)
+            return Optional.empty();
         var beforeTax = BigDecimal.ZERO;
-        var earned = BigDecimal.ZERO;
-        var capital = BigDecimal.ZERO;
         var taxes = BigDecimal.ZERO;
         var unrealized = BigDecimal.ZERO;
         var items = new ArrayList<TaxItem>();
-        for (var i : instruments)
-            if (i.comparedInFull())
-            {
-                items.add(new TaxItem(i.taxes(), i.taxBase(), i.unrealized()));
-                beforeTax = beforeTax.add(i.beforeTax());
-                earned = earned.add(i.earned());
-                capital = capital.add(i.capital());
-                taxes = taxes.add(i.taxes());
-                unrealized = unrealized.add(i.unrealized());
-            }
-        var total = result.instruments().stream().flatMap(i -> i.lots().stream()).map(l -> l.capital().orElse(BigDecimal.ZERO))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return capital.signum() > 0
-                        ? Optional.of(new BeforeTax(beforeTax, earned, capital, total.max(capital), taxes, unrealized, items))
-                        : Optional.empty();
+        for (var compared : mirror.compared())
+        {
+            var i = compared.instrument();
+            items.add(new TaxItem(taxes(i), taxBase(i), unrealized(i)));
+            beforeTax = beforeTax.add(i.contribution()).add(taxes(i));
+            taxes = taxes.add(taxes(i));
+            unrealized = unrealized.add(unrealized(i));
+        }
+        return Optional.of(new BeforeTax(beforeTax, account.earnings(), account.averageCapital(), mirror.comparedWeight(),
+                        mirror.totalWeight(), taxes, unrealized, items, mirror.leftOut()));
+    }
+
+    private static BigDecimal taxes(InstrumentResult instrument)
+    {
+        return instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
+    }
+
+    private static BigDecimal unrealized(InstrumentResult instrument)
+    {
+        return instrument.performance().gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
+    }
+
+    /** The instrument's realized gains and dividends, the income its taxes stand against. */
+    private static BigDecimal taxBase(InstrumentResult instrument)
+    {
+        return instrument.performance().gains().map(g -> g.realizedCapitalGains()).orElse(BigDecimal.ZERO)
+                        .add(instrument.performance().income().map(i -> i.dividends()).orElse(BigDecimal.ZERO));
     }
 
     static InstrumentBenchmark instrument(InstrumentResult instrument, BenchmarkPrices prices)
@@ -412,15 +455,14 @@ public final class BenchmarkComparison
             capital = capital.add(lot.capital().orElseThrow());
         }
         // before taxes: the instrument's taxes are added back, fees stay in (change fair-benchmark, D1)
-        var taxes = instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
+        var taxes = taxes(instrument);
         var beforeTax = instrument.contribution().add(taxes);
         // PP calculates an instrument's time-weighted return without its taxes, so it is already before taxes and
         // after fees, the basis of the comparison (change instrument-return-basis)
         var excessReturn = benchmark.flatMap(b -> own.map(o -> o.subtract(b)));
         var money = any ? Optional.of(beforeTax.subtract(earned)) : Optional.<BigDecimal>empty();
-        var unrealized = instrument.performance().gains().map(g -> g.unrealizedCapitalGains()).orElse(BigDecimal.ZERO);
-        var taxBase = instrument.performance().gains().map(g -> g.realizedCapitalGains()).orElse(BigDecimal.ZERO)
-                        .add(instrument.performance().income().map(i -> i.dividends()).orElse(BigDecimal.ZERO));
+        var unrealized = unrealized(instrument);
+        var taxBase = taxBase(instrument);
         return new InstrumentBenchmark(instrument.uuid(), benchmark, excessReturn, money, any && partial, beforeTax,
                         earned, capital, taxes, unrealized, taxBase);
     }

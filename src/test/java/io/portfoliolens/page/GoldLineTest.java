@@ -44,7 +44,7 @@ public class GoldLineTest
         var html = line(new BeforeTax(d("500"), d("800"), d("6000"), d("10000")), Optional.empty(), "1");
         assertTrue(html.contains("<span class=\"bad down\">Behind gold by EUR 300.00 and 5.00 "), html);
         assertTrue(html.contains("before taxes</span>"), html);
-        assertTrue(html.contains("<span class=\"lead-cov\">compares 60% of the invested capital</span>"), html);
+        assertTrue(html.contains("<span class=\"lead-cov\">compares 60% of the value in your instruments</span>"), html);
     }
 
     @Test

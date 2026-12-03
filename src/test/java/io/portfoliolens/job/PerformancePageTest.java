@@ -232,6 +232,13 @@ public class PerformancePageTest
         return new BigDecimal(text.replace("−", "-").replace("+", "").replace(",", ""));
     }
 
+    /** The number of instrument requests for income only. */
+    private static long incomeRequests(FakePpServer pp)
+    {
+        return pp.requests().stream().filter(r -> r.path().contains("/performance/instruments?")
+                        && r.path().endsWith("&metrics=income")).count();
+    }
+
     /** The opening and closing dates of the portfolio performance requests, without the instrument requests. */
     private static List<String[]> performanceWindows(FakePpServer pp)
     {
@@ -264,6 +271,8 @@ public class PerformancePageTest
             SyntheticPerformance.serve(pp, 3);
             run(pp, false);
             periods = performanceWindows(pp).size();
+            // change trade-mirror, design D4: no income request without a benchmark
+            assertEquals(0, incomeRequests(pp));
         }
         try (var pp = new FakePpServer(TOKEN).serveStandard())
         {
@@ -276,6 +285,8 @@ public class PerformancePageTest
             for (int i = 1; i < intervals.size(); i++)
                 assertEquals(intervals.get(i - 1)[1], intervals.get(i)[0], "the intervals chain");
             assertEquals("2026-07-20", intervals.get(intervals.size() - 1)[1]);
+            // change trade-mirror, design D4: one income request per interval
+            assertEquals(intervals.size(), incomeRequests(pp));
             for (var w : intervals)
                 assertTrue(java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(w[0]),
                                 java.time.LocalDate.parse(w[1])) <= 31, w[0] + " " + w[1]);
@@ -355,9 +366,9 @@ public class PerformancePageTest
             var strategy = strategy(page);
             assertTrue(strategy.contains(named), strategy);
             // the Strategy view repeats the since-first-trade card: every lot held on the comparison start enters with
-            // its value then, so no capital is left out
-            assertTrue(strategy.contains("Same money and dates in the benchmark"), strategy);
-            assertFalse(strategy.contains("of the invested capital"), strategy);
+            // its value then; only the instrument with a trade warning is left out (change trade-mirror, D5)
+            assertTrue(strategy.contains("Your purchases, sales and dividends mirrored in the benchmark"), strategy);
+            assertTrue(strategy.contains("left out: 1 instrument for incomplete trade data"), strategy);
             assertTrue(strategy.contains("Extra taxes estimated from 2024-01-02, the comparison start"), strategy);
             assertFalse(strategy.contains(Texts.StrategyTaxTitle), strategy);
         }
@@ -642,18 +653,18 @@ public class PerformancePageTest
         for (var kind : PERIODS)
         {
             var v = variant(ov, kind);
-            // the lead card comes first and compares in money on the same capital and dates: after taxes with a rate,
-            // else before taxes, with the other basis as the second row of its table
+            // the lead card comes first and compares in money with the cash flows mirrored in the benchmark: before
+            // taxes, with the figure after taxes as the second row of its table when a rate is known (trade-mirror D7)
             var lead = between(v, "<div class=\"lead", "<div class=\"summary");
             assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
             // the verdict names the money and the points at the same weight (change lead-card-layout, D1.1)
             var m = Pattern.compile("^<div class=\"lead (pos|neg)\"><div class=\"verdict\">(Ahead of|Behind) the benchmark by "
-                            + "EUR [0-9,.]+ and [0-9.]+ <abbr title=\"percentage points\">pp</abbr> (after|before) taxes<details class=\"hint\">")
+                            + "EUR [0-9,.]+ and [0-9.]+ <abbr title=\"percentage points\">pp</abbr> before taxes<details class=\"hint\">")
                             .matcher(lead);
             assertTrue(m.find(), lead);
             assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
             // the parts in reading order: scope, table, lists, sources
-            var scope = lead.indexOf("<p class=\"vs\">Same money and dates in the benchmark");
+            var scope = lead.indexOf("<p class=\"vs\">Your purchases, sales and dividends mirrored in the benchmark");
             var table = lead.indexOf("<table class=\"lead-compare\">");
             var sources = lead.indexOf("<dl class=\"lead-sources\">");
             assertTrue(scope > 0 && table > scope && sources > table, lead);
@@ -666,17 +677,18 @@ public class PerformancePageTest
             assertTrue(compare.contains("<table class=\"lead-compare\"><colgroup><col><col class=\"pct\"><col class=\"pct\"><col class=\"amt\"><col class=\"pp\"></colgroup>"), compare);
             var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td class=\"money\"><span class=\"(good up|bad down|even)\">EUR [+\u2212]?[0-9,.]+</span>"
                             + "</td><td class=\"pp\"><span class=\"(good up|bad down|even)\">[+\u2212][0-9.]+ <abbr";
-            if (m.group(3).equals("after"))
+            assertTrue(Pattern.compile("<tr><th scope=\"row\">Before taxes</th>" + row).matcher(compare).find(), compare);
+            if (!lead.contains("No tax rate could be taken"))
             {
-                assertTrue(Pattern.compile("<tr><th scope=\"row\">After taxes <span class=\"rate\">[0-9.]+%</span></th>" + row)
-                                .matcher(compare).find(), compare);
-                assertTrue(Pattern.compile("<tr class=\"alt\"><th scope=\"row\">Before taxes</th>" + row).matcher(compare).find(), compare);
+                assertTrue(Pattern.compile("<tr class=\"alt\"><th scope=\"row\">After taxes <span class=\"rate\">[0-9.]+%</span>"
+                                + "<details class=\"hint\">[\\s\\S]*?</details></th>" + row).matcher(compare).find(), compare);
+                assertTrue(compare.indexOf("Before taxes") < compare.indexOf("After taxes"), compare);
                 assertTrue(Pattern.compile("<dt>Tax rate</dt><dd>[0-9.]+%, ([A-Za-z0-9% ]+, matched from your bookings|from your bookings|set with LENS_TAX_RATE)")
                                 .matcher(lead).find(), lead);
             }
             else
             {
-                assertTrue(Pattern.compile("<tr><th scope=\"row\">Before taxes</th>" + row).matcher(compare).find(), compare);
+                assertFalse(compare.contains("After taxes"), compare);
                 assertTrue(lead.contains("<p class=\"vs alt\">Before taxes. No tax rate could be taken from your bookings"), lead);
             }
             // the sources: the benchmark by name and identifier, the figures as Portfolio Performance shows them

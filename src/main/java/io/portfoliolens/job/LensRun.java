@@ -562,16 +562,21 @@ public final class LensRun
             // the portfolio before taxes from short intervals, only with prices to compare with (change
             // benchmark-best-practice, design D2); a recalculation reads them again, because a changed file can
             // change any of them
-            var monthly = benchmark.prices().isPresent() ? monthly(client, model.file().id(), currency, periods, closing, start)
-                            : Optional.<io.portfoliolens.core.MonthlyReturns>empty();
+            var intervals = benchmark.prices().isPresent()
+                            ? intervals(client, model.file().id(), currency, periods, closing, start)
+                            : Intervals.NONE;
+            var monthly = intervals.returns();
+            var dividends = intervals.dividends();
             var comparisons = benchmark.prices().map(prices -> results.stream()
-                            .map(result -> compare(result, comparedWindow, prices, monthly)).toList()).orElse(List.of());
+                            .map(result -> compare(result, comparedWindow, prices, monthly, dividends)).toList())
+                            .orElse(List.of());
             var openLots = benchmark.prices().map(prices -> BenchmarkComparison.openLots(trades, prices, date))
                             .orElse(List.of());
             // gold on the same basis, and the growth of 100 per period for the lead card chart (lead-chart-and-gold)
             var goldInput = benchmark.prices().isPresent() ? settings.benchmark().flatMap(b -> settings.gold()).map(id -> new PerformanceInput.Gold(id,
                             gold.name(), gold.state(), gold.lastPriceDate(), gold.prices().map(prices -> results.stream()
-                                            .map(result -> compare(result, comparedWindow, prices, monthly)).toList())
+                                            .map(result -> compare(result, comparedWindow, prices, monthly, dividends))
+                                            .toList())
                                             .orElse(List.of())))
                             : Optional.<PerformanceInput.Gold>empty();
             var growth = new ArrayList<PerformanceInput.Growth>();
@@ -614,12 +619,13 @@ public final class LensRun
      * window when there is one (change comparison-start, D1).
      */
     private static BenchmarkComparison.PeriodBenchmark compare(PeriodResult result, Optional<PeriodResult> compared,
-                    io.portfoliolens.core.BenchmarkPrices prices, Optional<io.portfoliolens.core.MonthlyReturns> monthly)
+                    io.portfoliolens.core.BenchmarkPrices prices, Optional<io.portfoliolens.core.MonthlyReturns> monthly,
+                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends)
     {
-        var whole = BenchmarkComparison.compare(result, prices, monthly);
+        var whole = BenchmarkComparison.compare(result, prices, monthly, dividends);
         if (result.period().kind() != io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE || compared.isEmpty())
             return whole;
-        return BenchmarkComparison.since(whole, BenchmarkComparison.compare(compared.get(), prices, monthly));
+        return BenchmarkComparison.since(whole, BenchmarkComparison.compare(compared.get(), prices, monthly, dividends));
     }
 
     /** The performance part with the trades it was built from; the trades are empty when none were read. */
@@ -638,24 +644,37 @@ public final class LensRun
     }
 
     /**
-     * One performance GET per interval between the boundaries since the first trade: the monthly grid on the
-     * valuation date's day, every 31 December and every period opening. An interval PP cannot deliver stays out, so
-     * the periods and months that need it fall back or are left out. Empty without the period since the first trade.
+     * The reads per interval: the portfolio's returns before taxes and each instrument's dividends dated within the
+     * interval (change trade-mirror, design D4).
      */
-    private static Optional<io.portfoliolens.core.MonthlyReturns> monthly(PpClient client, String file, String currency,
+    private record Intervals(Optional<io.portfoliolens.core.MonthlyReturns> returns,
+                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends)
+    {
+        static final Intervals NONE = new Intervals(Optional.empty(), Map.of());
+    }
+
+    /**
+     * One performance GET and one income GET per interval between the boundaries since the first trade: the monthly
+     * grid on the valuation date's day, every 31 December and every period opening. An interval PP cannot deliver stays
+     * out, so the periods and months that need it fall back or are left out; an interval whose income PP cannot deliver
+     * adds no dividends. Nothing without the period since the first trade.
+     */
+    private static Intervals intervals(PpClient client, String file, String currency,
                     List<io.portfoliolens.core.PerformancePeriods.Period> periods, LocalDate valuation, Optional<LocalDate> start)
                     throws PpException
     {
         var since = periods.stream().filter(p -> p.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE
                         && p.available()).findFirst();
         if (since.isEmpty())
-            return Optional.empty();
+            return Intervals.NONE;
         var first = since.get().opening();
         var openings = new ArrayList<>(periods.stream().filter(p -> p.available()).map(p -> p.opening()).toList());
         // the compared window opens on a boundary too, so its return before taxes is linked from whole intervals
         start.ifPresent(openings::add);
         var bounds = io.portfoliolens.core.MonthlyReturns.boundaries(first, valuation, openings);
         var intervals = new ArrayList<io.portfoliolens.core.MonthlyReturns.Interval>();
+        var dividends = new HashMap<String, List<io.portfoliolens.core.TradeMirror.Dividend>>();
+        int missingIncome = 0;
         for (int i = 1; i < bounds.size(); i++)
         {
             var from = bounds.get(i - 1);
@@ -673,8 +692,24 @@ public final class LensRun
                                 || e.kind() == PpException.Kind.INCOMPATIBLE)
                     throw e;
             }
+            try
+            {
+                io.portfoliolens.core.TradeMirror.dividends(client.instrumentIncome(file, from, to, currency), to)
+                                .forEach((uuid, dividend) -> dividends.computeIfAbsent(uuid, u -> new ArrayList<>())
+                                                .add(dividend));
+            }
+            catch (PpException e)
+            {
+                if (e.kind() == PpException.Kind.UNAUTHORIZED || e.kind() == PpException.Kind.FORBIDDEN
+                                || e.kind() == PpException.Kind.INCOMPATIBLE)
+                    throw e;
+                missingIncome++;
+            }
         }
-        return Optional.of(new io.portfoliolens.core.MonthlyReturns(first, valuation, intervals));
+        if (missingIncome > 0)
+            LOG.warning("performance: " + missingIncome + " intervals without dividend data");
+        return new Intervals(Optional.of(new io.portfoliolens.core.MonthlyReturns(first, valuation, intervals)),
+                        dividends);
     }
 
     /**

@@ -237,8 +237,8 @@ public final class LensRun
             {
                 LOG.info("inputs unchanged and no provider work due; page left as it is");
                 status.checked(started, providerState());
-                status.benchmark(benchmark.state(), benchmark.lastPriceDate());
-                status.gold(gold.state(), gold.lastPriceDate());
+                status.benchmark(benchmark.state(), benchmark.firstPriceDate(), benchmark.lastPriceDate());
+                status.gold(gold.state(), gold.firstPriceDate(), gold.lastPriceDate());
                 writeStatus(status);
                 // a benchmark request of this run counts against the budget of the next one
                 state.setBudget(session.budget().snapshot());
@@ -373,8 +373,8 @@ public final class LensRun
             }
             var performance = performanceRead.input();
             status.performance(performance);
-            status.benchmark(benchmark.state(), benchmark.lastPriceDate());
-            status.gold(gold.state(), gold.lastPriceDate());
+            status.benchmark(benchmark.state(), benchmark.firstPriceDate(), benchmark.lastPriceDate());
+            status.gold(gold.state(), gold.firstPriceDate(), gold.lastPriceDate());
             // a pure calculation over what this run already holds; it sends no request
             var overlap = FundOverlap.of(result);
             var signals = ReviewSignals.evaluate(new ReviewSignals.Input(performance.results(),
@@ -539,19 +539,39 @@ public final class LensRun
                                 currency);
                 results.add(PerformanceAnalysis.analyse(period, performance, instruments, trades, kindOf));
             }
+            // since the first trade the yardsticks are compared from their first common price day when it is later
+            // (change comparison-start, design D1, D2): one more read of that window, with its instruments
+            var since = periods.stream().filter(p -> p.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE
+                            && p.available()).findFirst();
+            var start = since.flatMap(p -> io.portfoliolens.core.ComparisonStart.of(p.opening(), p.closing(),
+                            benchmark.firstPriceDate(), goldCompared ? gold.firstPriceDate() : Optional.empty()));
+            var compared = Optional.<PeriodResult>empty();
+            if (start.isPresent())
+            {
+                var window = new io.portfoliolens.core.PerformancePeriods.Period(
+                                io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE, start.get(), closing, true);
+                var performance = client.performance(model.file().id(), window.opening(), window.closing(),
+                                Optional.of(currency));
+                var instruments = client.instrumentPerformance(model.file().id(), window.opening(), window.closing(),
+                                currency);
+                compared = Optional.of(PerformanceAnalysis.analyse(window, performance, instruments, trades, kindOf));
+                LOG.info("performance: compared with the yardsticks since " + start.get()
+                                + ", their first common price day");
+            }
+            var comparedWindow = compared;
             // the portfolio before taxes from short intervals, only with prices to compare with (change
             // benchmark-best-practice, design D2); a recalculation reads them again, because a changed file can
             // change any of them
-            var monthly = benchmark.prices().isPresent() ? monthly(client, model.file().id(), currency, periods, closing)
+            var monthly = benchmark.prices().isPresent() ? monthly(client, model.file().id(), currency, periods, closing, start)
                             : Optional.<io.portfoliolens.core.MonthlyReturns>empty();
             var comparisons = benchmark.prices().map(prices -> results.stream()
-                            .map(result -> BenchmarkComparison.compare(result, prices, monthly)).toList()).orElse(List.of());
+                            .map(result -> compare(result, comparedWindow, prices, monthly)).toList()).orElse(List.of());
             var openLots = benchmark.prices().map(prices -> BenchmarkComparison.openLots(trades, prices, date))
                             .orElse(List.of());
             // gold on the same basis, and the growth of 100 per period for the lead card chart (lead-chart-and-gold)
             var goldInput = benchmark.prices().isPresent() ? settings.benchmark().flatMap(b -> settings.gold()).map(id -> new PerformanceInput.Gold(id,
                             gold.name(), gold.state(), gold.lastPriceDate(), gold.prices().map(prices -> results.stream()
-                                            .map(result -> BenchmarkComparison.compare(result, prices, monthly)).toList())
+                                            .map(result -> compare(result, comparedWindow, prices, monthly)).toList())
                                             .orElse(List.of())))
                             : Optional.<PerformanceInput.Gold>empty();
             var growth = new ArrayList<PerformanceInput.Growth>();
@@ -569,7 +589,7 @@ public final class LensRun
                             io.portfoliolens.core.TaxRate.of(settings.taxRate(), results.stream()
                                             .filter(r -> r.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
                                             .findFirst()),
-                            goldInput, growth, closing.isBefore(date) ? Optional.of(date) : Optional.empty());
+                            goldInput, growth, closing.isBefore(date) ? Optional.of(date) : Optional.empty(), start);
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
@@ -587,6 +607,19 @@ public final class LensRun
                             benchmark.state(), benchmark.lastPriceDate(), settings.benchmark(), benchmark.name()),
                             new Trades(currency, date, List.of(), List.of()));
         }
+    }
+
+    /**
+     * A period against a yardstick; since the first trade with the money comparison and the instruments of the compared
+     * window when there is one (change comparison-start, D1).
+     */
+    private static BenchmarkComparison.PeriodBenchmark compare(PeriodResult result, Optional<PeriodResult> compared,
+                    io.portfoliolens.core.BenchmarkPrices prices, Optional<io.portfoliolens.core.MonthlyReturns> monthly)
+    {
+        var whole = BenchmarkComparison.compare(result, prices, monthly);
+        if (result.period().kind() != io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE || compared.isEmpty())
+            return whole;
+        return BenchmarkComparison.since(whole, BenchmarkComparison.compare(compared.get(), prices, monthly));
     }
 
     /** The performance part with the trades it was built from; the trades are empty when none were read. */
@@ -610,14 +643,17 @@ public final class LensRun
      * the periods and months that need it fall back or are left out. Empty without the period since the first trade.
      */
     private static Optional<io.portfoliolens.core.MonthlyReturns> monthly(PpClient client, String file, String currency,
-                    List<io.portfoliolens.core.PerformancePeriods.Period> periods, LocalDate valuation) throws PpException
+                    List<io.portfoliolens.core.PerformancePeriods.Period> periods, LocalDate valuation, Optional<LocalDate> start)
+                    throws PpException
     {
         var since = periods.stream().filter(p -> p.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE
                         && p.available()).findFirst();
         if (since.isEmpty())
             return Optional.empty();
         var first = since.get().opening();
-        var openings = periods.stream().filter(p -> p.available()).map(p -> p.opening()).toList();
+        var openings = new ArrayList<>(periods.stream().filter(p -> p.available()).map(p -> p.opening()).toList());
+        // the compared window opens on a boundary too, so its return before taxes is linked from whole intervals
+        start.ifPresent(openings::add);
         var bounds = io.portfoliolens.core.MonthlyReturns.boundaries(first, valuation, openings);
         var intervals = new ArrayList<io.portfoliolens.core.MonthlyReturns.Interval>();
         for (int i = 1; i < bounds.size(); i++)
@@ -674,7 +710,7 @@ public final class LensRun
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
             return Optional.of(io.portfoliolens.core.StrategyCheck.evaluate(new io.portfoliolens.core.StrategyCheck.Input(
                             history.get(), read.trades().items(), input.taxRate(), funds, benchmarkTer, read.monthly(),
-                            benchmark.prices(), value, sinceFirst(input))));
+                            benchmark.prices(), value, sinceFirst(input), input.comparisonStart())));
         }
         catch (RuntimeException e)
         {
@@ -683,7 +719,10 @@ public final class LensRun
         }
     }
 
-    /** The comparison before taxes in money since the first trade, for the tax step of the strategy check. */
+    /**
+     * The comparison before taxes in money since the first trade, for the extra taxes of the strategy check; from the
+     * comparison start when there is one (change comparison-start, D4).
+     */
     private static Optional<BenchmarkComparison.BeforeTax> sinceFirst(PerformanceInput input)
     {
         return input.benchmarks().stream()

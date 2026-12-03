@@ -157,7 +157,8 @@ public final class PageWriter
         var overview = new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality));
         add(overview.html());
         add(performance.html());
-        add(new StrategySection(input.strategy(), input.performance().reportingCurrency(), overview.sinceFirstTradeLead())
+        add(new StrategySection(input.strategy(), input.performance().reportingCurrency(), overview.sinceFirstTradeLead(),
+                        input.performance().comparisonStart())
                         .html());
         add(new ReviewSection(input.signals(), input.performance().reportingCurrency(),
                         input.performance().benchmarkState(), performance.soldDates()).html());

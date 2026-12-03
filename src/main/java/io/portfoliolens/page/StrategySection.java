@@ -25,16 +25,26 @@ final class StrategySection
     private final Optional<StrategyCheck.Result> result;
     private final String currency;
     private final String verdict;
+    private final Optional<java.time.LocalDate> comparisonStart;
 
     /**
      * @param verdict
      *            the lead card of the period since the first trade, from the Overview, or empty
+     * @param comparisonStart
+     *            the later opening of the comparison since the first trade (change comparison-start, D4)
      */
-    StrategySection(Optional<StrategyCheck.Result> result, String currency, String verdict)
+    StrategySection(Optional<StrategyCheck.Result> result, String currency, String verdict,
+                    Optional<java.time.LocalDate> comparisonStart)
     {
         this.result = result;
         this.currency = currency;
         this.verdict = verdict;
+        this.comparisonStart = comparisonStart;
+    }
+
+    StrategySection(Optional<StrategyCheck.Result> result, String currency, String verdict)
+    {
+        this(result, currency, verdict, Optional.empty());
     }
 
     private static String e(String text)
@@ -95,6 +105,10 @@ final class StrategySection
                         List.of(new Col(Texts.StrategyColItem, Fit.NAME, false), new Col(Texts.StrategyColPerYear, Fit.AMOUNT, false)),
                         rows, fixed, -1, "", false);
         PerformanceSection.tableHtml(out, table, "", "");
+        // the taxes actually paid since the first trade partly belong to years before the comparison start, so the extra
+        // taxes are estimated from it and the step before and after taxes is left out (change comparison-start, D4)
+        comparisonStart.ifPresent(d -> out.append("<p class=\"view-notice\">")
+                        .append(e(MessageFormat.format(Texts.StrategyTaxesFrom, Values.Date.format(d)))).append("</p>"));
         if (!c.unknownTer().isEmpty())
             out.append("<p class=\"view-notice\">").append(e(MessageFormat.format(Texts.StrategyUnknownTer,
                             String.join(", ", c.unknownTer())))).append("</p>");

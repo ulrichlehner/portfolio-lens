@@ -35,8 +35,12 @@ public final class BenchmarkRefresher
 {
     private static final Logger LOG = Logger.getLogger(BenchmarkRefresher.class.getName());
 
-    /** The first day of the provider's history is 2020-01-02. */
-    static final LocalDate HISTORY_START = LocalDate.of(2020, 1, 1);
+    /**
+     * The start of a full request (change comparison-start, design D5): early enough for any history the provider has,
+     * which returns what it has. Its history of the default benchmark starts on 2020-01-02, of the default gold on
+     * 2017-06-26.
+     */
+    static final LocalDate HISTORY_START = LocalDate.of(2000, 1, 1);
     static final int FULL_REFETCH_DAYS = 30;
     private static final BigDecimal MAX_DAILY_CHANGE = new BigDecimal("0.40");
 
@@ -57,6 +61,12 @@ public final class BenchmarkRefresher
         public boolean hasPrices()
         {
             return prices.isPresent();
+        }
+
+        /** The oldest price day, for the status (change comparison-start, D6). */
+        public Optional<LocalDate> firstPriceDate()
+        {
+            return prices.flatMap(BenchmarkPrices::firstPriceDate);
         }
     }
 

@@ -110,24 +110,29 @@ public final class StatusFile
         json.add("performance", performance);
     }
 
-    /** The benchmark state, the reason when it is not usable and the newest price day; never the ISIN. */
-    public void benchmark(BenchmarkState state, Optional<LocalDate> lastPriceDate)
+    /**
+     * The benchmark state, the reason when it is not usable and the oldest and newest price day (change
+     * comparison-start, D6); never the ISIN.
+     */
+    public void benchmark(BenchmarkState state, Optional<LocalDate> firstPriceDate, Optional<LocalDate> lastPriceDate)
     {
-        json.add("benchmark", prices(state, lastPriceDate));
+        json.add("benchmark", prices(state, firstPriceDate, lastPriceDate));
     }
 
-    /** Gold like the benchmark: state, reason and newest price day, never the ISIN (change lead-chart-and-gold). */
-    public void gold(BenchmarkState state, Optional<LocalDate> lastPriceDate)
+    /** Gold like the benchmark: state, reason, oldest and newest price day, never the ISIN (change lead-chart-and-gold). */
+    public void gold(BenchmarkState state, Optional<LocalDate> firstPriceDate, Optional<LocalDate> lastPriceDate)
     {
-        json.add("gold", prices(state, lastPriceDate));
+        json.add("gold", prices(state, firstPriceDate, lastPriceDate));
     }
 
-    private static JsonObject prices(BenchmarkState state, Optional<LocalDate> lastPriceDate)
+    private static JsonObject prices(BenchmarkState state, Optional<LocalDate> firstPriceDate,
+                    Optional<LocalDate> lastPriceDate)
     {
         var out = new JsonObject();
         out.addProperty("state", state.name().toLowerCase(Locale.ROOT).replace('_', '-'));
         if (state != BenchmarkState.OK && state != BenchmarkState.NOT_CONFIGURED)
             out.addProperty("reason", reason(state));
+        firstPriceDate.ifPresent(date -> out.addProperty("firstPriceDate", date.toString()));
         lastPriceDate.ifPresent(date -> out.addProperty("lastPriceDate", date.toString()));
         return out;
     }

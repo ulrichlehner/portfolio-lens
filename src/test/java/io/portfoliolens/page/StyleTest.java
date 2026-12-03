@@ -77,7 +77,7 @@ public class StyleTest
                         ".sigs>details>summary::after"))
             assertTrue(Style.CSS.contains(selector), selector);
         assertTrue(Style.CSS.contains("border:solid var(--muted);border-width:0 1.5px 1.5px 0"));
-        assertTrue(Style.CSS.contains(".sigs>details>summary:hover{background:var(--hover)}"));
+        assertTrue(Style.CSS.contains(".sigs>details>summary:hover{background-color:var(--hover)}"));
         assertTrue(Style.CSS.contains("@media (prefers-reduced-motion:reduce)"));
         // hover and focus use tokens: the focus ring is the page's one ring in the accent colour
         assertTrue(Style.CSS.contains(":focus-visible{outline:2px solid var(--accent)"));
@@ -343,6 +343,23 @@ public class StyleTest
         assertTrue(narrow.contains(".lead-compare tr{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto;"));
         assertTrue(narrow.contains(".lead-compare tbody th{grid-column:1/-1;"));
         assertTrue(Style.CSS.contains(".tabs{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;"));
+    }
+
+    @Test
+    public void testStripesAndHoverKeepTheBars()
+    {
+        // a bar is the background image of its cell: stripes and hover set only the colour, so the bar stays
+        assertTrue(Style.CSS.contains("+tr.detail>td{background-color:var(--row-alt)}"));
+        assertTrue(Style.CSS.contains(".sigs>details>summary:hover{background-color:var(--hover)}"));
+        assertFalse(Style.CSS.contains("{background:var(--row-alt)}") || Style.CSS.contains("{background:var(--hover)}"));
+    }
+
+    @Test
+    public void testSpaceAboveHeadings()
+    {
+        // a signal kind starts a step below the rows before it, and closer below the legend or the group heading
+        assertTrue(Style.CSS.contains(".review-kind{margin:var(--sp-4) 0 0}.legend+.review-kind,h3+.review-kind{margin-top:var(--sp-3)}"));
+        assertTrue(Style.CSS.contains(".perf-period{font-size:var(--fs-m);margin:var(--sp-3) 0 var(--sp-2)}"));
     }
 
     @Test

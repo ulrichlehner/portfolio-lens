@@ -47,11 +47,11 @@ The workflow SHALL support a manual run on any branch that builds and tests, cre
 - **THEN** a workflow artifact with `portfolio-lens-1.2.0-SNAPSHOT.tar.gz` and its checksum exists, and the repository has no new tag or release.
 
 ### Requirement: Consumer contract
-The README SHALL document what a consumer of a release archive relies on: checksum verification, a Java 21 runtime with `lib/` next to the jar, the `check` and `run` commands, exit statuses, `status.json` in the output directory, configuration through `LENS_*` settings only, `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` for provider data, loopback access to Portfolio Performance on `127.0.0.1:5712`, and persistent cache and output directories.
+The README, or a page in `docs/` that the README links, SHALL document what a consumer of a release archive relies on: checksum verification, a Java 21 runtime with `lib/` next to the jar, the `check` and `run` commands, exit statuses, `status.json` in the output directory, configuration through `LENS_*` settings only, `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` for provider data, loopback access to Portfolio Performance on `127.0.0.1:5712`, and persistent cache and output directories.
 
 #### Scenario: Container on the server
 - **WHEN** an infrastructure repository runs a release in a Java 21 container that shares Portfolio Performance's network namespace
-- **THEN** the README states every setting, path, exit status and file it needs, without reference to the Lens source tree.
+- **THEN** the README and the docs it links state every setting, path, exit status and file it needs, without reference to the Lens source code.
 
 ### Requirement: Release on merge
 A push to `main` SHALL publish a final release for the pushed commit when the commits since the last final release tag contain at least one releasable commit. The workflow SHALL create the tag `vX.Y.Z` on that commit and the GitHub release, without a version commit. When the commits contain no releasable commit, or the pushed commit already carries a final release tag, the workflow SHALL publish nothing and SHALL end successfully.

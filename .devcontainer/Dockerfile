@@ -2,7 +2,7 @@
 # scripts/dev.sh and scripts/openspec. The playbook image brings the agent tools, gh, gitleaks,
 # git, ripgrep, zsh and Starship; this file adds what Lens needs. Playbook updates change only
 # the tag of the first FROM line.
-FROM ghcr.io/ulrichlehner/agent-playbook/devcontainer:0.21.1
+FROM ghcr.io/ulrichlehner/agent-playbook/devcontainer:0.22.0
 
 USER root
 

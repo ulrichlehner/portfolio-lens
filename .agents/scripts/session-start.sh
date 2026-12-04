@@ -1,6 +1,6 @@
 #!/bin/sh
 # Session start (AGENTS.md rule 12): tidy git, then tell the agent once what the user should know or do:
-# a new playbook version, an update PR to merge, open "Needs you" items, an update due, pending migrations.
+# a new playbook version, an update PR to merge, upgrade work, open "Needs you" items, an update due, pending migrations.
 # Claude Code runs it as a SessionStart hook; its output reaches the agent. Other harnesses run it by rule.
 # Prints nothing when there is nothing to do.
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || true
@@ -20,15 +20,26 @@ if [ -n "$now" ] && [ "$now" != "$seen" ]; then
   printf '%s\n' "$now" > "$gitdir/agent-playbook-seen" 2>/dev/null || true
 fi
 
-# Bot PRs that wait for the user: the playbook update, release PRs, major Dependabot updates,
-# and minor ones that did not auto-merge (a failed check).
+# Bot PRs that wait for the user: the playbook update and release PRs.
+# Dependabot PRs that did not merge on their own (a major update or a failed check) need upgrade work first.
 if command -v gh >/dev/null 2>&1; then
-  prs="$( { gh pr list --state open --author app/github-actions --json title,url --jq '.[] | "- \(.title): \(.url)"'
-            gh pr list --state open --author app/dependabot --json title,url --jq '.[] | "- \(.title): \(.url)"'; } 2>/dev/null | head -n 5 || true)"
+  prs="$(gh pr list --state open --author app/github-actions --json title,url --jq '.[] | "- \(.title): \(.url)"' 2>/dev/null | head -n 5 || true)"
   if [ -n "$prs" ]; then
-    echo "PRs that wait for the user (merge, or fix a failed check first). Remind the user once, one line each:"
+    echo "PRs that wait for the user to merge. Remind the user once, one line each:"
     printf '%s\n' "$prs"
   fi
+  deps="$(gh pr list --state open --author app/dependabot --json title,url --jq '.[] | "- \(.title): \(.url)"' 2>/dev/null | head -n 5 || true)"
+  if [ -n "$deps" ]; then
+    echo "Open Dependabot PRs. A major update or a failed check needs upgrade work: do it yourself (maintain skill), then the user merges. Skip PRs whose checks still run:"
+    printf '%s\n' "$deps"
+  fi
+fi
+
+# Maintenance that is due: security alerts, end of life (once a day).
+due="$(sh .agents/skills/maintain/due.sh --daily 2>/dev/null || true)"
+if [ -n "$due" ]; then
+  echo "Maintenance due (maintain skill). In your first answer, offer \"Upgrade now (recommended)\" and \"Later\", security first:"
+  printf '%s\n' "$due"
 fi
 
 # Open "Needs you" items in STATUS.md: remind the user once per session.

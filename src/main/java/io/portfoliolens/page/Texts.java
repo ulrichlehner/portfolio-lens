@@ -940,6 +940,10 @@ public final class Texts
 
     public static final String StrategyHurdle = "Beta {0} against the benchmark: about {1} a year of the excess comes from the market exposure and about {2} a year (alpha) at the same exposure. The risk-free rate is taken as zero.";
 
+    public static final String StrategyAlphaLuck = "Measured against the residual risk of {0} a year, the part of the monthly returns the benchmark does not explain, alpha is consistent with luck: telling it from zero at the 95% level takes {1} years.";
+
+    public static final String StrategyAlphaDistinguishable = "Measured against the residual risk of {0} a year, the part of the monthly returns the benchmark does not explain, alpha is distinguishable from luck at the 95% level.";
+
     public static final String StrategyChainTitle = "From before costs to after taxes";
 
     public static final String StrategyChainHint = "Per year, as a share of the securities value. The mean excess before taxes comes from the monthly returns, the costs from the money since the first trade, so the chain is approximate.";

@@ -134,6 +134,58 @@ public class MonthlyReturnsTest
     }
 
     @Test
+    public void testAlphaConsistentWithLuck()
+    {
+        // spec "Alpha consistent with luck": 60 months, alpha +0.6 % a year, residual risk 2 %
+        var alpha = 0.006 / 12;
+        var swing = 0.02 / Math.sqrt(12) * Math.sqrt(58.0 / 60.0);
+        var risk = MonthlyReturns.risk(months(60, i -> 0.01 + (i % 3) * 0.005 + alpha + (i % 2 == 0 ? swing : -swing),
+                        i -> 0.01 + (i % 3) * 0.005)).orElseThrow();
+        assertEquals(1.0, risk.beta(), 1e-9);
+        assertEquals(0.006, risk.alpha(), 1e-9);
+        assertEquals(0.02, risk.residualRisk(), 1e-9);
+        assertEquals(0.3, risk.appraisalRatio().orElseThrow(), 1e-9);
+        assertEquals(43, Math.round(risk.alphaYearsNeeded().orElseThrow()));
+        assertFalse(risk.alphaDistinguishable());
+    }
+
+    @Test
+    public void testExcessFromExposureOnly()
+    {
+        // spec "Excess from exposure only": 20 % cash at zero return, 80 % benchmark
+        var risk = MonthlyReturns.risk(months(60, i -> 0.8 * (0.01 + (i % 4) * 0.01 - 0.012), i -> 0.01 + (i % 4) * 0.01 - 0.012))
+                        .orElseThrow();
+        assertEquals(0.8, risk.beta(), 1e-9);
+        assertEquals(0.0, risk.alpha(), 1e-9);
+        assertEquals(0.0, risk.residualRisk());
+        assertTrue(risk.appraisalRatio().isEmpty());
+        assertTrue(risk.alphaYearsNeeded().isEmpty());
+        assertFalse(risk.alphaDistinguishable());
+    }
+
+    @Test
+    public void testAlphaZeroNeedsInfiniteYears()
+    {
+        var swing = 0.01;
+        var risk = MonthlyReturns.risk(months(60, i -> 0.01 + (i % 3) * 0.005 + (i % 2 == 0 ? swing : -swing),
+                        i -> 0.01 + (i % 3) * 0.005)).orElseThrow();
+        assertEquals(0.0, risk.alpha(), 1e-12);
+        assertTrue(risk.residualRisk() > 0);
+        assertTrue(risk.alphaYearsNeeded().orElseThrow() > 999);
+    }
+
+    @Test
+    public void testAlphaDistinguishable()
+    {
+        // alpha +6 % a year with residual risk 2 %: appraisal ratio 3, about 0.4 years needed
+        var alpha = 0.06 / 12;
+        var swing = 0.02 / Math.sqrt(12) * Math.sqrt(58.0 / 60.0);
+        var risk = MonthlyReturns.risk(months(60, i -> 0.01 + (i % 3) * 0.005 + alpha + (i % 2 == 0 ? swing : -swing),
+                        i -> 0.01 + (i % 3) * 0.005)).orElseThrow();
+        assertTrue(risk.alphaDistinguishable());
+    }
+
+    @Test
     public void testShortHistory()
     {
         // spec "Short history": fewer than 36 months give no figures

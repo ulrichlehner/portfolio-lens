@@ -70,8 +70,8 @@ one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applie
   contribution, volatility and largest drop, plus a value bridge, contributions by kind of
   instrument and your open lots against the benchmark.
 - **Strategy:** the way of investing as a whole: what trading, taxes and fund costs cost per year,
-  the result of each calendar year, whether the difference to the benchmark is more than luck, and
-  what replacing a fund or selling a position would mean, with the tax it would cost. For each fund
+  the result of each calendar year, whether the difference to the benchmark and its part at the same
+  market exposure (alpha) are more than luck, and what replacing a fund or selling a position would mean, with the tax it would cost. For each fund
   a break-even over 5 and 10 years gives the excess per year, after the fund's costs, above which
   keeping it ends ahead of replacing it with the benchmark. Both sides are assumed sold at the end
   and taxed at the same rate, so keeping only postpones the tax: the break-even is zero when the
@@ -291,6 +291,15 @@ Both sides use the same basis, following the practice of the investment industry
 - From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha,
   with a risk-free rate of zero. Beta shows how much of the difference comes from more or less
   market exposure, including cash the benchmark does not hold.
+- From the same returns Lens says whether the excess, and separately alpha, is consistent with luck
+  or distinguishable from it at the 95% level, and how many years telling it from zero takes: the
+  years needed are (1.96 / ratio)², and a figure is distinguishable when they are at most the years
+  measured. For the excess the ratio is the information ratio. For alpha it is alpha divided by the
+  residual risk, the annualized spread of the monthly returns that the benchmark does not explain
+  at the measured beta. An excess that comes only from holding more or less of the market, such as
+  cash, can thus be distinguishable from luck while alpha is not. Without residual risk, when the
+  portfolio moves exactly as a mix of the benchmark and cash, the page leaves the verdict on alpha
+  out. The test treats the months as independent and leaves out the uncertainty of beta.
 - From 5% upward the cash share of the portfolio is named next to the comparison.
 
 For each interval Lens makes two requests to PP: one for the portfolio's return and one for the

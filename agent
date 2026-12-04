@@ -9,6 +9,7 @@
 #   ./agent rebuild         rebuild the sandbox image
 #   ./agent github-setup    apply the GitHub repo standard (squash merge, ruleset, Actions)
 #   ./agent tidy            switch to an up-to-date main and delete merged branches
+#   ./agent version         show the installed playbook version, the latest release and pending migrations
 #   ./agent update          update the playbook to the latest release and apply pending migrations
 #   ./agent uninstall       remove the sandbox image and the login volume (the only things outside the project)
 #
@@ -148,6 +149,10 @@ uninstall() {
 
 cmd="${1:-claude}"; [ $# -gt 0 ] && shift
 
+if [ "$cmd" = version ] || [ "$cmd" = --version ]; then
+  cd "$PROJECT"; exec sh .agents/scripts/playbook-version.sh
+fi
+
 # Update the playbook: the installer of the latest release, run in this project. Needs only curl and tar.
 # Prints one summary line, then offers to start the agent to apply pending migrations.
 if [ "$cmd" = update ]; then
@@ -188,7 +193,7 @@ if [ -z "${AGENT_FORCE_CONTAINER:-}" ] && in_container; then
     exec "$@"
   }
   case "$cmd" in
-    doctor) printf 'runtime: none, already inside a container\nproject: %s\n' "$PROJECT"; exit 0 ;;
+    doctor) printf 'runtime: none, already inside a container\nproject: %s\n' "$PROJECT"; sh .agents/scripts/playbook-version.sh; exit 0 ;;
     rebuild|uninstall) echo "Already inside a container: rebuild or remove it from your editor or host."; exit 0 ;;
     shell) for s in zsh bash sh; do command -v "$s" >/dev/null 2>&1 && exec "$s"; done ;;
     github-setup) direct sh .agents/skills/github-setup/setup.sh "$@" ;;
@@ -209,7 +214,7 @@ case "$cmd" in
   doctor)
     printf 'runtime: %s\nimage:   %s (%s)\nproject: %s -> /work\nlogins:  volume %s -> /home/node\n' \
       "$RUNTIME" "$IMAGE" "$(image_exists && echo built || echo 'not built')" "$PROJECT" "$HOME_VOLUME"
-    exit 0 ;;
+    (cd "$PROJECT" && sh .agents/scripts/playbook-version.sh); exit 0 ;;
   rebuild) build_image; exit 0 ;;
 esac
 

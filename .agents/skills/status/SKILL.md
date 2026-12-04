@@ -17,7 +17,7 @@ The user must understand the state of all work in 30 seconds from this file alon
 ## Rules
 
 1. One row per workstream. Use the states: `planned`, `active`, `blocked`, `review`, `done`.
-2. "Needs you" at the top holds only Act and Decide items (see `communicate`). Same items as in your last message.
+2. "Needs you" at the top holds only Act and Decide items (see `communicate`). An item stays until it is done, also across sessions; then remove it. Session start reminds the user of each open item once.
 3. "Next step" is one short imperative line.
 4. FYI holds max 5 lines. Delete old FYI lines first.
 5. Remove `done` rows after one week. The history lives in git and `openspec/changes/archive/`.

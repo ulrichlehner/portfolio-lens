@@ -10,7 +10,7 @@ description: Prove that a change works before reporting it done. Find and run th
 ## Find the checks
 
 Look in this order and use the first match:
-1. A "Checks" section in AGENTS.md.
+1. The "Tests" and "Checks" sections in AGENTS.md (`testing` skill).
 2. `package.json` scripts (`test`, `lint`, `typecheck`, `build`), `Makefile`, `justfile`, `Taskfile.yml`.
 3. Language defaults: `pytest`, `go test ./...`, `cargo test`, `mvn test`.
 4. CI workflow files in `.github/workflows/`.
@@ -20,9 +20,10 @@ If you find checks that AGENTS.md does not list, propose adding them to a "Check
 ## Run
 
 1. Run only the checks that cover the changed files first. Run the full suite once at the end.
-2. If a check fails, fix it if your change caused it. Do not skip, disable or weaken a test to make it pass.
-3. If a check was already failing before your change, report it. Do not fix unrelated failures without asking.
-4. For UI changes, add a screenshot or a short description of what you looked at.
+2. Run tests in the dev container: `./agent sh -c '<command>'`.
+3. If a check fails, fix it if your change caused it. Do not skip, disable or weaken a test to make it pass.
+4. If a check was already failing before your change, report it. Do not fix unrelated failures without asking.
+5. For UI changes, add a screenshot or a short description of what you looked at.
 
 ## Evidence
 

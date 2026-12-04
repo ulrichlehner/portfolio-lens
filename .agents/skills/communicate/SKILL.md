@@ -42,11 +42,13 @@ Classify every item before you write:
 | FYI | Useful later, no action. | `.agents/STATUS.md` only |
 
 Max 3 Act/Decide items per message. Each question has a recommended default.
+An Act or Decide item stays in "Needs you" in `.agents/STATUS.md` until it is done. Remind the user of open items once per session, in one line each; session start lists them.
+Say plainly what is automatic and what is not. Example: "The update PR needs your merge; then I apply the migrations after your OK."
 For a step that can be undone, proceed on the default and say so.
 
 ## Closing block
 
-End every answer with this block. Omit lines that are empty.
+End every answer with this block. Omit empty lines, but never "Next": the user must always know the next action and who does it ("You: merge PR 12", "Me: fix the test, then report").
 
 ```
 ---

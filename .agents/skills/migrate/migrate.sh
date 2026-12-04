@@ -5,12 +5,13 @@
 #   sh .agents/skills/migrate/migrate.sh --done ID    record ID as the last applied migration
 #   sh .agents/skills/migrate/migrate.sh --applied ID exit 0 if ID is applied
 #   sh .agents/skills/migrate/migrate.sh --check      run the check of every applied migration
+#   sh .agents/skills/migrate/migrate.sh --breaking   list pending breaking migrations: "<file> <impact>"
 set -eu
 lock=.agents/playbook.lock
 dir=.agents/migrations
 num() { n="$(printf '%s' "$1" | sed 's/^0*//')"; echo "${n:-0}"; }
 last="$(num "$(awk '$1=="migrated" {print $2}' "$lock" 2>/dev/null || true)")"
-field() { sed -n "2,6s/^$1: //p" "$2" | head -n 1; }
+field() { sed -n "2,8s/^$1: //p" "$2" | head -n 1; }
 
 case "${1:-}" in
   --done)
@@ -31,11 +32,18 @@ case "${1:-}" in
       sh -c "$cmd" || fail=1
     done
     exit "$fail" ;;
+  --breaking)
+    for f in "$dir"/[0-9][0-9][0-9][0-9]-*.md; do
+      [ -f "$f" ] || continue
+      [ "$(num "$(basename "$f" | cut -c1-4)")" -gt "$last" ] || continue
+      impact="$(field breaking "$f")"; [ -n "$impact" ] && printf '%s %s\n' "$f" "$impact"
+    done
+    exit 0 ;;
   "")
     for f in "$dir"/[0-9][0-9][0-9][0-9]-*.md; do
       [ -f "$f" ] || continue
       [ "$(num "$(basename "$f" | cut -c1-4)")" -gt "$last" ] && echo "$f"
     done
     exit 0 ;;
-  *) sed -n '3,7p' "$0"; exit 2 ;;
+  *) sed -n '3,8p' "$0"; exit 2 ;;
 esac

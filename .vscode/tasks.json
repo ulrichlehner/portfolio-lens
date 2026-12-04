@@ -1,8 +1,17 @@
 {
   // Commands of this project. Keep the same labels in .zed/tasks.json (editor-check.sh compares them).
-  // Each task calls one script; add build, test and run tasks for your stack.
+  // The Lens tasks run scripts/dev.sh, so they work in a host window without Java as well as in the
+  // dev container. "Lens check" and "Lens run" talk to Portfolio Performance on this machine with the
+  // settings from scratch/lens.env (gitignored, see docs/lens.env.example); the page is written to
+  // scratch/out/index.html and the cache stays in the Docker volume portfolio-lens-cache.
   "version": "2.0.0",
   "tasks": [
+    { "label": "Tests", "type": "shell", "command": "scripts/dev.sh test", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Build", "type": "shell", "command": "scripts/dev.sh package", "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Lens check", "type": "shell", "command": "scripts/dev.sh check", "problemMatcher": [] },
+    { "label": "Lens run", "type": "shell", "command": "scripts/dev.sh run", "problemMatcher": [] },
+    { "label": "Lens run and open the page", "type": "shell", "command": "scripts/dev.sh run && scripts/dev.sh page", "problemMatcher": [] },
+    { "label": "Open the page", "type": "shell", "command": "scripts/dev.sh page", "problemMatcher": [] },
     { "label": "Secret scan", "type": "shell", "command": "sh .agents/scripts/secret-scan.sh", "problemMatcher": [] },
     { "label": "Docs check", "type": "shell", "command": "sh .agents/scripts/docs-check.sh", "problemMatcher": [] }
   ]

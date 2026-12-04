@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/.agents/skills/git-hygiene/tidy.sh\" --quiet || true"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.agents/scripts/session-start.sh\" || true"
           }
         ]
       }

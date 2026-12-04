@@ -19,18 +19,18 @@ updates:
       actions-major: { patterns: ["*"], update-types: [major] }
     commit-message: { prefix: ci }
 
-  # Examples. Use the ecosystems this project has (npm, pip, uv, cargo, gomod, maven, gradle, docker, ...).
-  # - package-ecosystem: npm
-  #   directory: /
-  #   schedule: { interval: weekly }
-  #   groups:
-  #     npm: { patterns: ["*"], update-types: [minor, patch] }
-  #     npm-major: { patterns: ["*"], update-types: [major] }
-  #   commit-message: { prefix: fix, prefix-development: chore, include: scope }
-  #
+  # Runtime dependencies are "fix" (a release), test and build plugins "chore" (no release).
+  - package-ecosystem: maven
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      maven: { patterns: ["*"], update-types: [minor, patch] }
+      maven-major: { patterns: ["*"], update-types: [major] }
+    commit-message: { prefix: fix, prefix-development: chore, include: scope }
+
   # Tools in .devcontainer/Dockerfile. The playbook image line is set by playbook updates.
-  # - package-ecosystem: docker
-  #   directory: /.devcontainer
-  #   ignore: [{ dependency-name: "ghcr.io/ulrichlehner/agent-playbook/devcontainer" }]
-  #   schedule: { interval: weekly }
-  #   commit-message: { prefix: chore, include: scope }
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    ignore: [{ dependency-name: "ghcr.io/ulrichlehner/agent-playbook/devcontainer" }]
+    schedule: { interval: weekly }
+    commit-message: { prefix: chore, include: scope }

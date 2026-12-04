@@ -3,7 +3,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IMAGE=portfolio-lens-dev
+# Same image as scripts/dev.sh: tagged with the hash of the Dockerfile.
+IMAGE="portfolio-lens-dev:$( (sha256sum "$ROOT/.devcontainer/Dockerfile" 2>/dev/null || shasum -a 256 "$ROOT/.devcontainer/Dockerfile") | cut -c1-12)"
 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$ROOT/.devcontainer"
 

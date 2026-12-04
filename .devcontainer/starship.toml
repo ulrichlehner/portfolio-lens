@@ -1,6 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Starship prompt for the dev container (STARSHIP_CONFIG in devcontainer.json).
+# Starship prompt for the dev container (STARSHIP_CONFIG in .devcontainer/zshrc.local).
 # Plain Unicode symbols only, so no Nerd Font on the host. Colours: Catppuccin Mocha.
 #
 #   portfolio-lens on feature/standalone-lens-job [!?⇡1] via ☕ v21.0.12 took 12s

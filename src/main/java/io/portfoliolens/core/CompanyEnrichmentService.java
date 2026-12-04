@@ -76,14 +76,6 @@ public final class CompanyEnrichmentService implements AutoCloseable
      */
     public static final int REGISTER_LIMIT = 500;
 
-    /**
-     * ISIN prefixes of jurisdictions where many companies are domiciled but
-     * not headquartered. Their ISIN and often also the provider profile name
-     * the domicile, so the register's headquarters country adds value.
-     */
-    public static final Set<String> DOMICILE_PREFIXES = Set.of("KY", "BM", "VG", "JE", "GG", "IM", "IE", "NL",
-                    "LU", "CW", "PA", "MH", "LR");
-
     static final int CHUNK = 100;
     static final int FLUSH_EVERY = 25;
     static final Duration FLUSH_INTERVAL = Duration.ofSeconds(5);
@@ -186,8 +178,15 @@ public final class CompanyEnrichmentService implements AutoCloseable
      * Attributes of the scheduled companies, the number still waiting for an
      * answer and those companies.
      */
+    /**
+     * @param entities
+     *            the legal entity identifier (LEI) of each company the register
+     *            answered for, while register lookups are on (change
+     *            merge-share-classes, design D3)
+     */
     public record Snapshot(Map<Identifier, CompanyAttributes> attributes, int pending, Set<Identifier> waiting,
-                    Map<Identifier, RevenueSplit> revenue, Set<Identifier> revenueWaiting, Progress progress)
+                    Map<Identifier, RevenueSplit> revenue, Set<Identifier> revenueWaiting, Progress progress,
+                    Map<Identifier, String> entities)
     {
         public Snapshot
         {
@@ -196,6 +195,13 @@ public final class CompanyEnrichmentService implements AutoCloseable
             revenue = Collections.unmodifiableMap(new LinkedHashMap<>(revenue));
             revenueWaiting = Set.copyOf(revenueWaiting);
             Objects.requireNonNull(progress);
+            entities = Map.copyOf(entities);
+        }
+
+        public Snapshot(Map<Identifier, CompanyAttributes> attributes, int pending, Set<Identifier> waiting,
+                        Map<Identifier, RevenueSplit> revenue, Set<Identifier> revenueWaiting, Progress progress)
+        {
+            this(attributes, pending, waiting, revenue, revenueWaiting, progress, Map.of());
         }
 
         public Snapshot(Map<Identifier, CompanyAttributes> attributes, int pending, Set<Identifier> waiting,
@@ -725,30 +731,14 @@ public final class CompanyEnrichmentService implements AutoCloseable
     }
 
     /**
-     * Whether a register lookup adds value for the company of the given rank
-     * in descending order of value. The register gives the headquarters
-     * country, which matters where the ISIN and often also the provider name
-     * the domicile. Among the {@link #REGISTER_LIMIT} largest companies these
-     * are ISINs of {@link #DOMICILE_PREFIXES}, companies whose profile country
-     * differs from the ISIN prefix (for example depositary receipts) or whose
-     * profile names no country, and all companies when no profile can be
-     * requested. A company whose profile is still outstanding is decided once
-     * the profile arrived.
+     * Whether the register is asked for the company of the given rank in
+     * descending order of value: each of the {@link #REGISTER_LIMIT} largest
+     * companies, for its headquarters country and for the legal entity that
+     * links its listings (change merge-share-classes, design D2).
      */
     boolean inRegisterScope(String isin, int rank)
     {
-        if (rank >= REGISTER_LIMIT)
-            return false;
-        var prefix = isin.substring(0, 2);
-        if (DOMICILE_PREFIXES.contains(prefix))
-            return true;
-        if (Boolean.FALSE.equals(profilesPossible))
-            return true;
-        var profile = cache.profile(account, isin);
-        if (profile.isEmpty())
-            return false;
-        return profile.get().value().flatMap(CompanyProfile::country).map(country -> !country.equals(prefix))
-                        .orElse(true);
+        return rank < REGISTER_LIMIT;
     }
 
     private void registerPass(List<Identifier> current, long started)
@@ -886,6 +876,7 @@ public final class CompanyEnrichmentService implements AutoCloseable
         var waiting = new HashSet<Identifier>();
         var splits = new LinkedHashMap<Identifier, RevenueSplit>();
         var revenueWaiting = new HashSet<Identifier>();
+        var entities = new HashMap<Identifier, String>();
         int pending = 0;
         int rank = 0;
         int loaded = 0;
@@ -911,6 +902,7 @@ public final class CompanyEnrichmentService implements AutoCloseable
                 }
                 rank++;
             }
+            record.flatMap(CompanyEnrichmentCache.Cached::value).ifPresent(r -> entities.put(identity, r.lei()));
             attributes.put(identity, CompanyAttributes.resolve(identity,
                             profile.flatMap(CompanyEnrichmentCache.Cached::value),
                             record.flatMap(CompanyEnrichmentCache.Cached::value), now));
@@ -925,7 +917,7 @@ public final class CompanyEnrichmentService implements AutoCloseable
         }
         var progress = new Progress(loaded, total, state,
                         retryAt.isAfter(now) ? Optional.of(retryAt) : Optional.<Instant>empty());
-        return new Snapshot(attributes, pending, waiting, splits, revenueWaiting, progress);
+        return new Snapshot(attributes, pending, waiting, splits, revenueWaiting, progress, entities);
     }
 
     /**

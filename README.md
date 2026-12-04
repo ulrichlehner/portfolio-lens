@@ -37,14 +37,14 @@ Portfolio Performance  --(read only, local REST API)-->  Portfolio Lens  -->  in
   prices and returns                                       v      |             works offline
                                               fund compositions, company data,
                                               benchmark and gold prices (Eulerpool, your key)
-                                              company headquarters (GLEIF, public)
+                                              company headquarters and issuers (GLEIF, public)
 ```
 
 1. **Read.** Lens asks PP for the holdings, trades and returns of one open portfolio file, through
    PP's local REST API. PP answers only requests from the same computer.
 2. **Look up.** With your own Eulerpool API key, Lens asks for the companies inside each fund, for
    company data and for the prices of the benchmark fund and of gold. GLEIF, a free public register, gives the
-   headquarters of companies. Requests contain only identifiers such as ISINs, never your amounts.
+   headquarters of companies and the legal entity behind each listing. Requests contain only identifiers such as ISINs, never your amounts.
    Answers are cached, so later runs ask only for what is missing or out of date.
 3. **Calculate.** Lens combines your holdings with the fund compositions, compares your returns with
    the benchmark and checks the signal rules.
@@ -163,7 +163,7 @@ the page or the status file.
 | `LENS_LIMIT_DRAWDOWN` | not set | your limit for the largest drop in percent, such as `25`, shown in the risk budget card |
 | `LENS_LIMIT_TRACKING_ERROR` | not set | your limit for the tracking error against the benchmark in percent, such as `5` |
 | `LENS_LIMIT_COMPANY` | not set | your limit for the largest single company's share in percent, such as `10` |
-| `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
+| `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters and legal entities at GLEIF; with `false`, listings of one company are not merged (see [Look-through](#look-through)) |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
 | `LENS_CACHE_DIR` | `$XDG_CACHE_HOME/portfolio-lens`, else `~/.cache/portfolio-lens` | cache and run state |
@@ -350,8 +350,8 @@ limits: no signal, no field in `status.json` and no exit status depends on them.
 - Tracking error: the figure from the comparison above, which needs at least 36 monthly returns;
   the benchmark's is 0%.
 - Largest single company: for the portfolio, the company with the largest share in the
-  look-through, labelled approximate, because funds without a composition are missing and share
-  classes and depositary receipts of one company count separately. For the benchmark, the largest
+  look-through, labelled approximate, because funds without a composition are missing and listings
+  that GLEIF does not link to their company count separately. For the benchmark, the largest
   weight in the benchmark fund's own composition, with its name.
 
 The benchmark's composition costs one Eulerpool request at most every 30 days, counted against
@@ -394,6 +394,15 @@ text colour. Tables with more than five rows shade every other row.
 
 Lens multiplies the value of each fund you hold by the weight of each company in that fund and adds
 everything up with your direct holdings.
+
+Share classes and depositary receipts of one company, such as Alphabet's class A and class C
+shares, count as one company when GLEIF links their ISINs to the same legal entity (LEI). The
+merged company takes the name of its largest listing, its row names the other listings, and it
+counts as one company in the Breakdown, the fund overlaps, the signals and the risk budget. Lens
+asks GLEIF for the 500 largest companies by value, one request per ISIN at about one per second,
+so the first pass spreads over several runs; answers are kept for 30 days. A listing without a
+GLEIF record, a company below the 500 largest, or `LENS_REGISTER_LOOKUP=false` leaves the
+listings apart, and a merge appears once GLEIF has answered.
 
 Some funds report holdings that add up to slightly more than 100%, balanced by negative cash and
 currency rows without a security identifier. Lens uses such a composition with its real weights

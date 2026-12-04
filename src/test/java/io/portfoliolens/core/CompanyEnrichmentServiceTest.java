@@ -171,20 +171,20 @@ public class CompanyEnrichmentServiceTest
         registerEnabled = true;
         var service = service(memory(), budget(100));
         service.schedule(COMPANIES);
-        // A domicile prefix and a profile without country are looked up; a
-        // profile country equal to the ISIN prefix needs no register.
-        assertEquals(List.of(List.of(LARGE), List.of(MEDIUM)), registerCalls);
+        // Every one of the largest companies is looked up, also with a profile
+        // country equal to the ISIN prefix (change merge-share-classes, D2).
+        assertEquals(List.of(List.of(LARGE), List.of(MEDIUM), List.of(SMALL)), registerCalls);
         var large = service.snapshot().attributes().get(new Identifier(InstrumentEvidence.ISIN, LARGE));
         assertEquals("HK", large.country().orElseThrow().value());
         assertEquals(Source.REGISTER, large.country().orElseThrow().source());
 
         service.schedule(COMPANIES);
-        assertEquals(2, registerCalls.size());
+        assertEquals(3, registerCalls.size());
 
         registerEnabled = false;
         clock.now = clock.now.plus(Duration.ofDays(31));
         service.schedule(COMPANIES);
-        assertEquals(2, registerCalls.size());
+        assertEquals(3, registerCalls.size());
         large = service.snapshot().attributes().get(new Identifier(InstrumentEvidence.ISIN, LARGE));
         assertEquals(Source.PROVIDER, large.country().orElseThrow().source());
     }
@@ -242,7 +242,7 @@ public class CompanyEnrichmentServiceTest
         cache.configure(policy, Optional.empty());
         service(cache, budget(100)).schedule(COMPANIES);
         assertEquals(3, profileCalls.size());
-        assertEquals(2, registerCalls.size());
+        assertEquals(3, registerCalls.size());
 
         clock.now = clock.now.plus(Duration.ofDays(1));
         var restarted = new CompanyEnrichmentCache(path, clock);
@@ -250,7 +250,7 @@ public class CompanyEnrichmentServiceTest
         var service = service(restarted, budget(100));
         service.schedule(COMPANIES);
         assertEquals(3, profileCalls.size());
-        assertEquals(2, registerCalls.size());
+        assertEquals(3, registerCalls.size());
         assertEquals(0, service.snapshot().pending());
         assertEquals("HK", service.snapshot().attributes().get(new Identifier(InstrumentEvidence.ISIN, LARGE))
                         .country().orElseThrow().value());

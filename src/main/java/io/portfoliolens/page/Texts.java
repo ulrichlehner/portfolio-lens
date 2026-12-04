@@ -118,6 +118,10 @@ public final class Texts
 
     public static final String LookThroughDetailCountry = "Country: {0} (source: {1})";
 
+    public static final String LookThroughDetailListings = "Includes {0}, linked to the same company by the GLEIF register";
+
+    public static final String LookThroughListing = "{0} ({1})";
+
     public static final String LookThroughDetailRevenue = "{0} of revenue, period ending {1}";
 
     public static final String LookThroughDetailRevenueFallback = "{0} of revenue, allocated to the headquarters country as fallback (no revenue data)";

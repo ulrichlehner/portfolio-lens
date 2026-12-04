@@ -654,8 +654,7 @@ public final class ReviewSignals
                 if (viaFunds.compareTo(SignalKind.HELD_VIA_FUNDS.threshold()) < 0)
                     continue;
                 var byFund = new LinkedHashMap<String, BigDecimal>();
-                var label = company.contributions().stream().map(r -> r.instrument().label())
-                                .filter(l -> !l.isBlank()).findFirst().orElse(company.identity().value());
+                var label = company.label();
                 for (var row : company.contributions())
                 {
                     if (!row.isDirect())

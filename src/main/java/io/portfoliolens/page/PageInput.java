@@ -22,8 +22,28 @@ public record PageInput(Instant generatedAt, ZoneId zone, String fileLabel, Look
                 Optional<LookThroughBanner.Kind> banner, ProviderState provider, FundOverlap overlap, Money accountCash,
                 List<String> unsupportedHoldingTypes, int pendingLookups, Optional<Instant> nextAttempt, String version,
                 Optional<CompositionRequestBudget.Usage> budget, PerformanceInput performance,
-                ReviewSignals.Result signals, Optional<io.portfoliolens.core.StrategyCheck.Result> strategy)
+                ReviewSignals.Result signals, Optional<io.portfoliolens.core.StrategyCheck.Result> strategy,
+                io.portfoliolens.core.RiskBudget.Limits limits,
+                Optional<io.portfoliolens.core.RiskBudget.Company> benchmarkLeader)
 {
+    /**
+     * @param limits
+     *            the user's limits of the risk budget (change risk-budget)
+     * @param benchmarkLeader
+     *            the largest constituent of the benchmark fund; empty without its composition
+     */
+    public PageInput(Instant generatedAt, ZoneId zone, String fileLabel, LookThroughResult result,
+                    CompanyEnrichmentService.Snapshot attributes, LookThroughDataStatus.Model dataStatus,
+                    Optional<LookThroughBanner.Kind> banner, ProviderState provider, FundOverlap overlap, Money accountCash,
+                    List<String> unsupportedHoldingTypes, int pendingLookups, Optional<Instant> nextAttempt, String version,
+                    Optional<CompositionRequestBudget.Usage> budget, PerformanceInput performance,
+                    ReviewSignals.Result signals, Optional<io.portfoliolens.core.StrategyCheck.Result> strategy)
+    {
+        this(generatedAt, zone, fileLabel, result, attributes, dataStatus, banner, provider, overlap,
+                        accountCash, unsupportedHoldingTypes, pendingLookups, nextAttempt, version, budget, performance,
+                        signals, strategy, io.portfoliolens.core.RiskBudget.Limits.NONE, Optional.empty());
+    }
+
     public PageInput(Instant generatedAt, ZoneId zone, String fileLabel, LookThroughResult result,
                     CompanyEnrichmentService.Snapshot attributes, LookThroughDataStatus.Model dataStatus,
                     Optional<LookThroughBanner.Kind> banner, ProviderState provider, FundOverlap overlap, Money accountCash,

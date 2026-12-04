@@ -47,6 +47,10 @@ public final class LensConfig
     public static final String OUTPUT_DIR = "LENS_OUTPUT_DIR";
     /** A percentage from 0 to 100; without it the rate is inferred from the bookings (change after-tax-comparison). */
     public static final String TAX_RATE = "LENS_TAX_RATE";
+    /** Optional limits of the risk budget in percent, above 0 and at most 100, without defaults (change risk-budget). */
+    public static final String LIMIT_DRAWDOWN = "LENS_LIMIT_DRAWDOWN";
+    public static final String LIMIT_TRACKING_ERROR = "LENS_LIMIT_TRACKING_ERROR";
+    public static final String LIMIT_COMPANY = "LENS_LIMIT_COMPANY";
     public static final String FILE_SUFFIX = "_FILE";
 
     /** The exact setting to add when a provider key is configured without the confirmation. */
@@ -67,7 +71,7 @@ public final class LensConfig
                     Optional<String> reportingCurrency, Optional<String> eulerpoolKey, boolean localStorageConfirmed,
                     boolean registerLookup, long requestBudget, Duration runTimeout, Path cacheDir,
                     Optional<Path> outputDir, Optional<String> benchmark, Optional<java.math.BigDecimal> taxRate,
-                    Optional<String> gold)
+                    Optional<String> gold, io.portfoliolens.core.RiskBudget.Limits limits)
     {
         /** A key is set but the confirmation is not: provider data is not used (design D6). */
         public boolean unconfirmedKey()
@@ -92,7 +96,8 @@ public final class LensConfig
         {
             return String.join("|", ppUrl.toString(), ppFile.orElse(""), reportingCurrency.orElse(""),
                             String.valueOf(eulerpoolKey.isPresent()), String.valueOf(localStorageConfirmed),
-                            String.valueOf(registerLookup), String.valueOf(requestBudget), benchmark.orElse(""), gold.orElse(""));
+                            String.valueOf(registerLookup), String.valueOf(requestBudget), benchmark.orElse(""), gold.orElse(""),
+                            limits.toString());
         }
 
         @Override
@@ -260,7 +265,29 @@ public final class LensConfig
             errors.add(new Error(OUTPUT_DIR, "is required: the directory where index.html is written"));
 
         return new Settings(ppUrl, token, text(PP_FILE).map(String::trim), currency, key, confirmed, register, budget,
-                        timeout, cacheDir, outputDir, benchmark, taxRate, gold);
+                        timeout, cacheDir, outputDir, benchmark, taxRate, gold,
+                        new io.portfoliolens.core.RiskBudget.Limits(limit(LIMIT_DRAWDOWN, errors),
+                                        limit(LIMIT_TRACKING_ERROR, errors), limit(LIMIT_COMPANY, errors)));
+    }
+
+    /** A limit as a fraction: a percentage above 0 and at most 100 with a decimal point, or empty when not set. */
+    private Optional<java.math.BigDecimal> limit(String name, List<Error> errors)
+    {
+        var value = text(name).map(String::trim).filter(t -> !t.isEmpty());
+        if (value.isEmpty())
+            return Optional.empty();
+        try
+        {
+            var percent = new java.math.BigDecimal(value.get());
+            if (percent.signum() <= 0 || percent.compareTo(java.math.BigDecimal.valueOf(100)) > 0)
+                throw new NumberFormatException("out of range");
+            return Optional.of(percent.movePointLeft(2));
+        }
+        catch (NumberFormatException e)
+        {
+            errors.add(new Error(name, "must be a percentage above 0 and at most 100 with a decimal point, such as 12.5"));
+            return Optional.empty();
+        }
     }
 
     private Optional<String> text(String name)

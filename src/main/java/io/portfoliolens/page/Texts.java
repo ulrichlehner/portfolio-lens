@@ -973,6 +973,20 @@ public final class Texts
     public static final String StrategyTaxAfter = "Excess after taxes";
 
     public static final String StrategyColStep = "Step";
+    public static final String StrategyColMeasure = "Measure";
+    public static final String StrategyColLimit = "Your limit";
+    public static final String StrategyRiskTitle = "Risk budget";
+    public static final String StrategyRiskHint = "Three measures of risk since the first trade, from the comparison start, for the portfolio and the benchmark, next to the limits you set with LENS_LIMIT_DRAWDOWN, LENS_LIMIT_TRACKING_ERROR and LENS_LIMIT_COMPANY. Lens sets no limit of its own. The largest drop is the largest fall from a previous high, before taxes, measured at the month ends of the monthly returns for both sides, so a drop within a month can be deeper. The distance from the benchmark is the tracking error of the monthly returns per year; the benchmark is the reference, so its own is zero. The largest company is its share of the securities value through the look-through; it is approximate, because funds without a composition are missing and share classes of one company count apart. The benchmark's is the largest weight in its fund's composition.";
+    public static final String StrategyRiskDrawdown = "Largest drop";
+    public static final String StrategyRiskTracking = "Distance from the benchmark (tracking error)";
+    public static final String StrategyRiskCompany = "Largest single company";
+    public static final String StrategyRiskCompanyNamed = "Largest single company: {0}";
+    public static final String StrategyRiskApproximate = "approximate";
+    public static final String StrategyRiskAbove = "above your limit";
+    public static final String StrategyRiskNotSet = "not set";
+    public static final String StrategyRiskTrackingShort = "The distance from the benchmark needs at least 36 monthly returns.";
+    public static final String StrategyRiskBenchmarkCompany = "The benchmark''s largest company: {0}.";
+    public static final String StrategyRiskNoComposition = "No composition is available for the benchmark fund, so its largest company is not shown.";
 
     public static final String StrategyColAmount = "Amount";
 

@@ -158,7 +158,7 @@ public final class PageWriter
         add(overview.html());
         add(performance.html());
         add(new StrategySection(input.strategy(), input.performance().reportingCurrency(), overview.sinceFirstTradeLead(),
-                        input.performance().comparisonStart())
+                        input.performance().comparisonStart(), riskBudget())
                         .html());
         add(new ReviewSection(input.signals(), input.performance().reportingCurrency(),
                         input.performance().benchmarkState(), performance.soldDates()).html());
@@ -291,6 +291,26 @@ public final class PageWriter
      * The account cash as a share of cash and the valued securities at the valuation date (change
      * benchmark-best-practice, D8); empty in another currency or without a value.
      */
+    /**
+     * The risk budget since the first trade, only with benchmark prices (change risk-budget): the growth points of that
+     * period, the risk comparison of the Strategy view, the largest company of the look-through and the benchmark's
+     * largest constituent.
+     */
+    private Optional<io.portfoliolens.core.RiskBudget.Budget> riskBudget()
+    {
+        var performance = input.performance();
+        if (performance.benchmarks().isEmpty())
+            return Optional.empty();
+        var growth = performance.growth().stream()
+                        .filter(g -> g.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
+                        .findFirst().map(PerformanceInput.Growth::points).orElse(List.of());
+        var risk = input.strategy().flatMap(r -> r.evidence().risk());
+        var largest = companies.stream().filter(c -> c.total().signum() > 0 && c.share().isPresent()).findFirst()
+                        .map(c -> new io.portfoliolens.core.RiskBudget.Company(c.label(), c.share().get()));
+        return Optional.of(io.portfoliolens.core.RiskBudget.of(growth, risk, largest, input.benchmarkLeader(),
+                        input.limits()));
+    }
+
     private Optional<BigDecimal> cashShare()
     {
         var cash = input.accountCash();

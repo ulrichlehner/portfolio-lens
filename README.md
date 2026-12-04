@@ -76,8 +76,10 @@ one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applie
   keeping it ends ahead of replacing it with the benchmark. Both sides are assumed sold at the end
   and taxed at the same rate, so keeping only postpones the tax: the break-even is zero when the
   benchmark is flat and below zero when it rises. The benchmark is assumed to return the middle of
-  its rolling returns, or 0% when its history is too short. It opens with the same card and chart
-  as the Overview, since the first trade.
+  its rolling returns, or 0% when its history is too short. A risk budget card puts the largest
+  drop, the tracking error and the largest single company of the portfolio next to the
+  benchmark's and next to the limits you set (see [Risk budget](#risk-budget)). It opens with the
+  same card and chart as the Overview, since the first trade.
 - **Signals:** the review signals (see [Signals](#signals)).
 - **Breakdown:** your look-through exposure as a treemap and a table, grouped by company, country,
   region, sector, industry, currency or revenue region, with a search.
@@ -158,6 +160,9 @@ the page or the status file.
 | `LENS_GOLD` | `DE000A0S9GB0` | ISIN of an exchange-traded gold product to compare the portfolio with, or `none` to turn the gold comparison off; used only with a benchmark, and needs what it needs |
 | `LENS_BENCHMARK` | `IE00BK5BQT80` | ISIN of an ETF to compare the portfolio with, or `none` to turn the benchmark off; needs the Eulerpool key and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` |
 | `LENS_TAX_RATE` | inferred | rate of the tax on investment income in percent, such as `27.5`, for the comparison after taxes; without it Lens infers the rate from the taxes booked on realized gains and dividends and matches it to a known flat rate, such as the Austrian 27.5%, when close; income tax and other personal taxes are not modelled |
+| `LENS_LIMIT_DRAWDOWN` | not set | your limit for the largest drop in percent, such as `25`, shown in the risk budget card |
+| `LENS_LIMIT_TRACKING_ERROR` | not set | your limit for the tracking error against the benchmark in percent, such as `5` |
+| `LENS_LIMIT_COMPANY` | not set | your limit for the largest single company's share in percent, such as `10` |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters at GLEIF |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
@@ -165,7 +170,10 @@ the page or the status file.
 | `LENS_OUTPUT_DIR` | required for `run` | where `index.html` and `status.json` are written |
 | `LENS_LOG_LEVEL` | `INFO` | `FINE` adds one line per provider and register request (type, outcome, HTTP status, ISIN) and one per company lookup put on hold; JDK loggers stay at `INFO` |
 
-`true` and `false` are the only accepted values of the switches; anything else is an error.
+`true` and `false` are the only accepted values of the switches; anything else is an error. The
+three limits accept a percentage above 0 and at most 100, written with a decimal point rather than
+a comma; anything else is an error. They have no defaults, and `check` shows each limit or that it
+is not set.
 
 ### Local storage confirmation
 
@@ -320,6 +328,28 @@ uses the basis of a shorter period, because some of the taxes you paid belong to
 Strategy view then estimates the extra taxes per year on that basis and leaves out the step from
 before to after taxes.
 
+### Risk budget
+
+The risk budget card in the Strategy view covers the period since the first trade, from the
+comparison start, and is shown only with a benchmark. Each row shows your portfolio, the benchmark
+and your limit. A value above your limit, compared after rounding to two decimals of a percent, is
+marked "above your limit"; a limit you did not set shows "not set". Lens only reports against the
+limits: no signal, no field in `status.json` and no exit status depends on them.
+
+- Largest drop: the largest fall from a previous high of the growth before taxes, measured for both
+  sides on the same month ends that the growth chart uses. A drop within a month can be deeper.
+- Tracking error: the figure from the comparison above, which needs at least 36 monthly returns;
+  the benchmark's is 0%.
+- Largest single company: for the portfolio, the company with the largest share in the
+  look-through, labelled approximate, because funds without a composition are missing and share
+  classes and depositary receipts of one company count separately. For the benchmark, the largest
+  weight in the benchmark fund's own composition, with its name.
+
+The benchmark's composition costs one Eulerpool request at most every 30 days, counted against
+`LENS_REQUEST_BUDGET`, and only with the local storage confirmation. Its constituents are not
+looked up, and it does not enter the look-through, exposures or signals. Only the name and weight
+of its largest constituent are kept, or that no usable composition was available.
+
 ### Comparison with gold
 
 Gold is a second, very different yardstick. Without `LENS_GOLD` Lens prices it with Xetra-Gold,
@@ -397,8 +427,8 @@ position. The thresholds cannot be configured.
 
 ## Data on disk
 
-- `LENS_CACHE_DIR`: compositions, company profiles, revenue splits and fund running costs (only
-  with the confirmation), GLEIF register data, and `state.json` (request budget, backoff, attempt
+- `LENS_CACHE_DIR`: compositions, company profiles, revenue splits, fund running costs and the
+  benchmark's largest constituent (`benchmark-leader.json`) (only with the confirmation), GLEIF register data, and `state.json` (request budget, backoff, attempt
   times, lookups on hold by identifier, input fingerprint; no amounts, no provider payloads, no
   secrets). The directory is created readable only by its owner.
 - `LENS_OUTPUT_DIR`: `index.html` and `status.json`. The page contains your holdings and values;

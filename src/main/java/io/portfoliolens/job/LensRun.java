@@ -386,11 +386,12 @@ public final class LensRun
             LOG.info(StatusFile.signalsSummary(signals));
             var strategy = strategy(performanceRead, benchmark, kindOf(model, session.classifications()), model,
                             session.budget(), providerHttp);
+            var leader = benchmarkLeader(provider, session.budget(), benchmark.prices().isPresent());
             var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), result, attributes,
                             dataStatus, banner, providerState(), overlap, scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
                             settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance,
-                            signals, strategy);
+                            signals, strategy, settings.limits(), leader);
             try
             {
                 PageWriter.write(settings.outputDir().orElseThrow(), input);
@@ -816,6 +817,62 @@ public final class LensRun
             }
         }
         return entries;
+    }
+
+    /**
+     * The largest constituent of the benchmark fund (change risk-budget, design D4): from the cache when asked less than
+     * 30 days ago, else with one composition request under a budget permit, validated, without looking up its
+     * constituents. Only the derived name and weight is kept. Without the confirmation the cache is deleted and nothing
+     * is requested. It never fails the run.
+     */
+    private Optional<io.portfoliolens.core.RiskBudget.Company> benchmarkLeader(
+                    io.portfoliolens.provider.FundCompositionProvider provider, CompositionRequestBudget budget,
+                    boolean prices)
+    {
+        var cache = new BenchmarkLeaderCache(settings.cacheDir());
+        if (!settings.localStorageConfirmed() || settings.benchmark().isEmpty())
+        {
+            cache.delete();
+            return Optional.empty();
+        }
+        // the risk budget is shown only with benchmark prices, so only then is the composition asked
+        if (!prices)
+            return Optional.empty();
+        var isin = settings.benchmark().get();
+        var today = environment.clock().instant().atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        var known = cache.load();
+        if (known.isPresent() && known.get().fresh(isin, today))
+            return known.get().leader();
+        var kept = known.filter(k -> k.isin().equals(isin)).flatMap(BenchmarkLeaderCache.Entry::leader);
+        if (settings.eulerpoolKey().isEmpty() || !budget.acquirePermit(ACCOUNT, 1))
+            return kept;
+        try
+        {
+            var fund = new CompositionInstrument(isin, Map.of(RestValuationAdapter.ISIN, isin));
+            var answer = provider.getComposition(ACCOUNT, fund);
+            budget.record(ACCOUNT, answer);
+            Optional<io.portfoliolens.core.RiskBudget.Company> leader;
+            switch (answer.status())
+            {
+                // accepted like a held fund's: validated, or arithmetically sound and then shown as unverified
+                case RECEIVED -> leader = answer.composition().filter(c -> {
+                    var validator = new io.portfoliolens.core.CompositionValidator();
+                    return validator.validate(c).isUsable() || validator.validateArithmetic(c).isUsable();
+                }).flatMap(io.portfoliolens.core.RiskBudget::largest);
+                case UNAVAILABLE, UNSUPPORTED -> leader = Optional.empty();
+                default -> {
+                    // asked again with the next run; a known answer stays in use
+                    return kept;
+                }
+            }
+            cache.store(new BenchmarkLeaderCache.Entry(isin, leader, today));
+            return leader;
+        }
+        catch (IOException | RuntimeException e)
+        {
+            LOG.warning("benchmark composition: left out (" + e.getClass().getSimpleName() + ")");
+            return kept;
+        }
     }
 
     /** The warning for a key without the local storage confirmation (design D6). */

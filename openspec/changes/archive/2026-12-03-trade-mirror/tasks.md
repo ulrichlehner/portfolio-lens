@@ -60,8 +60,10 @@
 - [x] 8.1 Run the whole suite with `scripts/dev.sh test` and verify that it passes.
 - [x] 8.2 Scan the diff for personal data (names, amounts, holdings, ISINs of real portfolios, keys); verify that only
   synthetic values appear.
-- [ ] 8.3 Commit as `feat(benchmark): mirror buys and sales in the benchmark`, push, and open a pull request into
+- [x] 8.3 Commit as `feat(benchmark): mirror buys and sales in the benchmark`, push, and open a pull request into
   `main`, only when the user authorizes it; verify that the CI job "Release preview" announces a MINOR release.
+  Committed as `feat(benchmark): mirror cash flows in benchmark`, since the planned subject exceeds 50 characters;
+  merged as pull request 71.
 
 ## Workflow follow-up
 

@@ -80,7 +80,7 @@ data quality line. Each part SHALL lead to its view. It SHALL use only data the 
 
 #### Scenario: Behind the benchmark
 - **WHEN** the comparison before taxes of the 1-year period is behind by 500 with +9.86% against +10.57% on the same money
-- **THEN** with a tax rate the lead card leads with the comparison after taxes and shows the row "Before taxes" with +9.86%, +10.57%, -EUR 500 and -0.71 pp in its comparison table.
+- **THEN** the lead card leads with the comparison before taxes and shows the row "Before taxes" with +9.86%, +10.57%, -EUR 500 and -0.71 pp first in its comparison table, followed by the row after taxes when a tax rate is known.
 
 #### Scenario: Without benchmark
 - **WHEN** no benchmark is configured
@@ -91,19 +91,19 @@ data quality line. Each part SHALL lead to its view. It SHALL use only data the 
 - **THEN** the Overview shows the securities value, the largest exposures and the data quality line, and states that there is no performance yet.
 
 ### Requirement: Overview lead card
-The lead card SHALL show four parts in this order: the verdict with the difference in money and in percentage points
-at the same weight; a table of both returns and their difference in money and points, after and before taxes; the
-largest drags and lifts against the benchmark in two lists; and the sources: the benchmark's name and ISIN, the
-TTWROR and IRR as Portfolio Performance shows them, and the tax rate's source. Without a tax rate it SHALL compare
-before taxes and say how to set one.
+The lead card SHALL show four parts in this order: the verdict before taxes with the difference in money and in
+percentage points at the same weight; a table of both returns and their difference in money and points, before and,
+with a tax rate, after taxes; the largest drags and lifts against the benchmark in two lists; and the sources: the
+benchmark's name and ISIN, the TTWROR and IRR as Portfolio Performance shows them, and the tax rate's source, or
+without a rate how to set one.
 
 #### Scenario: Rate matched from the bookings
 - **WHEN** the tax rate was matched to the Austrian capital gains tax from the bookings
-- **THEN** the table's first row is "After taxes 27.50%" and the sources name "Austrian capital gains tax, matched from your bookings".
+- **THEN** the table's second row is "After taxes 27.50%" and the sources name "Austrian capital gains tax, matched from your bookings".
 
 #### Scenario: Money and points in the verdict
-- **WHEN** after taxes the portfolio returned +8.00% and the benchmark +9.00% on the same money, a difference of -500
-- **THEN** the verdict reads "Behind the benchmark by EUR 500 and 1.00 pp after taxes" and the table's first row shows -EUR 500 and -1.00 pp.
+- **WHEN** before taxes the portfolio returned +8.00% and the benchmark +9.00% on the same money, a difference of -500
+- **THEN** the verdict reads "Behind the benchmark by EUR 500 and 1.00 pp before taxes" and the table's first row shows -EUR 500 and -1.00 pp.
 
 #### Scenario: Drags and lifts
 - **WHEN** four instruments have a money excess of -1,700, -500, -300 and -100 and two of +600 and +20
@@ -279,10 +279,10 @@ with the end value of each line printed at its end. A period with fewer than two
 
 ### Requirement: Lead card against gold
 With gold prices, the lead card SHALL add one line below its table: ahead of or behind gold in money and in
-percentage points, after taxes when the table is after taxes, with gold named. Without gold the line SHALL be left out.
+percentage points, before taxes like the verdict, with gold named. Without gold the line SHALL be left out.
 
 #### Scenario: Behind gold
-- **WHEN** the portfolio is ahead of the benchmark but behind gold after taxes
+- **WHEN** the portfolio is ahead of the benchmark but behind gold before taxes
 - **THEN** the verdict and the card's state follow the benchmark, and the gold line says "Behind gold" with its marker in the bad colour.
 
 ### Requirement: Lead card comparison date

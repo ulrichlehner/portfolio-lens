@@ -54,6 +54,26 @@ Java autobuild stays off (`.vscode/settings.json`). No format on save without a 
    has a light and a dark value. Chart colours are for data only; the accent is never data.
 9. Code, comments, commits, docs and specs in English.
 
+## Tests
+
+Every command runs in the dev image: `scripts/dev.sh` on the host or in the VS Code dev container. In
+the agent sandbox (`./agent`, no Docker) run Maven directly: `./agent sh -c 'mvn -B verify'`.
+
+- Unit: `scripts/dev.sh test` (JUnit; one class: `scripts/dev.sh test <Class>`). One suite holds the
+  unit and integration tests.
+- Integration: in the same suite: a fake PP server (`FakePpServer`), full Lens runs (`LensRunTest`), and
+  the page script in Node.js (`PageSmokeTest`, `TreemapParityTest`).
+- End-to-end: none - no browser tests yet; a run against a local PP (`scripts/dev.sh run`) is checked by hand.
+- Scripts: `for t in scripts/*.test.sh; do bash "$t"; done`
+- All: `scripts/dev.sh test` and the script tests. CI ("Maven build") runs both on every PR.
+
+## Stack
+
+- eclipse-temurin 21: `pom.xml` (`maven.compiler.release`), `.devcontainer/Dockerfile`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `README.md` and `docs/releases.md` (runtime users need); guide https://adoptium.net/temurin/release-notes/; OpenRewrite recipes for Java upgrades
+- apache-maven 3.9: `.devcontainer/Dockerfile` (CI uses the runner's Maven); guide https://maven.apache.org/docs/history.html
+- nodejs 22: `.github/workflows/ci.yml`, `.github/workflows/release.yml` (page script tests); the dev image takes Node.js from the agent-playbook image
+- openspec 1.14: `.devcontainer/Dockerfile` (`OPENSPEC_VERSION`, kept with the generated skills); upgrade with `openspec update`
+
 <!-- agent-playbook:start (managed by agent-playbook; edit outside this block) -->
 ## Agent playbook
 

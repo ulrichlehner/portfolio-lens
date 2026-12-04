@@ -6,6 +6,9 @@
 // Reopen in Container). They keep their cache in scratch/cache, separate from the Docker
 // volume. The forwarder started by the dev container (.devcontainer/pp-forward.sh) makes PP
 // on the host reachable at http://127.0.0.1:5712.
+//
+// "Tests (debug)" attaches to the test JVM: first run `mvn -B -Dmaven.surefire.debug test` in a dev
+// container terminal (add `-Dtest=<Class>` for one class); it waits on port 5005.
 {
   "version": "0.2.0",
   "configurations": [
@@ -34,6 +37,13 @@
         "LENS_OUTPUT_DIR": "${workspaceFolder}/scratch/out",
         "LENS_CACHE_DIR": "${workspaceFolder}/scratch/cache"
       }
+    },
+    {
+      "type": "java",
+      "name": "Tests (debug)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
     }
   ]
 }

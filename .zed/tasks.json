@@ -1,7 +1,8 @@
 // Commands of this project. Keep the same labels in .vscode/tasks.json (editor-check.sh compares them).
 // The comment there explains the Lens tasks.
 [
-  { "label": "Tests", "command": "scripts/dev.sh test" },
+  { "label": "Test: unit", "command": "scripts/dev.sh test" },
+  { "label": "Test: all", "command": "scripts/dev.sh test && for t in scripts/*.test.sh; do bash \"$t\" || exit 1; done" },
   { "label": "Build", "command": "scripts/dev.sh package" },
   { "label": "Lens check", "command": "scripts/dev.sh check" },
   { "label": "Lens run", "command": "scripts/dev.sh run" },

@@ -241,6 +241,31 @@ public class LensConfigTest
     }
 
     @Test
+    public void testRiskLimits()
+    {
+        // change risk-budget: optional percentages above 0 and at most 100, no defaults
+        assertEquals(io.portfoliolens.core.RiskBudget.Limits.NONE, load(minimal()).settings().orElseThrow().limits());
+        var env = new java.util.HashMap<>(minimal());
+        env.put(LensConfig.LIMIT_DRAWDOWN, "25");
+        env.put(LensConfig.LIMIT_TRACKING_ERROR, " 5.5 ");
+        env.put(LensConfig.LIMIT_COMPANY, "100");
+        var limits = load(env).settings().orElseThrow().limits();
+        assertEquals(0, new java.math.BigDecimal("0.25").compareTo(limits.drawdown().orElseThrow()));
+        assertEquals(0, new java.math.BigDecimal("0.055").compareTo(limits.trackingError().orElseThrow()));
+        assertEquals(0, java.math.BigDecimal.ONE.compareTo(limits.company().orElseThrow()));
+        // spec "Invalid limit" and "Limit with a comma"
+        for (var setting : List.of(LensConfig.LIMIT_DRAWDOWN, LensConfig.LIMIT_TRACKING_ERROR, LensConfig.LIMIT_COMPANY))
+            for (var bad : List.of("0", "7,5", "-1", "100.1", "abc"))
+            {
+                var wrong = new java.util.HashMap<>(env);
+                wrong.put(setting, bad);
+                var result = load(wrong);
+                assertTrue(result.settings().isEmpty(), setting + " " + bad);
+                assertTrue(errors(result).contains(setting), errors(result));
+            }
+    }
+
+    @Test
     public void testGoldUnsetValidAndMalformed()
     {
         // change lead-chart-and-gold, D2: Xetra-Gold by default, "none" turns it off, an ISIN replaces it

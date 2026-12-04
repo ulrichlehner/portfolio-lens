@@ -372,8 +372,12 @@ public class PerformanceRunTest
     public void testCheckReportsNoBenchmark()
     {
         var out = new ByteArrayOutputStream();
-        assertEquals(ExitStatus.OK, check(env(null), out));
+        var env = env(null);
+        env.put(LensConfig.LIMIT_TRACKING_ERROR, "5");
+        assertEquals(ExitStatus.OK, check(env, out));
         assertTrue(out.toString(StandardCharsets.UTF_8).contains("Benchmark: turned off with LENS_BENCHMARK=none"));
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("Risk limits: drawdown not set (LENS_LIMIT_DRAWDOWN), "
+                        + "tracking error 5%, company not set (LENS_LIMIT_COMPANY)"));
     }
 
     @Test
@@ -386,6 +390,9 @@ public class PerformanceRunTest
         assertTrue(out.toString(StandardCharsets.UTF_8).contains("Benchmark: default " + LensConfig.DEFAULT_BENCHMARK));
         // the tax rate's source, without values (spec "Tax rate setting")
         assertTrue(out.toString(StandardCharsets.UTF_8).contains("Tax rate: inferred from the bookings"));
+        // change risk-budget, spec "Check command": the limits that are set and those that are not
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("Risk limits: drawdown not set (LENS_LIMIT_DRAWDOWN), "
+                        + "tracking error not set (LENS_LIMIT_TRACKING_ERROR), company not set (LENS_LIMIT_COMPANY)"));
         assertTrue(http.requests().isEmpty(), "check makes no provider request");
     }
 

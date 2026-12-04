@@ -68,6 +68,43 @@ public class PerformancePageTest
         return Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
     }
 
+    /**
+     * A run with extra settings; the provider requests are counted in {@code requests} (change risk-budget).
+     */
+    private String run(FakePpServer pp, java.util.Map<String, String> extra, List<String> requests) throws Exception
+    {
+        var env = new HashMap<String, String>();
+        env.put(LensConfig.PP_URL, pp.baseUrl().toString());
+        env.put(LensConfig.PP_TOKEN, TOKEN);
+        env.put(LensConfig.EULERPOOL_API_KEY, KEY);
+        env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
+        env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
+        env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
+        env.put(LensConfig.BENCHMARK, BENCHMARK);
+        env.putAll(extra);
+        var settings = LensConfig.load(env, Optional.empty(), temp, true).settings().orElseThrow();
+        var inner = SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK);
+        HttpGet http = (uri, headers) -> {
+            synchronized (requests)
+            {
+                requests.add(uri.getPath());
+            }
+            return inner.get(uri, headers);
+        };
+        new LensRun(settings, new LensRun.Environment(http,
+                        Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
+                        })).run();
+        return Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+    }
+
+    private static long holdingsOf(List<String> requests, String isin)
+    {
+        synchronized (requests)
+        {
+            return requests.stream().filter(p -> p.endsWith("/etf/holdings/" + isin)).count();
+        }
+    }
+
     private static String between(String text, String from, String to)
     {
         var start = text.indexOf(from);
@@ -1000,6 +1037,50 @@ public class PerformancePageTest
         assertFalse(rows.isEmpty(), replace);
         for (var row : rows)
             assertEquals(List.of("0.00", "0.00%", "0.00%"), List.of(row.get(2), row.get(4), row.get(5)), row.toString());
+    }
+
+    @Test
+    public void testRiskBudgetCardAndBenchmarkComposition() throws Exception
+    {
+        // change risk-budget: the card after the evidence table, the benchmark's largest constituent read once and kept
+        var leader = temp.resolve("cache").resolve("benchmark-leader.json");
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 40);
+            var requests = new ArrayList<String>();
+            var page = run(pp, java.util.Map.of(LensConfig.LIMIT_COMPANY, "1"), requests);
+            var strategy = strategy(page);
+            var card = between(strategy, "Risk budget", "</table>");
+            assertTrue(strategy.indexOf(Texts.StrategyEvidenceTitle) < strategy.indexOf("Risk budget"), strategy);
+            for (var label : List.of("Largest drop", "Distance from the benchmark (tracking error)", "Largest single company"))
+                assertTrue(card.contains(label), label + " " + card);
+            // spec "Above the limit": the largest company is above a limit of 1%, the other limits are not set
+            assertTrue(Pattern.compile("<tr class=\"over\">[\\s\\S]*?<span class=\"mark\">above your limit</span>")
+                            .matcher(card).find(), card);
+            assertTrue(card.contains("<span class=\"mark\">approximate</span>"), card);
+            assertEquals(2, card.split(">not set<", -1).length - 1, card);
+            assertTrue(card.contains(">1.00%<"), card);
+            // the benchmark's largest constituent from its own composition (spec "First read")
+            assertTrue(strategy.contains("largest company: Apple."), strategy);
+            assertTrue(card.contains("<td class=\"num pct\">40.00%</td>"), card);
+            assertTrue(Files.readString(leader).contains("\"name\":\"Apple\""));
+            // spec "Kept answer": a recalculation with another limit asks no composition of the benchmark again
+            var again = new ArrayList<String>();
+            run(pp, java.util.Map.of(LensConfig.LIMIT_COMPANY, "2"), again);
+            assertEquals(0, holdingsOf(again, BENCHMARK), again.toString());
+            // spec "No confirmation": nothing is requested and the kept answer is deleted
+            var unconfirmed = new ArrayList<String>();
+            run(pp, java.util.Map.of(LensConfig.LOCAL_STORAGE_CONFIRMED, "false"), unconfirmed);
+            assertEquals(0, holdingsOf(unconfirmed, BENCHMARK), unconfirmed.toString());
+            assertFalse(Files.exists(leader));
+        }
+    }
+
+    @Test
+    public void testNoRiskBudgetWithoutBenchmark() throws Exception
+    {
+        // spec "No benchmark"
+        assertFalse(strategy(page(6, false)).contains("Risk budget"));
     }
 
     @Test

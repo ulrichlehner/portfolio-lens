@@ -144,6 +144,7 @@ public final class Main
         out.println("Register lookups (GLEIF): " + (settings.registerLookup() ? "on" : "off"));
         reportBenchmark(settings, out);
         reportTaxRate(settings, out);
+        reportLimits(settings, out);
         if (settings.unconfirmedKey())
         {
             log.severe(LensRun.unconfirmedWarning());
@@ -160,6 +161,21 @@ public final class Main
     {
         out.println(settings.taxRate().isPresent() ? "Tax rate: set with " + LensConfig.TAX_RATE
                         : "Tax rate: inferred from the bookings (set " + LensConfig.TAX_RATE + " to override)");
+    }
+
+    /** The limits of the risk budget that are set, with their values, and those that are not (change risk-budget). */
+    private static void reportLimits(LensConfig.Settings settings, PrintStream out)
+    {
+        var limits = settings.limits();
+        out.println("Risk limits: " + limit("drawdown", LensConfig.LIMIT_DRAWDOWN, limits.drawdown()) + ", "
+                        + limit("tracking error", LensConfig.LIMIT_TRACKING_ERROR, limits.trackingError()) + ", "
+                        + limit("company", LensConfig.LIMIT_COMPANY, limits.company()));
+    }
+
+    private static String limit(String name, String setting, java.util.Optional<java.math.BigDecimal> value)
+    {
+        return value.map(v -> name + " " + v.movePointRight(2).stripTrailingZeros().toPlainString() + "%")
+                        .orElse(name + " not set (" + setting + ")");
     }
 
     /** Whether a benchmark is configured and usable; no provider request (the ISIN is validated on load). */

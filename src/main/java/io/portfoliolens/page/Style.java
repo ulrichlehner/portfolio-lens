@@ -385,6 +385,8 @@ final class Style
                     table.perf tbody.sold tr.group td{padding-top:var(--sp-3);font-size:var(--fs-s);font-weight:600;color:var(--fg)}
                     table.perf th[data-sort]:focus-visible{outline-offset:-2px}
                     table.perf tr.sub td,table.perf tr.total td{font-weight:600;color:var(--fg)}
+                    table.perf tr.over td:nth-child(2),table.perf tr.over td:nth-child(2) .mark{color:var(--bad)}
+                    table.perf tr.nolimit td:last-child{color:var(--muted)}
                     table.perf tr.split td{border-top:2px solid var(--line)}
                     .mark{display:inline-block;margin-left:6px;padding:0 6px;font-size:var(--fs-s);font-weight:400;color:var(--muted);
                     background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}

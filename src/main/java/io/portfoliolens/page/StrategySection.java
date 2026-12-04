@@ -26,6 +26,7 @@ final class StrategySection
     private final String currency;
     private final String verdict;
     private final Optional<java.time.LocalDate> comparisonStart;
+    private final Optional<io.portfoliolens.core.RiskBudget.Budget> risk;
 
     /**
      * @param verdict
@@ -36,10 +37,21 @@ final class StrategySection
     StrategySection(Optional<StrategyCheck.Result> result, String currency, String verdict,
                     Optional<java.time.LocalDate> comparisonStart)
     {
+        this(result, currency, verdict, comparisonStart, Optional.empty());
+    }
+
+    /**
+     * @param risk
+     *            the risk budget, only with benchmark prices (change risk-budget)
+     */
+    StrategySection(Optional<StrategyCheck.Result> result, String currency, String verdict,
+                    Optional<java.time.LocalDate> comparisonStart, Optional<io.portfoliolens.core.RiskBudget.Budget> risk)
+    {
         this.result = result;
         this.currency = currency;
         this.verdict = verdict;
         this.comparisonStart = comparisonStart;
+        this.risk = risk;
     }
 
     StrategySection(Optional<StrategyCheck.Result> result, String currency, String verdict)
@@ -83,6 +95,7 @@ final class StrategySection
         cost(out, r.cost());
         r.taxStep().ifPresent(t -> taxStep(out, t));
         evidence(out, r);
+        risk.ifPresent(b -> riskBudget(out, b));
         r.chain().ifPresent(c -> chain(out, c));
         replacements(out, r.switches(), r.range());
         sales(out, r.sales());
@@ -155,6 +168,50 @@ final class StrategySection
         for (var line : lines)
             out.append("<p>").append(e(line)).append("</p>");
         out.append("</div>");
+    }
+
+    /**
+     * The risk budget (change risk-budget, design D6): each measure for the portfolio and the benchmark against the
+     * user's limit, a value above its limit in the bad colour with a mark.
+     */
+    private void riskBudget(StringBuilder out, io.portfoliolens.core.RiskBudget.Budget b)
+    {
+        var company = b.portfolioCompany().map(c -> MessageFormat.format(Texts.StrategyRiskCompanyNamed, c.name()))
+                        .orElse(Texts.StrategyRiskCompany);
+        var rows = List.of(riskRow(Texts.StrategyRiskDrawdown, b.drawdown(), false),
+                        riskRow(Texts.StrategyRiskTracking, b.trackingError(), false), riskRow(company, b.company(), true));
+        var table = new Table("risk", Texts.StrategyRiskTitle, Texts.StrategyRiskHint, "", "",
+                        List.of(new Col(Texts.StrategyColMeasure, Fit.NAME, false),
+                                        new Col(Texts.StrategyColPortfolio, Fit.PERCENT, false),
+                                        new Col(Texts.StrategyColBenchmark, Fit.PERCENT, false),
+                                        new Col(Texts.StrategyColLimit, Fit.PERCENT, false)),
+                        rows, List.of(), -1, "", false);
+        PerformanceSection.tableHtml(out, table, "", "");
+        var notes = new ArrayList<String>();
+        if (b.trackingError().portfolio().isEmpty())
+            notes.add(Texts.StrategyRiskTrackingShort);
+        notes.add(b.benchmarkCompany().map(c -> MessageFormat.format(Texts.StrategyRiskBenchmarkCompany, c.name()))
+                        .orElse(Texts.StrategyRiskNoComposition));
+        out.append("<div class=\"perf-block\">");
+        for (var note : notes)
+            out.append("<p>").append(e(note)).append("</p>");
+        out.append("</div>");
+    }
+
+    private static Row riskRow(String label, io.portfoliolens.core.RiskBudget.Measure m, boolean approximate)
+    {
+        var marks = m.above() ? List.of(Texts.StrategyRiskAbove) : List.<String>of();
+        // the approximate label beside the name, where marks float and the name truncates before them
+        var name = new Cell(label, null, approximate && m.portfolio().isPresent() ? List.of(Texts.StrategyRiskApproximate)
+                        : List.of());
+        var portfolio = m.portfolio().map(v -> new Cell(PerformanceSection.percent(v, false), v.toPlainString(), marks))
+                        .orElseGet(() -> new Cell("\u2013", null, List.of()));
+        var benchmark = m.benchmark().map(v -> new Cell(PerformanceSection.percent(v, false), v.toPlainString(), List.of()))
+                        .orElseGet(() -> new Cell("\u2013", null, List.of()));
+        var limit = m.limit().map(v -> new Cell(PerformanceSection.percent(v, false), v.toPlainString(), List.of()))
+                        .orElseGet(() -> new Cell(Texts.StrategyRiskNotSet, null, List.of()));
+        return new Row(m.above() ? "over" : m.limit().isEmpty() ? "nolimit" : "", List.of(name, portfolio, benchmark,
+                        limit));
     }
 
     private static Cell share(double fraction)

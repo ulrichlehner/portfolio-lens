@@ -11,6 +11,8 @@ scripts/openspec list     # OpenSpec changes
 Or open the folder in VS Code and choose "Dev Containers: Reopen in Container". The rules for
 contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are planned with
 [OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written.
+`./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
+works only in the dev container or on the host.
 
 ## Running against Portfolio Performance on this machine
 

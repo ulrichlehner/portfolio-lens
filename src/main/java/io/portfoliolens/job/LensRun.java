@@ -332,6 +332,9 @@ public final class LensRun
                 state.setFailedLookups(enrichment.failedLookups().stream()
                                 .filter(lookup -> lookup.retryAt().isAfter(keep)).toList());
             }
+            // listings the register links to one legal entity count as one company from here on; the snapshot
+            // carries no identifier with register lookups off (change merge-share-classes, design D3, D5)
+            var companiesResult = result.merged(attributes.entities());
 
             var effective = policy.effectiveModeDetail(preference);
             var global = new LookThroughDataStatus.GlobalFacts(
@@ -376,18 +379,18 @@ public final class LensRun
             status.benchmark(benchmark.state(), benchmark.firstPriceDate(), benchmark.lastPriceDate());
             status.gold(gold.state(), gold.firstPriceDate(), gold.lastPriceDate());
             // a pure calculation over what this run already holds; it sends no request
-            var overlap = FundOverlap.of(result);
+            var overlap = FundOverlap.of(companiesResult);
             var signals = ReviewSignals.evaluate(new ReviewSignals.Input(performance.results(),
                             benchmark.prices().map(prices -> new ReviewSignals.BenchmarkInput(prices,
                                             performance.benchmarks())),
-                            performanceRead.trades(), Optional.of(scope.valuation()), Optional.of(result),
+                            performanceRead.trades(), Optional.of(scope.valuation()), Optional.of(companiesResult),
                             Optional.of(overlap)));
             status.signals(signals);
             LOG.info(StatusFile.signalsSummary(signals));
             var strategy = strategy(performanceRead, benchmark, kindOf(model, session.classifications()), model,
                             session.budget(), providerHttp);
             var leader = benchmarkLeader(provider, session.budget(), benchmark.prices().isPresent());
-            var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), result, attributes,
+            var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), companiesResult, attributes,
                             dataStatus, banner, providerState(), overlap, scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
                             settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance,

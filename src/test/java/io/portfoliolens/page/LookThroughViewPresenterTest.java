@@ -221,6 +221,37 @@ public class LookThroughViewPresenterTest
     }
 
     @Test
+    public void testMergedCompanyNamesItsOtherListings()
+    {
+        // spec "Two share classes": class A 600 through one fund, class C 400 through another (change merge-share-classes)
+        var classA = instrument("class-a", "Synthetic Holdings Class A", AssetType.EQUITY, "SYNTH-A");
+        var classC = instrument("class-c", "Synthetic Holdings Class C", AssetType.EQUITY, "SYNTH-C");
+        var first = instrument("first-fund", AssetType.FUND, null);
+        var second = instrument("second-fund", AssetType.FUND, null);
+        hold("first-fund", "Synthetic first fund", AssetType.FUND, null, 1, 600);
+        hold("second-fund", "Synthetic second fund", AssetType.FUND, null, 1, 400);
+        composition(first, row(classA, "1"));
+        composition(second, row(classC, "1"));
+        var lei = "SYNTHETIC0000000000LEI";
+        var merged = result().merged(Map.of(new Identifier("synthetic:company", "SYNTH-A"), lei,
+                        new Identifier("synthetic:company", "SYNTH-C"), lei));
+
+        var row = company(model(merged), "Synthetic Holdings Class A");
+        var separate = model(result());
+        amount(company(separate, "Synthetic Holdings Class A").total()
+                        .add(company(separate, "Synthetic Holdings Class C").total()).toPlainString(), row.total());
+        assertEquals(2, row.contributions().size());
+        assertEquals(Optional.of("Includes Synthetic Holdings Class C (SYNTH-C), linked to the same company by the GLEIF register"),
+                        row.detail());
+        assertTrue(model(merged).rows().stream().filter(CompanyRow.class::isInstance).map(CompanyRow.class::cast)
+                        .noneMatch(r -> r.label().equals("Synthetic Holdings Class C")));
+        // the funds overlap in the merged company
+        var pair = io.portfoliolens.core.FundOverlap.of(merged).pair(0, 1);
+        assertEquals(1, pair.sharedCount());
+        assertTrue(io.portfoliolens.core.FundOverlap.of(result()).pair(0, 1).sharedCount() == 0);
+    }
+
+    @Test
     public void testDirectlyClassifiedSecuritiesExcludeFundsAndUnknownSecurities()
     {
         hold("company", "Synthetic direct company holding", AssetType.EQUITY, "SYNTH-CO", 3, 10);

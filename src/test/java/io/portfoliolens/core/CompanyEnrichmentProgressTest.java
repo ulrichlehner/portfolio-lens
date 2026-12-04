@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -251,7 +252,7 @@ public class CompanyEnrichmentProgressTest
     }
 
     @Test
-    public void testRegisterScopeFollowsDomicileAndProfileCountry()
+    public void testRegisterScopeCoversTheLargestCompanies()
     {
         var countries = Map.of(isin("US", 0), "US", isin("US", 1), "TW", isin("DE", 2), "DE");
         var registered = new ArrayList<String>();
@@ -274,9 +275,34 @@ public class CompanyEnrichmentProgressTest
                         BigDecimal.ZERO, List.of()));
         service.schedule(companies);
 
-        // Depositary receipt with a foreign profile country, and a domicile prefix.
-        assertEquals(List.of(isin("US", 1), isin("IE", 3)), registered);
+        // spec "Company with a profile country": every company among the largest, whatever its prefix or profile
+        assertEquals(List.of(isin("US", 0), isin("US", 1), isin("DE", 2), isin("IE", 3)), registered);
+        // spec "Smaller company"
         assertFalse(service.inRegisterScope(isin("IE", 3), CompanyEnrichmentService.REGISTER_LIMIT));
+    }
+
+    @Test
+    public void testSnapshotCarriesTheRegisterEntity()
+    {
+        // change merge-share-classes, design D3: the LEI of each answered company, none with the register off
+        var lei = "SYNTHETIC00000000LEI";
+        CompanyEnrichmentService.Register register = isins -> {
+            var answers = new java.util.HashMap<String, Optional<RegisterRecord>>();
+            for (var isin : isins)
+                answers.put(isin, Optional.of(new RegisterRecord(isin, lei, Optional.empty(), Optional.empty(), START)));
+            return answers;
+        };
+        var on = service((account, isin) -> profile(isin, "US"), () -> true, register, () -> true, memory(),
+                        Runnable::run, new FakeScheduler());
+        on.schedule(companies("US", 2));
+        assertEquals(Set.of(lei), Set.copyOf(on.snapshot().entities().values()));
+        assertEquals(2, on.snapshot().entities().size());
+
+        // spec "Register switched off"
+        var off = service((account, isin) -> profile(isin, "US"), () -> true, register, () -> false, memory(),
+                        Runnable::run, new FakeScheduler());
+        off.schedule(companies("US", 2));
+        assertTrue(off.snapshot().entities().isEmpty());
     }
 
     @Test

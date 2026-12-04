@@ -160,6 +160,70 @@ public class LookThroughEngineTest
         assertFalse(netCash.get(0).isDirect());
     }
 
+    private Identifier company(String id)
+    {
+        return new Identifier("synthetic:company", id);
+    }
+
+    /** Two funds, one with class A and one with class C shares of one company (change merge-share-classes). */
+    private LookThroughResult twoShareClasses()
+    {
+        var classA = instrument("class-a", AssetType.EQUITY, "class-a");
+        var classC = instrument("class-c", AssetType.EQUITY, "class-c");
+        var other = instrument("other", AssetType.EQUITY, "other");
+        var first = instrument("first-fund", AssetType.FUND, null);
+        var second = instrument("second-fund", AssetType.FUND, null);
+        holding(first, 1000);
+        holding(second, 1000);
+        composition(first, row(classA, "0.6"), row(other, "0.4"));
+        composition(second, row(classC, "0.4"), row(other, "0.6"));
+        return calculate();
+    }
+
+    @Test
+    public void testTwoShareClassesCountAsOneCompany()
+    {
+        // spec "Two share classes": 600 of class A and 400 of class C linked to one legal entity
+        var result = twoShareClasses().merged(Map.of(company("class-a"), "SYNTHETIC0000000000LEI", company("class-c"),
+                        "SYNTHETIC0000000000LEI", company("other"), "SYNTHETIC0000000001LEI"));
+        reconciles(result);
+        assertEquals(2, result.companies().size());
+        var merged = result.companies().stream().filter(c -> c.identity().equals(company("class-a"))).findFirst()
+                        .orElseThrow();
+        amount("1000", merged.total());
+        assertEquals(List.of(company("class-a"), company("class-c")), merged.listings());
+        assertEquals(2, merged.contributions().size());
+        amount("1000", result.companies().stream().filter(c -> c.identity().equals(company("other"))).findFirst()
+                        .orElseThrow().total());
+        assertEquals(1, result.companies().get(1).listings().size());
+    }
+
+    @Test
+    public void testLargestListingLeadsAndTotalsStay()
+    {
+        // spec "Depositary receipt": the larger listing leads, whatever its order
+        var before = twoShareClasses();
+        var result = before.merged(Map.of(company("class-c"), "SYNTHETIC0000000000LEI", company("other"),
+                        "SYNTHETIC0000000000LEI"));
+        assertEquals(2, result.companies().size());
+        var lead = result.companies().stream().filter(c -> c.listings().size() == 2).findFirst().orElseThrow();
+        assertEquals(company("other"), lead.identity());
+        amount("1400", lead.total());
+        amount(before.total().toPlainString(), result.total());
+        assertEquals(before.contributions(), result.contributions());
+    }
+
+    @Test
+    public void testNoRegisterLinkKeepsListingsApart()
+    {
+        // spec "No register link": one of the two listings has no record
+        var before = twoShareClasses();
+        var result = before.merged(Map.of(company("class-a"), "SYNTHETIC0000000000LEI"));
+        assertSame(before, result);
+        assertEquals(3, result.companies().size());
+        assertSame(before, before.merged(Map.of()));
+    }
+
     @Test
     public void testNetCashBeyondTheLimitLeavesTheFundUnresolved()
     {

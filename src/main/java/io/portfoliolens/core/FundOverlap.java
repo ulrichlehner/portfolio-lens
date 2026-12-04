@@ -96,10 +96,17 @@ public final class FundOverlap
             holding.decomposed = true;
             if (contribution.category() == Category.COMPANY)
             {
-                var company = contribution.resolution().orElseThrow().company().orElseThrow();
+                // listings of one legal entity overlap as one company (change merge-share-classes)
+                var company = result.companyOf(contribution);
                 holding.weights.merge(company, contribution.value(), BigDecimal::add);
+                var own = contribution.resolution().orElseThrow().company().orElseThrow();
                 if (!contribution.instrument().label().isBlank())
-                    holding.labels.putIfAbsent(company, contribution.instrument().label());
+                {
+                    if (own.equals(company))
+                        holding.labels.put(company, contribution.instrument().label());
+                    else
+                        holding.labels.putIfAbsent(company, contribution.instrument().label());
+                }
             }
         }
 

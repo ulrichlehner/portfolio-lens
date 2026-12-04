@@ -1111,10 +1111,18 @@ public final class LookThroughViewPresenter
                         .toList();
         var share = share(company.total(), denominator);
         // The company group is keyed by issuer identifier; the issuer label is
-        // the instrument name supplied by the provider or the owned security.
-        var label = company.contributions().stream() //
-                        .map(contribution -> contribution.instrument().label()) //
-                        .filter(value -> !value.isBlank()).findFirst().orElse(company.identity().value());
+        // the instrument name supplied by the provider or the owned security,
+        // of the largest listing where the register links several (change merge-share-classes).
+        var label = company.label();
+        var others = company.listings().subList(1, company.listings().size()).stream()
+                        .map(listing -> MessageFormat.format(Texts.LookThroughListing, company.label(listing),
+                                        listing.value()))
+                        .toList();
+        if (!others.isEmpty())
+        {
+            var listings = MessageFormat.format(Texts.LookThroughDetailListings, String.join(", ", others));
+            detail = Optional.of(detail.map(d -> d + " \u00b7 " + listings).orElse(listings));
+        }
         return new CompanyRow(key, label, company.direct(), company.indirect(), company.total(), share, shareText(share),
                         contributions, detail);
     }

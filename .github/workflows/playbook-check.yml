@@ -12,8 +12,9 @@ jobs:
   playbook-files:
     if: github.head_ref != 'agent-playbook/update'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sh .agents/scripts/playbook-check.sh
-      - run: sh .agents/scripts/editor-check.sh
+      # Checks of applied migrations only (editor-check.sh runs here once migration 0004 is applied).
       - run: sh .agents/skills/migrate/migrate.sh --check

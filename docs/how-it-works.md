@@ -1,0 +1,63 @@
+# How Portfolio Lens works
+
+```
+Portfolio Performance  --(read only, local REST API)-->  Portfolio Lens  -->  index.html
+  your holdings, trades,                                   |      ^             one page,
+  prices and returns                                       v      |             works offline
+                                              fund compositions, company data,
+                                              benchmark and gold prices (Eulerpool, your key)
+                                              company headquarters and issuers (GLEIF, public)
+```
+
+1. **Read.** Lens asks PP for the holdings, trades and returns of one open portfolio file, through
+   PP's local REST API. PP answers only requests from the same computer.
+2. **Look up.** With your own Eulerpool API key, Lens asks for the companies inside each fund, for
+   company data and for the prices of the benchmark fund and of gold. GLEIF, a free public register, gives the
+   headquarters of companies and the legal entity behind each listing. Requests contain only identifiers such as ISINs, never your amounts.
+   Answers are cached, so later runs ask only for what is missing or out of date.
+3. **Calculate.** Lens combines your holdings with the fund compositions, compares your returns with
+   the benchmark and checks the signal rules.
+4. **Write.** Lens writes `index.html`, a single file that loads nothing from the internet, and
+   `status.json` for monitoring.
+
+Lens is a job that runs once and exits. Run it every 5 to 15 minutes from a scheduler; a run whose
+inputs did not change does almost nothing.
+
+## The page
+
+The page follows the light or dark setting of your system and has seven views. A period picked in
+one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applies to the others.
+
+- **Overview:** the answer first. A card says whether you are ahead of or behind the benchmark, in
+  money and in percentage points, before taxes. Below it: the returns before and after taxes next to
+  the benchmark's, one line on whether you are ahead of or behind gold, up to three holdings that
+  cost the most and three that helped the most, and where every figure comes from. Beside it, or
+  below it on a small screen, a chart shows how 100 grew over the period in your portfolio, the
+  benchmark and gold. Then what lifts and drags against the benchmark, the returns per
+  period, the largest contributors, the first signals and the largest companies.
+- **Performance:** every holding with its return, its return against the benchmark, its
+  contribution, volatility and largest drop, plus a value bridge, contributions by kind of
+  instrument and your open lots against the benchmark.
+- **Strategy:** the way of investing as a whole: what trading, taxes and fund costs cost per year,
+  the result of each calendar year, whether the difference to the benchmark and its part at the same
+  market exposure (alpha) are more than luck, and what replacing a fund or selling a position would mean, with the tax it would cost. For each fund
+  a break-even over 5 and 10 years gives the excess per year, after the fund's costs, above which
+  keeping it ends ahead of replacing it with the benchmark. Both sides are assumed sold at the end
+  and taxed at the same rate, so keeping only postpones the tax: the break-even is zero when the
+  benchmark is flat and below zero when it rises. The benchmark is assumed to return the middle of
+  its rolling returns, or 0% when its history is too short. A risk budget card puts the largest
+  drop, the tracking error and the largest single company of the portfolio next to the
+  benchmark's and next to the limits you set (see [Risk budget](calculations.md#risk-budget)). It opens with the
+  same card and chart as the Overview, since the first trade.
+- **Signals:** the review signals (see [Signals](calculations.md#signals)).
+- **Breakdown:** your look-through exposure as a treemap and a table, grouped by company, country,
+  region, sector, industry, currency or revenue region, with a search.
+- **Funds:** your funds with their size, number of companies, composition date and how much they
+  overlap with each other.
+- **Data quality:** how much of your portfolio Lens could look through, and what is missing and why.
+
+Every chart has its values as text next to it, and the page works without scripts, then showing the
+1 year figures and the company table.
+
+The page contains your holdings and values. Keep it private: open it as a local file or serve it
+only behind a login.

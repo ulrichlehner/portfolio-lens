@@ -15,7 +15,7 @@ rules:
   tasks:
     - Include tests for business logic, run with scripts/dev.sh test
     - Include the branch and the pull request into main, and a privacy scan of the diff before committing
-    - Include updating README.md for every change users notice (settings, commands, status.json, signals, page views and figures, requests, releases), or say why it needs none
+    - Include updating README.md or the page in docs/ that covers it for every change users notice (settings, commands, status.json, signals, page views and figures, requests, releases), or say why it needs none
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.agents/skills/git-hygiene/tidy.sh\" --quiet || true"
+          }
+        ]
+      }
+    ]
+  }
+}

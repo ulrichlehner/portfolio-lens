@@ -1,0 +1,204 @@
+# How the numbers are calculated
+
+## Comparison with the benchmark
+
+The benchmark is a fund you could have bought instead. Without `LENS_BENCHMARK` it is the Vanguard
+FTSE All-World UCITS ETF (USD) Accumulating, `IE00BK5BQT80`, a broad world equity ETF that
+reinvests its dividends. Set `LENS_BENCHMARK` to another ISIN to compare with another ETF, or to
+`none` to turn it off.
+
+Lens asks: what if every euro that went into or came out of your holdings had gone into or come out
+of the benchmark on the same day? It keeps one benchmark account per period that copies the cash
+flows of your holdings:
+
+- what each holding was worth at the start of the period goes in on that day,
+- each purchase goes in with its amount, and each sale comes out with its amount,
+- each dividend comes out on its day,
+- each amount buys or sells benchmark units at the benchmark price of that day.
+
+Amounts of the same day are netted first. If you take out more than the account holds, its balance
+goes below zero and the figures stay defined. Your side is what your holdings earned, with the
+taxes they paid added back. The benchmark side is what the account earned: its value at the end,
+plus what came out, less what went in. Both are shown as returns on the same average capital, in
+which each amount counts for the share of the period it stayed in. Purchases and sales are copied
+without their fees, so the fees count against your side only.
+
+Cash is not part of either side: a deposit that stays in a cash account changes nothing. A holding
+is left out of both sides when PP reports incomplete trade data for it, when it has a short
+position or a position type Lens does not know, when a purchase or sale has no value, when it has
+no value at the start although it was held, or when a day with one of its cash flows has no
+benchmark price. The page then names the compared share of your holdings, each weighed by the
+larger of its value at the start and at the end, and how many holdings were left out for each
+reason. The holdings that cost or helped the most, in the card and in the Performance view, are
+compared lot by lot, so their figures need not add up to the card's.
+
+Both sides use the same basis, following the practice of the investment industry (GIPS):
+
+- **Before taxes**, after fees and fund costs, is the fair comparison of the investments. The
+  Overview leads with this figure.
+- **After taxes** is what you would keep if both sides were sold on the comparison date. The
+  benchmark pays your tax rate on its gains. Your portfolio counts the taxes you actually paid
+  plus the tax a sale today would cost, since the first trade; in a shorter period it is taxed at
+  the rate on that period's gains, like the benchmark, and the page says which basis it uses.
+  It is the second row of the card's table. Without a tax rate there is no comparison after taxes.
+- The figures as PP shows them (time-weighted and money-weighted return, after taxes and fees) are
+  named next to the comparison, so you can match them with PP.
+- The time-weighted return before taxes, used for the returns per period against the benchmark and
+  the growth chart, comes from short intervals: PP reports returns after the taxes you paid, so
+  Lens adds the taxes of each interval back and links the intervals. The intervals end on the
+  comparison date's day of each month (see below), on every 31 December and at every period's
+  start.
+- From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha,
+  with a risk-free rate of zero. Beta shows how much of the difference comes from more or less
+  market exposure, including cash the benchmark does not hold.
+- From the same returns Lens says whether the excess, and separately alpha, is consistent with luck
+  or distinguishable from it at the 95% level, and how many years telling it from zero takes: the
+  years needed are (1.96 / ratio)², and a figure is distinguishable when they are at most the years
+  measured. For the excess the ratio is the information ratio. For alpha it is alpha divided by the
+  residual risk, the annualized spread of the monthly returns that the benchmark does not explain
+  at the measured beta. An excess that comes only from holding more or less of the market, such as
+  cash, can thus be distinguishable from luck while alpha is not. Without residual risk, when the
+  portfolio moves exactly as a mix of the benchmark and cash, the page leaves the verdict on alpha
+  out. The test treats the months as independent and leaves out the uncertainty of beta.
+- From 5% upward the cash share of the portfolio is named next to the comparison.
+
+For each interval Lens makes two requests to PP: one for the portfolio's return and one for the
+dividends of each holding. A holding with one dividend in an interval has it taken out of the
+account on its date; several dividends in one interval are taken out together on the interval's
+last day, because PP reports only their sum and the date of the last one. That is about 26
+requests per year of history, made only with a benchmark and only when the portfolio changed.
+
+Benchmark prices come from Eulerpool and are converted to your currency with the provider's
+exchange rates. Lens asks for the whole history once, from 2000, and then only for new days; how far
+back it goes depends on the provider (for the default benchmark, 2 January 2020). A period that
+opens earlier has no benchmark return. The benchmark is
+measured by price only, so a distributing ETF would understate its return: use an accumulating ETF,
+such as an MSCI ACWI or FTSE All-World accumulating ETF. The benchmark costs one to three provider
+requests per day, counted against `LENS_REQUEST_BUDGET`.
+
+Eulerpool has closing prices only, so during the day the newest benchmark price is usually from the
+day before. Both sides must end on the same day, so the performance periods, and with them every
+figure of the Overview card, the Performance view and the Strategy view, end on the comparison
+date: the valuation date, or the newest benchmark price day when that is earlier. With gold, its
+newest price day counts as well. A price more than 7 days older than the valuation date does not
+hold the date back, because that yardstick is not compared at all. The page then says "Compared up
+to" with that date. The holdings views and the open lots stay on the valuation date, because PP
+reports the current value of an open lot only for that day. Once the next price arrives, the next
+run recalculates up to it.
+
+Since the first trade, the comparison in money starts on the comparison start: the first day with
+benchmark prices, and with gold the first day with both, when that is after your first trade. A
+position you held on that day counts with its value on that day, as if you had put that amount in
+then, so the comparison covers all of your capital instead of leaving out what you bought earlier.
+This costs one more request to PP. The page says "Compared from" with that date. Your own figures
+since the first trade (the time-weighted and money-weighted return, the value bridge and the
+contributions) still cover the whole history. After taxes, a comparison from the comparison start
+uses the basis of a shorter period, because some of the taxes you paid belong to earlier years; the
+Strategy view then estimates the extra taxes per year on that basis and leaves out the step from
+before to after taxes.
+
+## Risk budget
+
+The risk budget card in the Strategy view covers the period since the first trade, from the
+comparison start, and is shown only with a benchmark. Each row shows your portfolio, the benchmark
+and your limit. A value above your limit, compared after rounding to two decimals of a percent, is
+marked "above your limit"; a limit you did not set shows "not set". Lens only reports against the
+limits: no signal, no field in `status.json` and no exit status depends on them.
+
+- Largest drop: the largest fall from a previous high of the growth before taxes, measured for both
+  sides on the same month ends that the growth chart uses. A drop within a month can be deeper.
+- Tracking error: the figure from the comparison above, which needs at least 36 monthly returns;
+  the benchmark's is 0%.
+- Largest single company: for the portfolio, the company with the largest share in the
+  look-through, labelled approximate, because funds without a composition are missing and listings
+  that GLEIF does not link to their company count separately. For the benchmark, the largest
+  weight in the benchmark fund's own composition, with its name.
+
+The benchmark's composition costs one Eulerpool request at most every 30 days, counted against
+`LENS_REQUEST_BUDGET`, and only with the local storage confirmation. Its constituents are not
+looked up, and it does not enter the look-through, exposures or signals. Only the name and weight
+of its largest constituent are kept, or that no usable composition was available.
+
+## Comparison with gold
+
+Gold is a second, very different yardstick. Without `LENS_GOLD` Lens prices it with Xetra-Gold,
+`DE000A0S9GB0`, a physically backed gold product traded in euros. The comparison works exactly
+like the benchmark's: the same purchases, sales and dividends copied into one gold account at the
+gold price of each day, from the same start. The line below the card's table compares before taxes,
+like the verdict. Tax rules that treat gold differently, such as the German exemption after
+one year, are not applied. Gold appears only in the card on the Overview and in the Strategy view,
+as one line below the table and in the chart; the card's colour follows the benchmark. Gold prices
+are cached in their own file and cost one to three more provider requests per day. When gold
+prices cover another share of your holdings than the benchmark's, the line says how much it
+compares.
+
+## The growth chart
+
+The chart shows what 100 at the start of the period became in your portfolio, the benchmark and
+gold, with one point per interval (see above). It is time-weighted and before taxes: your line is
+PP's return with the taxes added back, the others are price returns. The table beside it copies the
+cash flows of your holdings into the benchmark, so the end values can differ from the table,
+because purchases, sales and dividends count in the table but not in the chart, and cash counts in
+the chart but not in the table. A period that opens before the first
+benchmark price starts at the first date with one. The values are listed below the chart.
+
+## Colours
+
+A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an
+excess, a contribution, a gain or the return of a holding, is green when it is up and red when it
+is down; the sign stays in the text. Where your return stands next to the benchmark's, only the
+difference is coloured. Values, shares, costs, fees, taxes, rates and risk measures keep the normal
+text colour. Tables with more than five rows shade every other row.
+
+## Look-through
+
+Lens multiplies the value of each fund you hold by the weight of each company in that fund and adds
+everything up with your direct holdings.
+
+Share classes and depositary receipts of one company, such as Alphabet's class A and class C
+shares, count as one company when GLEIF links their ISINs to the same legal entity (LEI). The
+merged company takes the name of its largest listing, its row names the other listings, and it
+counts as one company in the Breakdown, the fund overlaps, the signals and the risk budget. Lens
+asks GLEIF for the 500 largest companies by value, one request per ISIN at about one per second,
+so the first pass spreads over several runs; answers are kept for 30 days. A listing without a
+GLEIF record, a company below the 500 largest, or `LENS_REGISTER_LOOKUP=false` leaves the
+listings apart, and a merge appears once GLEIF has answered.
+
+Some funds report holdings that add up to slightly more than 100%, balanced by negative cash and
+currency rows without a security identifier. Lens uses such a composition with its real weights
+when these rows net to at most -10% of the fund, and shows the net as "Net cash of funds". A larger
+negative net likely means leverage, and the fund stays unresolved.
+
+The first fill needs about two Eulerpool requests per company (profile and revenue regions) plus a
+few per fund: about 8,000 of the default 20,000 daily units for 4,000 companies. Each run stops
+provider work after `LENS_RUN_TIMEOUT`, so a first fill spreads over several runs; funds are filled
+largest first, and nothing resolved in an earlier run is lost. Fund compositions are refreshed at
+most once a day, fund running costs (TER) at most every 30 days. `status.json` and the page show
+the units used.
+
+Grouping by market classification (developed, emerging) is not available yet.
+
+## Signals
+
+Signals are measurements against fixed rules. They are not recommendations and do not rate any
+position. The thresholds cannot be configured.
+
+| Kind | Rule | Threshold |
+| :--- | :--- | :--- |
+| `behind-benchmark` | excess return before taxes over the benchmark is below zero in the holding windows of the periods 1 year, 3 years and since the first trade; identical windows count once | 2 windows |
+| `behind-portfolio` | time-weighted return is below the portfolio's, both before taxes, in the periods 1 year, 3 years and since the first trade that the instrument was held for the whole period | 2 periods |
+| `return-for-risk` | over the longest period held for the whole period, the return is lower and the maximum drawdown larger than the benchmark's | period of at least 1 year |
+| `fund-duplication` | overlap of two decomposed funds | 50 % |
+| `held-via-funds` | a company held directly whose exposure through funds is at least this share of the portfolio's look-through total | 1 % |
+| `small-position` | value of a held instrument as a share of the securities value on the valuation date | below 0.5 % |
+| `lot-at-loss` | return of an open lot since purchase, as reported by Portfolio Performance | -10 % or lower |
+| `costs-vs-result` | fees and taxes as a share of the gross result over 1 year (money contribution plus fees and taxes), when that result is positive | 25 % |
+
+- Holdings and open lots held under 30 days, and instruments with trade warnings from PP, fire no
+  signal that depends on their performance or lots. The Signals view says how many were left out
+  and why.
+- A kind whose input is missing is listed as not evaluated with the reason, for example no
+  benchmark prices, fewer than two decomposed funds, or no look-through.
+- `costs-vs-result` covers transaction fees and taxes only, because fund running costs are not
+  available. The signal says so.
+- Signals use data the run has already read and send no additional requests.

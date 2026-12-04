@@ -138,7 +138,7 @@ public class StrategyCheckTest
         // spec "Excess before costs": mean excess before taxes +0.6 %, fees 0.125 %, running costs 0.125 %, extra
         // taxes 0.25 % of a securities value of 80,000
         var cost = new StrategyCheck.Cost(d("100"), d("200"), d("100"), d("400"), d("0.005"), List.of(), 4);
-        var risk = new MonthlyReturns.Risk(60, 0.006, 0.03, Optional.of(0.2), 1.0, 0.006, 0, Optional.of(96.0));
+        var risk = new MonthlyReturns.Risk(60, 0.006, 0.03, Optional.of(0.2), 1.0, 0.006, 0, Optional.of(96.0), 0, Optional.empty());
         var chain = StrategyCheck.chain(cost, new StrategyCheck.Evidence(List.of(), 60, Optional.of(risk)), d("80000"))
                         .orElseThrow();
         assertEquals(0.0085, chain.beforeCosts(), 1e-9);

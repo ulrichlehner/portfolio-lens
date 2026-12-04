@@ -239,14 +239,33 @@ public final class MonthlyReturns
      *
      * @param exposure
      *            the part of the mean excess explained by a beta other than 1, {@code (beta - 1) * benchmark mean}
+     * @param residualRisk
+     *            the annualized spread of the monthly returns the benchmark does not explain at this beta (change
+     *            alpha-luck-test, design D1)
+     * @param alphaYearsNeeded
+     *            the years needed to tell alpha from zero at 95 %, {@code (1.96 / appraisal ratio)^2}; empty without
+     *            residual risk
      */
     public record Risk(int months, double meanExcess, double trackingError, Optional<Double> informationRatio,
-                    double beta, double alpha, double exposure, Optional<Double> yearsNeeded)
+                    double beta, double alpha, double exposure, Optional<Double> yearsNeeded, double residualRisk,
+                    Optional<Double> alphaYearsNeeded)
     {
         /** Whether the measured history exceeds the years needed to tell the mean excess from zero at 95 %. */
         public boolean distinguishable()
         {
             return yearsNeeded.map(n -> n <= months / 12.0).orElse(false);
+        }
+
+        /** Alpha divided by the residual risk, or empty without residual risk. */
+        public Optional<Double> appraisalRatio()
+        {
+            return residualRisk == 0 ? Optional.empty() : Optional.of(alpha / residualRisk);
+        }
+
+        /** Whether the measured history exceeds the years needed to tell alpha from zero at 95 %. */
+        public boolean alphaDistinguishable()
+        {
+            return alphaYearsNeeded.map(n -> n <= months / 12.0).orElse(false);
         }
     }
 
@@ -276,10 +295,23 @@ public final class MonthlyReturns
         var te = Math.sqrt(se / (n - 1)) * Math.sqrt(12);
         var beta = vb == 0 ? 1.0 : cov / vb;
         var alpha = 12 * (mp - beta * mb);
+        double sr = 0;
+        for (var m : months)
+        {
+            var r = m.portfolio() - mp - beta * (m.benchmark() - mb);
+            sr += r * r;
+        }
+        // rounding leaves a tiny spread where the portfolio is an exact mix of the benchmark and cash (design D2)
+        var residual = Math.sqrt(sr / (n - 2)) * Math.sqrt(12);
+        if (residual < 1e-9)
+            residual = 0;
+        var appraisal = residual == 0 ? Optional.<Double>empty() : Optional.of(alpha / residual);
+        var alphaNeeded = appraisal.map(r -> r == 0 ? Double.POSITIVE_INFINITY : Math.pow(1.96 / r, 2));
         var mean = 12 * me;
         var ir = te == 0 ? Optional.<Double>empty() : Optional.of(mean / te);
         var needed = ir.map(r -> r == 0 ? Double.POSITIVE_INFINITY : Math.pow(1.96 / r, 2));
-        return Optional.of(new Risk(n, mean, te, ir, beta, alpha, 12 * (beta - 1) * mb, needed));
+        return Optional.of(new Risk(n, mean, te, ir, beta, alpha, 12 * (beta - 1) * mb, needed, residual,
+                        alphaNeeded));
     }
 
     /** One complete calendar year before taxes against the benchmark. */

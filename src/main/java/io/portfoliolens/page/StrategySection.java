@@ -163,6 +163,11 @@ final class StrategySection
             var years = String.format(java.util.Locale.ROOT, "%.1f", k.months() / 12.0);
             lines.add(MessageFormat.format(k.distinguishable() ? Texts.StrategyDistinguishable : Texts.StrategyLuck, years));
             lines.add(MessageFormat.format(Texts.StrategyHurdle, decimal(k.beta()), pct(k.exposure()), pct(k.alpha())));
+            // the verdict on alpha against the residual risk, left out without residual risk (change alpha-luck-test)
+            k.alphaYearsNeeded().ifPresent(n -> lines.add(k.alphaDistinguishable()
+                            ? MessageFormat.format(Texts.StrategyAlphaDistinguishable, unsigned(k.residualRisk()))
+                            : MessageFormat.format(Texts.StrategyAlphaLuck, unsigned(k.residualRisk()),
+                                            n > 999 ? "more than 999" : "about " + Math.round(n))));
         }
         out.append("<div class=\"perf-block\"><h3>").append(e(Texts.StrategyHurdleTitle)).append("</h3>");
         for (var line : lines)

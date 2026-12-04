@@ -41,7 +41,7 @@ public class RiskBudgetTest
 
     private static MonthlyReturns.Risk risk(double trackingError)
     {
-        return new MonthlyReturns.Risk(48, 0.004, trackingError, Optional.of(0.13), 1.0, 0.004, 0, Optional.empty());
+        return new MonthlyReturns.Risk(48, 0.004, trackingError, Optional.of(0.13), 1.0, 0.004, 0, Optional.empty(), 0, Optional.empty());
     }
 
     private static final List<GrowthPoint> DROP = growth(new double[] { 100, 110, 88, 95 },

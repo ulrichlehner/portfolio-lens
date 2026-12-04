@@ -54,10 +54,14 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
     printf '%s\n' "$skipped" | sed 's/^  - /           - /'
   fi
   if [ -n "$pending" ]; then
-    echo "Migrations: the new standards need changes to project content. The next agent session applies them in their own PR:"
+    echo "Migrations: the new standards need changes to project content. After the merge, your agent offers them at the start of the next session; you approve them:"
     printf '%s\n' "$pending" | sed 's/^/           - /'
   fi
-  echo "Next:      merge. The next push to the default branch checks for a newer release."
+  if [ -n "$pending" ]; then
+    echo "Next:      you merge this PR, then start your agent and approve the migrations."
+  else
+    echo "Next:      you merge this PR. Nothing else to do."
+  fi
 } > "$body"
 
 { echo "update=true"; echo "version=$latest"; } >> "$out"

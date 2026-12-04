@@ -39,12 +39,13 @@ fi
 
 DEFAULT_BRANCH="$(gh api "repos/$REPO" --jq .default_branch)"
 
-# Required checks: the check runs of the most recent pull request (they run on PRs, not only on main).
+# Required checks: every CI job that ran on the last 5 pull requests, whatever the language or build tool
+# (GitHub check runs, not build files). Bot PRs often run none, so one PR is not enough.
+# CodeQL default setup (Analyze jobs) reports to the Security tab and is not a gate.
 if [ -z "$CHECKS" ]; then
-  sha="$(gh api "repos/$REPO/pulls?state=all&per_page=1" --jq '.[0].head.sha // empty')"
-  if [ -n "$sha" ]; then
-    CHECKS="$(gh api "repos/$REPO/commits/$sha/check-runs" --jq '[.check_runs[].name] | unique | join(",")')"
-  fi
+  gates='.check_runs[] | select(.app.slug == "github-actions" and (.name | startswith("Analyze (") | not)) | .name'
+  CHECKS="$(for sha in $(gh api "repos/$REPO/pulls?state=all&per_page=5" --jq '.[].head.sha'); do
+    gh api "repos/$REPO/commits/$sha/check-runs" --jq "$gates"; done | sort -u | paste -sd, -)"
   # PR order (ADR 0023): the dependencies check is always required when its workflow exists.
   if [ -f .github/workflows/pr-dependencies.yml ]; then
     case ",$CHECKS," in *,dependencies,*) ;; *) CHECKS="${CHECKS:+$CHECKS,}dependencies" ;; esac

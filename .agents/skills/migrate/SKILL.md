@@ -18,5 +18,16 @@ A playbook update can change a standard, for example how docs are written. A mig
    4. Commit: `chore: apply playbook migration <id> (<title>)`. Nothing changed: no commit, the lock change goes with the next one.
 4. A step that needs a real decision: ask once, with a recommendation. Do the rest.
 5. Open one PR with the `pr` skill. One line per migration: what changed.
+6. Add "Merge the migrations PR" to "Needs you" in `.agents/STATUS.md`. Close with "Next: you merge the PR."
+
+## Breaking migrations
+
+A migration with `breaking: <impact>` in its front matter changes what users of the project see or do, for example a new UX pattern that changes a screen, or a new required check. Session start and `./agent version` mark it. Never apply it silently or bundled with others:
+
+1. Explain the impact in plain words: who notices what. Name the files and screens it touches.
+2. Show a preview before you apply it: a diff, a screenshot, or a draft PR on its own branch.
+3. Offer options: "Preview first" (recommended), "Apply now", "Later". On "Later", keep it in "Needs you" and remind once per session. Later migrations wait for it.
+4. Apply it in its own PR, with a "Breaking for users" section. Run the project's tests. "Next: you review and merge."
+5. If the project itself has users and releases, the PR title gets `!` (a major version, SemVer).
 
 After a migration is applied, `playbook-check` runs its check on every PR, so the project stays at the standard.

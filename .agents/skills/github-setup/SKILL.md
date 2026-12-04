@@ -18,6 +18,7 @@ One standard for every repo, so Conventional Commits, releases and agents work t
 | Required checks | the CI checks that run on PRs, plus `dependencies` | Red CI cannot merge. A PR cannot merge before the PRs it depends on (ADR 0023). |
 | Approvals | 0 for a solo repo, 1+ for a team | A solo developer cannot approve their own PR. |
 | Bypass | repository admins, through a PR only | PRs opened by GitHub Actions (release-please) do not trigger CI, so their checks never report. An admin can still merge them. |
+| Security | Dependabot alerts and security updates, secret scanning with push protection, CodeQL default setup | Known vulnerabilities and leaked keys are caught without extra tools. Free on public repos; skipped where a private repo lacks GitHub Advanced Security. |
 | Actions token | read-only by default, may create and approve PRs | Needed by release-please and the self-update. Workflows ask for write access explicitly. |
 
 ## Apply

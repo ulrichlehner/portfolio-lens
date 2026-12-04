@@ -20,6 +20,18 @@ The reader is busy and remembers little. Every doc must work on a first quick re
 4. Short sections. Paragraphs of max 4 sentences. Use lists and tables for facts, code blocks for commands.
 5. No history, no marketing, no "note that". Remove what the reader does not need to act.
 
+## Layout and visual design
+
+Readers scan before they read. Make the structure visible.
+
+1. Headings name what the reader does or gets ("Quick start", "Updates"), not internals.
+2. Bold the lead term of a list item or table row. No other emphasis, at most rarely italics.
+3. Tables for comparisons and reference; left-aligned (`:--`). Code blocks with a language for commands.
+4. At most two callouts per doc (`> [!NOTE]`, `> [!IMPORTANT]`), for what the reader must not miss.
+5. One diagram where a flow matters, as Mermaid, so it stays text and diffs.
+6. Header, if any: a logo with light and dark variants (`<picture>`), one tagline, max 4 badges in one style.
+7. Nothing decorative: no emoji headings, no walls of badges, no images of text.
+
 ## README skeleton
 
 ```

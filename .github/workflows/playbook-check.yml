@@ -1,14 +1,19 @@
-# Fails when a PR edits a playbook-managed file by hand (ADR 0028), or breaks the standard of an applied migration (ADR 0030).
+# Fails when a PR edits a playbook-managed file by hand (ADR 0028), lets the editor configs drift apart (ADR 0035), or breaks the standard of an applied migration (ADR 0030).
 name: playbook-check
 on:
   pull_request:
 permissions:
   contents: read
+# A new push replaces the run for the old one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   playbook-files:
     if: github.head_ref != 'agent-playbook/update'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sh .agents/scripts/playbook-check.sh
+      - run: sh .agents/scripts/editor-check.sh
       - run: sh .agents/skills/migrate/migrate.sh --check

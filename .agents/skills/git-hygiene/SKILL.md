@@ -17,7 +17,7 @@ Local state must match reality: one branch per open PR, and `main` equal to `ori
 
 ## Automatic
 
-`tidy.sh --quiet` runs at every session start: by the SessionStart hook in Claude Code (`.claude/settings.json`), and by `AGENTS.md` rule 12 in other harnesses. It prints only what changed. It needs only git, no container.
+`tidy.sh --quiet` runs at every session start, through `.agents/scripts/session-start.sh`: by the SessionStart hook in Claude Code (`.claude/settings.json`), and by `AGENTS.md` rule 12 in other harnesses. It prints only what changed. It needs only git, no container.
 
 ## What `./agent tidy` does
 

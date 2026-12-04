@@ -25,8 +25,10 @@ command -v gh >/dev/null 2>&1 || { echo "gh is required. Run this with ./agent g
 # GitHub login: GH_TOKEN, an existing gh login, or an interactive device login (works without a browser).
 if [ -z "${GH_TOKEN:-}" ] && ! gh auth status >/dev/null 2>&1; then
   [ -t 0 ] || { echo "Not logged in to GitHub. Set GH_TOKEN or run interactively." >&2; exit 1; }
-  echo "Log in to GitHub (open the URL on any device and enter the code):"
-  gh auth login --hostname github.com --git-protocol https --web --scopes repo,workflow
+  echo "Log in to GitHub: open the URL below on any device and enter the code."
+  # stdin from /dev/null: gh prints the URL and code only, with no browser, prompt or "Press Enter".
+  gh auth login --hostname github.com --git-protocol https --web --scopes repo,workflow </dev/null
+  gh auth setup-git --hostname github.com >/dev/null 2>&1 || true
 fi
 
 if [ -z "$REPO" ]; then
@@ -76,6 +78,7 @@ say "Actions:         read-only token by default, may open and approve PRs (rele
 say "Ruleset:         no force-push or deletion, linear history, PR required ($APPROVALS approvals), threads resolved"
 say "Required checks: ${CHECKS:-none found (run again after the first PR with CI)}"
 say "Bypass:          repository admins, through a PR only (lets you merge bot PRs whose checks did not run)"
+say "Security:        Dependabot alerts and security updates, secret scanning with push protection, CodeQL"
 [ "$DRY" -eq 1 ] && { say "Dry run: nothing changed."; exit 0; }
 if [ "$YES" -eq 0 ]; then
   if [ -t 0 ]; then
@@ -101,6 +104,17 @@ else
   printf '%s' "$ruleset" | gh api -X POST "repos/$REPO/rulesets" --input - >/dev/null
 fi
 
+# Security (ADR 0036). Free on public repos. Private repos may need GitHub Advanced Security: skip, do not fail.
+on=""; off=""
+turn_on() { label="$1"; shift; if "$@" >/dev/null 2>&1; then on="$on${on:+, }$label"; else off="$off${off:+, }$label"; fi; }
+turn_on "Dependabot alerts" gh api -X PUT "repos/$REPO/vulnerability-alerts"
+turn_on "Dependabot security updates" gh api -X PUT "repos/$REPO/automated-security-fixes"
+turn_on "secret scanning with push protection" gh api -X PATCH "repos/$REPO" \
+  -f "security_and_analysis[secret_scanning][status]=enabled" \
+  -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
+turn_on "CodeQL" gh api -X PATCH "repos/$REPO/code-scanning/default-setup" -f state=configured
+
 say "---"
 say "Result:    $REPO follows the playbook GitHub standard."
+say "Security:  on: ${on:-none}${off:+. Not available for this repo: $off}"
 say "Next:      open PRs with a Conventional Commit title; squash-merge them."

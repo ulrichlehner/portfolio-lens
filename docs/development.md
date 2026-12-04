@@ -12,7 +12,8 @@ Or open the folder in VS Code and choose "Dev Containers: Reopen in Container" (
 Podman). The dev image starts from the agent-playbook image and adds Java 21, Maven and socat
 ([`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile)); put every new dev tool there. The rules for
 contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are planned with
-[OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written.
+[OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written: tell the
+agent what you want to change, and it plans the change with you.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
 works only in the dev container or on the host.
 

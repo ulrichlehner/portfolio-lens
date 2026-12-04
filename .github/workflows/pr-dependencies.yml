@@ -15,6 +15,7 @@ concurrency:
 jobs:
   dependencies:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: gregsdennis/dependencies-action@1ba6872857f9adb872a430d5beb027fe10344086 # v1.4.3
         env:

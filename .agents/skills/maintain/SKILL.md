@@ -31,11 +31,12 @@ The project `AGENTS.md` has a `## Stack` section above the playbook block. One l
 `sh .agents/skills/maintain/due.sh` lists, for any language:
 
 - open high or critical security alerts (Dependabot alerts);
-- `## Stack` lines whose end of life has passed or is less than 6 months away.
+- `## Stack` lines whose end of life has passed or is less than 6 months away;
+- CI that got slower or is over its budget (fix it with the `ci-speed` skill).
 
-Session start runs it once a day and also lists Dependabot PRs that did not merge on their own: major updates and updates with a failed check. Offer the work in your first answer with "Upgrade now (recommended)" and "Later". On "Later", add it to "Needs you".
+Session start runs it once a day and also lists Dependabot PRs that did not merge on their own: major updates and updates with a failed check. Offer the work in your first answer with "Fix now (recommended)" and "Later". On "Later", add it to "Needs you".
 
-Order: security fixes, then failed update PRs, then end of life, then major updates, then deprecations.
+Order: security fixes, then failed update PRs, then end of life, then major updates, then deprecations, then slow CI.
 
 ## Upgrade
 

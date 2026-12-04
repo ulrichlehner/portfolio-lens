@@ -76,6 +76,7 @@ You are the one agent the user talks to. Delegate simple work (search, small edi
 13. Never edit files listed in `.agents/playbook.lock`; updates replace them. Project rules go above this block or in a project skill; on a conflict, this playbook wins. A lesson useful for every project goes upstream (`retro` skill).
 14. User interfaces: write a design brief and the full token set before the first component, measure accessibility (WCAG 2.2 AA) in every theme, and check in a real browser (`ui-design` skill). Never change what users of an existing UI see without the user's OK.
 15. Maintenance: do the upgrade work that update bots cannot (`maintain` skill): security fixes, major versions, end-of-life runtimes, deprecations, failed update PRs. Follow the official upgrade guide, run official codemods, keep every check green, and hand the user a PR to merge. List the stack in `## Stack` in `AGENTS.md`.
+16. Keep CI fast (`ci-speed` skill): run only what a change needs, cache, cancel stale runs, time out hung jobs. Fix every slowdown that session start lists. Never weaken a check for speed.
 
 ### Where things are
 

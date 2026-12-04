@@ -35,10 +35,10 @@ if command -v gh >/dev/null 2>&1; then
   fi
 fi
 
-# Maintenance that is due: security alerts, end of life (once a day).
+# Maintenance that is due: security alerts, end of life, slow CI (once a day).
 due="$(sh .agents/skills/maintain/due.sh --daily 2>/dev/null || true)"
 if [ -n "$due" ]; then
-  echo "Maintenance due (maintain skill). In your first answer, offer \"Upgrade now (recommended)\" and \"Later\", security first:"
+  echo "Maintenance due (maintain skill; slow CI: ci-speed skill). In your first answer, offer \"Fix now (recommended)\" and \"Later\", security first:"
   printf '%s\n' "$due"
 fi
 

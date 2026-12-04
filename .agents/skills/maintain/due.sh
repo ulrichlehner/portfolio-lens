@@ -1,6 +1,7 @@
 #!/bin/sh
 # Maintenance that is due (maintain skill, ADR 0044), for any language: open high or critical security alerts,
-# and `## Stack` lines in AGENTS.md whose end of life has passed or is less than 6 months away (endoflife.date).
+# `## Stack` lines in AGENTS.md whose end of life has passed or is less than 6 months away (endoflife.date),
+# and CI that got slower or is over its budget (ci-speed skill).
 # Prints one "- " line per item, or nothing. Offline, or without gh or a GitHub remote, it skips that part.
 #
 #   sh .agents/skills/maintain/due.sh           now
@@ -40,3 +41,6 @@ sed -n '/^## Stack/,/^## /p' AGENTS.md 2>/dev/null \
         echo "- end of life: $product $cycle on $eol"
       fi
     done
+
+# CI times. GitHub only; prints nothing offline.
+sh "$(dirname "$0")/../ci-speed/ci-time.sh" 2>/dev/null || true

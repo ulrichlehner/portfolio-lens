@@ -1,10 +1,14 @@
-# Builds and tests every pull request and every push to main, like scripts/dev.sh test.
+# Builds and tests every pull request, like scripts/dev.sh test.
+#
+# - A push to main is not built again: main requires pull requests that are up to date with it, so
+#   the pull request already tested the merged commit, and a release builds and tests on its own.
+# - A pull request that changes only planning files (openspec/) or Markdown outside release/ skips
+#   the build steps (scripts/needs-build.sh). The job still runs and passes, because main requires
+#   the check "Maven build".
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -20,8 +24,26 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether the change needs a build
+        id: changes
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          files="$(git diff --name-only "origin/${BASE_REF}...${HEAD_SHA}")"
+          build="$(printf '%s\n' "${files}" | bash scripts/needs-build.sh)"
+          echo "build=${build}" >> "$GITHUB_OUTPUT"
+          if [ "${build}" = true ]; then
+            echo "Changed files need a build." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Only planning files and Markdown changed: build and tests skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
 
       - uses: actions/setup-java@v4
+        if: steps.changes.outputs.build == 'true'
         with:
           distribution: temurin
           java-version: '21'
@@ -29,19 +51,27 @@ jobs:
 
       # TreemapParityTest and PageSmokeTest run the page script in Node.js; without it they are skipped.
       - uses: actions/setup-node@v4
+        if: steps.changes.outputs.build == 'true'
         with:
           node-version: '22'
 
+      - name: Test the build decision
+        run: bash scripts/needs-build.test.sh
+
       - name: Test the version rule of the release workflow
+        if: steps.changes.outputs.build == 'true'
         run: bash scripts/next-version.test.sh
 
       - name: Test the release preview
+        if: steps.changes.outputs.build == 'true'
         run: bash scripts/release-preview.test.sh
 
       - name: Build and test
+        if: steps.changes.outputs.build == 'true'
         run: mvn -B verify
 
       - name: Fail if the Node.js tests were skipped
+        if: steps.changes.outputs.build == 'true'
         run: |
           if grep -l '<skipped' target/surefire-reports/TEST-*TreemapParityTest.xml target/surefire-reports/TEST-*PageSmokeTest.xml; then
             echo "Node.js tests were skipped" >&2
@@ -52,7 +82,6 @@ jobs:
   # without a feat, fix, perf or breaking commit. A warning does not fail the check.
   release-preview:
     name: Release preview
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

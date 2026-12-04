@@ -3,7 +3,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IMAGE=portfolio-lens-dev
+# Tagged with the hash of the Dockerfile: a changed Dockerfile builds a new image.
+IMAGE="portfolio-lens-dev:$( (sha256sum "$ROOT/.devcontainer/Dockerfile" 2>/dev/null || shasum -a 256 "$ROOT/.devcontainer/Dockerfile") | cut -c1-12)"
+# The image runs as the user "node"; these containers run as root, as before, so the volumes
+# (/root/.m2 and /cache, created by root) stay writable.
+AS_ROOT=(-u root -e HOME=/root)
 VOLUME=portfolio-lens-m2
 CACHE_VOLUME=portfolio-lens-cache
 
@@ -38,7 +42,7 @@ require_pom() {
 mvn_in_docker() {
     require_pom
     image
-    docker run --rm -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" mvn -B "$@"
+    docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" mvn -B "$@"
 }
 
 cmd="${1:-}"
@@ -64,7 +68,7 @@ case "$cmd" in
         [ -t 0 ] && [ -t 1 ] && tty=(-it)
         # PP only answers loopback requests: pp-forward.sh listens on the container's
         # 127.0.0.1:5712 and forwards to the host, so Lens keeps a loopback Host header.
-        docker run --rm ${tty[@]+"${tty[@]}"} ${env_file[@]+"${env_file[@]}"} \
+        docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} ${env_file[@]+"${env_file[@]}"} \
             -v "$CACHE_VOLUME":/cache -v "$ROOT":/src -w /src \
             -e LENS_CACHE_DIR=/cache -e LENS_OUTPUT_DIR=/src/scratch/out \
             "$IMAGE" sh -c '.devcontainer/pp-forward.sh & sleep 0.3; exec java -jar target/portfolio-lens.jar "$@"' lens "$cmd" "$@"
@@ -94,14 +98,14 @@ case "$cmd" in
         image
         tty=()
         [ -t 0 ] && [ -t 1 ] && tty=(-it)
-        docker run --rm ${tty[@]+"${tty[@]}"} -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" bash
+        docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" bash
         ;;
     clean)
         rm -rf "$ROOT/target"
         ;;
     purge)
         rm -rf "$ROOT/target"
-        docker image rm "$IMAGE" 2>/dev/null || true
+        for id in $(docker image ls -q portfolio-lens-dev | sort -u); do docker image rm -f "$id" >/dev/null || true; done
         docker volume rm "$VOLUME" 2>/dev/null || true
         docker volume rm "$CACHE_VOLUME" 2>/dev/null || true
         ;;

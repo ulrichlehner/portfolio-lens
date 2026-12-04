@@ -8,7 +8,9 @@ scripts/dev.sh test       # unit and integration tests
 scripts/openspec list     # OpenSpec changes
 ```
 
-Or open the folder in VS Code and choose "Dev Containers: Reopen in Container". The rules for
+Or open the folder in VS Code and choose "Dev Containers: Reopen in Container" (needs Docker or
+Podman). The dev image starts from the agent-playbook image and adds Java 21, Maven and socat
+([`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile)); put every new dev tool there. The rules for
 contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are planned with
 [OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
@@ -43,10 +45,11 @@ opens it through VS Code. In the Claude desktop app, the `lens-page` entry of
 `portfolio-lens-cache` (`scripts/dev.sh purge` removes it). Options after the command go to Lens,
 for example `scripts/dev.sh run --config <file>`.
 
-In VS Code, *Run and Debug* has the same commands: "Lens check (Docker)", "Lens run (Docker)",
-"Lens run and open the page (Docker)", "Open the page" and "Tests (Docker)" work in a window on
-the Mac and in the dev container. "Lens run (debug)" and "Lens check (debug)" start Lens in the Java
-debugger and work only in the dev container; they keep their cache in `scratch/cache`.
+VS Code (*Run Task*) and Zed (*task: spawn*) have the same commands as tasks: "Tests", "Build",
+"Lens check", "Lens run", "Lens run and open the page" and "Open the page" work in a window on the
+Mac and in the dev container. "Lens run (debug)" and "Lens check (debug)" (VS Code *Run and Debug*,
+Zed F4) start Lens in the Java debugger and work only in the dev container; they keep their cache in
+`scratch/cache`.
 
 A fresh PP workspace has no exchange rates until its first ECB download; until then PP converts
 foreign currencies 1:1, and Lens marks those holdings as missing conversion instead of using the

@@ -1,0 +1,29 @@
+# Project additions to the shell of the playbook dev container (/etc/zsh/zshrc.agent sources
+# this file last). History, completion, suggestions, highlighting and Starship come from there.
+# Plain Unicode only, so no font is needed on the host.
+ws="${AGENT_WORKSPACE:-$PWD}"
+
+# dev.sh from anywhere; the real openspec in the image stays first on PATH.
+export PATH="$PATH:$ws/scripts"
+
+# Prompt: the project's Starship config (shows the Java version), read at every prompt.
+export STARSHIP_CONFIG="$ws/.devcontainer/starship.toml"
+
+# Colours: Catppuccin Mocha, as in starship.toml.
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086'
+typeset -gA ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[command]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[function]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[precommand]='fg=#a6e3a1,italic'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#f38ba8'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#cba6f7'
+ZSH_HIGHLIGHT_STYLES[path]='fg=#cdd6f4,underline'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#89b4fa'
+ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#89b4fa'
+ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=#f5c2e7'
+ZSH_HIGHLIGHT_STYLES[redirection]='fg=#f5c2e7'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#6c7086'

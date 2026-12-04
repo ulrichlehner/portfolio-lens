@@ -10,7 +10,9 @@
 //   directly in the terminal.
 // - The Maven cache is the same volume scripts/dev.sh uses (portfolio-lens-m2).
 // - Git: VS Code forwards the host's SSH agent and credential helper and copies
-//   ~/.gitconfig. post-create.sh trusts the checkout and adds GitHub's host keys.
+//   ~/.gitconfig. The image trusts the checkout; post-create.sh adds GitHub's host keys.
+// - The image starts FROM the agent-playbook image (gh, Claude Code, Codex, gitleaks, zsh,
+//   Starship) and runs as root here, as before, so the volumes below stay writable.
 // - gh, Claude Code and Codex keep their logins in volumes shared by every dev
 //   container on this machine: log in once, it survives rebuilds.
 {
@@ -24,36 +26,23 @@
 
   "mounts": [
     "source=portfolio-lens-m2,target=/root/.m2,type=volume",
-    "source=portfolio-lens-shell-history,target=/commandhistory,type=volume",
     "source=devcontainer-gh-config,target=/root/.config/gh,type=volume",
     "source=devcontainer-claude-config,target=/root/.claude,type=volume",
     "source=devcontainer-codex-config,target=/root/.codex,type=volume"
   ],
 
   "containerEnv": {
-    "WORKSPACE_DIR": "${localWorkspaceFolder}",
-    "HISTFILE": "/commandhistory/.zsh_history",
+    "AGENT_WORKSPACE": "${localWorkspaceFolder}",
     "CLAUDE_CONFIG_DIR": "/root/.claude",
-    "CODEX_HOME": "/root/.codex",
-    "STARSHIP_CONFIG": "${localWorkspaceFolder}/.devcontainer/starship.toml"
+    "CODEX_HOME": "/root/.codex"
   },
 
   "remoteUser": "root",
   "init": true,
 
   "features": {
-    // zsh with Oh My Zsh as the default shell, plus the everyday tools.
-    "ghcr.io/devcontainers/features/common-utils:2": {
-      "username": "root",
-      "installZsh": true,
-      "configureZshAsDefaultShell": true,
-      "installOhMyZsh": true
-    },
-    "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
-    // Starship (the prompt) is installed in the Dockerfile, not as a feature: the
-    // feature installed the 32-bit ARM build on arm64, which ran emulated and slow.
+    // Docker CLI for scripts/dev.sh inside the container. The other tools come from the image.
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
 
   "postCreateCommand": "sh .devcontainer/post-create.sh",

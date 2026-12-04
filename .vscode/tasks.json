@@ -6,7 +6,8 @@
   // scratch/out/index.html and the cache stays in the Docker volume portfolio-lens-cache.
   "version": "2.0.0",
   "tasks": [
-    { "label": "Tests", "type": "shell", "command": "scripts/dev.sh test", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Test: unit", "type": "shell", "command": "scripts/dev.sh test", "group": "test", "problemMatcher": [] },
+    { "label": "Test: all", "type": "shell", "command": "scripts/dev.sh test && for t in scripts/*.test.sh; do bash \"$t\" || exit 1; done", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
     { "label": "Build", "type": "shell", "command": "scripts/dev.sh package", "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
     { "label": "Lens check", "type": "shell", "command": "scripts/dev.sh check", "problemMatcher": [] },
     { "label": "Lens run", "type": "shell", "command": "scripts/dev.sh run", "problemMatcher": [] },

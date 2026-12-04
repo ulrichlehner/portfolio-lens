@@ -2,6 +2,8 @@
 // Java debugging needs Zed's Java extension and works only in the dev container. The cache is
 // kept in scratch/cache, separate from the Docker volume. Zed does not read scratch/lens.env:
 // set the variables from it in "env" below or in the environment Zed starts with.
+// "Tests (debug)" attaches to the test JVM: first run `mvn -B -Dmaven.surefire.debug test` in a dev
+// container terminal (add `-Dtest=<Class>` for one class); it waits on port 5005.
 [
   {
     "label": "Lens run (debug)",
@@ -28,5 +30,12 @@
       "LENS_OUTPUT_DIR": "$ZED_WORKTREE_ROOT/scratch/out",
       "LENS_CACHE_DIR": "$ZED_WORKTREE_ROOT/scratch/cache"
     }
+  },
+  {
+    "label": "Tests (debug)",
+    "adapter": "Java",
+    "request": "attach",
+    "hostName": "localhost",
+    "port": 5005
   }
 ]

@@ -54,6 +54,19 @@ Java autobuild stays off (`.vscode/settings.json`). No format on save without a 
    has a light and a dark value. Chart colours are for data only; the accent is never data.
 9. Code, comments, commits, docs and specs in English.
 
+## Tests
+
+Every command runs in the dev image: `scripts/dev.sh` on the host or in the VS Code dev container. In
+the agent sandbox (`./agent`, no Docker) run Maven directly: `./agent sh -c 'mvn -B verify'`.
+
+- Unit: `scripts/dev.sh test` (JUnit; one class: `scripts/dev.sh test <Class>`). One suite holds the
+  unit and integration tests.
+- Integration: in the same suite: a fake PP server (`FakePpServer`), full Lens runs (`LensRunTest`), and
+  the page script in Node.js (`PageSmokeTest`, `TreemapParityTest`).
+- End-to-end: none - no browser tests yet; a run against a local PP (`scripts/dev.sh run`) is checked by hand.
+- Scripts: `for t in scripts/*.test.sh; do bash "$t"; done`
+- All: `scripts/dev.sh test` and the script tests. CI ("Maven build") runs both on every PR.
+
 <!-- agent-playbook:start (managed by agent-playbook; edit outside this block) -->
 ## Agent playbook
 

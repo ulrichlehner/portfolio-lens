@@ -21,12 +21,33 @@ if [ -n "$now" ] && [ "$now" != "$seen" ]; then
   printf '%s\n' "$now" > "$gitdir/agent-playbook-seen" 2>/dev/null || true
 fi
 
-# Bot PRs that wait for the user: the playbook update and release PRs.
-# Dependabot PRs that did not merge on their own (a major update or a failed check) need upgrade work first.
+# A red default branch: the latest run of a workflow failed there. It hides in merged PRs that all showed green,
+# for example when a merge by a bot token started no push workflows. Fix it before other work.
 if command -v gh >/dev/null 2>&1; then
+  base="$(gh api 'repos/{owner}/{repo}' --jq .default_branch 2>/dev/null || true)"
+  red="$([ -z "$base" ] || gh api "repos/{owner}/{repo}/actions/runs?branch=$base&per_page=50" --jq '[.workflow_runs[]
+    | select(.status == "completed" and (.event == "push" or .event == "schedule" or .event == "workflow_dispatch"))]
+    | group_by(.name) | map(max_by(.created_at)) | .[] | select(.conclusion == "failure")
+    | "- \(.name): \(.html_url)"' 2>/dev/null || true)"
+  if [ -n "$red" ]; then
+    echo "The default branch ($base) is red: the latest run of these workflows failed. Before other work, find the cause"
+    echo "in the log, fix it in its own PR (verify skill), and tell the user in one line:"
+    printf '%s\n' "$red"
+  fi
+
+  # Bot PRs that wait for the user: the playbook update and release PRs. GitHub holds their checks until someone
+  # with write access approves them; a push by the agent starts them too.
+  update="$(gh pr list --state open --head agent-playbook/update --json url --jq '.[0].url // empty' 2>/dev/null || true)"
+  # Only the bot's own commit: nobody finished it yet.
+  if [ -n "$update" ] && gh pr view "$update" --json body --jq .body 2>/dev/null | grep -q '^Workflows:' \
+    && [ "$(gh pr view "$update" --json commits --jq '.commits | length' 2>/dev/null)" = 1 ]; then
+    echo "The playbook update PR cannot change workflow files on its own: $update"
+    echo "Finish it: check out its branch, run ./agent update, commit (chore(deps): ...) and push. The push also starts its checks."
+  fi
   prs="$(gh pr list --state open --author app/github-actions --json title,url --jq '.[] | "- \(.title): \(.url)"' 2>/dev/null | head -n 5 || true)"
   if [ -n "$prs" ]; then
-    echo "PRs that wait for the user to merge. Remind the user once, one line each:"
+    echo "PRs that wait for the user to merge. Remind the user once, one line each. If a PR's checks wait for approval,"
+    echo "say: open the PR and click \"Approve workflows to run\":"
     printf '%s\n' "$prs"
   fi
   deps="$(gh pr list --state open --author app/dependabot --json title,url --jq '.[] | "- \(.title): \(.url)"' 2>/dev/null | head -n 5 || true)"
@@ -43,10 +64,18 @@ if [ -n "$due" ]; then
   printf '%s\n' "$due"
 fi
 
+# A stale STATUS.md: many merges since it last changed, so its items may be done already.
+since="$(git log -1 --format=%H -- .agents/STATUS.md 2>/dev/null || true)"
+behind="$([ -z "$since" ] || git rev-list --count "$since..HEAD" 2>/dev/null || echo 0)"
+if [ "${behind:-0}" -ge 5 ]; then
+  echo ".agents/STATUS.md is stale: $behind commits since it last changed. Refresh it (status skill) and commit it with your next change."
+fi
+
 # Open "Needs you" items in STATUS.md: remind the user once per session.
 needs="$(sed -n '/^## Needs you/,/^## /p' .agents/STATUS.md 2>/dev/null | grep '^- ' | grep -v '(nothing)' || true)"
 if [ -n "$needs" ]; then
-  echo "Needs you (from .agents/STATUS.md). Remind the user once, one line each, unless done:"
+  echo "Needs you (from .agents/STATUS.md). Check each first: remove items that are done (a merged PR, a setting"
+  echo "already in place). Remind the user of the rest once, one line each:"
   printf '%s\n' "$needs"
 fi
 

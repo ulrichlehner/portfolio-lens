@@ -56,6 +56,15 @@ An Act or Decide item stays in "Needs you" in `.agents/STATUS.md` until it is do
 Say plainly what is automatic and what is not. Example: "The update PR needs your merge; then I apply the migrations after your OK."
 For a step that can be undone, proceed on the default and say so.
 
+## Commands the user runs
+
+Run every command yourself that you can: checks, git, `gh`, scripts. Hand one to the user only when it needs them: a login, a password, a device, or a choice only they can make (ADR 0048).
+
+- Give one command, in a code block, that the user copies as it is. No placeholders, no list of flags to choose from.
+- Prefer a command that asks in the terminal for what it needs, shows what it will do, and changes nothing before the user confirms. Playbook commands do (`./agent help` lists them).
+- Say in one line what the command does and what the user will see. Example: "Run `./agent github-setup`. It shows the settings and applies them after you choose Apply."
+- A script you write for the user prompts with `.agents/scripts/ask.sh` (`ask_yes`, `ask_pick`, `ask_text`). Without a terminal it takes the defaults, so CI and agents can run it too.
+
 ## Closing block
 
 The first sentence is the result. End every answer with this block, once:

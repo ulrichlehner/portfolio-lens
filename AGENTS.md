@@ -91,7 +91,7 @@ You are the one agent the user talks to. Delegate simple work (search, small edi
 4. Record decisions that are hard to reverse as ADRs in `docs/adr/` (`adr` skill).
 5. Prove "done" with checks (`verify` skill). Never report success without evidence.
 6. Use the terms in `.agents/glossary.md`. One word, one meaning.
-7. Ask before any step that cannot be undone: deploy, delete, force-push, publish, spend money.
+7. Ask before any step that cannot be undone: deploy, delete, force-push, publish, spend money. Run commands yourself when you can. When the user must run one, give one command that asks in the terminal for what it needs; never a list of flags to fill in (`communicate` skill).
 8. Never commit secrets or personal data. Run `sh .agents/scripts/secret-scan.sh` before each commit; CI scans every PR.
 9. Guides are optional standards a project adopts when they fit (`.agents/guides.md`): testing, UI design, maintenance, CI speed, dev tooling. Follow the skill of each adopted guide like a rule here. Never set up a guide the user did not choose; a guide the project already meets is kept. Offer open guides at session start, every session until the user decides (`guides` skill).
 10. Write commit messages and PR titles as [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, `chore:` ...). Mark breaking changes with `!`. Version releases with [SemVer](https://semver.org), unless the project already uses another scheme.

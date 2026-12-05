@@ -1,25 +1,32 @@
 package io.portfoliolens.page;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 public class ChartColorsTest
 {
     @Test
-    public void testBlendFromFundsBlueToDirectGreen()
+    public void testTileCarriesItsDirectPartForTheStylesheetMix()
     {
-        assertEquals("#1F77B4", ChartColors.tileColor(0));
-        assertEquals("#2CA02C", ChartColors.tileColor(1));
-        // linear per channel: (31+44)/2, (119+160)/2, (180+44)/2, rounded half up
-        assertEquals("#268C70", ChartColors.tileColor(0.5));
+        assertEquals("--d:0%", ChartColors.tileStyle(0));
+        assertEquals("--d:100%", ChartColors.tileStyle(1));
+        assertEquals("--d:50%", ChartColors.tileStyle(0.5));
     }
 
     @Test
     public void testTwentyStepsAndClamping()
     {
-        assertEquals(ChartColors.tileColor(0.5), ChartColors.tileColor(0.51));
-        assertEquals(ChartColors.tileColor(1), ChartColors.tileColor(3));
-        assertEquals(ChartColors.tileColor(0), ChartColors.tileColor(-1));
+        assertEquals(50, ChartColors.directPercent(0.51));
+        assertEquals(55, ChartColors.directPercent(0.525));
+        assertEquals(100, ChartColors.directPercent(3));
+        assertEquals(0, ChartColors.directPercent(-1));
+    }
+
+    @Test
+    public void testTheStylesheetMixesTheTwoTokens()
+    {
+        assertTrue(Style.CSS.contains(".tm-tile{fill:color-mix(in srgb,var(--c-direct) var(--d),var(--c-indirect))"));
     }
 }

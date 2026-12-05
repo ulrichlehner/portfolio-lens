@@ -79,10 +79,8 @@ final class Script
                       var c=count.toLocaleString('en-US')+(count===1?' company':' companies');
                       if(denominator==null||denominator<=0)return c;
                       return c+', '+(weight/denominator*100).toFixed(1)+'%, each below '+upperPercent(threshold/denominator*100)+'%';}
-                    function tileColor(f){f=Math.round(Math.max(0,Math.min(1,f))*20)/20;
-                      var a=[31,119,180],b=[44,160,44],s='#';
-                      for(var i=0;i<3;i++){var v=Math.round(a[i]+(b[i]-a[i])*f);s+=(v<16?'0':'')+v.toString(16).toUpperCase();}
-                      return s;}
+                    // a treemap tile carries its direct part in 5 % steps; the stylesheet mixes --c-direct and --c-indirect
+                    function tileStyle(f){return '--d:'+Math.round(Math.max(0,Math.min(1,f))*20)*5+'%';}
                     // ---- page logic without DOM: address, treemap levels, breadcrumb, search
                     // #view=<id>&grouping=<NAME>[&zoom=<key>.<depth>][&chart=bars], parts in any order, unknown parts ignored;
                     // chart=overlap of earlier pages gives the treemap, the matrix is in the Funds view
@@ -177,7 +175,7 @@ final class Script
                         +'</td></tr>'+perfRows(t,t.sold)+'</tbody>';
                       if(t.fixed.length)out+='<tbody class="fixed">'+perfRows(t,t.fixed)+'</tbody>';
                       return out+'</table></div></div>';}
-                    return {squarify:squarify,merge:merge,label:label,perfTable:perfTable,esc:esc,upperPercent:upperPercent,tileColor:tileColor,
+                    return {squarify:squarify,merge:merge,label:label,perfTable:perfTable,esc:esc,upperPercent:upperPercent,tileStyle:tileStyle,
                       parseAddress:parseAddress,formatAddress:formatAddress,viewOf:viewOf,viewOfHash:viewOfHash,withView:withView,withState:withState,pick:pick,variantOn:variantOn,
                       views:VIEWS,viewList:function(){return VIEWS.slice();},levelMembers:levelMembers,crumbs:crumbs,search:search};
                     })();
@@ -295,7 +293,7 @@ final class Script
                             if(t.h>=34)textAt(gm,t.x+4,t.y+28,t.w-8,'Click to explore ›','tm-share tm-merged-label');}
                           svg.appendChild(gm);return;}
                         var id=rowId(g,it.idx),a=node('a',{href:'#'+id,'data-row':id});
-                        var r=node('rect',{'class':'tm-tile',fill:Lens.tileColor(it.d),x:t.x.toFixed(1),y:t.y.toFixed(1),width:t.w.toFixed(1),height:t.h.toFixed(1)});
+                        var r=node('rect',{'class':'tm-tile',style:Lens.tileStyle(it.d),x:t.x.toFixed(1),y:t.y.toFixed(1),width:t.w.toFixed(1),height:t.h.toFixed(1)});
                         title.textContent=D.c[it.idx][1]+'\\n'+amountText(it.w);r.appendChild(title);a.appendChild(r);
                         if(t.w>=48&&t.h>=30){textAt(a,t.x+4,t.y+14,t.w-8,D.c[it.idx][1],'tm-label');textAt(a,t.x+4,t.y+27,t.w-8,share(it.w),'tm-share');}
                         svg.appendChild(a);});}

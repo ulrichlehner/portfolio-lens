@@ -116,10 +116,13 @@ public class PageSmokeTest
         assertTrue(page.contains("<h1 id=\"heading\">Breakdown by Company</h1>"));
         assertTrue(page.contains("\"COUNTRY\":\"Breakdown by Country (headquarters)\""));
         // tile colour legend: green held directly to blue through funds, swatches under the bars
-        assertTrue(page.contains("<span class=\"legend-caption\">Tile color:</span> Held directly <span class=\"gradient\""
-                        + " style=\"background:linear-gradient(to right,#2CA02C,#1F77B4)\"></span> Through funds"));
+        assertTrue(page.contains("<span class=\"legend-caption\">Tile color:</span> Held directly <span class=\"gradient\"></span>"
+                        + " Through funds"));
+        // the colours come from the tokens only: no hex value in the legend or on a tile
+        assertTrue(page.contains(".chart-legend .gradient{background:linear-gradient(to right,var(--c-direct),var(--c-indirect))}"));
         assertTrue(page.contains("<span class=\"legend-caption\">Bar color:</span>"));
-        assertTrue(page.contains("class=\"tm-tile\" fill=\"#"));
+        assertTrue(page.contains("class=\"tm-tile\" style=\"--d:"));
+        assertFalse(page.contains("class=\"tm-tile\" fill="));
         var overlapStart = page.indexOf("<figure class=\"chart funds-overlap\" data-chart=\"overlap\"");
         var overlap = page.substring(overlapStart, page.indexOf("</figure>", overlapStart));
         assertFalse(overlap.contains("legend-caption"), "no colour legend for the overlap matrix");

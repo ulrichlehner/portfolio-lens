@@ -68,6 +68,10 @@
                 <configuration>
                     <!-- tests must not depend on the developer's locale or time zone -->
                     <argLine>-Duser.language=en -Duser.country=US -Duser.timezone=UTC</argLine>
+                    <!-- one JVM per CPU core; each runs its test classes one after another, so tests that add
+                         log handlers or have run time limits stay correct -->
+                    <forkCount>1C</forkCount>
+                    <reuseForks>true</reuseForks>
                 </configuration>
             </plugin>
             <plugin>

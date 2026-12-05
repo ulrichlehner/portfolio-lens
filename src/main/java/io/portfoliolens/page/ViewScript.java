@@ -49,6 +49,8 @@ final class ViewScript
                           el.classList.add('selected');}
                         el.scrollIntoView({block:'start'});}
                       else if(changed)window.scrollTo(0,scrolls[id]||0);}
+                    // the guide switches views the same way (change add-page-guide)
+                    Lens.go=go;
                     function fromAddress(initial){
                       var h=location.hash,id=Lens.viewOfHash(h),el=null,bare=null;
                       // a bare id (a row, a signal) shows the view that holds it

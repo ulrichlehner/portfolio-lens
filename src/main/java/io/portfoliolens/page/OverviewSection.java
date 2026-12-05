@@ -120,7 +120,7 @@ final class OverviewSection
             if (isDefault)
                 out.append(inner);
             else
-                data.addProperty(kind, inner.toString());
+                data.addProperty(kind, Guide.markTerms(inner.toString()));
             out.append("</div>");
         }
         out.append("</div><script type=\"application/json\" id=\"ov-data\">").append(Html.scriptJson(data.toString()))
@@ -163,7 +163,7 @@ final class OverviewSection
         }
         var excess = c.excess();
         var sign = excess.map(BigDecimal::signum).orElse(0);
-        out.append("<div class=\"lead").append(state(sign)).append("\"><p class=\"verdict\">");
+        out.append("<div class=\"lead").append(state(sign)).append("\" data-guide=\"lead\"><p class=\"verdict\">");
         if (excess.isPresent() && c.portfolio().isPresent() && c.benchmark().isPresent())
         {
             var text = MessageFormat.format(sign > 0 ? Texts.OverviewAhead : sign < 0 ? Texts.OverviewBehind
@@ -214,7 +214,7 @@ final class OverviewSection
                         + byPoints(points);
         var template = sign > 0 ? Texts.OverviewAheadBeforeTax
                         : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax;
-        out.append("<div class=\"lead").append(state(sign)).append("\"><div class=\"verdict\">")
+        out.append("<div class=\"lead").append(state(sign)).append("\" data-guide=\"lead\"><div class=\"verdict\">")
                         .append(e(MessageFormat.format(template, "@@")).replace("@@", by))
                         .append(PageWriter.hint(Texts.OverviewBeforeTaxHint))
                         .append("</div><p class=\"vs\">").append(e(Texts.OverviewScope));

@@ -59,5 +59,23 @@ one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applie
 Every chart has its values as text next to it, and the page works without scripts, then showing the
 1 year figures and the company table.
 
+### The guide
+
+The page explains itself:
+
+- On first opening, a card on the Overview offers a short tour. "Later" hides it.
+- The **Guide** button at the top brings back the tour at any time. If you closed the tour before
+  its end, the button lets you resume at the same step or start again.
+- **Concepts** explains the terms of the page in plain words: look-through, excess return,
+  time-weighted return, IRR, percentage points, overlap, drawdown and more. Underlined terms in
+  table headers and headings open their explanation in place.
+- Every view has a **How to read this view** note, with an example from your own numbers where the
+  page has one, such as your largest company and the funds it comes from.
+
+The guide explains what a figure means. It does not advise you to buy or sell anything. It keeps
+only its own state in your browser's local storage: whether you answered the card, the tour step
+and the page version you last saw. Nothing of your portfolio is stored there, and nothing is sent
+anywhere. Without scripts, the concepts are listed at the end of the page.
+
 The page contains your holdings and values. Keep it private: open it as a local file or serve it
 only behind a login.

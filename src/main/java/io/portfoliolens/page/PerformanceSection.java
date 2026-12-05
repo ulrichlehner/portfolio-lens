@@ -1039,14 +1039,14 @@ final class PerformanceSection
             var d = new JsonObject();
             var head = new StringBuilder();
             panelHead(head, panel);
-            d.addProperty("head", head.toString());
+            d.addProperty("head", Guide.markTerms(head.toString()));
             d.add("table", tableData(panel.instruments(), kind + "-"));
             var bridge = new StringBuilder();
             tableHtml(bridge, panel.bridge(), kind + "-");
-            d.addProperty("bridge", bridge.toString());
+            d.addProperty("bridge", Guide.markTerms(bridge.toString()));
             var kinds = new StringBuilder();
             tableHtml(kinds, panel.kinds(), kind + "-");
-            d.addProperty("kinds", kinds.toString());
+            d.addProperty("kinds", Guide.markTerms(kinds.toString()));
             data.add(kind, d);
         }
         return "<script type=\"application/json\" id=\"perf-data\">" + Html.scriptJson(data.toString()) + "</script>\n";
@@ -1115,7 +1115,8 @@ final class PerformanceSection
     private static boolean tableHead(StringBuilder out, Table t, String idPrefix, String view)
     {
         // the heading is text; the link to its view is a control of its own at the end of the heading line
-        out.append("<div class=\"perf-block\" id=\"perf-").append(idPrefix).append(t.id()).append("\"><h3>")
+        out.append("<div class=\"perf-block\" id=\"perf-").append(idPrefix).append(t.id()).append("\" data-guide=\"")
+                        .append(t.id()).append("\"><h3>")
                         .append(e(t.title())).append(t.hint().isEmpty() ? "" : PageWriter.hint(t.hint()))
                         .append(view.isEmpty() ? "" : viewLink(view)).append("</h3>");
         if (t.rows().isEmpty() && t.fixed().isEmpty() && !t.empty().isEmpty())
@@ -1178,10 +1179,11 @@ final class PerformanceSection
         var head = new StringBuilder();
         if (!tableHead(head, t, idPrefix, ""))
         {
-            out.addProperty("html", head.toString());
+            out.addProperty("html", Guide.markTerms(head.toString()));
             return out;
         }
-        out.addProperty("head", head.toString());
+        // the guide's term marks also apply to the periods the script builds later
+        out.addProperty("head", Guide.markTerms(head.toString()));
         var cols = new JsonArray();
         for (var col : t.cols())
         {

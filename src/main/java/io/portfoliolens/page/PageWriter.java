@@ -155,14 +155,22 @@ public final class PageWriter
         banner();
         var performance = new PerformanceSection(input.performance(), input.signals(), cashShare());
         var overview = new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality));
-        add(overview.html());
-        add(performance.html());
-        add(new StrategySection(input.strategy(), input.performance().reportingCurrency(), overview.sinceFirstTradeLead(),
-                        input.performance().comparisonStart(), riskBudget())
-                        .html());
-        add(new ReviewSection(input.signals(), input.performance().reportingCurrency(),
-                        input.performance().benchmarkState(), performance.soldDates()).html());
-        add("<section id=\"", Views.EXPOSURE, "\" class=\"page-section\"><h2>", Views.heading(Views.EXPOSURE), "</h2>\n");
+        // the guide (change add-page-guide): the welcome card above the Overview, a "How to read" note in every view
+        add(Guide.afterHeading(overview.html(), Guide.welcome()
+                        + Guide.howTo(OverviewSection.ID, GuideTexts.HowToOverview, Optional.empty())));
+        add(Guide.afterHeading(performance.html(),
+                        Guide.howTo(PerformanceSection.ID, GuideTexts.HowToPerformance, Optional.empty())));
+        add(Guide.afterHeading(new StrategySection(input.strategy(), input.performance().reportingCurrency(),
+                        overview.sinceFirstTradeLead(), input.performance().comparisonStart(), riskBudget()).html(),
+                        Guide.howTo(StrategySection.ID, GuideTexts.HowToStrategy, Optional.empty())));
+        var signalCount = input.signals().signals().size();
+        add(Guide.afterHeading(new ReviewSection(input.signals(), input.performance().reportingCurrency(),
+                        input.performance().benchmarkState(), performance.soldDates()).html(),
+                        Guide.howTo(ReviewSection.ID, GuideTexts.HowToReview, Optional.of(signalCount == 0
+                                        ? GuideTexts.HowToReviewNone
+                                        : MessageFormat.format(GuideTexts.HowToReviewCount, signalCount)))));
+        add("<section id=\"", Views.EXPOSURE, "\" class=\"page-section\"><h2>", Views.heading(Views.EXPOSURE), "</h2>\n",
+                        Guide.howTo(Views.EXPOSURE, GuideTexts.HowToExposure, Guide.exposureExample(company)));
         exposureToolbar();
         summary(company, quality);
         var companyNotices = noticeLines(company);
@@ -173,21 +181,28 @@ public final class PageWriter
                 if (row instanceof GroupRow group)
                     groupIndex.put(group.key(), gi++);
         }
-        add("<main class=\"panes\">\n<div class=\"chart-pane\" data-tab=\"treemap\">");
+        add("<main class=\"panes\">\n<div class=\"chart-pane\" data-tab=\"treemap\" data-guide=\"charts\">");
         tabs();
         for (var entry : models.entrySet())
             charts(entry.getKey(), entry.getValue());
-        add("</div>\n<div class=\"table-pane\">");
+        add("</div>\n<div class=\"table-pane\" data-guide=\"table\">");
         for (var entry : models.entrySet())
             view(entry.getKey(), entry.getValue(), companyNotices);
         add("</div>\n</main>\n</section>\n");
         funds(company, statusRows, unconfirmed);
-        add("<section id=\"", Views.QUALITY, "\" class=\"page-section\"><h2>", Views.heading(Views.QUALITY), "</h2>\n");
+        add("<section id=\"", Views.QUALITY, "\" class=\"page-section\"><h2>", Views.heading(Views.QUALITY), "</h2>\n",
+                        Guide.howTo(Views.QUALITY, GuideTexts.HowToQuality, company.summary().resolvedText()
+                                        .map(t -> MessageFormat.format(GuideTexts.HowToQualityExample, t))));
         qualityTiles(company, quality);
         coverage(company);
         notices(company);
         dataStatus(company, statusRows, unconfirmed);
         add("</section>\n");
+        add(Guide.concepts());
+        // marked terms link to their concept; the embedded data below stays as it is
+        var body = Guide.markTerms(out.toString());
+        out.setLength(0);
+        out.append(body);
         add("<footer><p>Portfolio Lens is an independent project. It is not part of Portfolio Performance and is not",
                         " supported by the Portfolio Performance maintainers. It is not affiliated with any data provider.",
                         " Provider permissions and data completeness are not verified.</p>",
@@ -223,7 +238,7 @@ public final class PageWriter
                                 String.valueOf(signalCount), "</span>");
             add("</a>");
         }
-        add("</nav></div>",
+        add("</nav>", Guide.button(), "</div>",
                         "<p class=\"meta\"><span id=\"stale\" class=\"stale\" hidden></span>Portfolio Lens &middot; ",
                         e(input.fileLabel()), " &middot; ", e(company.summary().asOfText()), " &middot; Generated ",
                         "<time id=\"generated\" datetime=\"", input.generatedAt().toString(), "\">",
@@ -979,7 +994,7 @@ public final class PageWriter
     {
         var note = false;
         var model = LookThroughOverlapModel.of(input.overlap());
-        add("<figure class=\"chart funds-overlap\" data-chart=\"overlap\"><div class=\"chart-head\"><span class=\"chart-caption\">",
+        add("<figure class=\"chart funds-overlap\" data-chart=\"overlap\" data-guide=\"overlap\"><div class=\"chart-head\"><span class=\"chart-caption\">",
                         e(Texts.LookThroughChartOverlap), "</span></div><div class=\"chart-box\">");
         if (model.isEmpty())
             add("<p class=\"empty\">", e(Texts.LookThroughOverlapNeedTwoFunds), "</p>");
@@ -1029,7 +1044,9 @@ public final class PageWriter
     /** The Funds section: one row per held fund, largest first, and the overlap matrix of the funds. */
     private void funds(Model company, List<FundStatus> rows, boolean unconfirmed)
     {
-        add("<section id=\"", Views.FUNDS, "\" class=\"page-section\"><h2>", Views.heading(Views.FUNDS), "</h2>\n");
+        add("<section id=\"", Views.FUNDS, "\" class=\"page-section\"><h2>", Views.heading(Views.FUNDS), "</h2>\n",
+                        Guide.howTo(Views.FUNDS, GuideTexts.HowToFunds, company.summary().fundsText()
+                                        .map(t -> MessageFormat.format(GuideTexts.HowToFundsExample, t))));
         var funds = FundRows.funds(input.result(), company, rows);
         if (funds.isEmpty())
             add("<p class=\"empty\">No fund is held.</p>");
@@ -1206,6 +1223,10 @@ public final class PageWriter
         var json = new JsonObject();
         json.addProperty("generatedAt", input.generatedAt().toString());
         json.addProperty("version", input.version());
+        var guide = new JsonObject();
+        guide.add("steps", Guide.stepsJson());
+        guide.add("labels", Guide.labelsJson());
+        json.add("guide", guide);
         var company = models.get(Grouping.COMPANY);
         json.addProperty("valuationDate", company.valuationDate().toString());
         json.addProperty("currency", company.currencyCode());

@@ -425,5 +425,5 @@ final class Script
                       var age=hours<48?hours+(hours===1?' hour':' hours'):Math.floor(hours/24)+' days';
                       s.textContent='This page is '+age+' old. The Portfolio Lens job may not be running.';s.hidden=false;}
                     })();
-                    """ + PerformanceScript.JS;
+                    """ + PerformanceScript.JS + GuideScript.JS;
 }

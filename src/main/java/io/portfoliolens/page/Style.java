@@ -41,7 +41,7 @@ final class Style
                     --fs-s:12px;--fs-m:14px;--fs-l:17px;--fs-xl:22px;--sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:32px;
                     --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,Menlo,Consolas,monospace;
                     --lh-1:1;--lh-2:1.25;--lh-3:1.3;--lh-4:1.4;--lh-5:1.45;--w-page:1680px;--w-hint:420px;
-                    --z-head:5;--z-hint:15;--z-tool:19;--z-bar:20;--dur-1:.15s;--ease:ease;--tm-halo:rgba(0,0,0,.25);
+                    --z-head:5;--z-hint:15;--z-tool:19;--z-bar:20;--z-guide:30;--scrim:rgba(16,20,24,.45);--ring:#2563a8;--dur-1:.15s;--ease:ease;--tm-halo:rgba(0,0,0,.25);
                     --w-name:16em;--w-rank:calc(4ch + 16px);--w-cnt:calc(7ch + 16px);--w-amt:calc(16ch + 16px);
                     --w-amtm:calc(27ch + 16px);--w-pct:calc(12ch + 16px);--w-pp:calc(11ch + 16px);
                     --w-date:calc(12ch + 16px);--w-chips:calc(11ch + 16px)}
@@ -49,7 +49,7 @@ final class Style
                     --panel:#1d2125;--tm-other:#3f566e;
                     --cov-companies:#a58ad6;--cov-ungrouped:#b9cc5c;--cov-cash:#7c848c;--cov-unverified:#e8b45a;
                     --cov-unresolved:#e0675a;--warn-bg:#3a2e12;--warn-line:#d79a1e;--info-bg:#1c2b3b;--target:#4a4214;
-                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--faint:#858c93;--c-pos:#4cbf78;--c-neg:#ec7356;--c-bench:#a99ff0;--c-share:#5b9be6;--c-share-2:#2d4f78;--good:#5cc884;--bad:#f2836a;--good-bg:#173d25;--bad-bg:#4a201b;--good-line:#2f6b42;--bad-line:#83403a;--good-fg:#e1f3e5;--bad-fg:#fde6e2;--good-muted:#a6d2b1;--bad-muted:#e3aba3;--c-port:#e6e8ea;--c-gold:#e0b341;--row-alt:#212529;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5);--tm-halo:rgba(0,0,0,.25)}}
+                    --mx-0:#22303e;--mx-1:#8db8f2;--mx-on:#15181b;--on-accent:#15181b;--faint:#858c93;--c-pos:#4cbf78;--c-neg:#ec7356;--c-bench:#a99ff0;--c-share:#5b9be6;--c-share-2:#2d4f78;--good:#5cc884;--bad:#f2836a;--good-bg:#173d25;--bad-bg:#4a201b;--good-line:#2f6b42;--bad-line:#83403a;--good-fg:#e1f3e5;--bad-fg:#fde6e2;--good-muted:#a6d2b1;--bad-muted:#e3aba3;--c-port:#e6e8ea;--c-gold:#e0b341;--row-alt:#212529;--c-cost:#9aa1a8;--hover:#1f2428;--accent:#8db8f2;--shadow:0 4px 14px rgba(0,0,0,.5);--tm-halo:rgba(0,0,0,.25);--scrim:rgba(0,0,0,.6);--ring:#8db8f2}}
                     *{box-sizing:border-box}
                     html{scrollbar-gutter:stable}
                     body{margin:0 auto;max-width:var(--w-page);padding:0 var(--sp-3) var(--sp-3);background:var(--bg);color:var(--fg);
@@ -462,6 +462,58 @@ final class Style
                     li.signal{margin:0 0 var(--sp-1);padding:2px var(--sp-1);scroll-margin-top:calc(var(--bar-h) + 8px);border-radius:var(--r)}
                     li.signal small{display:block;color:var(--muted);font-size:var(--fs-s)}
                     li.signal:target,li.signal.selected{background:var(--target)}
+                    /* the page guide (change add-page-guide): the Guide button and menu in the top bar, the welcome card,
+                       the spotlight ring with the scrim around it, the popover of a tour step or concept, marked terms and
+                       the "How to read" note of each view; the concepts list is read in place only without scripts */
+                    .guide{position:relative;flex:none;order:2;margin-left:auto}
+                    .guide-btn{display:inline-flex;align-items:center;gap:var(--sp-1);height:var(--ctl-h);padding:0 var(--sp-2);font:inherit;
+                    color:var(--muted);background:none;border:1px solid var(--line);border-radius:var(--r-pill);cursor:pointer}
+                    .guide-btn:hover,.guide-btn[aria-expanded=true]{color:var(--fg);border-color:var(--muted)}
+                    .guide-menu{position:absolute;right:0;top:calc(100% + var(--sp-1));z-index:var(--z-guide);display:flex;flex-direction:column;
+                    min-width:14em;padding:var(--sp-1);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow)}
+                    .guide-menu button,.guide-list button{min-height:var(--ctl-h);padding:0 var(--sp-2);font:inherit;text-align:left;color:var(--fg);
+                    background:none;border:0;border-radius:var(--r);cursor:pointer;white-space:nowrap}
+                    .guide-menu button:hover,.guide-menu button:focus-visible,.guide-list button:hover,.guide-list button:focus-visible{background-color:var(--hover)}
+                    .guide-welcome{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);
+                    margin:0 0 var(--sp-3);padding:var(--sp-3);background:var(--info-bg);border:1px solid var(--line);border-radius:var(--r-l)}
+                    .guide-welcome>div:first-child{flex:1 1 24em}.guide-welcome p{margin:0}
+                    .guide-welcome .guide-welcome-title{margin:0 0 var(--sp-1);font-weight:600}
+                    .guide-actions,.guide-foot{display:flex;align-items:center;gap:var(--sp-2);flex:none}
+                    .guide-actions button,.guide-foot button{height:var(--ctl-h);padding:0 var(--sp-3);font:inherit;color:var(--fg);
+                    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+                    .guide-actions button:hover,.guide-foot button:hover{border-color:var(--muted)}
+                    .guide-actions .guide-primary,.guide-foot .guide-primary{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+                    .guide-ring{position:fixed;z-index:var(--z-guide);pointer-events:none;border:2px solid var(--ring);border-radius:var(--r-l);
+                    box-shadow:0 0 0 100vmax var(--scrim);transition:top var(--dur-1) var(--ease),left var(--dur-1) var(--ease),
+                    width var(--dur-1) var(--ease),height var(--dur-1) var(--ease)}
+                    .guide-pop{position:fixed;z-index:calc(var(--z-guide) + 1);width:min(var(--w-hint),calc(100vw - 2 * var(--sp-3)));
+                    max-height:calc(100vh - 2 * var(--sp-3));overflow:auto;padding:var(--sp-3);color:var(--fg);background:var(--panel);
+                    border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);line-height:var(--lh-4)}
+                    .guide-pop:focus{outline:none}
+                    .guide-pop h2{margin:0 var(--sp-4) var(--sp-2) 0;font-size:var(--fs-l)}
+                    .guide-pop p{margin:0 0 var(--sp-3)}
+                    .guide-pop .guide-close{position:absolute;top:var(--sp-2);right:var(--sp-2);height:var(--ctl-h);min-width:var(--ctl-h);padding:0;
+                    font:inherit;font-size:var(--fs-l);color:var(--muted);background:none;border:0;border-radius:var(--r);cursor:pointer}
+                    .guide-pop .guide-close:hover{color:var(--fg);background-color:var(--hover)}
+                    .guide-count{margin-right:auto;color:var(--muted);font-size:var(--fs-s)}
+                    .guide-list{display:flex;flex-direction:column;margin:0 0 var(--sp-2)}
+                    .guide-pop .guide-back-list{margin-bottom:var(--sp-2);padding:0;font:inherit;font-size:var(--fs-s);color:var(--accent);
+                    background:none;border:0;cursor:pointer}
+                    a.term{color:inherit;text-decoration:underline dotted var(--muted);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}
+                    a.term:hover,a.term:focus-visible{text-decoration-style:solid;text-decoration-color:var(--fg)}
+                    .howto{margin:0 0 var(--sp-2);font-size:var(--fs-s);color:var(--muted)}
+                    .howto>summary{display:inline-block;position:relative;padding-left:var(--sp-3);list-style:none;cursor:pointer}
+                    .howto>summary::-webkit-details-marker{display:none}
+                    .howto>summary:hover,.howto[open]>summary{color:var(--fg)}
+                    .howto>summary::before{content:"";box-sizing:border-box;position:absolute;left:2px;top:calc(.7em - 4px);width:7px;height:7px;
+                    border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform var(--dur-1) var(--ease)}
+                    .howto[open]>summary::before{transform:rotate(45deg)}
+                    .howto>p{max-width:60em;margin:var(--sp-1) 0 0;color:var(--fg)}
+                    .howto-example{color:var(--muted)}
+                    .concepts{margin-top:var(--sp-4)}.concepts dl{margin:0}.concepts dl>div{margin:0 0 var(--sp-2)}
+                    .concepts dt{font-weight:600}.concepts dd{margin:0;max-width:60em}
+                    .js .concepts{display:none}
+                    @media (prefers-reduced-motion:reduce){.guide-ring,.howto>summary::before{transition:none}}
                     footer{border-top:1px solid var(--line);margin-top:var(--sp-4);padding-top:var(--sp-2);color:var(--faint);font-size:var(--fs-s)}
                     @container (max-width:640px){table.breakdown tr.top>td:nth-child(3),table.breakdown tr.top>td:nth-child(4),
                     table.breakdown tr.child>td:nth-child(3),table.breakdown tr.child>td:nth-child(4),
@@ -470,7 +522,7 @@ final class Style
                     @media (max-width:700px){:root{--bar-h:98px}.topbar{padding-top:6px}
                     .bar-main{flex-wrap:wrap;height:62px;gap:var(--sp-1) var(--sp-2);align-content:flex-start}
                     .bar-main h1{flex:1 1 60%;height:26px;line-height:26px;margin:0}
-                    .js{--bar-h:68px}.js .bar-main{height:32px}
+                    .js{--bar-h:68px}.js .bar-main{height:32px}.js .sections{flex:1 1 0}
                     .toolbar label{display:none}#grouping{flex:0 1 auto;min-width:0}#search{flex:1 1 90px}
                     .summary dd{font-size:var(--fs-l)}th,td{padding:var(--sp-1)}.contrib.sums li>.num{padding-right:var(--sp-1)}th.rank{width:calc(4ch + 8px)}
                     table.funds{min-width:0}table.funds th.num{width:5.5em}table.funds th:nth-child(6){width:8em}table.funds th.state{width:5.5em}

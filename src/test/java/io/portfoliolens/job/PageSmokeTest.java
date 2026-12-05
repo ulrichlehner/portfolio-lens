@@ -160,7 +160,7 @@ public class PageSmokeTest
     {
         var page = render();
         var header = page.substring(page.indexOf("<header"), page.indexOf("</header>"));
-        assertTrue(Pattern.compile("<h1 id=\"heading\">[^<]*</h1><nav class=\"sections\"[^>]*>(<a [^>]*>[^<]*(<span[^>]*>[^<]*</span>)?</a>)+</nav></div>")
+        assertTrue(Pattern.compile("<h1 id=\"heading\">[^<]*</h1><nav class=\"sections\"[^>]*>(<a [^>]*>[^<]*(<span[^>]*>[^<]*</span>)?</a>)+</nav><div class=\"guide needs-js\">")
                         .matcher(header).find(), "the view tabs follow the heading and end the bar line");
         // controls of one view are in its toolbar (design D9), not in the bar
         assertFalse(header.contains("<select") || header.contains("type=\"search\"") || header.contains("perf-tabs"),
@@ -170,8 +170,9 @@ public class PageSmokeTest
                         exposure.indexOf("<div class=\"toolbar")));
         assertTrue(toolbar.contains("<select id=\"grouping\" disabled>") && toolbar.contains("id=\"search\"")
                         && toolbar.contains("<label for=\"grouping\">"), toolbar);
-        // the toolbar comes right after the heading of its view and needs the script
-        assertTrue(exposure.contains("</h2>\n<div class=\"toolbar needs-js\">"));
+        // the toolbar comes right after the heading of its view and its "How to read" note, and needs the script
+        assertTrue(Pattern.compile("</h2>\n<details class=\"howto\" data-howto=\"exposure\">.*?</details><div class=\"toolbar needs-js\">")
+                        .matcher(exposure).find());
     }
 
     /** The text of a section: from its opening tag to the next top-level section or the end of the page. */
@@ -196,7 +197,9 @@ public class PageSmokeTest
             at = next;
         }
         assertEquals(order.size(), occurrences(page, "class=\"page-section\""));
-        assertTrue(page.contains("<h2>Overview</h2>\n<div id=\"overview-body\">"));
+        // the guide's welcome card and "How to read" note follow the heading (change add-page-guide)
+        assertTrue(Pattern.compile("<h2>Overview</h2><div id=\"guide-welcome\"[\\s\\S]*?</details>\n<div id=\"overview-body\">")
+                        .matcher(page).find());
         var nav = Pattern.compile("<nav class=\"sections\"[^>]*>([\\s\\S]*?)</nav>").matcher(page);
         assertTrue(nav.find());
         // the tabs are links to the headings, so they work without scripts
@@ -321,7 +324,8 @@ public class PageSmokeTest
         // the data status lists no fund row and no fund table
         var quality = section(page, "quality");
         var statusStart = quality.indexOf("<details id=\"data-status\">");
-        var status = quality.substring(statusStart, quality.indexOf("<script", statusStart));
+        var statusEnd = quality.indexOf("<script", statusStart);
+        var status = quality.substring(statusStart, statusEnd < 0 ? quality.length() : statusEnd);
         for (var name : names)
             assertFalse(status.contains(name), "no fund row of " + name);
         assertFalse(status.contains("<table class=\"funds\""));
@@ -392,7 +396,7 @@ public class PageSmokeTest
         // a. no overlap figure in the chart pane; one in the Funds section
         var overlap = "data-chart=\"overlap\"";
         var paneStart = page.indexOf("<div class=\"chart-pane\"");
-        var tablePane = page.indexOf("<div class=\"table-pane\">");
+        var tablePane = page.indexOf("<div class=\"table-pane\"");
         assertTrue(paneStart >= 0 && tablePane > paneStart);
         assertFalse(page.substring(paneStart, tablePane).contains(overlap), "no overlap figure in the chart pane");
         assertEquals(1, occurrences(page, "<figure class=\"chart funds-overlap\" " + overlap), "one overlap figure");

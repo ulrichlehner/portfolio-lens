@@ -29,7 +29,7 @@ The user runs one command in the project folder. Nothing else, no website steps:
 ./agent github-setup
 ```
 
-It reuses a GitHub login (GH_TOKEN, gh, or the git credential helper of the editor) or logs in once with a device code; the login stays in the login volume. It shows the plan and a menu: apply, change the required checks or approvals, or cancel. It changes nothing before the user chooses Apply. Options for scripts and CI (no terminal): `--dry-run`, `--yes`, `--approvals 1`, `--checks "ci,lint"`, `--repo owner/name`.
+It reuses a GitHub login (GH_TOKEN, gh, or the git credential helper of the editor) or logs in once with a device code; the login stays in the login volume. It shows the settings and a menu: save them to GitHub, edit the required checks or approvals first, or cancel. It changes nothing before the user chooses Save. Options for scripts and CI (no terminal): `--dry-run`, `--yes`, `--approvals 1`, `--checks "ci,lint"`, `--repo owner/name`.
 
 As an agent: never apply without the user's confirmation. These settings affect everyone with access. Suggest the command, or run it with `--dry-run` and show the plan.
 Run it again after you add or rename a CI job, so the required checks stay correct. Session start tells you when it is due.

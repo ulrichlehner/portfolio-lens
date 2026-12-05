@@ -28,11 +28,28 @@ and `--c-indirect`.
 ## ADDED Requirements
 
 ### Requirement: Breakpoints
-The page SHALL change its layout only at these widths, because media queries cannot read tokens: 640 px (the lead comparison
-stacks; as a container query: two columns of the breakdown tables get narrow), 700 px (the top bar wraps, taller on touch screens),
-1100 px (two panes; below it the lead card puts its chart under the text) and 1280 px (overview cards in pairs), and at
-a height of 960 px together with 1100 px width (treemap and bars shown together, chart tabs hidden). A new breakpoint
-SHALL be added here before it is used.
+The page SHALL change its layout only at the widths 640, 700, 1100 and 1280 px, and at a height of 960 px together with
+a width of 1100 px, because media queries cannot read tokens. A new breakpoint SHALL be added here before it is used.
+
+#### Scenario: Phone width
+- **WHEN** the page or the breakdown table container is narrower than 640 px
+- **THEN** the lead comparison stacks, and two columns of the breakdown tables get narrow (a container query).
+
+#### Scenario: Top bar
+- **WHEN** the window is narrower than 700 px
+- **THEN** the top bar wraps, and it is taller on touch screens.
+
+#### Scenario: Two panes
+- **WHEN** the window is at least 1100 px wide
+- **THEN** the page shows two panes; below that width the lead card puts its chart under the text.
+
+#### Scenario: Wide screen
+- **WHEN** the window is at least 1280 px wide
+- **THEN** the overview cards stand in pairs.
+
+#### Scenario: Tall screen
+- **WHEN** the window is at least 1100 px wide and 960 px high
+- **THEN** the treemap and the bars are shown together, and the chart tabs are hidden.
 
 #### Scenario: New narrow layout
 - **WHEN** a card needs its own layout on phones

@@ -62,7 +62,8 @@ Run every command yourself that you can: checks, git, `gh`, scripts. Hand one to
 
 - Give one command, in a code block, that the user copies as it is. No placeholders, no list of flags to choose from.
 - Prefer a command that asks in the terminal for what it needs, shows what it will do, and changes nothing before the user confirms. Playbook commands do (`./agent help` lists them).
-- Say in one line what the command does and what the user will see. Example: "Run `./agent github-setup`. It shows the settings and applies them after you choose Apply."
+- Every option in a menu or question says its outcome: "Save: write the settings to GitHub now", "Edit the checks first (nothing saved yet)". Never a bare verb such as "Apply" or "OK".
+- Say in one line what the command does and what the user will see. Example: "Run `./agent github-setup`. It shows the settings and saves them to GitHub after you choose Save."
 - A script you write for the user prompts with `.agents/scripts/ask.sh` (`ask_yes`, `ask_pick`, `ask_text`). Without a terminal it takes the defaults, so CI and agents can run it too.
 
 ## Closing block
@@ -77,7 +78,7 @@ The first sentence is the result. End every answer with this block, once:
 - **Links:** <only what the user opens>
 ```
 
-- Omit "Needs you" and "Links" when empty. Never omit "Next": it names who acts ("You: merge PR 12", "Me: fix the test, then report").
+- Omit "Needs you" and "Links" when empty. Never omit "Next": it names who acts ("You: merge PR 12", "Me: fix the test, then report"). When nobody has to act, write "Nothing for you". Never general advice: the user reads "Next" as a task. Script output follows the same rule.
 - Several items under "Needs you": number them, `1.` to `3.`, on one line each.
 - Ask each question once. Nothing after the block: no extra question, no summary.
 - Clickable options (Claude Code `AskUserQuestion`, or your harness's equivalent) carry the choice. "Needs you" names it in a few words, with the recommended option. Without clickable options, list them numbered under "Needs you"; the user answers with the number.

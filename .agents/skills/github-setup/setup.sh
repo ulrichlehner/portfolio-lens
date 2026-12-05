@@ -5,7 +5,7 @@
 #
 # Runs in the sandbox or dev container (gh is included). Reuses a GitHub login if there is one, else logs in
 # once; the login stays in the login volume. In a terminal it needs no options: it shows the plan, lets you
-# change the checks or approvals, and applies only after you choose "Apply". Without a terminal: --yes applies.
+# change the checks or approvals, and saves to GitHub only after you choose "Save". Without a terminal: --yes saves.
 set -eu
 # shellcheck source=SCRIPTDIR/../../scripts/ask.sh
 . "$(dirname "$0")/../../scripts/ask.sh"
@@ -97,6 +97,7 @@ build_ruleset() {
 
 say() { printf '%s\n' "$*"; }
 plan() {
+  say "Settings for GitHub (nothing is saved yet):"
   say "Repo:            $REPO (default branch: $DEFAULT_BRANCH)"
   say "Merge:           squash only, title = PR title, body = PR body, delete branch, auto-merge on"
   say "Actions:         read-only token by default, may open and approve PRs (release-please, self-update)"
@@ -110,8 +111,9 @@ plan
 if [ "$YES" -eq 0 ]; then
   ask_tty || { say "Not a terminal. Re-run with --yes to apply."; exit 1; }
   while :; do
-    ask_pick "Apply these settings to $REPO?" 1 "Apply" "Change the required checks" \
-      "Change the approvals a PR needs (now $APPROVALS)" "Cancel: change nothing"
+    ask_pick "Save these settings to $REPO on GitHub?" 1 "Save: write all settings above to GitHub now" \
+      "Edit the required checks first (nothing saved yet)" \
+      "Edit the approvals a PR needs first (now $APPROVALS, nothing saved yet)" "Cancel: save nothing, change nothing"
     case "$ASK_PICK" in
       1) break ;;
       2) ask_text "Required checks, comma-separated (empty = none)" "$CHECKS"; CHECKS="$(printf '%s' "$ASK_TEXT" | tr -d ' ')" ;;
@@ -152,4 +154,6 @@ turn_on "CodeQL" gh api -X PATCH "repos/$REPO/code-scanning/default-setup" -f st
 say "---"
 say "Result:    $REPO follows the playbook GitHub standard."
 say "Security:  on: ${on:-none}${off:+. Not available for this repo: $off}"
-say "Next:      open PRs with a Conventional Commit title; squash-merge them."
+# A person at the terminal needs no advice; an agent reading the output learns how to open PRs here.
+if ask_tty; then say "Next:      nothing for you. GitHub now applies these rules to every PR."
+else say "Next:      open PRs with a Conventional Commit title; they merge by squash."; fi

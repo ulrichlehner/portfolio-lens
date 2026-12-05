@@ -5,6 +5,8 @@
 #   ask_yes "Question?" y|n          exit 0 for yes. Enter takes the default. No terminal: the default.
 #   ask_pick "Question" N "A" "B"..  set ASK_PICK to the chosen number (1 = "A"). Arrow keys or j/k move,
 #                                    Enter picks, a digit picks that option. No terminal: N.
+#                                    Each option says what happens when chosen ("Save: write ... now",
+#                                    "Edit ... first (nothing saved yet)"), never a bare verb like "Apply".
 #   ask_text "Prompt" "default"      set ASK_TEXT to the answer. Enter or no terminal: the default.
 #
 # Prompts read and write /dev/tty, so they work inside $(...) and pipes, and never wait without a terminal

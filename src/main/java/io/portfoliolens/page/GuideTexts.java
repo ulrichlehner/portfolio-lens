@@ -20,6 +20,21 @@ final class GuideTexts
     static final String MenuResume = "Resume the tour at step {0}";
     static final String MenuRestart = "Start the tour again";
 
+    static final String MenuWhatsNew = "What's new";
+    static final String WhatsNewCount = "{0} new";
+    static final String WhatsNewShow = "Show me";
+    static final String WhatsNewAll = "Mark all as seen";
+    static final String NewMark = "New";
+    static final String NewMarkLabel = "New: {0}";
+
+    // what's new entries, newest first (change add-whats-new): id, date added, view (empty: the view stays), element,
+    // title, text (at most three sentences). A pull request with a feature users can see adds one (AGENTS.md rule 10).
+    static final String[][] WhatsNew = {
+        { "whats-new", "2026-12-05", "", "#guide-btn", "What's new",
+            "After an update, new features get a small New marker and the Guide button counts them. Open a marker or"
+                + " choose What's new in the Guide menu to see what a feature does; the marker then goes away." },
+    };
+
     static final String WelcomeTitle = "New to Portfolio Lens?";
     static final String WelcomeText = "A short tour shows what each view answers and how to read it. It takes about two"
                     + " minutes, and the Guide button at the top brings it back at any time.";

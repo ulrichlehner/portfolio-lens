@@ -55,6 +55,8 @@ Java autobuild stays off (`.vscode/settings.json`). No format on save without a 
 9. Code, comments, commits, docs and specs in English.
 10. A page change that adds, moves or renames an element the guide points at updates the guide in the same PR:
     tour steps, concepts, term marks and "How to read" notes (`Guide`, `GuideTexts`; `GuidePageTest` checks them).
+    A `feat` PR that users can see on the page adds a what's new entry at the top of `GuideTexts.WhatsNew`
+    (new id, today's date, its element, at most three sentences).
 
 ## Tests
 

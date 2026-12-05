@@ -1,6 +1,7 @@
 package io.portfoliolens.page;
 
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +26,11 @@ final class Guide
     {
     }
 
+    /** A what's new entry: its id, the date it was added, its view (empty: the view stays), element, title and text. */
+    record News(String id, LocalDate added, String view, String target, String title, String text)
+    {
+    }
+
     /** A tour step: its view (empty: the view stays), the selector of its element, its title and its text. */
     record Step(String view, String target, String title, String text)
     {
@@ -40,8 +46,13 @@ final class Guide
 
     static final List<Concept> CONCEPTS;
     static final List<Step> STEPS;
+    static final List<News> NEWS;
     static
     {
+        var news = new ArrayList<News>();
+        for (var n : GuideTexts.WhatsNew)
+            news.add(new News(n[0], LocalDate.parse(n[1]), n[2], n[3], n[4], n[5]));
+        NEWS = List.copyOf(news);
         var concepts = new ArrayList<Concept>();
         for (var c : GuideTexts.Concepts)
             concepts.add(new Concept(c[0], c[1], c[2]));
@@ -85,14 +96,15 @@ final class Guide
                         + "<span aria-hidden=\"true\">?</span> " + e(GuideTexts.Button) + "</button>"
                         + "<div id=\"guide-menu\" class=\"guide-menu\" role=\"menu\" aria-label=\"" + e(GuideTexts.MenuLabel)
                         + "\" hidden>"
-                        + item("tour", GuideTexts.MenuTour) + item("resume", "") + item("restart", GuideTexts.MenuRestart)
-                        + item("concepts", GuideTexts.MenuConcepts) + item("howto", GuideTexts.MenuHowTo)
+                        + item("news", GuideTexts.MenuWhatsNew, true) + item("tour", GuideTexts.MenuTour, false)
+                        + item("resume", "", true) + item("restart", GuideTexts.MenuRestart, true)
+                        + item("concepts", GuideTexts.MenuConcepts, false) + item("howto", GuideTexts.MenuHowTo, false)
                         + "</div></div>";
     }
 
-    private static String item(String action, String label)
+    private static String item(String action, String label, boolean hidden)
     {
-        return "<button type=\"button\" role=\"menuitem\" data-guide-action=\"" + action + "\"" + (label.isEmpty() ? " hidden" : "")
+        return "<button type=\"button\" role=\"menuitem\" data-guide-action=\"" + action + "\"" + (hidden ? " hidden" : "")
                         + ">" + e(label) + "</button>";
     }
 
@@ -184,6 +196,24 @@ final class Guide
         return steps;
     }
 
+    /** The what's new entries for the embedded data; the script picks the ones the user has not seen. */
+    static JsonArray newsJson()
+    {
+        var news = new JsonArray();
+        for (var n : NEWS)
+        {
+            var entry = new JsonObject();
+            entry.addProperty("id", n.id());
+            entry.addProperty("added", n.added().toString());
+            entry.addProperty("view", n.view());
+            entry.addProperty("target", n.target());
+            entry.addProperty("title", n.title());
+            entry.addProperty("text", n.text());
+            news.add(entry);
+        }
+        return news;
+    }
+
     /** The labels the script shows. */
     static JsonObject labelsJson()
     {
@@ -195,6 +225,12 @@ final class Guide
         labels.addProperty("stepOf", GuideTexts.StepOf);
         labels.addProperty("resume", GuideTexts.MenuResume);
         labels.addProperty("concepts", GuideTexts.ConceptsHeading);
+        labels.addProperty("whatsNew", GuideTexts.MenuWhatsNew);
+        labels.addProperty("newCount", GuideTexts.WhatsNewCount);
+        labels.addProperty("show", GuideTexts.WhatsNewShow);
+        labels.addProperty("all", GuideTexts.WhatsNewAll);
+        labels.addProperty("newMark", GuideTexts.NewMark);
+        labels.addProperty("newMarkLabel", GuideTexts.NewMarkLabel);
         return labels;
     }
 

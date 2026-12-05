@@ -1226,6 +1226,7 @@ public final class PageWriter
         var guide = new JsonObject();
         guide.add("steps", Guide.stepsJson());
         guide.add("labels", Guide.labelsJson());
+        guide.add("news", Guide.newsJson());
         json.add("guide", guide);
         var company = models.get(Grouping.COMPANY);
         json.addProperty("valuationDate", company.valuationDate().toString());

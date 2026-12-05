@@ -39,6 +39,7 @@ public class GuideTest
         var texts = new ArrayList<String>();
         Guide.CONCEPTS.forEach(c -> texts.add(c.text()));
         Guide.STEPS.forEach(s -> texts.add(s.text()));
+        Guide.NEWS.forEach(n -> texts.add(n.text()));
         texts.addAll(List.of(GuideTexts.HowToOverview, GuideTexts.HowToPerformance, GuideTexts.HowToStrategy,
                         GuideTexts.HowToReview, GuideTexts.HowToExposure, GuideTexts.HowToFunds, GuideTexts.HowToQuality,
                         GuideTexts.WelcomeText, GuideTexts.ConceptsIntro));
@@ -174,12 +175,12 @@ public class GuideTest
                         out.read=G.parse('{"v":1,"welcomed":true,"step":6,"seen":"1.28.0"}');
                         out.stored=JSON.parse(G.serialize({welcomed:true,step:6,seen:'1.28.0',value:12345,name:'x'}));
                         """);
-        assertEquals("{\"welcomed\":false,\"step\":0,\"seen\":null}", out.get("first").toString());
+        assertEquals("{\"welcomed\":false,\"step\":0,\"seen\":null,\"known\":[]}", out.get("first").toString());
         assertEquals(out.get("first"), out.get("broken"));
         assertEquals(out.get("first"), out.get("odd"));
-        assertEquals("{\"welcomed\":true,\"step\":6,\"seen\":\"1.28.0\"}", out.get("read").toString());
+        assertEquals("{\"welcomed\":true,\"step\":6,\"seen\":\"1.28.0\",\"known\":[]}", out.get("read").toString());
         // no figure or name of the portfolio is stored
-        assertEquals("{\"v\":1,\"welcomed\":true,\"step\":6,\"seen\":\"1.28.0\"}", out.get("stored").toString());
+        assertEquals("{\"v\":1,\"welcomed\":true,\"step\":6,\"seen\":\"1.28.0\",\"known\":[]}", out.get("stored").toString());
     }
 
     @Test
@@ -199,6 +200,61 @@ public class GuideTest
         assertEquals(0, out.get("stale").getAsInt(), "a stored step beyond the tour starts again");
         assertEquals("Resume the tour at step 6", out.get("label").getAsString());
         assertEquals("4 of 14", out.get("count").getAsString());
+    }
+
+    @Test
+    public void testWhatsNewEntriesAreShortDatedAndUnique()
+    {
+        assertFalse(Guide.NEWS.isEmpty());
+        var ids = new HashSet<String>();
+        java.time.LocalDate previous = null;
+        for (var n : Guide.NEWS)
+        {
+            assertTrue(ids.add(n.id()) && n.id().matches("[a-z-]+"), n.id());
+            assertFalse(n.added().isAfter(java.time.LocalDate.now()), n.id());
+            if (previous != null)
+                assertFalse(n.added().isAfter(previous), "newest first: " + n.id());
+            previous = n.added();
+            assertTrue(sentences(n.text()) <= 3, n.id());
+            assertTrue(n.target().matches("#[a-z-]+|\\[data-guide=\"[a-z-]+\"\\]"), n.target());
+            assertTrue(n.view().isEmpty() || Views.ALL.stream().anyMatch(v -> v.id().equals(n.view())), n.view());
+        }
+        assertTrue(Guide.button().contains("data-guide-action=\"news\" hidden>What&#39;s new</button>")
+                        || Guide.button().contains("data-guide-action=\"news\" hidden>What's new</button>"), Guide.button());
+    }
+
+    @Test
+    public void testWhatsNewMarksOnlyUnseenRecentEntries() throws Exception
+    {
+        var out = node("""
+                        var news=[{id:'c',added:'2026-07-01',target:'#c'},{id:'b',added:'2026-06-01',target:'#b'},
+                          {id:'a',added:'2026-05-01',target:'#a'},{id:'old',added:'2025-12-01',target:'#old'},
+                          {id:'gone',added:'2026-07-02',target:'#gone'}];
+                        var has=function(t){return t!=='#gone';},ids=news.map(function(n){return n.id;});
+                        // after an update: a and b seen, c new; an entry older than 180 days and one without its element are not
+                        out.update=G.unseen(news,['a','b'],'2026-07-20T08:00:00Z',has).map(function(n){return n.id;});
+                        // first use: every entry counts as seen
+                        out.first=G.known({welcomed:false,known:[]},ids);
+                        out.firstNew=G.unseen(news,out.first,'2026-07-20T08:00:00Z',has).length;
+                        // a later opening keeps the known ids and adds nothing on its own
+                        out.later=G.known({welcomed:true,known:['a','x']},ids);
+                        // at most five, newest first
+                        var many=[];for(var i=1;i<=7;i++)many.push({id:'n'+i,added:'2026-07-0'+i,target:'#n'});
+                        out.five=G.unseen(many,[],'2026-07-20T08:00:00Z',function(){return true;}).map(function(n){return n.id;});
+                        // the list of other ids is capped at 50
+                        var lots=[];for(var j=0;j<70;j++)lots.push('old'+j);
+                        out.capped=G.known({welcomed:true,known:lots.concat(['a'])},ids).length;
+                        out.stored=JSON.parse(G.serialize({welcomed:true,step:0,seen:'1.29.0',known:['a','b']}));
+                        """);
+        assertEquals("[\"c\"]", out.get("update").toString());
+        assertEquals("[\"c\",\"b\",\"a\",\"old\",\"gone\"]", out.get("first").toString());
+        assertEquals(0, out.get("firstNew").getAsInt());
+        assertEquals("[\"x\",\"a\"]", out.get("later").toString());
+        assertEquals("[\"n7\",\"n6\",\"n5\",\"n4\",\"n3\"]", out.get("five").toString());
+        assertEquals(51, out.get("capped").getAsInt());
+        // the stored state holds the seen ids and nothing of the portfolio
+        assertEquals("{\"v\":1,\"welcomed\":true,\"step\":0,\"seen\":\"1.29.0\",\"known\":[\"a\",\"b\"]}",
+                        out.get("stored").toString());
     }
 
     @Test

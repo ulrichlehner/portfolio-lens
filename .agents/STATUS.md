@@ -7,8 +7,7 @@ Updated: 2026-12-05 14:20
 
 ## Needs you
 
-- Merge PR #100 (playbook 0.29.2), then the migrations PR (0012, PR text check).
-- Decide on the GitHub setting: make `pr-text` a required check.
+- Merge PR #101 (migration 0012, PR text check). `pr-text` is a required check since 2026-12-05.
 
 ## Workstreams
 

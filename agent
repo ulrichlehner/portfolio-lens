@@ -13,7 +13,10 @@
 #   ./agent update          update the playbook to the latest release and apply pending migrations
 #   ./agent guides          choose the optional guides (testing, UI design ...) that fit this project
 #   ./agent uninstall       remove the sandbox image and the login volume (the only things outside the project)
+#   ./agent help            pick a command from a menu
 #
+# In a terminal every command asks what it needs and shows what it will do first; no options to remember.
+# Without a terminal (CI, agents) nothing waits: prompts take their default. AGENT_YES=1 answers yes.
 # Inside a container (the dev container, Codespaces, CI images): commands run directly, with no nested container.
 # Runtime: Apple `container` (macOS) first, then Docker, then Podman. Override: AGENT_RUNTIME=docker.
 # Image: .devcontainer/Dockerfile (the same image editors use), built FROM the playbook sandbox image.
@@ -31,6 +34,8 @@ PASS_ENV="ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY OPENROUTER_AP
 
 die() { printf 'agent: %s\n' "$*" >&2; exit 1; }
 [ -f "$DOCKERFILE" ] || die "missing $DOCKERFILE. Re-run the agent-playbook installer."
+# shellcheck source=SCRIPTDIR/.agents/scripts/ask.sh
+. "$PROJECT/.agents/scripts/ask.sh"
 
 hash_files() {
   if command -v shasum >/dev/null 2>&1; then cat "$@" | shasum -a 256 | cut -c1-12
@@ -48,10 +53,8 @@ fi
 offer_install() {
   os="$(uname -s)"; arch="$(uname -m)"
   if [ "$os" = "Darwin" ] && [ "$arch" = "arm64" ]; then
-    printf 'No container runtime found.\nInstall Apple container now? It needs your admin password once. [y/N] '
-    read -r answer </dev/tty || answer=""
-    case "$answer" in
-      y|Y|yes)
+    echo "No container runtime found."
+    if ask_yes "Install Apple container now? It needs your admin password once." n; then
         if command -v brew >/dev/null 2>&1; then
           brew install container
         else
@@ -62,8 +65,8 @@ offer_install() {
           sudo installer -pkg "$tmp/container.pkg" -target /
           rm -rf "$tmp"
         fi
-        RUNTIME=container; return 0 ;;
-    esac
+        RUNTIME=container; return 0
+    fi
   fi
   die "no container runtime found.
   macOS (Apple silicon): install Apple container, https://github.com/apple/container/releases
@@ -99,19 +102,58 @@ build() { # build TAG DOCKERFILE CONTEXT
   "$RUNTIME" build $extra -t "$1" -f "$2" --build-arg "UID=$(id -u)" --build-arg "GID=$(id -g)" "$3"
 }
 
+# published REF: 0 when the registry lists the tag. Asks the registry directly (no download, no login).
+published() {
+  case "$1" in ghcr.io/*:*) ;; *) return 1 ;; esac
+  path="${1#ghcr.io/}"; repo="${path%:*}"; tag="${path##*:}"
+  token="$(curl -fsS -m 10 "https://ghcr.io/token?scope=repository:$repo:pull" 2>/dev/null | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
+  [ -n "$token" ] && curl -fsS -m 10 -o /dev/null -H "Authorization: Bearer $token" \
+    -H "Accept: application/vnd.oci.image.index.v1+json" "https://ghcr.io/v2/$repo/manifests/$tag" 2>/dev/null
+}
+
+# pull_base: get the playbook image this project builds FROM. The release job publishes it about a minute
+# after the release; a project updated in that minute waits for it instead of building it here.
+pull_base() {
+  has_image "$BASE" && return 0
+  "$RUNTIME" image pull "$BASE" >/dev/null 2>&1 && return 0
+  command -v curl >/dev/null 2>&1 || return 1
+  latest="$(curl -fsSL -m 10 https://api.github.com/repos/ulrichlehner/agent-playbook/releases/latest 2>/dev/null \
+    | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n 1)"
+  [ -n "$latest" ] && [ "$latest" = "${BASE##*:}" ] || return 1
+  printf 'agent: waiting for the image of release %s to be published (about a minute)\n' "$latest" >&2
+  i=0
+  while [ "$i" -lt 30 ]; do # at most 5 minutes
+    published "$BASE" && "$RUNTIME" image pull "$BASE" >/dev/null 2>&1 && return 0
+    sleep 10; i=$((i + 1))
+  done
+  return 1
+}
+
 build_image() {
-  printf 'agent: building image %s (one time, a few minutes)\n' "$IMAGE" >&2
-  if [ -z "$BASE" ]; then build "$IMAGE" "$DOCKERFILE" "$SANDBOX"; return; fi
-  # The base image is published for each release. Without network or before a release, build it here.
-  if ! has_image "$BASE" && ! "$RUNTIME" image pull "$BASE" >/dev/null 2>&1; then
-    printf 'agent: %s not available, building it from .agents/sandbox\n' "$BASE" >&2
+  if [ -z "$BASE" ]; then
+    printf 'agent: building image %s (one time, a few minutes)\n' "$IMAGE" >&2
+    build "$IMAGE" "$DOCKERFILE" "$SANDBOX"; return
+  fi
+  if ! pull_base; then
+    printf 'agent: %s not available, building it here (one time, a few minutes)\n' "$BASE" >&2
     build "$BASE" "$DOCKERFILE" "$SANDBOX"
   fi
+  printf 'agent: adding the project tools from .devcontainer/Dockerfile (seconds)\n' >&2
   build "$IMAGE" "$DEVFILE" "$PROJECT/.devcontainer"
 }
 
 # ---------- run ----------
+# The login volume keeps the owner of the run that created it: an older image, a dev container that remapped
+# its user later, or another host user. Hand it to this user, as root, before the agent writes its logins there.
+own_home() {
+  uid="$(id -u)"; gid="$(id -g)"
+  "$RUNTIME" run --rm --user 0 -v "$HOME_VOLUME:/home/node" "$IMAGE" sh -c \
+    "find /home/node -xdev ! -user $uid -print -quit | grep -q . && chown -R $uid:$gid /home/node || true" \
+    >/dev/null 2>&1 || true
+}
+
 run() {
+  own_home
   tty_flags="-i"; [ -t 0 ] && [ -t 1 ] && tty_flags="-it"
   env_flags=""
   for v in $PASS_ENV; do
@@ -131,9 +173,8 @@ run() {
 
 # Everything the sandbox keeps outside the project: images named agent-playbook-devcontainer (and the older agent-playbook-sandbox), and the login volume.
 uninstall() {
-  printf 'Remove the sandbox images and the volume %s (tool logins, shared by all projects)? [y/N] ' "$HOME_VOLUME"
-  read -r answer </dev/tty || answer=""
-  case "$answer" in y|Y|yes) ;; *) echo "Nothing removed."; exit 0 ;; esac
+  ask_yes "Remove the sandbox images and the volume $HOME_VOLUME (tool logins, shared by all projects)?" n \
+    || { echo "Nothing removed."; exit 0; }
   if [ "$RUNTIME" = "container" ]; then
     for img in $(container image list 2>/dev/null | awk '$1 ~ /agent-playbook(-sandbox|-devcontainer|\/devcontainer)/ {print $1 ":" $2}'); do
       container image delete "$img" >/dev/null 2>&1 || true
@@ -150,6 +191,16 @@ uninstall() {
 
 cmd="${1:-claude}"; [ $# -gt 0 ] && shift
 
+# A menu of the commands, so nobody has to remember them. Without a terminal: the list.
+if [ "$cmd" = help ] || [ "$cmd" = --help ] || [ "$cmd" = -h ]; then
+  ask_tty || { sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
+  set -- claude update guides github-setup tidy version doctor shell
+  ask_pick "What do you want to do?" 1 "Start the agent (Claude Code)" "Update the playbook" \
+    "Choose the optional guides" "Apply the GitHub repo standard" "Clean up merged branches" \
+    "Show the playbook version" "Check the sandbox" "Open a shell in the sandbox"
+  eval "cmd=\${$ASK_PICK}"; set --
+fi
+
 if [ "$cmd" = version ] || [ "$cmd" = --version ]; then
   cd "$PROJECT"; exec sh .agents/scripts/playbook-version.sh
 fi
@@ -157,7 +208,7 @@ fi
 # Optional guides (ADR 0047): a plain-terminal picker; agents offer the same choice in chat.
 if [ "$cmd" = guides ]; then
   cd "$PROJECT"
-  if ( : </dev/tty ) 2>/dev/null; then exec sh .agents/scripts/guides.sh --pick; fi
+  if ask_tty; then exec sh .agents/scripts/guides.sh --pick; fi
   exec sh .agents/scripts/guides.sh
 fi
 
@@ -170,6 +221,13 @@ if [ "$cmd" = update ]; then
   release="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" || true)"
   tag="$(printf '%s\n' "$release" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)"
   [ -n "$tag" ] || die "could not find the latest release of $repo"
+  if [ "${old:-none}" = "${tag#v}" ]; then
+    ask_yes "agent-playbook ${tag#v} is the latest. Install it again (restores the playbook files)?" y \
+      || { echo "Nothing changed."; exit 0; }
+  else
+    ask_yes "Update agent-playbook ${old:-none} -> ${tag#v}? Release notes: https://github.com/$repo/releases/tag/$tag" y \
+      || { echo "Nothing changed."; exit 0; }
+  fi
   tmp="$(mktemp -d)"
   curl -fsSL -o "$tmp/install.sh" "https://raw.githubusercontent.com/$repo/$tag/install.sh" || die "could not download the installer"
   AGENT_PLAYBOOK_REF="$tag" sh "$tmp/install.sh" --no-openspec "$@" </dev/null >"$tmp/log" 2>&1 \
@@ -179,15 +237,14 @@ if [ "$cmd" = update ]; then
   printf 'agent-playbook %s -> %s. Pending migrations: %s.\n' "${old:-none}" "${tag#v}" "$pending"
   [ -n "$needs" ] && [ "$needs" != nothing. ] && printf 'Needs you: %s\n' "$needs"
   # New or still open guides: choose now, so they are never missed.
-  if sh .agents/scripts/guides.sh --open | grep -q . && ( : </dev/tty ) 2>/dev/null; then
+  if sh .agents/scripts/guides.sh --open | grep -q . && ask_tty; then
     sh .agents/scripts/guides.sh --pick || true
   fi
   if [ "$pending" -gt 0 ]; then
     harness="$(awk '$1=="harness" {print $2}' .agents/playbook.lock)"
     ask="Apply the pending playbook migrations with the migrate skill, in their own branch and PR."
-    printf 'Start %s to apply them now? [Y/n] ' "${harness:-claude}"
-    answer=n; if ( : </dev/tty ) 2>/dev/null; then read -r answer </dev/tty || answer=n; fi
-    case "$answer" in n|N|no) echo "Later: run ./agent and say: $ask" ;; *) exec "$0" "${harness:-claude}" "$ask" ;; esac
+    if ask_tty && ask_yes "Start ${harness:-claude} to apply them now?" y; then exec "$0" "${harness:-claude}" "$ask"; fi
+    echo "Later: run ./agent and say: $ask"
   fi
   exit 0
 fi

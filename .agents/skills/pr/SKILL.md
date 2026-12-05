@@ -15,15 +15,19 @@ The reviewer is busy. The PR title becomes the squash commit, so it also becomes
 
 ## Body
 
-Use `.github/pull_request_template.md`. Rules:
+A PR is a message to a busy person. Write it like a reply (`communicate` skill): clear structure, short plain sentences, nothing the reviewer must decode. Use `.github/pull_request_template.md`.
 
-1. **Why** first, in 1-3 lines. Link the OpenSpec change, issue or ADR. Do not repeat their content.
-2. **What changes**: 3-7 bullets about behaviour. Do not list every file; the diff shows files.
-3. **Checks**: one line per check with its result (`verify` skill). No result, no claim.
-4. End with the closing block (`communicate` skill). "Needs you" names the review focus or a decision.
-5. Max 30 lines. Move long output (logs, benchmarks) into a collapsed `<details>` block or a linked file.
-6. No filler: no "This PR…", no summary of the summary, no emoji lists, no tool advertising beyond the required attribution.
-7. Keep the description true. After new commits, update it in the same turn.
+1. **Why** first: max 3 lines, 60 words. The problem or goal, then a link to the OpenSpec change, issue or ADR. Do not repeat their content.
+2. **What changes**: 3-7 bullets, one line each, max 25 words. Behaviour, not files: the diff shows files. Most important first.
+3. **Checks**: one line per check with its result (`verify` skill), max 25 words. No result, no claim.
+4. End with the closing block. "Needs you" names the review focus or a decision.
+5. Max 30 lines. Put long output (logs, benchmarks, file lists) in a collapsed `<details>` block or a linked file.
+6. Plain words, one fact per line. No internals the reviewer does not need (tool names, session steps). No filler: no "This PR...", no summary of the summary, no emoji lists.
+7. Keep the description true. After new commits, update it in the same turn. Describe the state the branch ends in, not the attempts on the way. Also update a PR that someone else opened on your branch.
+8. For a change users see, fill in "How to check": numbered steps, where, at which width, what to do, what should happen. Delete the section otherwise.
+9. For a risky change (data, deploy, security, breaking), add a line under "What changes": `Risk: <what could break>; undo: <how>`.
+
+The required `pr-text` check enforces the title, the filled sections and the limits in rules 1, 2, 3 and 5 (`sh .agents/scripts/pr-text.sh` with `PR_TITLE` and `PR_BODY` set). Run it before you open the PR. It skips bot PRs.
 
 ## Order
 

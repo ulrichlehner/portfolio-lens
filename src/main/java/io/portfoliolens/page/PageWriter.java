@@ -521,9 +521,7 @@ public final class PageWriter
         // the tile color encodes the direct part on a continuous green-to-blue scale
         add("</div><p class=\"chart-legend\"><span class=\"legend-caption\">", e(Texts.LookThroughChartTileColor),
                         "</span> ", e(Texts.LookThroughChartHeldDirectly),
-                        " <span class=\"gradient\" style=\"background:linear-gradient(to right,",
-                        ChartColors.hex(ChartColors.DIRECT), ",", ChartColors.hex(ChartColors.INDIRECT),
-                        ")\"></span> ", e(Texts.LookThroughChartThroughFunds), "</p>");
+                        " <span class=\"gradient\"></span> ", e(Texts.LookThroughChartThroughFunds), "</p>");
         netCashNote(model);
         add("</figure>");
         add("<figure class=\"chart\" data-chart=\"bars\" data-grouping=\"", grouping.name(), "\"",
@@ -534,9 +532,8 @@ public final class PageWriter
         else
             bars(grouping, chart, model.currencyCode());
         add("</div><p class=\"chart-legend\"><span class=\"legend-caption\">", e(Texts.LookThroughChartBarColor),
-                        "</span> <span class=\"swatch\" style=\"background:", ChartColors.hex(ChartColors.DIRECT),
-                        "\"></span>", e(Texts.LookThroughChartHeldDirectly), " <span class=\"swatch\" style=\"background:",
-                        ChartColors.hex(ChartColors.INDIRECT), "\"></span>", e(Texts.LookThroughChartThroughFunds), "</p>",
+                        "</span> <span class=\"swatch direct\"></span>", e(Texts.LookThroughChartHeldDirectly),
+                        " <span class=\"swatch indirect\"></span>", e(Texts.LookThroughChartThroughFunds), "</p>",
                         note ? "<p class=\"chart-note\">&nbsp;</p>" : "", "</figure>\n");
     }
 
@@ -788,8 +785,8 @@ public final class PageWriter
         var company = item.company();
         var id = rowId(grouping, company.key());
         add("<a href=\"#", id, "\" data-row=\"", id, "\"", active ? "" : " tabindex=\"-1\"",
-                        "><rect class=\"tm-tile\" fill=\"",
-                        ChartColors.tileColor(company.directFraction()), "\" x=\"", num(r.x()), "\" y=\"", num(r.y()),
+                        "><rect class=\"tm-tile\" style=\"",
+                        ChartColors.tileStyle(company.directFraction()), "\" x=\"", num(r.x()), "\" y=\"", num(r.y()),
                         "\" width=\"", num(r.width()), "\" height=\"", num(r.height()), "\"><title>",
                         e(tileTitle(company, currency)), "</title></rect>");
         if (r.width() >= 48 && r.height() >= 30)

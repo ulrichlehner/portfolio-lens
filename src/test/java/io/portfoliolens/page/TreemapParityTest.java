@@ -59,7 +59,7 @@ public class TreemapParityTest
                         let sum=0;input.members.forEach(m=>sum+=m.w);
                         const merged=Lens.merge(input.members.map((m,i)=>({w:m.w,d:m.d,i:i})),input.area.w*input.area.h/sum,input.minArea);
                         const labels=input.labels.map(l=>Lens.label(l[0],l[1],l[2],l[3]));
-                        const colors=input.colors.map(Lens.tileColor);
+                        const colors=input.colors.map(Lens.tileStyle);
                         console.log(JSON.stringify({tiles:tiles,shown:merged.shown.map(m=>m.i),others:merged.others.map(m=>m.i),
                           weight:merged.weight,threshold:merged.threshold,labels:labels,colors:colors}));
                         """;
@@ -134,7 +134,7 @@ public class TreemapParityTest
         }
         JsonArray colors = input.getAsJsonArray("colors");
         for (int i = 0; i < colors.size(); i++)
-            assertEquals(ChartColors.tileColor(colors.get(i).getAsDouble()), js.getAsJsonArray("colors").get(i).getAsString());
+            assertEquals(ChartColors.tileStyle(colors.get(i).getAsDouble()), js.getAsJsonArray("colors").get(i).getAsString());
     }
 
     @Test

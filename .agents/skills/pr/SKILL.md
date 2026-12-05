@@ -23,7 +23,8 @@ Use `.github/pull_request_template.md`. Rules:
 4. End with the closing block (`communicate` skill). "Needs you" names the review focus or a decision.
 5. Max 30 lines. Move long output (logs, benchmarks) into a collapsed `<details>` block or a linked file.
 6. No filler: no "This PR…", no summary of the summary, no emoji lists, no tool advertising beyond the required attribution.
-7. Keep the description true. After new commits, update it in the same turn.
+7. Keep the description true. After new commits, update it in the same turn. Describe the state the branch ends in, not the attempts on the way. Also update a PR that someone else opened on your branch.
+8. For a change users see, add numbered steps to check it: where, at which width, what to do, what should happen.
 
 ## Order
 

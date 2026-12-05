@@ -7,7 +7,7 @@ Updated: 2026-12-05 14:20
 
 ## Needs you
 
-- Merge PR #98 (archives `name-ui-tokens`, splits long page design requirements).
+- Merge PR #101 (migration 0012, PR text check). `pr-text` is a required check since 2026-12-05.
 
 ## Workstreams
 

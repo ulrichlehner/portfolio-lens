@@ -7,13 +7,13 @@ Updated: 2026-12-05 14:20
 
 ## Needs you
 
-- Merge the archive PR for `add-whats-new` (`chore/archive-add-whats-new`).
+- Merge PR #98 (archives `name-ui-tokens`, splits long page design requirements).
 
 ## Workstreams
 
 | Workstream | State | Next step | Blocker |
 | --- | --- | --- | --- |
-| add-whats-new (New markers after updates) | done | user merges the archive PR (merged as #96) | none |
+| add-whats-new (New markers after updates) | done | none (merged as #96, archived in #97) | none |
 | add-page-guide (guide, tour, concepts, How to read) | done | none (merged as #94, archived) | none |
 | ci-parallel-tests | done | none (merged as #93) | none |
 | playbook-update-v0.25.0 | done | none (merged as #91 and #92) | none |

@@ -61,7 +61,7 @@ public class StyleTest
         var css = Style.CSS.replace(light() + "}", "");
         css = css.replace(dark() + "}}", "");
         assertEquals(Style.CSS.length() - light().length() - 1 - dark().length() - 2, css.length());
-        var hex = Pattern.compile("#[0-9a-fA-F]{3,6}\\b").matcher(css);
+        var hex = Pattern.compile("#[0-9a-fA-F]{3,6}\\b|\\b(rgba?|hsla?)\\(").matcher(css);
         var found = new java.util.ArrayList<String>();
         while (hex.find())
             found.add(css.substring(Math.max(0, hex.start() - 30), hex.end()));
@@ -218,8 +218,8 @@ public class StyleTest
                     assertTrue(ratio >= 4.5, text + " on " + surface + ": " + ratio);
                 }
         // guide "Emphasis levels": meta lines use the faint level
-        for (var rule : List.of(".meta{color:var(--faint)", ".table-unit{margin:0 0 4px;font-size:var(--fs-s);color:var(--faint)",
-                        ".status-line,.status-explanation{color:var(--faint)", "footer{border-top:1px solid var(--line);margin-top:var(--sp-4);padding-top:8px;color:var(--faint)"))
+        for (var rule : List.of(".meta{color:var(--faint)", ".table-unit{margin:0 0 var(--sp-1);font-size:var(--fs-s);color:var(--faint)",
+                        ".status-line,.status-explanation{color:var(--faint)", "footer{border-top:1px solid var(--line);margin-top:var(--sp-4);padding-top:var(--sp-2);color:var(--faint)"))
             assertTrue(Style.CSS.contains(rule), rule);
     }
 
@@ -230,7 +230,7 @@ public class StyleTest
         assertTrue(Style.CSS.contains(".perf-block table th:first-child,.perf-block table td:first-child,"));
         assertTrue(Style.CSS.contains(".table-pane table td:first-child{padding-left:0}"));
         assertTrue(Style.CSS.contains(".table-pane table td:last-child{padding-right:0}"));
-        assertTrue(Style.CSS.contains("ul.signals{margin:0 0 8px;padding:0;list-style:none}"));
+        assertTrue(Style.CSS.contains("ul.signals{margin:0 0 var(--sp-2);padding:0;list-style:none}"));
         // guide "Controls and markers in the gutter": the chevron of a first cell sits left of the line, and a scroll
         // container in a card reaches into the gutter so it does not clip it
         assertTrue(Style.CSS.contains("td:first-child>details>summary::before,#quality>.status>details:not(.hint)>summary::before{left:-14px}"));
@@ -374,7 +374,7 @@ public class StyleTest
         var touch = Style.CSS.substring(Style.CSS.indexOf("@media (pointer:coarse){"));
         assertTrue(touch.startsWith("@media (pointer:coarse){:root{--ctl-h:40px;--bar-h:78px}.bar-main{height:42px}"
                         + "select,input[type=search]{font-size:var(--fs-l)}"));
-        assertTrue(touch.contains(".hint>summary{padding:4px 7px;margin:-4px -4px}"));
+        assertTrue(touch.contains(".hint>summary{padding:var(--sp-1) 7px;margin:-4px -4px}"));
         assertTrue(touch.contains("@media (pointer:coarse) and (max-width:700px){:root{--bar-h:108px}.bar-main{height:72px}"
                         + ".js{--bar-h:78px}.js .bar-main{height:42px}}"));
         // the tab rows fade out at the right edge where more tabs follow

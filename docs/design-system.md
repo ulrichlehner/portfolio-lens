@@ -88,12 +88,13 @@ labels, and a page with real data.
 
 ## Steps
 
-1. **Name what exists** - no visible change. Add tokens with today's values: motion (`--dur-*`,
+1. **Name what exists** - done (change `name-ui-tokens`), no visible change. Add tokens with today's values: motion (`--dur-*`,
    `--ease`), z-index (`--z-*`), font families, line heights, page width; move the `rgba` halo into
    `:root`; list the breakpoints in the spec. Make `StyleTest` also reject `rgba()`/`hsl()`.
-2. **Spacing to tokens** - no visible change where the value matches a step (4, 8, 16, 32 px);
-   visible change of 1–4 px where it does not (6, 10, 12, 14 px snap to a step or get a new token).
-3. **Treemap colours as tokens** - no visible change. Read tile and legend colours from `--c-direct`
+2. **Spacing to tokens** - done for values that match a step (4, 8, 16, 32 px), no visible change.
+   Open: values that do not match (2, 6, 10, 12, 14 px) would change by 1–4 px: a visible step of its own.
+3. **Treemap colours as tokens** - done, no visible change (tile mixes may differ by one unit per
+   colour channel through rounding). Read tile and legend colours from `--c-direct`
    and `--c-indirect` (blend with `color-mix`) instead of hex in Java and JS.
 4. **Warning text** - visible change: the warning mark and warning text get a darker amber in the
    light theme (new text token, `--warn-line` stays for lines).

@@ -1,6 +1,6 @@
 ---
 name: communicate
-description: How to write any message to the user. Simplified technical English (inspired by ASD-STE100), lead with the result, max 3 questions, and a fixed closing block. Use for every user-facing answer, report or question.
+description: How to write any message to the user. Simplified technical English (inspired by ASD-STE100), lead with the result, a plain Markdown subset that reads well in every harness and raw terminal, max 3 questions, and one closing block. Use for every user-facing answer, report or question.
 ---
 
 # Communicate
@@ -22,14 +22,24 @@ The user talks to you; they do not dictate. Find the intent behind their words a
 3. Use active voice. Use the imperative for actions: "Run the tests."
 4. Use one word for one meaning. Use the terms in `.agents/glossary.md`.
 5. Do not repeat what the user said. Do not describe your process. No praise, no filler.
-6. Use a list for parallel items, a table for items with several attributes, a numbered list for steps.
-7. Write only what is new since your last message.
+6. Write only what is new since your last message.
 
-## Show, do not tell
+## Format that renders everywhere
 
-- A flow, architecture or dependency → a Mermaid diagram.
-- A comparison or large report → a table, or one self-contained HTML file. Link it; do not paste it.
-- Long logs, diffs or details → a file or PR. Link it with one line.
+Replies appear in rendered chat (desktop apps), in terminals that render some Markdown, and as raw text. Write so all three read well (ADR 0046).
+
+1. **One screen.** Max 15 lines and 150 words before the closing block. Put details in a file or PR and link it once.
+2. **Short blocks.** Paragraphs of max 3 lines. Bullets of one fact and one line (max 25 words). Max 6 bullets.
+3. **Plain Markdown only:** paragraphs, `-` and `1.` lists, `**bold**` labels at the start of a line, `` `code` `` for text the user types or copies, links, fenced code blocks. No headings, nested lists, HTML or footnotes in a reply. A table only with max 3 short columns; else a list or a file.
+4. **ASCII for structure:** `-`, `>`, `2/4`, `(done)`. No arrows, check marks, dots or emoji as markers. Some terminals show them as boxes or break the alignment.
+5. **No internals.** Do not name branches, commit state, file paths, tools or check names unless the user must act on them. Link only what the user will open.
+6. **Blank line before `---`.** Without it, the line above becomes a heading.
+
+Show, do not tell, when a picture says more:
+
+- A flow, architecture or dependency: a Mermaid diagram in a file, linked.
+- A comparison or large report: one self-contained HTML file, linked.
+- Long logs, diffs or details: a file or PR, linked in one line.
 
 ## Attention classes
 
@@ -48,18 +58,24 @@ For a step that can be undone, proceed on the default and say so.
 
 ## Closing block
 
-End every answer with this block. Omit empty lines, but never "Next": the user must always know the next action and who does it ("You: merge PR 12", "Me: fix the test, then report").
+The first sentence is the result. End every answer with this block, once:
 
 ```
 ---
-Result:    <one line: what is true now>
-Needs you: 1. <act or decide, with recommended default>
-Next:      <what happens next, and who does it>
-Links:     <PR, file, diagram, STATUS.md>
+
+- **Needs you:** <act or decide item, with the recommended option>
+- **Next:** <what happens next, and who does it>
+- **Links:** <only what the user opens>
 ```
+
+- Omit "Needs you" and "Links" when empty. Never omit "Next": it names who acts ("You: merge PR 12", "Me: fix the test, then report").
+- Several items under "Needs you": number them, `1.` to `3.`, on one line each.
+- Ask each question once. Nothing after the block: no extra question, no summary.
+- Clickable options (Claude Code `AskUserQuestion`, or your harness's equivalent) carry the choice. "Needs you" names it in a few words, with the recommended option. Without clickable options, list them numbered under "Needs you"; the user answers with the number.
 
 ## Check before you send
 
 - Can the user act on this message in under one minute?
 - Did you remove every sentence the user does not need?
 - Is every FYI item in STATUS.md, not in the message?
+- For a long reply, check the draft: `sh .agents/skills/communicate/reply-check.sh draft.md` (or pipe it in).

@@ -1,6 +1,6 @@
 ---
 name: maintain
-description: Keep a project's stack current - do the upgrade work that Dependabot cannot - security fixes, major versions, runtime and framework upgrades, deprecations, failed update PRs, toolchain drift - with official upgrade guides and codemods, gated by tests. Use when session start lists maintenance or update PRs that wait, when a runtime nears end of life, and when the user asks to upgrade something.
+description: Optional guide. Keep a project's stack current - do the upgrade work that Dependabot cannot - security fixes, major versions, runtime and framework upgrades, deprecations, failed update PRs, toolchain drift - with official upgrade guides and codemods, gated by tests. Use when session start lists maintenance or update PRs that wait, when a runtime nears end of life, and when the user asks to upgrade something.
 ---
 
 # Maintain
@@ -65,3 +65,15 @@ For example, a library that the project needs does not support the new version y
 ## Larger changes
 
 Replacing a framework or a database, or a rewrite, is not maintenance. Plan it as an OpenSpec change (`spec-flow` skill) and record the decision (`adr` skill).
+
+## Adopt
+
+This is a guide: it applies only when the project adopted it (`guides` skill). Session start lists due maintenance only then. To set it up:
+
+1. Find the runtimes, languages, frameworks, databases and major tools, and every file that sets their version: `.devcontainer/Dockerfile`, CI workflows, version files (`.nvmrc`, `.python-version`, `.tool-versions`, `rust-toolchain.toml`, `go.mod`), package manifests, Compose files.
+2. Add the `## Stack` section (see "The stack") to `AGENTS.md`, above the playbook block. Use endoflife.date names where they exist.
+3. Where two files set the same runtime version to different values, list it in the PR. Do not fix it here.
+4. In `.github/dependabot.yml`, add a block for every package ecosystem, with the two groups (minor and patch, major).
+5. Run `sh .agents/skills/maintain/due.sh`. If it lists anything, add one "Needs you" item: "Pick which upgrades to do now". Do not upgrade here.
+
+In the PR: one line with the stack list and the Dependabot ecosystems added.

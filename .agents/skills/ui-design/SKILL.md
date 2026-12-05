@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: Set up and keep a project's UX/UI standard - design brief, design tokens before components, measured accessibility, browser checks - and change an existing UI only with the user's OK. Use when a project has or gets a user interface (web, app, docs site, email, print), when you add or restyle a screen or component, or when you adopt the standard in an existing project.
+description: Optional guide. Set up and keep a project's UX/UI standard - design brief, design tokens before components, measured accessibility, browser checks - and change an existing UI only with the user's OK. Use when a project has or gets a user interface (web, app, docs site, email, print), when you add or restyle a screen or component, or when you adopt the standard in an existing project.
 ---
 
 # UI design
@@ -37,3 +37,13 @@ Use the `verify` and `testing` skills, plus:
 1. Run the project's UI checks: contrast of token pairs, no raw literals (`sh .agents/skills/ui-design/literals.sh`), and an accessibility scan such as axe on the built pages.
 2. Look in a real browser at 375 px and at desktop width, in every theme, with reduced motion on. Take screenshots; computed styles can be right while the page is wrong.
 3. Report what you looked at. Say what you could not check, for example a real phone.
+
+## Adopt
+
+This is a guide: it applies only when the project adopted it (`guides` skill). A project without a user interface declines it. Adopting changes no visible UI; it only writes a document:
+
+1. Write `docs/design-system.md` from what the project already has: audience and mood if known, where the tokens live (or "none yet"), themes, and the UI kit in use. Ask the user only for what the code cannot tell you.
+2. Add a section `## Audit`. Run the audit in "Verify" read-only and list the gaps: raw literals (`literals.sh`), missing token groups, contrast failures per theme, overflow at 320 px, missing reduced motion. Change no code.
+3. Group the gaps into steps. Mark each one "no visible change" or "visible change", with one line on what users will see.
+
+In the PR: one line, "design brief and read-only UI audit; no visible change". Then add one "Needs you" item: "Pick which UI steps to apply", offered as clickable options (apply, skip, later). Apply each chosen visible step in its own PR, with before and after screenshots.

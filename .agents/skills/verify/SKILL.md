@@ -10,7 +10,7 @@ description: Prove that a change works before reporting it done. Find and run th
 ## Find the checks
 
 Look in this order and use the first match:
-1. The "Tests" and "Checks" sections in AGENTS.md (`testing` skill).
+1. The "Tests" and "Checks" sections in AGENTS.md (`testing` guide, where adopted).
 2. `package.json` scripts (`test`, `lint`, `typecheck`, `build`), `Makefile`, `justfile`, `Taskfile.yml`.
 3. Language defaults: `pytest`, `go test ./...`, `cargo test`, `mvn test`.
 4. CI workflow files in `.github/workflows/`.

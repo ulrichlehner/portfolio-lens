@@ -1,6 +1,6 @@
 ---
 name: ci-speed
-description: Keep CI fast as a project grows - run only what a change needs, cache dependencies, build outputs and container layers, cancel stale runs, set timeouts - and watch CI times so a slowdown is found and fixed, never weakening a check. Use when session start lists slow CI, when you add or change a CI workflow, when a CI run feels slow, and when the user asks to speed up CI.
+description: Optional guide. Keep CI fast as a project grows - run only what a change needs, cache dependencies, build outputs and container layers, cancel stale runs, set timeouts - and watch CI times so a slowdown is found and fixed, never weakening a check. Use when session start lists slow CI, when you add or change a CI workflow, when a CI run feels slow, and when the user asks to speed up CI.
 ---
 
 # CI speed
@@ -48,4 +48,15 @@ In this order. Use the stack's own tools and official actions; do not write your
 
 ## Check
 
-`sh .agents/skills/ci-speed/ci-lint.sh` fails when a PR workflow has no `cancel-in-progress`, or a job has no `timeout-minutes`. It runs in CI once migration 0011 is applied.
+`sh .agents/skills/ci-speed/ci-lint.sh` fails when a PR workflow has no `cancel-in-progress`, or a job has no `timeout-minutes`. It runs in CI once the guide is adopted.
+
+## Adopt
+
+This is a guide: it applies only when the project adopted it (`guides` skill). Session start watches CI times only then. To set it up:
+
+1. Run `sh .agents/skills/ci-speed/ci-time.sh --report` and keep the output for the PR (times before).
+2. Run `sh .agents/skills/ci-speed/ci-lint.sh` and fix each finding: `cancel-in-progress` in every PR workflow, `timeout-minutes` on every job (about 3 times its normal time).
+3. Go through "Make it fast" for each workflow. Add what is missing and cheap. Keep every required check, and keep it reporting.
+4. If PR checks need more than 10 minutes and cannot get under it now, add `CI budget: <n> min - <reason>` to `AGENTS.md` above the playbook block.
+
+In the PR: one line per workflow changed, with the times before and, once CI ran, after.

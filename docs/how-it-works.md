@@ -71,10 +71,14 @@ The page explains itself:
   table headers and headings open their explanation in place.
 - Every view has a **How to read this view** note, with an example from your own numbers where the
   page has one, such as your largest company and the funds it comes from.
+- After an update, new features get a small **New** marker, and the Guide button shows how many there
+  are. Open a marker, or choose **What's new** in the Guide menu, to see what a feature does; the
+  marker then goes away. On your first opening nothing is marked new, and features older than 180
+  days are never marked.
 
 The guide explains what a figure means. It does not advise you to buy or sell anything. It keeps
-only its own state in your browser's local storage: whether you answered the card, the tour step
-and the page version you last saw. Nothing of your portfolio is stored there, and nothing is sent
+only its own state in your browser's local storage: whether you answered the card, the tour step,
+the page version you last saw and the names of the new features you have seen. Nothing of your portfolio is stored there, and nothing is sent
 anywhere. Without scripts, the concepts are listed at the end of the page.
 
 The page contains your holdings and values. Keep it private: open it as a local file or serve it

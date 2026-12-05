@@ -479,9 +479,20 @@ final class Style
                     .guide-welcome>div:first-child{flex:1 1 24em}.guide-welcome p{margin:0}
                     .guide-welcome .guide-welcome-title{margin:0 0 var(--sp-1);font-weight:600}
                     .guide-actions,.guide-foot{display:flex;align-items:center;gap:var(--sp-2);flex:none}
-                    .guide-actions button,.guide-foot button{height:var(--ctl-h);padding:0 var(--sp-3);font:inherit;color:var(--fg);
+                    .guide-actions button,.guide-foot button,.news-item button{height:var(--ctl-h);padding:0 var(--sp-3);font:inherit;color:var(--fg);
                     background:var(--panel);border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
-                    .guide-actions button:hover,.guide-foot button:hover{border-color:var(--muted)}
+                    .guide-actions button:hover,.guide-foot button:hover,.news-item button:hover{border-color:var(--muted)}
+                    /* what's new (change add-whats-new): the count on the Guide button is the badge of the Signals tab,
+                       the New marker a small chip with the accent outline; both are added by the script only */
+                    .guide-btn .count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+                    padding:0 5px;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-size:var(--fs-s);
+                    font-weight:600;line-height:var(--lh-1);font-variant-numeric:tabular-nums}
+                    .new-mark{display:inline-flex;align-items:center;height:18px;margin-left:var(--sp-2);padding:0 var(--sp-2);
+                    font:inherit;font-size:var(--fs-s);font-weight:600;line-height:var(--lh-1);color:var(--accent);background:var(--panel);
+                    border:1px solid var(--accent);border-radius:var(--r-pill);cursor:pointer;vertical-align:2px}
+                    .new-mark:hover{background-color:var(--hover)}
+                    .news-item{padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}.news-item:last-child{border-bottom:0}
+                    .news-item p{margin:0 0 var(--sp-2)}.news-item .news-title{margin-bottom:var(--sp-1);font-weight:600}
                     .guide-actions .guide-primary,.guide-foot .guide-primary{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
                     .guide-ring{position:fixed;z-index:var(--z-guide);pointer-events:none;border:2px solid var(--ring);border-radius:var(--r-l);
                     box-shadow:0 0 0 100vmax var(--scrim);transition:top var(--dur-1) var(--ease),left var(--dur-1) var(--ease),
@@ -538,7 +549,7 @@ final class Style
                     /* touch screens: targets of at least 40px for tabs and controls, 24px for the info hint, and inputs at
                        17px so the browser does not zoom in on focus */
                     @media (pointer:coarse){:root{--ctl-h:40px;--bar-h:78px}.bar-main{height:42px}select,input[type=search]{font-size:var(--fs-l)}
-                    .hint>summary{padding:var(--sp-1) 7px;margin:-4px -4px}}
+                    .hint>summary{padding:var(--sp-1) 7px;margin:-4px -4px}.new-mark{height:24px}}
                     @media (pointer:coarse) and (max-width:700px){:root{--bar-h:108px}.bar-main{height:72px}.js{--bar-h:78px}.js .bar-main{height:42px}}
                     """;
 }

@@ -95,6 +95,18 @@ public class GuidePageTest
             assertTrue(body.contains(markup), target);
         }
 
+        // every what's new entry has its element on this page (change add-whats-new)
+        var news = JsonParser.parseString(lensData(page)).getAsJsonObject().getAsJsonObject("guide").getAsJsonArray("news");
+        assertTrue(news.size() > 0);
+        for (var entry : news)
+        {
+            var target = entry.getAsJsonObject().get("target").getAsString();
+            var markup = target.startsWith("#") ? "id=\"" + target.substring(1) + "\""
+                            : target.replace("[", "").replace("]", "");
+            assertTrue(body.contains(markup), target);
+        }
+        assertTrue(body.contains("data-guide-action=\"news\" hidden>"));
+
         // one "How to read" note per view, with the user's numbers where the page has them
         for (var view : List.of("overview", "performance", "strategy", "review", "exposure", "funds", "quality"))
             assertEquals(1, count(body, "<details class=\"howto\" data-howto=\"" + view + "\">"), view);

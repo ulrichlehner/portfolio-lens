@@ -81,7 +81,8 @@ public class PerformanceTableParityTest
         var process = new ProcessBuilder("node", file.toString(), input.toString()).redirectErrorStream(true).start();
         var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertEquals(0, process.waitFor(), output);
-        assertEquals(server.toString(), output);
+        // the script builds the head the server marked for the guide (change add-page-guide)
+        assertEquals(Guide.markTerms(server.toString()), output);
     }
 
     @Test

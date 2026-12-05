@@ -454,7 +454,7 @@ public class PerformancePageTest
         // the period tabs are the toolbar of the Performance view, not of the bar
         var header = between(page, "<header", "</header>");
         assertFalse(header.contains("perf-tabs") || header.contains("role=\"tab\""));
-        assertTrue(performance(page).contains("</h2>\n<div class=\"toolbar needs-js\"><div class=\"tabs\" id=\"perf-tabs\""));
+        assertTrue(performance(page).contains("</details>\n<div class=\"toolbar needs-js\"><div class=\"tabs\" id=\"perf-tabs\""));
         assertFalse(performance(page).contains("id=\"grouping\"") || performance(page).contains("id=\"search\""));
     }
 
@@ -513,10 +513,11 @@ public class PerformancePageTest
     {
         var section = performance(page(40, true));
         var instruments = table(section, "instruments");
-        var head = Pattern.compile("<th[^>]*>([^<]*)</th>").matcher(instruments);
+        var head = Pattern.compile("<th[^>]*>(.*?)</th>").matcher(instruments);
         var heads = new ArrayList<String>();
+        // the guide marks some names as links to their concept (change add-page-guide)
         while (head.find())
-            heads.add(head.group(1));
+            heads.add(head.group(1).replaceAll("<[^>]+>", ""));
         // the figures a reader scans; the others are in the opened row (design D6)
         assertEquals(List.of("Instrument", "Return", "vs benchmark", "Contribution", "Volatility", "Max drawdown"), heads);
         assertTrue(instruments.contains("<th class=\"num bara sig\" title=\"Contribution\" data-sort=\"3\" tabindex=\"0\""
@@ -695,8 +696,9 @@ public class PerformancePageTest
             var lead = between(v, "<div class=\"lead", "<div class=\"summary");
             assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
             // the verdict names the money and the points at the same weight (change lead-card-layout, D1.1)
-            var m = Pattern.compile("^<div class=\"lead (pos|neg)\"><div class=\"verdict\">(Ahead of|Behind) the benchmark by "
-                            + "EUR [0-9,.]+ and [0-9.]+ <abbr title=\"percentage points\">pp</abbr> before taxes<details class=\"hint\">")
+            var m = Pattern.compile("^<div class=\"lead (pos|neg)\" data-guide=\"lead\"><div class=\"verdict\">(Ahead of|Behind) the"
+                            + " benchmark by EUR [0-9,.]+ and [0-9.]+ (<a class=\"term\"[^>]*>)?<abbr title=\"percentage points\">pp</abbr>"
+                            + "(</a>)? before taxes<details class=\"hint\">")
                             .matcher(lead);
             assertTrue(m.find(), lead);
             assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
@@ -709,7 +711,9 @@ public class PerformancePageTest
             if (why >= 0)
                 assertTrue(why > table && why < sources, lead);
             var compare = between(lead, "<table class=\"lead-compare\">", "</table>");
-            assertTrue(compare.contains("<th>Your portfolio</th><th>Benchmark</th><th colspan=\"2\">Difference</th>"), compare);
+            // the guide marks the benchmark as a concept on the first card (change add-page-guide)
+            assertTrue(compare.replaceAll("<a class=\"term\"[^>]*>(Benchmark)</a>", "$1")
+                            .contains("<th>Your portfolio</th><th>Benchmark</th><th colspan=\"2\">Difference</th>"), compare);
             // fixed columns from the width tokens: money and points each have their own
             assertTrue(compare.contains("<table class=\"lead-compare\"><colgroup><col><col class=\"pct\"><col class=\"pct\"><col class=\"amt\"><col class=\"pp\"></colgroup>"), compare);
             var row = "<td>[+\u2212][0-9.]+%</td><td>[+\u2212][0-9.]+%</td><td class=\"money\"><span class=\"(good up|bad down|even)\">EUR [+\u2212]?[0-9,.]+</span>"

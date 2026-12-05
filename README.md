@@ -57,6 +57,8 @@ benchmark need an Eulerpool API key. Without it, Lens shows your holdings and re
 
 5. Open `index.html` in the output directory. The first runs fill the cache, largest funds first.
    Then run Lens every 5 to 15 minutes from a scheduler.
+6. New to the page? Take the short tour it offers on first opening, or use the **Guide** button at
+   the top at any time.
 
 The page contains your holdings and values. Keep it private.
 

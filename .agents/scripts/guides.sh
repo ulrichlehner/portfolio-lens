@@ -12,6 +12,8 @@
 #   sh .agents/scripts/guides.sh --check            run the check of every adopted guide (CI)
 #   sh .agents/scripts/guides.sh --pick             choose in a terminal (./agent guides)
 set -eu
+# shellcheck source=SCRIPTDIR/ask.sh
+. "$(dirname "$0")/ask.sh"
 lock=.agents/playbook.lock
 reg=.agents/guides.md
 
@@ -44,23 +46,19 @@ set_state() {
 passes() { [ -n "$1" ] && sh -c "$1" >/dev/null 2>&1; }
 
 pick() {
-  tty=/dev/tty; ( : < "$tty" ) 2>/dev/null || { echo "No terminal. Ask your agent: \"which guides fit this project?\"" >&2; exit 1; }
+  ask_tty || { echo "No terminal. Ask your agent: \"which guides fit this project?\"" >&2; exit 1; }
   entries > "${TMPDIR:-/tmp}/guides.$$"
   echo "Optional guides. Choose the ones that fit this project."
-  echo "  y = adopt: the agent sets it up in a PR you merge, then follows it, and CI checks it"
-  echo "  n = never: nothing changes, and nobody asks again"
-  echo "  Enter = later: nothing changes now, asked again next session"
   chose=0
   while IFS="$(printf '\t')" read -r name sum chk; do
     st="$(state "$name")"
     case "$st" in adopted|wanted) printf -- '- %s: %s (%s)\n' "$name" "$sum" "$st"; continue ;; esac
     if passes "$chk"; then set_state "$name" adopted; printf -- '- %s: %s (already set up, kept)\n' "$name" "$sum"; continue; fi
-    hint=""
-    printf -- '- %s: %s%s\n  Adopt? [y/n/Enter] ' "$name" "$sum" "$hint" > "$tty"
-    read -r answer < "$tty" || answer=""
-    case "$answer" in
-      y|Y|yes) if [ -n "$hint" ]; then set_state "$name" adopted; else set_state "$name" wanted; chose=1; fi ;;
-      n|N|no) set_state "$name" declined ;;
+    ask_pick "- $name: $sum" 3 "Adopt: the agent sets it up in a PR you merge, then CI checks it" \
+      "Not for this project: nothing changes, nobody asks again" "Later: nothing changes now, asked again next session"
+    case "$ASK_PICK" in
+      1) set_state "$name" wanted; chose=1 ;;
+      2) set_state "$name" declined ;;
     esac
   done < "${TMPDIR:-/tmp}/guides.$$"
   rm -f "${TMPDIR:-/tmp}/guides.$$"

@@ -62,6 +62,14 @@ For example, a library that the project needs does not support the new version y
 3. Tell Dependabot to skip only that version (`ignore` with `versions`, and a comment with the reason and the link). Never ignore a whole dependency.
 4. Add one "Needs you" line only if the user must decide (for example, replace the library). Otherwise put it in `.agents/STATUS.md` FYI and check again at the next maintenance.
 
+## Drift without a version number
+
+Some things rot without a version bump. Recheck them when you touch the area, and at least once a year:
+
+- External scores and validators change their rules (Lighthouse weighting, structured-data vocabularies). Aim for "green", not a fixed score.
+- Platform dashboards rename settings and change defaults. Compare the setup steps in the README with the platform.
+- Privacy and consent rules change. Reread what the privacy page says against what the product really stores and sends.
+
 ## Larger changes
 
 Replacing a framework or a database, or a rewrite, is not maintenance. Plan it as an OpenSpec change (`spec-flow` skill) and record the decision (`adr` skill).

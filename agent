@@ -13,7 +13,10 @@
 #   ./agent update          update the playbook to the latest release and apply pending migrations
 #   ./agent guides          choose the optional guides (testing, UI design ...) that fit this project
 #   ./agent uninstall       remove the sandbox image and the login volume (the only things outside the project)
+#   ./agent help            pick a command from a menu
 #
+# In a terminal every command asks what it needs and shows what it will do first; no options to remember.
+# Without a terminal (CI, agents) nothing waits: prompts take their default. AGENT_YES=1 answers yes.
 # Inside a container (the dev container, Codespaces, CI images): commands run directly, with no nested container.
 # Runtime: Apple `container` (macOS) first, then Docker, then Podman. Override: AGENT_RUNTIME=docker.
 # Image: .devcontainer/Dockerfile (the same image editors use), built FROM the playbook sandbox image.
@@ -31,6 +34,8 @@ PASS_ENV="ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY OPENROUTER_AP
 
 die() { printf 'agent: %s\n' "$*" >&2; exit 1; }
 [ -f "$DOCKERFILE" ] || die "missing $DOCKERFILE. Re-run the agent-playbook installer."
+# shellcheck source=SCRIPTDIR/.agents/scripts/ask.sh
+. "$PROJECT/.agents/scripts/ask.sh"
 
 hash_files() {
   if command -v shasum >/dev/null 2>&1; then cat "$@" | shasum -a 256 | cut -c1-12
@@ -48,10 +53,8 @@ fi
 offer_install() {
   os="$(uname -s)"; arch="$(uname -m)"
   if [ "$os" = "Darwin" ] && [ "$arch" = "arm64" ]; then
-    printf 'No container runtime found.\nInstall Apple container now? It needs your admin password once. [y/N] '
-    read -r answer </dev/tty || answer=""
-    case "$answer" in
-      y|Y|yes)
+    echo "No container runtime found."
+    if ask_yes "Install Apple container now? It needs your admin password once." n; then
         if command -v brew >/dev/null 2>&1; then
           brew install container
         else
@@ -62,8 +65,8 @@ offer_install() {
           sudo installer -pkg "$tmp/container.pkg" -target /
           rm -rf "$tmp"
         fi
-        RUNTIME=container; return 0 ;;
-    esac
+        RUNTIME=container; return 0
+    fi
   fi
   die "no container runtime found.
   macOS (Apple silicon): install Apple container, https://github.com/apple/container/releases
@@ -131,9 +134,8 @@ run() {
 
 # Everything the sandbox keeps outside the project: images named agent-playbook-devcontainer (and the older agent-playbook-sandbox), and the login volume.
 uninstall() {
-  printf 'Remove the sandbox images and the volume %s (tool logins, shared by all projects)? [y/N] ' "$HOME_VOLUME"
-  read -r answer </dev/tty || answer=""
-  case "$answer" in y|Y|yes) ;; *) echo "Nothing removed."; exit 0 ;; esac
+  ask_yes "Remove the sandbox images and the volume $HOME_VOLUME (tool logins, shared by all projects)?" n \
+    || { echo "Nothing removed."; exit 0; }
   if [ "$RUNTIME" = "container" ]; then
     for img in $(container image list 2>/dev/null | awk '$1 ~ /agent-playbook(-sandbox|-devcontainer|\/devcontainer)/ {print $1 ":" $2}'); do
       container image delete "$img" >/dev/null 2>&1 || true
@@ -150,6 +152,16 @@ uninstall() {
 
 cmd="${1:-claude}"; [ $# -gt 0 ] && shift
 
+# A menu of the commands, so nobody has to remember them. Without a terminal: the list.
+if [ "$cmd" = help ] || [ "$cmd" = --help ] || [ "$cmd" = -h ]; then
+  ask_tty || { sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
+  set -- claude update guides github-setup tidy version doctor shell
+  ask_pick "What do you want to do?" 1 "Start the agent (Claude Code)" "Update the playbook" \
+    "Choose the optional guides" "Apply the GitHub repo standard" "Clean up merged branches" \
+    "Show the playbook version" "Check the sandbox" "Open a shell in the sandbox"
+  eval "cmd=\${$ASK_PICK}"; set --
+fi
+
 if [ "$cmd" = version ] || [ "$cmd" = --version ]; then
   cd "$PROJECT"; exec sh .agents/scripts/playbook-version.sh
 fi
@@ -157,7 +169,7 @@ fi
 # Optional guides (ADR 0047): a plain-terminal picker; agents offer the same choice in chat.
 if [ "$cmd" = guides ]; then
   cd "$PROJECT"
-  if ( : </dev/tty ) 2>/dev/null; then exec sh .agents/scripts/guides.sh --pick; fi
+  if ask_tty; then exec sh .agents/scripts/guides.sh --pick; fi
   exec sh .agents/scripts/guides.sh
 fi
 
@@ -170,6 +182,13 @@ if [ "$cmd" = update ]; then
   release="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" || true)"
   tag="$(printf '%s\n' "$release" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)"
   [ -n "$tag" ] || die "could not find the latest release of $repo"
+  if [ "${old:-none}" = "${tag#v}" ]; then
+    ask_yes "agent-playbook ${tag#v} is the latest. Install it again (restores the playbook files)?" y \
+      || { echo "Nothing changed."; exit 0; }
+  else
+    ask_yes "Update agent-playbook ${old:-none} -> ${tag#v}? Release notes: https://github.com/$repo/releases/tag/$tag" y \
+      || { echo "Nothing changed."; exit 0; }
+  fi
   tmp="$(mktemp -d)"
   curl -fsSL -o "$tmp/install.sh" "https://raw.githubusercontent.com/$repo/$tag/install.sh" || die "could not download the installer"
   AGENT_PLAYBOOK_REF="$tag" sh "$tmp/install.sh" --no-openspec "$@" </dev/null >"$tmp/log" 2>&1 \
@@ -179,15 +198,14 @@ if [ "$cmd" = update ]; then
   printf 'agent-playbook %s -> %s. Pending migrations: %s.\n' "${old:-none}" "${tag#v}" "$pending"
   [ -n "$needs" ] && [ "$needs" != nothing. ] && printf 'Needs you: %s\n' "$needs"
   # New or still open guides: choose now, so they are never missed.
-  if sh .agents/scripts/guides.sh --open | grep -q . && ( : </dev/tty ) 2>/dev/null; then
+  if sh .agents/scripts/guides.sh --open | grep -q . && ask_tty; then
     sh .agents/scripts/guides.sh --pick || true
   fi
   if [ "$pending" -gt 0 ]; then
     harness="$(awk '$1=="harness" {print $2}' .agents/playbook.lock)"
     ask="Apply the pending playbook migrations with the migrate skill, in their own branch and PR."
-    printf 'Start %s to apply them now? [Y/n] ' "${harness:-claude}"
-    answer=n; if ( : </dev/tty ) 2>/dev/null; then read -r answer </dev/tty || answer=n; fi
-    case "$answer" in n|N|no) echo "Later: run ./agent and say: $ask" ;; *) exec "$0" "${harness:-claude}" "$ask" ;; esac
+    if ask_tty && ask_yes "Start ${harness:-claude} to apply them now?" y; then exec "$0" "${harness:-claude}" "$ask"; fi
+    echo "Later: run ./agent and say: $ask"
   fi
   exit 0
 fi

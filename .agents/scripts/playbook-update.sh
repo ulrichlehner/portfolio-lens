@@ -42,7 +42,7 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
   echo "## Checks"
   echo
   echo "- Installer run with \`--no-openspec --skip-workflows\` -> pass"
-  echo "- Checks do not start on PRs opened by GitHub Actions. Push a commit or close and reopen this PR to run them."
+  echo "- Other checks: GitHub holds them on PRs opened by GitHub Actions until someone approves them (\"Approve workflows to run\" on this PR). A push by your agent starts them too."
   echo
   echo "---"
   echo "Result:    the playbook files match $latest."
@@ -51,7 +51,7 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
     printf '%s\n' "$replaced" | sed 's/^  - /           - /'
   fi
   if [ -n "$skipped" ]; then
-    echo "Needs you: workflow files were not changed (the Actions token cannot). Run the installer once by hand to update them:"
+    echo "Workflows: the Actions token cannot change workflow files. Your agent finishes this PR at the next session start (it runs \`./agent update\` on this branch and pushes), or run it yourself:"
     printf '%s\n' "$skipped" | sed 's/^  - /           - /'
   fi
   if [ -n "$pending" ]; then

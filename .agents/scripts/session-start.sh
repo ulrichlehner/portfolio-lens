@@ -67,7 +67,12 @@ elif [ -n "$ver" ]; then
   echo "Playbook: $ver"
 fi
 
-# Optional guides (ADR 0047): chosen but not set up yet, then not chosen yet. Asked every session until decided.
+# Optional guides (ADR 0047): kept when already met, then chosen but not set up yet, then not chosen yet.
+kept="$(sh .agents/scripts/guides.sh --keep-met 2>/dev/null | sed 's/^- //' | paste -sd, - | sed 's/,/, /g' || true)"
+if [ -n "$kept" ]; then
+  echo "Guides kept because the project already meets them: $kept. Do not ask about them. Tell the user in one line;"
+  echo "they can decline any later. The change is in .agents/playbook.lock: commit it with your next change."
+fi
 wanted="$(sh .agents/scripts/guides.sh --wanted 2>/dev/null || true)"
 if [ -n "$wanted" ]; then
   echo "Guides the user chose that are not set up yet. Set them up (guides skill), in their own PR, and say so in one line:"

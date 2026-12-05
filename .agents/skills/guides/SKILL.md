@@ -20,10 +20,15 @@ The playbook has a small core that every project follows (`AGENTS.md`) and optio
 
 Never let an offer slip. When session start lists open guides, offer them in your first answer, before other work, and again every session until each one is adopted or declined.
 
-1. Read the project first and pick a recommendation per guide: `ui-design` only with a user interface, `testing` where there is code, `ci-speed` where CI runs on PRs. A guide marked "(already set up)" passes its check: recommend adopting it, it needs no work.
-2. Ask one multi-select question: one option per open guide, one line on what it brings, "(recommended)" on your picks. Use your harness's question tool (Claude Code: `AskUserQuestion` with `multiSelect`; max 4 options per question, so split into two questions if needed).
-3. No question tool: a numbered list under "Needs you". The user answers with numbers, "all" or "none".
-4. Also offer "Not now" (asked again next session) and "Never" for the rest (declined).
+A guide the project already meets (its check passes) is kept without a question: the installer and session start record it as adopted. Say so in one line ("Kept: testing, maintain"). Never ask the user to confirm what is already there.
+
+1. Read the project first and pick a recommendation per guide: `ui-design` only with a user interface, `testing` where there is code, `ci-speed` where CI runs on PRs.
+2. Ask one multi-select question about the open guides only: one option per guide, one line on what it brings, "(recommended)" on your picks. Pre-select the recommended ones where your harness can. Use your harness's question tool (Claude Code: `AskUserQuestion` with `multiSelect`; max 4 options per question, so split into two questions if needed). No open guides: ask nothing.
+3. Say the outcome of each answer in the question, in plain words, so the user never has to guess:
+   - Ticked: "I set it up in a PR for you to merge. Then I follow it, and CI checks it."
+   - Not ticked: "Nothing changes now. I ask again next session." (Offer "Never" for the rest: then I stop asking.)
+4. No question tool: a numbered list under "Needs you". The user answers with numbers, "all" or "none".
+5. Also offer "Not now" (asked again next session) and "Never" for the rest (declined).
 
 Record each answer at once:
 
@@ -48,4 +53,4 @@ For guides in state "wanted":
 
 ## Leave a guide
 
-The user can change their mind at any time: `--set <name> declined` stops its checks and session-start work. Nothing is removed from the project; say what stays (for example the `## Tests` section) in one line.
+The user can change their mind at any time: `--set <name> declined`. Outcome, say it like this: "I stop following it and CI stops checking it. Its files stay." Nothing is removed from the project; say what stays (for example the `## Tests` section) in one line.

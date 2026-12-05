@@ -5,6 +5,7 @@
 #
 #   sh .agents/scripts/guides.sh                    every guide with its state and what it brings
 #   sh .agents/scripts/guides.sh --open             guides nobody chose yet; "(already set up)" when the check passes
+#   sh .agents/scripts/guides.sh --keep-met         adopt every open guide whose check already passes; print "- <name>"
 #   sh .agents/scripts/guides.sh --wanted           guides the user chose that are not set up yet
 #   sh .agents/scripts/guides.sh --adopted NAME     exit 0 if NAME is adopted
 #   sh .agents/scripts/guides.sh --set NAME STATE   record a choice: wanted | adopted | declined | open
@@ -46,12 +47,15 @@ pick() {
   tty=/dev/tty; ( : < "$tty" ) 2>/dev/null || { echo "No terminal. Ask your agent: \"which guides fit this project?\"" >&2; exit 1; }
   entries > "${TMPDIR:-/tmp}/guides.$$"
   echo "Optional guides. Choose the ones that fit this project."
-  echo "  y = adopt   n = never ask again   Enter = later (asked again next session)"
+  echo "  y = adopt: the agent sets it up in a PR you merge, then follows it, and CI checks it"
+  echo "  n = never: nothing changes, and nobody asks again"
+  echo "  Enter = later: nothing changes now, asked again next session"
   chose=0
   while IFS="$(printf '\t')" read -r name sum chk; do
     st="$(state "$name")"
     case "$st" in adopted|wanted) printf -- '- %s: %s (%s)\n' "$name" "$sum" "$st"; continue ;; esac
-    hint=""; passes "$chk" && hint=" (already set up)"
+    if passes "$chk"; then set_state "$name" adopted; printf -- '- %s: %s (already set up, kept)\n' "$name" "$sum"; continue; fi
+    hint=""
     printf -- '- %s: %s%s\n  Adopt? [y/n/Enter] ' "$name" "$sum" "$hint" > "$tty"
     read -r answer < "$tty" || answer=""
     case "$answer" in
@@ -91,6 +95,13 @@ case "${1:-}" in
     done < "${TMPDIR:-/tmp}/guides.$$"
     rm -f "${TMPDIR:-/tmp}/guides.$$"
     exit "$fail" ;;
+  --keep-met)
+    # A project that already meets a guide keeps it: nobody is asked again for what is already there.
+    entries > "${TMPDIR:-/tmp}/guides.$$"
+    while IFS="$(printf '\t')" read -r name _ chk; do
+      if [ "$(state "$name")" = open ] && passes "$chk"; then set_state "$name" adopted; printf -- '- %s\n' "$name"; fi
+    done < "${TMPDIR:-/tmp}/guides.$$"
+    rm -f "${TMPDIR:-/tmp}/guides.$$" ;;
   --pick) pick ;;
   *) sed -n '6,12p' "$0"; exit 2 ;;
 esac

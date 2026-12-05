@@ -6,5 +6,5 @@ request.
 
 | File | Project | License |
 | :--- | :--- | :--- |
-| `gson-2.11.0.jar` | Gson, https://github.com/google/gson | Apache License 2.0 |
-| `error_prone_annotations-2.27.0.jar` | Error Prone annotations (dependency of Gson), https://github.com/google/error-prone | Apache License 2.0 |
+| `gson-2.15.0.jar` | Gson, https://github.com/google/gson | Apache License 2.0 |
+| `error_prone_annotations-2.50.0.jar` | Error Prone annotations (dependency of Gson), https://github.com/google/error-prone | Apache License 2.0 |

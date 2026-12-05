@@ -138,14 +138,7 @@ jobs:
           fi
 
       - name: Check the third-party list
-        run: |
-          for jar in target/lib/*.jar; do
-            name="$(basename "${jar}")"
-            if ! grep -qF "\`${name}\`" release/THIRD-PARTY.md; then
-              echo "${name} is not listed in release/THIRD-PARTY.md" >&2
-              exit 1
-            fi
-          done
+        run: bash scripts/third-party-check.sh
 
       - name: Create the archive
         run: |

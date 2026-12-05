@@ -66,6 +66,10 @@ jobs:
         if: steps.changes.outputs.build == 'true'
         run: bash scripts/release-preview.test.sh
 
+      - name: Test the third-party check
+        if: steps.changes.outputs.build == 'true'
+        run: bash scripts/third-party-check.test.sh
+
       - name: Build and test
         if: steps.changes.outputs.build == 'true'
         run: mvn -B verify
@@ -77,6 +81,11 @@ jobs:
             echo "Node.js tests were skipped" >&2
             exit 1
           fi
+
+      # The release workflow runs the same check; here it fails the pull request that changes a jar.
+      - name: Check the third-party list
+        if: steps.changes.outputs.build == 'true'
+        run: bash scripts/third-party-check.sh
 
   # Shows in the pull request what the merge releases, and warns when it changes shipped code
   # without a feat, fix, perf or breaking commit. A warning does not fail the check.

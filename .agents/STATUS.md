@@ -7,7 +7,8 @@ Updated: 2026-12-05 14:20
 
 ## Needs you
 
-- Merge PR #98 (archives `name-ui-tokens`, splits long page design requirements).
+- Merge PR #100 (playbook 0.29.2), then the migrations PR (0012, PR text check).
+- Decide on the GitHub setting: make `pr-text` a required check.
 
 ## Workstreams
 

@@ -29,6 +29,7 @@ curl -fsSL "https://raw.githubusercontent.com/$REPO/$latest/install.sh" |
 replaced="$(sed -n '/^Replaced hand edits/,/^[^ ]/p' "$report" | grep '^  - ' || true)"
 skipped="$(sed -n '/^Skipped workflow files/,/^---/p' "$report" | grep '^  - ' || true)"
 pending="$(sh .agents/skills/migrate/migrate.sh | sed 's|^\.agents/migrations/||; s|\.md$||')"
+guides="$(sh .agents/scripts/guides.sh --open 2>/dev/null | sed 's/^- \([^:]*\):.*/\1/' | paste -sd, - | sed 's/,/, /g' || true)"
 notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed 's/^#/###/' || true)"
 
 {
@@ -56,6 +57,9 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
   if [ -n "$pending" ]; then
     echo "Migrations: the new standards need changes to project content. After the merge, your agent offers them at the start of the next session; you approve them:"
     printf '%s\n' "$pending" | sed 's/^/           - /'
+  fi
+  if [ -n "$guides" ]; then
+    echo "Guides:    optional standards not chosen yet ($guides). After the merge, your agent offers them; you pick."
   fi
   if [ -n "$pending" ]; then
     echo "Next:      you merge this PR, then start your agent and approve the migrations."

@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Write and run a project's tests - unit, integration and end-to-end - in the dev container, with one command per level, editor configs and a CI gate. Use when you add or change behaviour, fix a bug, apply an OpenSpec change, or set up tests in a project.
+description: Optional guide. Write and run a project's tests - unit, integration and end-to-end - in the dev container, with one command per level, editor configs and a CI gate. Use when you add or change behaviour, fix a bug, apply an OpenSpec change, or set up tests in a project.
 ---
 
 # Testing
@@ -39,7 +39,7 @@ Tools: the stack's standard runner (for example pytest, Vitest, `go test`, `carg
 
 1. Run tests in the dev container only: `./agent sh -c '<test command>'`, an editor task, or CI. Put every test tool in `.devcontainer/Dockerfile`.
 2. List one command per level in a `## Tests` section of the project `AGENTS.md`, above the playbook block. A level the project does not have: `none - <reason>`.
-3. Give VS Code and Zed the same test tasks (`Test: unit`, `Test: integration`, `Test: e2e`, `Test: all`) and one debug config `Tests (debug)`. `editor-check.sh` compares the names.
+3. With the `dev-tooling` guide: give VS Code and Zed the same test tasks (`Test: unit`, `Test: integration`, `Test: e2e`, `Test: all`) and one debug config `Tests (debug)`. `editor-check.sh` compares the names.
 4. CI runs the same commands in the same dev container on every PR (for example with `devcontainers/ci`). Give the job a stable name, such as `test`, whatever the language, and make it a required check (`github-setup` skill; session start reminds you while it is not).
 5. While you work, run the tests of the changed code. Before "done", run all levels (`verify` skill).
 
@@ -55,3 +55,16 @@ Run in the dev container: `./agent sh -c '<command>'`.
 - End-to-end: `npx playwright test`
 - All: `npm run test:all`
 ```
+
+## Adopt
+
+This is a guide: it applies only when the project adopted it (`guides` skill). To set it up:
+
+1. Find the project's test commands: package scripts, `Makefile`, CI workflows, the stack's default runner.
+2. Add a `## Tests` section to `AGENTS.md`, above the playbook block: one command per level (unit, integration, end-to-end, all). A level the project does not have: `none - <reason>`.
+3. Make each command run in the dev container: `./agent sh -c '<command>'`. Move missing test tools into `.devcontainer/Dockerfile`.
+4. If the `dev-tooling` guide is adopted: add the test tasks (`Test: unit`, `Test: integration`, `Test: e2e`, `Test: all`) and a `Tests (debug)` config to both editors. Leave out levels the project does not have.
+5. If CI does not run the tests on PRs, add a job that runs them in the dev container, for example with `devcontainers/ci`. Pin the action by commit SHA. It becomes a required check: say so in the PR.
+6. Do not write new tests here. List missing levels as a "Needs you" decision.
+
+In the PR: one line with the test commands per level and the CI test job. Name levels marked `none`.

@@ -11,6 +11,7 @@
 #   ./agent tidy            switch to an up-to-date main and delete merged branches
 #   ./agent version         show the installed playbook version, the latest release and pending migrations
 #   ./agent update          update the playbook to the latest release and apply pending migrations
+#   ./agent guides          choose the optional guides (testing, UI design ...) that fit this project
 #   ./agent uninstall       remove the sandbox image and the login volume (the only things outside the project)
 #
 # Inside a container (the dev container, Codespaces, CI images): commands run directly, with no nested container.
@@ -153,6 +154,13 @@ if [ "$cmd" = version ] || [ "$cmd" = --version ]; then
   cd "$PROJECT"; exec sh .agents/scripts/playbook-version.sh
 fi
 
+# Optional guides (ADR 0047): a plain-terminal picker; agents offer the same choice in chat.
+if [ "$cmd" = guides ]; then
+  cd "$PROJECT"
+  if ( : </dev/tty ) 2>/dev/null; then exec sh .agents/scripts/guides.sh --pick; fi
+  exec sh .agents/scripts/guides.sh
+fi
+
 # Update the playbook: the installer of the latest release, run in this project. Needs only curl and tar.
 # Prints one summary line, then offers to start the agent to apply pending migrations.
 if [ "$cmd" = update ]; then
@@ -170,6 +178,10 @@ if [ "$cmd" = update ]; then
   pending="$(sh .agents/skills/migrate/migrate.sh 2>/dev/null | grep -c . || true)"
   printf 'agent-playbook %s -> %s. Pending migrations: %s.\n' "${old:-none}" "${tag#v}" "$pending"
   [ -n "$needs" ] && [ "$needs" != nothing. ] && printf 'Needs you: %s\n' "$needs"
+  # New or still open guides: choose now, so they are never missed.
+  if sh .agents/scripts/guides.sh --open | grep -q . && ( : </dev/tty ) 2>/dev/null; then
+    sh .agents/scripts/guides.sh --pick || true
+  fi
   if [ "$pending" -gt 0 ]; then
     harness="$(awk '$1=="harness" {print $2}' .agents/playbook.lock)"
     ask="Apply the pending playbook migrations with the migrate skill, in their own branch and PR."

@@ -22,19 +22,19 @@ Small fixes (one file, no behaviour change) skip the flow (AGENTS.md rule 3). Wh
 
 ## Guide the user
 
-1. Start each phase message with one phase line:
-   `Spec: Explore ✓ → Propose ● → Apply ○ → Archive ○  (add-dark-mode)`
-2. Then the result of the phase in at most 3 lines: what you found, planned, built or archived.
+1. Start each phase message with one step line in plain words and ASCII, so every harness shows it the same:
+   `Step 2/4: Plan (add-dark-mode)`. The steps are Explore, Plan, Build, Done (OpenSpec: explore, propose, apply, archive).
+2. Then the result of the phase in at most 6 short bullets: what you found, planned, built or archived. Details stay in the OpenSpec files.
 3. At a phase change, offer 2-4 options, each with one line on what happens. Mark one as recommended, first.
-   - Claude Code: use the `AskUserQuestion` tool, so the user clicks.
-   - Other harnesses: a numbered list; the user answers with the number.
-   Example after Propose: "1. Build it (recommended): I implement the tasks and open a PR. 2. Change the plan: tell me what to adjust. 3. Stop here: the proposal stays for later."
+   - Claude Code: use the `AskUserQuestion` tool, so the user clicks. "Needs you" names the choice in a few words; do not ask it again as a sentence.
+   - Other harnesses: a numbered list under "Needs you"; the user answers with the number.
+   Example after Plan: "1. Build it (recommended): I implement the tasks and open a PR. 2. Change the plan: tell me what to adjust. 3. Stop here: the plan stays for later."
 4. Show a diagram only when it explains more than text: a Mermaid flow for a new process, a small table for a choice.
 5. Ask only when the answer changes the result. Otherwise go on with the recommended option and say so in one line.
 
 ## Rules
 
 - One change per conversation topic. If the user starts a new topic, finish or park the current change first (one line).
-- In Apply, write a test for each scenario of the change (`testing` skill).
+- In Apply, where the `testing` guide is adopted, write a test for each scenario of the change.
 - Keep the OpenSpec files current as you go; they are the record, not the chat.
-- After Archive, end with the closing block (`communicate` skill).
+- End every phase message with the closing block, once (`communicate` skill). Do not link every OpenSpec file or name the branch; link the plan once if the user should read it.

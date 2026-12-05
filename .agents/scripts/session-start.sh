@@ -1,6 +1,7 @@
 #!/bin/sh
 # Session start (AGENTS.md rule 12): tidy git, then tell the agent once what the user should know or do:
-# a new playbook version, an update PR to merge, upgrade work, open "Needs you" items, an update due, pending migrations.
+# a new playbook version and what it brings, an update PR to merge, upgrade work, open "Needs you" items,
+# optional guides to choose or set up, pending migrations. Offers repeat every session until the user decides.
 # Claude Code runs it as a SessionStart hook; its output reaches the agent. Other harnesses run it by rule.
 # Prints nothing when there is nothing to do.
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || true
@@ -14,7 +15,7 @@ now="$(awk '$1=="version" {print $2}' "$lockfile" 2>/dev/null || true)"
 seen="$(sed -n 1p "$gitdir/agent-playbook-seen" 2>/dev/null || true)"
 if [ -n "$now" ] && [ "$now" != "$seen" ]; then
   if [ -n "$seen" ]; then
-    echo "Playbook: now on $now (was $seen). Tell the user once, in one line, with the release notes link:"
+    echo "Playbook: now on $now (was $seen). Tell the user once, in one line, what it brings, with the release notes link:"
     echo "https://github.com/ulrichlehner/agent-playbook/releases/tag/v$now"
   fi
   printf '%s\n' "$now" > "$gitdir/agent-playbook-seen" 2>/dev/null || true
@@ -53,8 +54,31 @@ fi
 missing="$(sh .agents/scripts/required-checks.sh --daily 2>/dev/null | paste -sd, - || true)"
 [ -n "$missing" ] && echo "CI checks not required, so a PR can merge while they fail: $missing. Tell the user once: run ./agent github-setup (it asks before it changes anything)."
 
-# Version line only when an update or a migration is due (GitHub is asked at most once a day).
-sh .agents/scripts/playbook-version.sh --outdated 2>/dev/null || true
+# A newer playbook: shown every session until updated, with what it brings (GitHub is asked at most once a day).
+ver="$(sh .agents/scripts/playbook-version.sh --outdated 2>/dev/null || true)"
+news="$(sh .agents/scripts/playbook-version.sh --news 2>/dev/null || true)"
+if [ -n "$news" ]; then
+  echo "Playbook update available: $ver. What it brings:"
+  printf '%s\n' "$news"
+  echo "Tell the user in your first answer, every session until updated: the new version and up to 3 of these points,"
+  echo "with clickable options \"Update now (recommended)\" and \"Later\". Update now: merge the update PR listed above if"
+  echo "there is one (the user merges), else run ./agent update on a new branch and open a PR."
+elif [ -n "$ver" ]; then
+  echo "Playbook: $ver"
+fi
+
+# Optional guides (ADR 0047): chosen but not set up yet, then not chosen yet. Asked every session until decided.
+wanted="$(sh .agents/scripts/guides.sh --wanted 2>/dev/null || true)"
+if [ -n "$wanted" ]; then
+  echo "Guides the user chose that are not set up yet. Set them up (guides skill), in their own PR, and say so in one line:"
+  printf '%s\n' "$wanted"
+fi
+open="$(sh .agents/scripts/guides.sh --open 2>/dev/null || true)"
+if [ -n "$open" ]; then
+  echo "Optional guides not chosen yet. In your first answer, offer them (guides skill): one multi-select question with"
+  echo "your harness's question tool, else a numbered list. Recommend per guide from what the project has. Never skip this:"
+  printf '%s\n' "$open"
+fi
 
 pending="$(sh .agents/skills/migrate/migrate.sh 2>/dev/null || true)"
 [ -n "$pending" ] || exit 0

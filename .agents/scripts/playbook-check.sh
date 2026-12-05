@@ -6,7 +6,7 @@ lock=.agents/playbook.lock
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 edited=""
 while read -r sum path; do
-  case "$sum" in version|harness|migrated) continue ;; esac
+  case "$sum" in version|harness|migrated|guide) continue ;; esac
   [ -f "$path" ] && [ "$(sha "$path")" != "$sum" ] && edited="$edited $path"
 done < "$lock"
 [ -z "$edited" ] && exit 0

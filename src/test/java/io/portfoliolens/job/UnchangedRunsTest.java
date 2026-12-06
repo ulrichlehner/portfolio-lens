@@ -58,16 +58,20 @@ public class UnchangedRunsTest
     };
     private Instant now = Instant.parse("2026-07-20T08:00:00Z");
 
+    // Held here: the logger manager keeps loggers only weakly, so without this reference the
+    // logger and the handler of the test can be garbage collected during a test.
+    private static final Logger LENS_LOGGER = Logger.getLogger("io.portfoliolens");
+
     @BeforeEach
     public void setUp()
     {
-        Logger.getLogger("io.portfoliolens").addHandler(handler);
+        LENS_LOGGER.addHandler(handler);
     }
 
     @AfterEach
     public void tearDown()
     {
-        Logger.getLogger("io.portfoliolens").removeHandler(handler);
+        LENS_LOGGER.removeHandler(handler);
     }
 
     record Outcome(int resolved, int requests, Map<String, Integer> byPath, List<String> log)

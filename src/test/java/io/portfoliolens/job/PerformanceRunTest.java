@@ -112,19 +112,23 @@ public class PerformanceRunTest
         }
     };
 
+    // Held here: the logger manager keeps loggers only weakly, so without this reference the
+    // logger and the handler of the test can be garbage collected during a test.
+    private static final Logger LENS_LOGGER = Logger.getLogger("io.portfoliolens");
+
     @BeforeEach
     public void setUp() throws IOException
     {
         pp = new FakePpServer(TOKEN).serveStandard();
         servePerformance(TRADES);
-        Logger.getLogger("io.portfoliolens").addHandler(handler);
-        Logger.getLogger("io.portfoliolens").setLevel(Level.INFO);
+        LENS_LOGGER.addHandler(handler);
+        LENS_LOGGER.setLevel(Level.INFO);
     }
 
     @AfterEach
     public void tearDown()
     {
-        Logger.getLogger("io.portfoliolens").removeHandler(handler);
+        LENS_LOGGER.removeHandler(handler);
         pp.close();
     }
 

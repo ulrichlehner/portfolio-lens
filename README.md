@@ -29,8 +29,8 @@ your own risk.
 
 ## Start
 
-You need Portfolio Performance 0.89.0 or newer and a Java 21 runtime. The look-through and the
-benchmark need an Eulerpool API key. Without it, Lens shows your holdings and returns only.
+You need Portfolio Performance 0.89.0 or newer and Java 21 or newer, tested on 21 and 25. The
+look-through and the benchmark need an Eulerpool API key. Without it, Lens shows your holdings and returns only.
 
 1. In PP, open your file. Under Preferences > **MCP Server & REST API**, enable the REST API and
    your file. Click **Add client** and copy the token. PP shows it only once.

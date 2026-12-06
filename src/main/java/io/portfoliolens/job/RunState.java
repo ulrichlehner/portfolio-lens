@@ -101,7 +101,9 @@ public final class RunState
                 object.getAsJsonObject("identifiers").entrySet()
                                 .forEach(entry -> identifiers.put(entry.getKey(), entry.getValue().getAsString()));
                 attempts.add(new Attempt(identifiers, Instant.parse(object.get("attemptedAt").getAsString()),
-                                instant(object.get("retryAt").getAsString()), object.get("noComposition").getAsBoolean()));
+                                instant(object.get("retryAt").getAsString()), object.get("noComposition").getAsBoolean(),
+                                // missing in the state of earlier releases
+                                object.has("composition") && object.get("composition").getAsBoolean()));
             }
             state.attempts = List.copyOf(attempts);
             state.fingerprint = json.has("fingerprint") ? Optional.of(json.get("fingerprint").getAsString())
@@ -175,6 +177,7 @@ public final class RunState
             object.addProperty("attemptedAt", attempt.attemptedAt().toString());
             object.addProperty("retryAt", text(attempt.retryAt()));
             object.addProperty("noComposition", attempt.noComposition());
+            object.addProperty("composition", attempt.composition());
             attemptsJson.add(object);
         }
         json.add("attempts", attemptsJson);

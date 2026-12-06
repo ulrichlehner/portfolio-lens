@@ -58,16 +58,20 @@ public class UnchangedRunsTest
     };
     private Instant now = Instant.parse("2026-07-20T08:00:00Z");
 
+    // Held here: the logger manager keeps loggers only weakly, so without this reference the
+    // logger and the handler of the test can be garbage collected during a test.
+    private static final Logger LENS_LOGGER = Logger.getLogger("io.portfoliolens");
+
     @BeforeEach
     public void setUp()
     {
-        Logger.getLogger("io.portfoliolens").addHandler(handler);
+        LENS_LOGGER.addHandler(handler);
     }
 
     @AfterEach
     public void tearDown()
     {
-        Logger.getLogger("io.portfoliolens").removeHandler(handler);
+        LENS_LOGGER.removeHandler(handler);
     }
 
     record Outcome(int resolved, int requests, Map<String, Integer> byPath, List<String> log)
@@ -255,5 +259,41 @@ public class UnchangedRunsTest
         now = Instant.parse("2026-07-20T08:00:00Z");
         var reference = run(clean, Map.of(LensConfig.CACHE_DIR, temp.resolve("reference").toString()));
         assertTrue(resolved == reference.resolved(), "recovered " + resolved + " of " + reference.resolved());
+    }
+
+    /**
+     * A run that received compositions but ended before it stored them (its time limit or its end
+     * cut the write) leaves a state that marks those funds as done. The next run requests them
+     * again instead of waiting for the 24-hour cadence, and reaches the resolutions of a clean run.
+     */
+    @Test
+    public void testCompositionNotStoredByAnEarlierRunIsRequestedAgain() throws Exception
+    {
+        var universe = new SyntheticUniverse(600, 4, 6);
+        var first = run(universe, Map.of());
+        try (var files = java.nio.file.Files.list(temp.resolve("cache").resolve("compositions")))
+        {
+            for (var file : files.filter(f -> f.getFileName().toString().endsWith(".composition")).toList())
+                java.nio.file.Files.delete(file);
+        }
+        now = now.plus(Duration.ofMinutes(10));
+        var next = run(universe, Map.of());
+        assertTrue(next.byPath().getOrDefault("api.eulerpool.com/api/1/etf/holdings/{isin}", 0) == 4,
+                        "fund compositions requested: " + next.byPath());
+        assertTrue(next.resolved() == first.resolved(), "recovered " + next.resolved() + " of " + first.resolved());
+        now = now.plus(Duration.ofMinutes(10));
+        var settled = run(universe, Map.of());
+        assertTrue(settled.requests() == 0, "requests " + settled.requests() + " " + settled.byPath());
+    }
+
+    /** A run cut by its time limit has stopped all its lookups when it returns. */
+    @Test
+    public void testRunCutByTheTimeLimitLeavesNoLookupRunning() throws Exception
+    {
+        var universe = new SyntheticUniverse(600, 4, 6);
+        run(universe, Map.of(LensConfig.RUN_TIMEOUT, "PT0.05S"));
+        var running = Thread.getAllStackTraces().keySet().stream()
+                        .filter(thread -> thread.getName().startsWith("lens-")).map(Thread::getName).toList();
+        assertTrue(running.isEmpty(), "still running: " + running);
     }
 }

@@ -21,8 +21,8 @@ must stay next to the jar. The checksum detects damaged downloads; the archive i
 
 What a program that runs a release, for example a container on a server, can rely on:
 
-- It needs a Java 21 runtime, for example the image `eclipse-temurin:21-jre`, and runs
-  `java -jar portfolio-lens.jar check` and `java -jar portfolio-lens.jar run` as described in
+- It needs Java 21 or newer, tested on 21 and 25, for example the image `eclipse-temurin:25-jre`,
+  and runs `java -jar portfolio-lens.jar check` and `java -jar portfolio-lens.jar run` as described in
   [Commands and exit statuses](configuration.md#commands-and-exit-statuses). The exit statuses are 0, 64, 69, 70
   and 73.
 - Configuration is only through the `LENS_*` settings in [Configuration](configuration.md), as

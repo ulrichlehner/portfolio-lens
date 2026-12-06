@@ -5,6 +5,8 @@
 # - A pull request that changes only planning files (openspec/) or Markdown outside release/ skips
 #   the build steps (scripts/needs-build.sh). The job still runs and passes, because main requires
 #   the check "Maven build".
+# - Build and tests run on Java 21, the minimum and the release build, and on Java 25. The job
+#   "Maven build" passes only when both pass; main requires it under that name.
 name: CI
 
 on:
@@ -19,9 +21,13 @@ concurrency:
 
 jobs:
   build:
-    name: Maven build
+    name: Maven build (Java ${{ matrix.java }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['21', '25']
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,7 +52,7 @@ jobs:
         if: steps.changes.outputs.build == 'true'
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
           cache: maven
 
       # TreemapParityTest and PageSmokeTest run the page script in Node.js; without it they are skipped.
@@ -86,6 +92,21 @@ jobs:
       - name: Check the third-party list
         if: steps.changes.outputs.build == 'true'
         run: bash scripts/third-party-check.sh
+
+  # The required check: passes only when the build passed on every Java version of the matrix.
+  build-result:
+    name: Maven build
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the build on every Java version
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: |
+          echo "Build on Java 21 and 25: ${RESULT}"
+          [ "${RESULT}" = success ]
 
   # Shows in the pull request what the merge releases, and warns when it changes shipped code
   # without a feat, fix, perf or breaking commit. A warning does not fail the check.

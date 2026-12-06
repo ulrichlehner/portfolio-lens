@@ -216,7 +216,7 @@ jobs:
             sed -n '/^## Notice$/,/^## /p' README.md | sed '1,2d;$d'
             echo "## Use"
             echo
-            echo "Requires a Java 21 runtime. Verify the download with sha256sum -c:"
+            echo "Requires Java 21 or newer, tested on 21 and 25. Verify the download with sha256sum -c:"
             echo
             echo "${fence}"
             cat "${archive}.sha256"

@@ -44,6 +44,7 @@ import io.portfoliolens.core.CompanyEnrichmentService;
 import io.portfoliolens.core.CompositionInstrument;
 import io.portfoliolens.core.CompositionPersistencePolicy;
 import io.portfoliolens.core.CompositionPersistencePolicy.StorageMode;
+import io.portfoliolens.core.CompositionRefreshCoordinator;
 import io.portfoliolens.core.CompositionRefreshCoordinator.Disposition;
 import io.portfoliolens.core.CompositionRefreshCoordinator.Refresh;
 import io.portfoliolens.core.CompositionRequestBudget;
@@ -266,9 +267,12 @@ public final class LensRun
             // have been rejected by a rule that no longer applies: it is not restored, so that fund
             // is requested and evaluated again now instead of after its 24-hour cadence.
             var olderRules = state.validationRules() < CompositionValidator.RULES_VERSION;
+            // A composition that an earlier run received but did not store, because its time limit
+            // or its end cut the write, is requested again instead of after the 24-hour cadence.
             state.attempts().stream()
                             .filter(attempt -> !olderRules || attempt.noComposition()
                                             || attempt.retryAt().equals(Instant.MIN))
+                            .filter(attempt -> !compositionMissing(store, attempt))
                             .forEach(attempt -> session.coordinator().restore(ACCOUNT, attempt));
 
             var funds = funds(scope);
@@ -407,6 +411,10 @@ public final class LensRun
                                 + LensConfig.OUTPUT_DIR + "): " + e.getClass().getSimpleName());
             }
 
+            // Lookups cut by the time limit still run: stop them before the state is taken, so that
+            // no late answer changes a cache after the state that describes it is written.
+            stop(executor, enrichmentExecutor);
+
             // what the next run needs
             state.setBudget(session.budget().snapshot());
             state.setAttempts(session.coordinator().attempts(ACCOUNT));
@@ -443,8 +451,44 @@ public final class LensRun
         }
         finally
         {
+            stop(executor, enrichmentExecutor);
+        }
+    }
+
+    /** Whether an attempt answered with a composition that the store keeps on disk but does not hold. */
+    private static boolean compositionMissing(CompositionStore store, CompositionRefreshCoordinator.Attempt attempt)
+    {
+        if (!attempt.composition())
+            return false;
+        var stored = store.read(ACCOUNT, new CompositionInstrument("", attempt.identifiers()));
+        return stored.state() == CompositionStore.State.PERSISTENT && stored.usableComposition().isEmpty();
+    }
+
+    /** How long a run waits for its lookups to stop after it interrupts them. */
+    static final java.time.Duration STOP_WAIT = java.time.Duration.ofSeconds(10);
+
+    /**
+     * Interrupts the lookups of the run and waits until they have ended, so that none of them
+     * writes to the cache after the run has saved its state or ended.
+     */
+    private static void stop(ExecutorService... executors)
+    {
+        for (var executor : executors)
             executor.shutdownNow();
-            enrichmentExecutor.shutdownNow();
+        var until = System.nanoTime() + STOP_WAIT.toNanos();
+        try
+        {
+            for (var executor : executors)
+                if (!executor.awaitTermination(Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS))
+                {
+                    LOG.warning("lookups did not stop within " + STOP_WAIT.toSeconds()
+                                    + " seconds; the next run checks the cache again");
+                    return;
+                }
+        }
+        catch (InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
         }
     }
 

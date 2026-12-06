@@ -130,6 +130,8 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
         private Instant retryAt = Instant.MIN;
         /** The provider gave a definitive answer without a usable composition. */
         private boolean noComposition;
+        /** The latest answer had a composition (verified or unverified), which the store is expected to hold. */
+        private boolean composition;
         /** The latest attempt has an answer (or was restored from one); false while it runs. */
         private boolean finished;
         private CompletableFuture<Refresh> pending;
@@ -189,14 +191,23 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
         return new Key(account, fund.identifiers());
     }
 
-    /** Attempt time and instrument backoff of one fund, persisted between processes. */
-    public record Attempt(Map<String, String> identifiers, Instant attemptedAt, Instant retryAt, boolean noComposition)
+    /**
+     * Attempt time and instrument backoff of one fund, persisted between processes. {@code composition}
+     * says that the answer had a composition (verified or unverified), so the store should hold one.
+     */
+    public record Attempt(Map<String, String> identifiers, Instant attemptedAt, Instant retryAt, boolean noComposition,
+                    boolean composition)
     {
         public Attempt
         {
             identifiers = Map.copyOf(identifiers);
             Objects.requireNonNull(attemptedAt);
             Objects.requireNonNull(retryAt);
+        }
+
+        public Attempt(Map<String, String> identifiers, Instant attemptedAt, Instant retryAt, boolean noComposition)
+        {
+            this(identifiers, attemptedAt, retryAt, noComposition, false);
         }
     }
 
@@ -209,7 +220,7 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
             // next process retries the fund instead of waiting for the cadence
             if (key.account().equals(account) && entry.snapshot.attemptedAt().isPresent() && entry.finished)
                 result.add(new Attempt(key.identifiers(), entry.snapshot.attemptedAt().orElseThrow(), entry.retryAt,
-                                entry.noComposition));
+                                entry.noComposition, entry.composition));
         });
         return result;
     }
@@ -229,6 +240,7 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
                         entry.snapshot.resolutions());
         entry.retryAt = attempt.retryAt();
         entry.noComposition = attempt.noComposition();
+        entry.composition = attempt.composition();
         entry.finished = true;
     }
 
@@ -347,6 +359,7 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
                 boolean noComposition = result.status() == CompositionResult.Status.UNAVAILABLE
                                 || result.status() == CompositionResult.Status.UNSUPPORTED;
                 entry.noComposition = noComposition;
+                entry.composition = usable.isPresent() || unverified.isPresent();
                 boolean unusableComposition = !noComposition && received.isPresent() && usable.isEmpty()
                                 && unverified.isEmpty();
                 // a failed answer holds this instrument only; the account backs off on its own

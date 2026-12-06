@@ -23,9 +23,14 @@ if [ "v${current#v}" = "$latest" ]; then
 fi
 
 report="$(mktemp)"
+osver() { sed -n 's/.*"@fission-ai\/openspec": *"\([^"]*\)".*/\1/p' .agents/sandbox/package.json 2>/dev/null; }
+os_old="$(osver)"
 curl -fsSL "https://raw.githubusercontent.com/$REPO/$latest/install.sh" |
   AGENT_PLAYBOOK_REPO="$REPO" AGENT_PLAYBOOK_REF="$latest" AGENT_NO_INSTALL=1 sh -s -- --no-openspec --skip-workflows > "$report" 2>&1
 
+os_new="$(osver)"
+openspec=""
+if [ -d openspec ] && [ -f .agents/skills/.openspec-target ] && [ "$os_old" != "$os_new" ]; then openspec="$os_old -> $os_new"; fi
 replaced="$(sed -n '/^Replaced hand edits/,/^[^ ]/p' "$report" | grep '^  - ' || true)"
 skipped="$(sed -n '/^Skipped workflow files/,/^---/p' "$report" | grep '^  - ' || true)"
 pending="$(sh .agents/skills/migrate/migrate.sh | sed 's|^\.agents/migrations/||; s|\.md$||')"
@@ -53,6 +58,9 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
   if [ -n "$skipped" ]; then
     echo "Workflows: the Actions token cannot change workflow files. Your agent finishes this PR at the next session start (it runs \`./agent update\` on this branch and pushes), or run it yourself:"
     printf '%s\n' "$skipped" | sed 's/^  - /           - /'
+  fi
+  if [ -n "$openspec" ]; then
+    echo "OpenSpec:  the sandbox moves OpenSpec $openspec. Your agent refreshes its skills at the next session start (it runs \`./agent update\` on this branch and pushes), or run it yourself."
   fi
   if [ -n "$pending" ]; then
     echo "Migrations: the new standards need changes to project content. After the merge, your agent offers them at the start of the next session; you approve them:"

@@ -15,6 +15,8 @@ if [ "${1:-}" = --daily ]; then
   date +%Y-%m-%d > "$stamp" 2>/dev/null || true
 fi
 branch="$(gh api 'repos/{owner}/{repo}' --jq .default_branch 2>/dev/null)" || exit 0
+# A private repo without GitHub Pro, Team or Enterprise has no rulesets (403): nothing can be required.
+gh api 'repos/{owner}/{repo}/rulesets' >/dev/null 2>&1 || exit 0
 required="$(gh api "repos/{owner}/{repo}/rules/branches/$branch" \
   --jq '.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context' 2>/dev/null || true)"
 # Check runs of the last 5 PRs that ran any: bot PRs often run none.

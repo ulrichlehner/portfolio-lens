@@ -11,6 +11,10 @@
 #   sh .agents/scripts/guides.sh --set NAME STATE   record a choice: wanted | adopted | declined | open
 #   sh .agents/scripts/guides.sh --check            run the check of every adopted guide (CI)
 #   sh .agents/scripts/guides.sh --pick             choose in a terminal (./agent guides)
+#   sh .agents/scripts/guides.sh --link             list adopted guides as skills, and only those (installer)
+#
+# A guide's skill text is .agents/skills/<name>/guide.md. Only an adopted guide gets SKILL.md (a link to it),
+# so agents load the descriptions of adopted guides only (ADR 0057).
 set -eu
 # shellcheck source=SCRIPTDIR/ask.sh
 . "$(dirname "$0")/ask.sh"
@@ -41,6 +45,19 @@ set_state() {
     { awk -v n="$name" '$1=="guide" && $2!=n' "$lock"; [ "$new" = open ] || printf 'guide %s %s\n' "$name" "$new"; } | sort -k2,2
     awk '$1!="version" && $1!="harness" && $1!="migrated" && $1!="guide"' "$lock"
   } > "$lock.tmp" && mv "$lock.tmp" "$lock"
+  link "$name"
+}
+
+# SKILL.md, and the .claude/skills link, exist only while a guide is adopted.
+link() {
+  d=".agents/skills/$1"; [ -f "$d/guide.md" ] || return 0
+  if [ "$(state "$1")" = adopted ]; then
+    [ -e "$d/SKILL.md" ] || ln -s guide.md "$d/SKILL.md"
+    if [ -d .claude/skills ] && [ ! -e ".claude/skills/$1" ]; then ln -s "../../$d" ".claude/skills/$1"; fi
+  else
+    if [ -L "$d/SKILL.md" ]; then rm -f "$d/SKILL.md"; fi
+    if [ -L ".claude/skills/$1" ]; then rm -f ".claude/skills/$1"; fi
+  fi
 }
 
 passes() { [ -n "$1" ] && sh -c "$1" >/dev/null 2>&1; }
@@ -101,5 +118,6 @@ case "${1:-}" in
     done < "${TMPDIR:-/tmp}/guides.$$"
     rm -f "${TMPDIR:-/tmp}/guides.$$" ;;
   --pick) pick ;;
-  *) sed -n '6,12p' "$0"; exit 2 ;;
+  --link) entries | cut -f1 | while IFS= read -r name; do link "$name"; done ;;
+  *) sed -n '6,13p' "$0"; exit 2 ;;
 esac

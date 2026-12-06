@@ -73,7 +73,7 @@ the agent sandbox (`./agent`, no Docker) run Maven directly: `./agent sh -c 'mvn
 
 ## Stack
 
-- eclipse-temurin 21: `pom.xml` (`maven.compiler.release`), `.devcontainer/Dockerfile`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `README.md` and `docs/releases.md` (runtime users need); guide https://adoptium.net/temurin/release-notes/; OpenRewrite recipes for Java upgrades
+- eclipse-temurin 21: `pom.xml` (`maven.compiler.release`), `.devcontainer/Dockerfile`, `.github/workflows/ci.yml` (also tests 25), `.github/workflows/release.yml`, `README.md` and `docs/releases.md` (minimum runtime users need; tested on 21 and 25); guide https://adoptium.net/temurin/release-notes/; OpenRewrite recipes for Java upgrades
 - apache-maven 3.9: `.devcontainer/Dockerfile` (CI uses the runner's Maven); guide https://maven.apache.org/docs/history.html
 - nodejs 22: `.github/workflows/ci.yml`, `.github/workflows/release.yml` (page script tests); the dev image takes Node.js from the agent-playbook image
 - openspec 1.14: `.devcontainer/Dockerfile` (`OPENSPEC_VERSION`, kept with the generated skills); upgrade with `openspec update`

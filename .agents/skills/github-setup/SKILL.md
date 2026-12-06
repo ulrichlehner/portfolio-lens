@@ -1,6 +1,6 @@
 ---
 name: github-setup
-description: Apply the playbook's GitHub repository standard - squash-only merges with the PR title as commit, branch ruleset with required checks, Actions allowed to open release PRs. Use when the user sets up a new repo, adopts the playbook in an existing repo, or asks about merge strategy, branch protection or release setup.
+description: Use when setting up a new repo, adopting the playbook, or asked about merge strategy, branch protection or releases. Squash merges, ruleset with required checks.
 ---
 
 # GitHub setup
@@ -33,6 +33,7 @@ It reuses a GitHub login (GH_TOKEN, gh, or the git credential helper of the edit
 
 As an agent: never apply without the user's confirmation. These settings affect everyone with access. Suggest the command, or run it with `--dry-run` and show the plan.
 Run it again after you add or rename a CI job, so the required checks stay correct. Session start tells you when it is due.
+A private repo on GitHub Free has no rulesets (GitHub answers 403). The command then says so, skips the ruleset and required checks, and applies the rest. GitHub then also keeps auto-merge off; the command reads the setting back and says so. Dependabot PRs then wait for a person: `dependabot-automerge` merges only when the default branch requires checks. CI still runs on every PR, but nothing blocks a merge on red checks or open threads; check them yourself before you merge. With GitHub Pro, Team or Enterprise, or a public repo, run it again.
 Admins can still bypass the ruleset in a PR (needed for bot PRs whose checks never run). GitHub then offers "Merge without waiting for requirements"; do not use it for PRs whose checks run.
 
 ## Releases

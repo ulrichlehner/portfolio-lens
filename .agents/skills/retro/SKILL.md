@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Turn repeated corrections into rules. Use when the user corrects the same agent behaviour twice, says "remember this" or "always/never do X", or at the end of a large change. Proposes a small rule change for this project or for the playbook.
+description: Use when the user corrects the same behaviour twice, says "remember this" or "always/never", or after a large change. Proposes a small rule for the project or the playbook.
 ---
 
 # Retro

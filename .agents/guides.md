@@ -1,8 +1,8 @@
 # Guides
 
-Optional standards. A project adopts a guide only when it fits; until then the guide changes nothing and blocks nothing (ADR 0047). The `guides` skill offers them, and `./agent guides` picks them in a terminal. Choices are kept in `.agents/playbook.lock`.
+Optional standards. A project adopts a guide only when it fits; until then the guide changes nothing and blocks nothing ([playbook ADR 0047](https://github.com/ulrichlehner/agent-playbook/blob/main/docs/adr/0047-core-and-optional-guides.md)). The `guides` skill offers them, and `./agent guides` picks them in a terminal. Choices are kept in `.agents/playbook.lock`.
 
-Each guide is a skill of the same name. Its "Adopt" section sets it up; its check runs in CI once it is adopted.
+Each guide's text is `.agents/skills/<name>/guide.md`. Its "Adopt" section sets it up. Once adopted, it is listed as a skill and its check runs in CI.
 
 ## testing
 

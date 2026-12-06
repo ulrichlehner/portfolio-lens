@@ -54,6 +54,11 @@ fi
 
 DEFAULT_BRANCH="$(gh api "repos/$REPO" --jq .default_branch)"
 
+# Rulesets (and branch protection) on a private repo need GitHub Pro, Team or Enterprise; GitHub answers 403.
+# Then skip the ruleset, say why, and apply the rest.
+RULESETS=1
+gh api "repos/$REPO/rulesets" >/dev/null 2>&1 || RULESETS=0
+
 # Required checks: every CI job that ran on the last 5 pull requests, whatever the language or build tool
 # (GitHub check runs, not build files). Bot PRs often run none, so one PR is not enough.
 # CodeQL default setup (Analyze jobs) reports to the Security tab and is not a gate.
@@ -99,11 +104,21 @@ say() { printf '%s\n' "$*"; }
 plan() {
   say "Settings for GitHub (nothing is saved yet):"
   say "Repo:            $REPO (default branch: $DEFAULT_BRANCH)"
-  say "Merge:           squash only, title = PR title, body = PR body, delete branch, auto-merge on"
+  if [ "$RULESETS" -eq 1 ]; then
+    say "Merge:           squash only, title = PR title, body = PR body, delete branch, auto-merge on"
+  else
+    say "Merge:           squash only, title = PR title, body = PR body, delete branch"
+    say "                 auto-merge: asked for, but GitHub keeps it off without a ruleset or branch protection"
+  fi
   say "Actions:         read-only token by default, may open and approve PRs (release-please, self-update)"
-  say "Ruleset:         no force-push or deletion, linear history, PR required ($APPROVALS approvals), threads resolved"
-  say "Required checks: ${CHECKS:-none found (run again after the first PR with CI)}"
-  say "Bypass:          repository admins, through a PR only (lets you merge bot PRs whose checks did not run)"
+  if [ "$RULESETS" -eq 1 ]; then
+    say "Ruleset:         no force-push or deletion, linear history, PR required ($APPROVALS approvals), threads resolved"
+    say "Required checks: ${CHECKS:-none found (run again after the first PR with CI)}"
+    say "Bypass:          repository admins, through a PR only (lets you merge bot PRs whose checks did not run)"
+  else
+    say "Ruleset:         skipped: GitHub offers rulesets on private repos only with Pro, Team or Enterprise."
+    say "                 CI still runs on every PR, but GitHub does not block a merge on red checks or open threads."
+  fi
   say "Security:        Dependabot alerts and security updates, secret scanning with push protection, CodeQL"
 }
 plan
@@ -111,6 +126,12 @@ plan
 if [ "$YES" -eq 0 ]; then
   ask_tty || { say "Not a terminal. Re-run with --yes to apply."; exit 1; }
   while :; do
+    if [ "$RULESETS" -eq 0 ]; then
+      ask_pick "Save these settings to $REPO on GitHub?" 1 "Save: write all settings above to GitHub now" \
+        "Cancel: save nothing, change nothing"
+      [ "$ASK_PICK" = 1 ] && break
+      say "Nothing changed."; exit 0
+    fi
     ask_pick "Save these settings to $REPO on GitHub?" 1 "Save: write all settings above to GitHub now" \
       "Edit the required checks first (nothing saved yet)" \
       "Edit the approvals a PR needs first (now $APPROVALS, nothing saved yet)" "Cancel: save nothing, change nothing"
@@ -134,11 +155,13 @@ gh api -X PATCH "repos/$REPO" \
 gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
   -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true >/dev/null
 
-id="$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name==\"$RULESET_NAME\") | .id" | head -n 1)"
-if [ -n "$id" ]; then
-  printf '%s' "$ruleset" | gh api -X PUT "repos/$REPO/rulesets/$id" --input - >/dev/null
-else
-  printf '%s' "$ruleset" | gh api -X POST "repos/$REPO/rulesets" --input - >/dev/null
+if [ "$RULESETS" -eq 1 ]; then
+  id="$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name==\"$RULESET_NAME\") | .id" | head -n 1)"
+  if [ -n "$id" ]; then
+    printf '%s' "$ruleset" | gh api -X PUT "repos/$REPO/rulesets/$id" --input - >/dev/null
+  else
+    printf '%s' "$ruleset" | gh api -X POST "repos/$REPO/rulesets" --input - >/dev/null
+  fi
 fi
 
 # Security (ADR 0036). Free on public repos. Private repos may need GitHub Advanced Security: skip, do not fail.
@@ -151,8 +174,13 @@ turn_on "secret scanning with push protection" gh api -X PATCH "repos/$REPO" \
   -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
 turn_on "CodeQL" gh api -X PATCH "repos/$REPO/code-scanning/default-setup" -f state=configured
 
+# GitHub may ignore allow_auto_merge (private repo on Free): report what it kept, not what was asked.
+automerge="$(gh api "repos/$REPO" --jq .allow_auto_merge 2>/dev/null || echo unknown)"
+
 say "---"
-say "Result:    $REPO follows the playbook GitHub standard."
+if [ "$RULESETS" -eq 1 ]; then say "Result:    $REPO follows the playbook GitHub standard."
+else say "Result:    $REPO follows the playbook GitHub standard, without the ruleset (needs GitHub Pro, Team or Enterprise)."; fi
+[ "$automerge" = true ] || say "Auto-merge: not available on this plan: GitHub needs a ruleset or branch protection for it."
 say "Security:  on: ${on:-none}${off:+. Not available for this repo: $off}"
 # A person at the terminal needs no advice; an agent reading the output learns how to open PRs here.
 if ask_tty; then say "Next:      nothing for you. GitHub now applies these rules to every PR."

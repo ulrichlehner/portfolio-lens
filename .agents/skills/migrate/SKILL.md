@@ -1,6 +1,6 @@
 ---
 name: migrate
-description: Apply pending playbook migrations - bring project content (docs, specs, config) up to a new playbook standard, in order, in one PR. Use when session-start.sh or migrate.sh lists pending migrations, after a playbook update, and when adopting the playbook.
+description: Use when session start lists pending migrations, after a playbook update, or when adopting the playbook. Brings project content up to the new standard, in order, in one PR.
 ---
 
 # Migrate

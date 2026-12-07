@@ -1,0 +1,153 @@
+// The page data (lens-data.json, schema 1): only the parts this page reads. Amounts are in major units of the
+// reporting currency, returns and shares are fractions.
+
+export type PeriodKind = 'YEAR_TO_DATE' | 'ONE_YEAR' | 'TWO_YEARS' | 'THREE_YEARS' | 'FIVE_YEARS' | 'TEN_YEARS' | 'SINCE_FIRST_TRADE';
+export type Level = 'ABOUT_LEVEL' | 'BEHIND_WITHIN' | 'AHEAD_WITHIN' | 'CLEARLY_BEHIND' | 'CLEARLY_AHEAD';
+
+export interface AfterTax {
+  portfolio: number;
+  benchmark: number;
+  difference: number;
+  portfolioReturn: number;
+  benchmarkReturn: number;
+  points: number;
+  wholeHistory: boolean;
+}
+
+export interface MoneyComparison {
+  difference: number;
+  portfolioReturn: number;
+  benchmarkReturn: number;
+  points: number;
+  coverage: number;
+  afterTax: AfterTax | null;
+}
+
+export interface GrowthPoint {
+  date: string;
+  portfolio: number;
+  benchmark: number;
+  gold: number | null;
+}
+
+export interface Driver {
+  name: string;
+  amount: number;
+}
+
+export interface Period {
+  kind: PeriodKind;
+  label: string;
+  beforeTax: MoneyComparison | null;
+  gold: MoneyComparison | null;
+  valueChange: number | null;
+  compare: {
+    portfolio: number | null;
+    benchmark: number | null;
+    excess: number | null;
+    ttwror: number | null;
+    growth: GrowthPoint[];
+    reading: { difference: number; swing: number; level: Level } | null;
+    drivers: { againstBenchmark: boolean; drags: Driver[]; lifts: Driver[] };
+  };
+}
+
+export interface PeriodWindow {
+  kind: PeriodKind;
+  opening: string;
+  closing: string;
+  available: boolean;
+}
+
+export interface Comparison {
+  role: 'benchmark' | 'gold';
+  isin: string;
+  name: string | null;
+  state: string;
+  lastPriceDate: string | null;
+}
+
+export interface Measure {
+  metric: string;
+  label: string | null;
+  period: PeriodKind | null;
+  value: number | null;
+}
+
+export interface Signal {
+  kind: string;
+  subject: { type?: string; name?: string; label?: string; uuid?: string; firstName?: string; secondName?: string; instrumentName?: string };
+  measures: Measure[];
+  ordering: number;
+  threshold: number;
+}
+
+export interface Segment {
+  kind: string;
+  fraction: number;
+  value: number;
+}
+
+export interface PageData {
+  schemaVersion: string;
+  generatedAt: string;
+  run: { file: string; zone: string };
+  comparisons: Comparison[];
+  performance: {
+    state: string;
+    reportingCurrency: string;
+    periods: PeriodWindow[];
+    results: { period: PeriodWindow; performance: { ttwror: number; breakdown: { closingValue: number } } }[];
+    taxRate: { rate: number; set: boolean } | null;
+    valuationDate: string | null;
+  };
+  periods: Period[];
+  lookThrough: Record<string, { currencyCode: string; coverage: { segments: Segment[] } | null; denominator: { amount: number; currency: string } | null }>;
+  signals: { kinds: { kind: string; count: number; signals: Signal[] }[] };
+  signalCount: number;
+}
+
+export const SCHEMA_MAJOR = 1;
+
+/** The page data embedded in the page, or null when the page holds none. */
+export function embedded(doc: Document = document): PageData | null {
+  const text = doc.getElementById('lens-data')?.textContent?.trim();
+  if (!text) return null;
+  const data = JSON.parse(text) as PageData;
+  if (Number(String(data.schemaVersion).split('.')[0]) !== SCHEMA_MAJOR) throw new Error(`unsupported page data ${data.schemaVersion}`);
+  return data;
+}
+
+export const benchmarkOf = (data: PageData) => data.comparisons.find((c) => c.role === 'benchmark') ?? null;
+export const goldOf = (data: PageData) => data.comparisons.find((c) => c.role === 'gold' && c.state === 'OK') ?? null;
+
+/** Periods the page can show: available, with a result. */
+export function shownPeriods(data: PageData): Period[] {
+  const available = new Set(data.performance.periods.filter((p) => p.available).map((p) => p.kind));
+  return data.periods.filter((p) => available.has(p.kind));
+}
+
+export function windowOf(data: PageData, kind: PeriodKind): PeriodWindow | undefined {
+  return data.performance.periods.find((p) => p.kind === kind);
+}
+
+/** Years between two ISO dates, by 365.25 days. */
+export function years(opening: string, closing: string): number {
+  return (Date.parse(closing) - Date.parse(opening)) / 31_557_600_000;
+}
+
+/** A total return as a yearly rate; the total itself for periods up to a year. */
+export function perYear(total: number, y: number): number {
+  return y <= 1 ? total : Math.pow(1 + total, 1 / y) - 1;
+}
+
+/** The share of the portfolio the look-through reached down to companies, or null. */
+export function coverage(data: PageData): number | null {
+  const seg = data.lookThrough.COMPANY?.coverage?.segments.find((s) => s.kind === 'COMPANIES');
+  return seg ? seg.fraction : null;
+}
+
+/** Signals in the order of the Signals view: by kind, then by ordering, largest first. */
+export function signalsInOrder(data: PageData): Signal[] {
+  return data.signals.kinds.flatMap((k) => [...k.signals].sort((a, b) => b.ordering - a.ordering));
+}

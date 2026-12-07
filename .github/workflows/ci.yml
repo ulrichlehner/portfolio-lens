@@ -76,6 +76,11 @@ jobs:
         if: steps.changes.outputs.build == 'true'
         run: bash scripts/third-party-check.test.sh
 
+      # the new page goes into the jar, so it is built before Maven packs it
+      - name: Build the new page
+        if: steps.changes.outputs.build == 'true'
+        run: npm ci --prefix web && npm run build --prefix web
+
       - name: Build and test
         if: steps.changes.outputs.build == 'true'
         run: mvn -B verify
@@ -92,6 +97,28 @@ jobs:
       - name: Check the third-party list
         if: steps.changes.outputs.build == 'true'
         run: bash scripts/third-party-check.sh
+
+  # The new page: type check, unit tests, and browser tests on synthetic page data (layout shifts, accessibility).
+  web:
+    name: New page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
 
   # The required check: passes only when the build passed on every Java version of the matrix.
   build-result:

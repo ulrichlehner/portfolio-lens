@@ -25,7 +25,7 @@ the page or the status file.
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
 | `LENS_CACHE_DIR` | `$XDG_CACHE_HOME/portfolio-lens`, else `~/.cache/portfolio-lens` | cache and run state |
-| `LENS_OUTPUT_DIR` | required for `run` | where `index.html`, `lens-data.json` and `status.json` are written |
+| `LENS_OUTPUT_DIR` | required for `run` | where `index.html`, `lens-next.html`, `lens-data.json` and `status.json` are written |
 | `LENS_LOG_LEVEL` | `INFO` | `FINE` adds one line per provider and register request (type, outcome, HTTP status, ISIN) and one per company lookup put on hold; JDK loggers stay at `INFO` |
 
 `true` and `false` are the only accepted values of the switches; anything else is an error. The
@@ -102,8 +102,10 @@ machine as PP or in the same network namespace (a container started with
   benchmark's largest constituent (`benchmark-leader.json`) (only with the confirmation), GLEIF register data, and `state.json` (request budget, backoff, attempt
   times, lookups on hold by identifier, input fingerprint; no amounts, no provider payloads, no
   secrets). The directory is created readable only by its owner.
-- `LENS_OUTPUT_DIR`: `index.html`, `lens-data.json` and `status.json`. The page contains your holdings and values;
-  serve it only behind authentication.
+- `LENS_OUTPUT_DIR`: `index.html`, `lens-next.html`, `lens-data.json` and `status.json`. The page contains your
+  holdings and values; serve it only behind authentication.
+- `lens-next.html` is a preview of the new page, with the page data inside. Like the page, it is one file that
+  loads nothing from the internet, is as private as the page and is replaced with it.
 - `lens-data.json` holds the figures of the page as data: holdings, values, returns and the look-through, with
   `schemaVersion` and `generatedAt`. It is as private as the page and is written with the same permissions. Lens
   replaces it together with the page; a failed run leaves both in place. The format is not yet part of the public

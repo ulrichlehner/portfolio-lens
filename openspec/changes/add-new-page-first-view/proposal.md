@@ -9,7 +9,7 @@ ships next to today's page, which stays the default until all views are done.
 
 ## What Changes
 
-- A SvelteKit app (Svelte 5, TypeScript, static build) in `web/`: the page shell, the design tokens of the approved
+- A Svelte 5 app (TypeScript, built with Vite) in `web/`: the page shell, the design tokens of the approved
   design, and the view "How am I doing?".
 - The build is one self-contained HTML file: scripts, styles and the two fonts inlined, nothing loaded from the
   internet, like today's page.
@@ -20,8 +20,6 @@ ships next to today's page, which stays the default until all views are done.
   (portfolio, benchmark, gold, with axes and values), three figures (value today, return, gap after taxes), "What made
   the gap" (the holdings that cost or helped most) and "Worth a look" (the first three signals). Coverage of the
   look-through appears only as a warning when low, otherwise as one footer sentence.
-- Page data schema 1.1: adds the gap level of each period ("could be luck" or "a clear gap"), which today only the
-  page computes. Additions only, so the version stays 1.
 - Tests for the new page: unit tests (Vitest), browser tests (Playwright) on the synthetic page data from the golden
   files, a check for layout shifts and an accessibility check, in CI.
 
@@ -30,15 +28,12 @@ ships next to today's page, which stays the default until all views are done.
 ### New Capabilities
 - `new-page`: the app, its shell, design rules and the "How am I doing?" view.
 
-### Modified Capabilities
-- `page-data`: the gap level per period.
-
 ## Impact
 
-- New: `web/` (SvelteKit app), a CI job for it, `lens-next.html` in the output directory.
-- Java: `PageData` adds the gap level; the job embeds the page data into the built app and writes `lens-next.html`.
+- New: `web/` (Svelte app), a CI job for it, `lens-next.html` in the output directory.
+- Java: the job embeds the page data into the built app and writes `lens-next.html`.
 - Build: the release builds the app first and packs the HTML into the jar.
-- Dependencies (all with licenses compatible with Apache-2.0): svelte, @sveltejs/kit, @sveltejs/adapter-static, vite,
+- Dependencies (all with licenses compatible with Apache-2.0): svelte, @sveltejs/vite-plugin-svelte, vite, vite-plugin-singlefile (MIT),
   d3-scale, d3-shape (ISC), vitest, @playwright/test, axe-core (MPL-2.0, test only). Fonts: Syne and Schibsted
   Grotesk (SIL Open Font License), with their license files.
 - Docs: README and `docs/how-it-works.md` name the new page as a preview.

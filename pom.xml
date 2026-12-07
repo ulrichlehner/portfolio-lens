@@ -50,6 +50,19 @@
 
     <build>
         <finalName>portfolio-lens</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- the new page, built by "npm run build" in web/; a build without it writes no lens-next.html -->
+            <resource>
+                <directory>web/build</directory>
+                <targetPath>web</targetPath>
+                <includes>
+                    <include>index.html</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

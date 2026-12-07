@@ -455,12 +455,56 @@ public final class PageData
     }
 
     /** Writes the page data next to the page, replacing it atomically. */
-    public static void write(Path outputDir, PageInput input) throws IOException
+    /** The new page, built from {@code web/}, packed into the jar; absent from a build without it. */
+    static final String NEXT_TEMPLATE = "/web/index.html";
+
+    /** The new page Lens writes next to the page (change add-new-page-first-view). */
+    public static final String NEXT_PAGE = "lens-next.html";
+
+    private static final String SLOT = "<script type=\"application/json\" id=\"lens-data\"></script>";
+
+    /**
+     * Writes the page data and, when this build has the new page, the new page with the page data inside, each
+     * replaced atomically. Returns whether the new page was written.
+     */
+    public static boolean write(Path outputDir, PageInput input) throws IOException
     {
-        var content = json(input).getBytes(StandardCharsets.UTF_8);
+        var json = json(input);
         Files.createDirectories(outputDir);
-        var target = outputDir.resolve(FILE);
-        var temporary = Files.createTempFile(outputDir, "." + FILE, ".tmp");
+        replace(outputDir.resolve(FILE), json.getBytes(StandardCharsets.UTF_8));
+        var page = nextPage(json);
+        if (page.isEmpty())
+            return false;
+        replace(outputDir.resolve(NEXT_PAGE), page.get().getBytes(StandardCharsets.UTF_8));
+        return true;
+    }
+
+    /** The new page with the page data inside; empty when this build has no new page. */
+    static Optional<String> nextPage(String json) throws IOException
+    {
+        try (var in = PageData.class.getResourceAsStream(NEXT_TEMPLATE))
+        {
+            if (in == null)
+                return Optional.empty();
+            return Optional.of(nextPage(new String(in.readAllBytes(), StandardCharsets.UTF_8), json));
+        }
+    }
+
+    /** The template of the new page with the page data in its slot. */
+    static String nextPage(String template, String json) throws IOException
+    {
+        var at = template.indexOf(SLOT);
+        if (at < 0)
+            throw new IOException("the new page has no slot for the page data");
+        // "</" would end the script element early
+        var data = json.strip().replace("</", "<\\/");
+        return template.substring(0, at) + "<script type=\"application/json\" id=\"lens-data\">" + data + "</script>"
+                        + template.substring(at + SLOT.length());
+    }
+
+    private static void replace(Path target, byte[] content) throws IOException
+    {
+        var temporary = Files.createTempFile(target.getParent(), "." + target.getFileName(), ".tmp");
         try
         {
             Files.write(temporary, content);

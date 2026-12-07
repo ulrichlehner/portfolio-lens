@@ -127,6 +127,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Build the new page
+        run: npm ci --prefix web && npm run build --prefix web
+
       - name: Build and test
         run: mvn -B -Drevision="${VERSION}" verify
 

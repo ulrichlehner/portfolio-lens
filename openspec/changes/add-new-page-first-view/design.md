@@ -8,8 +8,9 @@ of the design work (file `project/Main.dc.html`, tokens in `.pl` and `.pl[data-t
 
 ## Decisions
 
-1. **SvelteKit, Svelte 5, TypeScript, static.** `adapter-static` with one prerendered route. No server, no API.
-2. **One file, data inside.** A build step inlines the scripts, styles and the fonts (woff2, subset to Latin) into
+1. **Svelte 5, TypeScript, Vite.** One page, so no router: SvelteKit's routing and server parts add nothing here.
+   No server, no API.
+2. **One file, data inside.** `vite-plugin-singlefile` inlines the scripts, styles and the fonts (woff2, subset to Latin) into
    one HTML file with an empty `<script type="application/json" id="lens-data">`. The job fills it with the page data
    and writes `lens-next.html`. The page works when opened from disk and loads nothing from the internet. For 4,000
    companies the file is about 12 MB, 1.8 MB compressed.
@@ -31,8 +32,9 @@ of the design work (file `project/Main.dc.html`, tokens in `.pl` and `.pl[data-t
    also works with the keyboard.
 9. **Wording lives in the page.** The page data has no wording; the app holds the texts of the first view in one
    module so the next views reuse them.
-10. **Gap level in the page data.** `ExcessLevel.Reading` (difference, usual swing, level) per period moves into the
-    page data, schema 1.1.0, so the new page shows the same verdict as today's lead card.
+10. **Gap level from the page data.** Each period's `compare.reading` (difference, usual swing, level) and
+    `compare.growth` are already in the page data, so the page shows the same verdict and growth as today's lead card.
+    The schema stays 1.0.
 11. **Tests.** Vitest for formatting and scales; Playwright on three fixtures (the synthetic golden page data:
     standard, with performance, large) at phone and desktop width, light and dark: screenshots for review, a layout
     shift check, axe-core for accessibility. CI runs them in the existing Node 22 setup.

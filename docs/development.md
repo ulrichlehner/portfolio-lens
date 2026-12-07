@@ -5,6 +5,7 @@ Requirements on the host: git and Docker. No Java or Maven: everything runs in a
 ```bash
 scripts/dev.sh            # list of commands
 scripts/dev.sh test       # unit and integration tests
+scripts/dev.sh web test   # the new page: check, test, build or demo
 scripts/openspec list     # OpenSpec changes
 ```
 
@@ -14,6 +15,11 @@ Podman). The dev image starts from the agent-playbook image and adds Java 21, Ma
 contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are planned with
 [OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written: tell the
 agent what you want to change, and it plans the change with you.
+The new page lives in [`web/`](../web/) (Svelte, TypeScript, Vite). `scripts/dev.sh web build` writes one HTML
+file with every script, style and font inside; the Java build packs it into the jar, and each run fills in the page
+data and writes `lens-next.html`. Without that build the jar works as before and writes no `lens-next.html`.
+`scripts/dev.sh web demo` builds `web/build/demo.html` from synthetic data. Browser tests (Playwright, phone and desktop, light and
+dark, axe-core) run in CI.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
 works only in the dev container or on the host.
 

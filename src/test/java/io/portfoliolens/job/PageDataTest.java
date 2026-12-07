@@ -141,6 +141,24 @@ public class PageDataTest
     }
 
     /** Scenario "Secrets". */
+    /** Scenario "New page beside today's page" and "No web build": lens-next.html exactly when the build has the new page. */
+    @Test
+    public void testNewPageBesideTodaysPage() throws Exception
+    {
+        var run = standard();
+        var next = temp.resolve("out").resolve(PageData.NEXT_PAGE);
+        var built = PageData.class.getResource("/web/index.html") != null;
+        assertEquals(built, Files.exists(next));
+        if (built)
+        {
+            var page = Files.readString(next);
+            assertTrue(page.contains("\"generatedAt\":\"2026-07-20T08:00:00Z\""));
+            assertFalse(page.contains(TOKEN));
+            assertTrue(Files.exists(temp.resolve("out").resolve(PageWriter.PAGE)));
+            assertTrue(run.page().length() > 0);
+        }
+    }
+
     @Test
     public void testNoSecrets() throws Exception
     {

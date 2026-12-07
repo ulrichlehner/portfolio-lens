@@ -4,25 +4,34 @@
   import Masthead from './components/Masthead.svelte';
   import HowAmIDoing from './views/HowAmIDoing.svelte';
   import WhatDoIOwn from './views/WhatDoIOwn.svelte';
+  import WhatDroveIt from './views/WhatDroveIt.svelte';
+  import { shared } from './lib/period.svelte';
+  import type { PeriodKind } from './lib/data';
 
   let { data }: { data: PageData | null } = $props();
-  let current = $state(route());
+  const start = route();
+  shared.period = (start.params.get('period') as PeriodKind | null) ?? null;
+  let current = $state(start);
 
   $effect(() => {
     const onHash = () => {
       current = route();
+      const period = current.params.get('period') as PeriodKind | null;
+      if (period) shared.period = period;
       window.scrollTo({ top: 0 });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   });
-  const view = $derived(current.view === 'own' ? 'own' : 'doing');
+  const view = $derived(current.view === 'own' || current.view === 'drove' ? current.view : 'doing');
 </script>
 
 <Masthead {view} />
 {#if data}
   {#if view === 'own'}
     <WhatDoIOwn {data} params={current.params} />
+  {:else if view === 'drove'}
+    {#key current}<WhatDroveIt {data} params={current.params} />{/key}
   {:else}
     <HowAmIDoing {data} />
   {/if}

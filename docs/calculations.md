@@ -195,6 +195,21 @@ because purchases, sales and dividends count in the table but not in the chart, 
 the chart but not in the table. A period that opens before the first
 benchmark price starts at the first date with one. The values are listed below the chart.
 
+## The gap per stretch
+
+"When the gap opened" in the preview of the new page splits a period into calendar quarters when it
+is a year or shorter, and into calendar years otherwise; the first and last stretch are cut to the
+period. For each stretch Lens asks Portfolio Performance for the performance between its dates and
+runs the same money comparison as for the whole period, starting from what you held at the start of
+the stretch. Each bar is what your holdings earned before taxes in that stretch, less what the same
+money would have earned in the benchmark, bought and sold on the same days.
+
+The bars need not add up to the gap of the whole period: in the whole period a gap made early keeps
+growing or shrinking with the market, while each stretch starts again from zero. The chart says so
+when the sum is more than 5% away. A stretch Portfolio Performance cannot answer is left out, and the
+other bars of its period are marked as rough; so is a stretch whose comparison misses part of the
+money.
+
 ## Colours
 
 A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an

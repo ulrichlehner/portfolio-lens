@@ -297,9 +297,10 @@ public final class LensRun
                 for (var fund : funds)
                     futures.put(fund, session.refresh(ACCOUNT, fund, false));
                 // the benchmark fund's composition for the split into core and bets: the same store, cadence and
-                // budget as a held fund's; a held benchmark fund is refreshed above (change add-bet-scoreboard)
+                // budget as a held fund's, but without classifying or enriching its companies: the one request of the
+                // scoreboard. A held benchmark fund is refreshed above (change add-bet-scoreboard)
                 benchmarkFund.filter(fund -> !funds.contains(fund))
-                                .ifPresent(fund -> futures.put(fund, session.refresh(ACCOUNT, fund, false)));
+                                .ifPresent(fund -> futures.put(fund, session.refreshCompositionOnly(ACCOUNT, fund)));
                 await(futures.values(), deadline);
                 for (var entry : futures.entrySet())
                 {

@@ -36,6 +36,12 @@ public class BetScoreboardRunTest
     @TempDir
     Path temp;
 
+    /** The holdings answer for the benchmark fund instead of the synthetic one; null for the synthetic answer. */
+    private String benchmarkHoldings;
+
+    /** Funds the provider has no holdings for. */
+    private final java.util.Set<String> withoutHoldings = new java.util.HashSet<>();
+
     /** One run; the requests to PP and to the providers are recorded in {@code requests}. */
     private String run(FakePpServer pp, Map<String, String> extra, List<String> requests) throws Exception
     {
@@ -57,6 +63,10 @@ public class BetScoreboardRunTest
             {
                 requests.add(uri.getPath() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery()));
             }
+            if (withoutHoldings.stream().anyMatch(isin -> uri.getPath().endsWith("/etf/holdings/" + isin)))
+                return SyntheticProviders.json(404, "");
+            if (benchmarkHoldings != null && uri.getPath().endsWith("/etf/holdings/" + env.get(LensConfig.BENCHMARK)))
+                return SyntheticProviders.json(200, benchmarkHoldings);
             return inner.get(uri, headers);
         };
         new LensRun(settings, new LensRun.Environment(http,
@@ -236,5 +246,41 @@ public class BetScoreboardRunTest
                         "strong"))
             assertFalse(Pattern.compile("\\b" + word + "\\b").matcher(card).find(), word);
         assertFalse(card.contains("\u2014"));
+    }
+
+    @Test
+    public void testCompaniesOnlyTheBenchmarkHoldsCauseNoRequests() throws Exception
+    {
+        // the benchmark fund holds a company the portfolio holds and two that only it holds
+        var fund = "XX0000000010";
+        benchmarkHoldings = "[" + SyntheticProviders.row(fund, "US0378331005", "Apple", "40") + ","
+                        + SyntheticProviders.row(fund, "XX0000000028", "Onlybenchmarka", "30") + ","
+                        + SyntheticProviders.row(fund, "XX0000000036", "Onlybenchmarkb", "30") + "]";
+        var requests = new ArrayList<String>();
+        var card = text(bets(standard(Map.of(LensConfig.BENCHMARK, fund), requests)));
+        // the one request of the scoreboard: the benchmark's composition
+        assertEquals(1, holdingsOf(requests, fund));
+        assertTrue(card.contains("in common with the benchmark"), card);
+        // no profile, classification, revenue or register request names a company only the benchmark holds
+        synchronized (requests)
+        {
+            for (var request : requests)
+                assertFalse(request.contains("XX0000000028") || request.contains("XX0000000036")
+                                || request.toLowerCase().contains("onlybenchmark"), request);
+        }
+    }
+
+    @Test
+    public void testFundWithoutCompositionIsNotComparedAndShowsNoOverlap() throws Exception
+    {
+        withoutHoldings.add(SyntheticProviders.WORLD_ETF);
+        var page = standard(Map.of(), new ArrayList<>());
+        var card = text(bets(page));
+        assertTrue(card.contains("One fund could not be compared with the benchmark's holdings"), card);
+        assertFalse(Pattern.compile("[0-9]+% of its weight in common").matcher(card).find(), card);
+        // it counts as a bet, not as core
+        var rows = rows(bets(page));
+        assertFalse(rows.get(0).get(1).contains("World Equity"), rows.toString());
+        assertTrue(rows.stream().anyMatch(r -> r.get(1).contains("Synthetic World Equity ETF")));
     }
 }

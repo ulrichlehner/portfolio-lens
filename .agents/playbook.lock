@@ -1,4 +1,4 @@
-version 0.40.0
+version 0.40.1
 harness claude codex opencode
 migrated 0018
 guide ci-speed adopted
@@ -64,7 +64,7 @@ e133e63dd7e011a592cfa818a200a8e671ed6f80f4552f2669c7de663c2b1c16 .agents/skills/
 daf685a185cc6a4dee4eca363a4f843f30d5b8c66c389e6fed4b6c4136933e10 .agents/skills/migrate/SKILL.md
 712c755df8921ddc86fe2c698c1db601a5ebf6207563feba39833024aa3d3d91 .agents/skills/migrate/migrate.sh
 197003512ddad6e83454c925e12059fd57cf55713b2fc405d98fb134233cca53 .agents/skills/pr/SKILL.md
-c5697b50605c756d50fa6e289ae1a9350133c62db74647cd65fbe937519136f7 .agents/skills/retro/SKILL.md
+2996ab78cd234a450c064adef54d96aeeedca6e68df7d563aa30d0899764d567 .agents/skills/retro/SKILL.md
 545c1a2645843f9858ea05448a5bee0822ceae0432c7ee2785134aff39824984 .agents/skills/review-comments/SKILL.md
 dcc91b8215a5c986592353fa06bbce97ce252cbfeecd492078d89b36e0b51707 .agents/skills/review-comments/threads.sh
 94ea6f61f47084a6fe92ea01802bff31c53e74f97d9f53fd8560a166c0a7cf19 .agents/skills/spec-flow/SKILL.md

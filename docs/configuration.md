@@ -107,7 +107,9 @@ machine as PP or in the same network namespace (a container started with
 - `lens-next.html` is a preview of the new page, with the page data inside. Like the page, it is one file that
   loads nothing from the internet, is as private as the page and is replaced with it.
 - `lens-data.json` holds the figures of the page as data: holdings, values, returns and the look-through, with
-  `schemaVersion` and `generatedAt`. It is as private as the page and is written with the same permissions. Lens
+  `schemaVersion` and `generatedAt`. With the benchmark fund's composition (a provider key with the confirmation,
+  and no `LENS_CORE`) it also holds each of your companies' weight in the benchmark and the benchmark's split by
+  line of business and country, never the benchmark's own list of holdings. It is as private as the page and is written with the same permissions. Lens
   replaces it together with the page; a failed run leaves both in place. The format is not yet part of the public
   interface, only its schema version is.
 - `status.json` has the state of the run and of each part (`performance`, `benchmark` and `gold`

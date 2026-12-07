@@ -5,7 +5,7 @@ import { percent, points } from './format';
 export const VIEWS = [
   { id: 'doing', label: 'How am I doing?', built: true },
   { id: 'drove', label: 'What drove it?', built: false },
-  { id: 'own', label: 'What do I own?', built: false },
+  { id: 'own', label: 'What do I own?', built: true },
   { id: 'approach', label: 'Is my approach worth it?', built: false },
   { id: 'try', label: 'Try it', built: false }
 ] as const;
@@ -128,3 +128,69 @@ export function signalWords(s: Signal, data: PageData, benchmark: string): { tit
 
 /** The footer sentence on the look-through, or a warning when it reached less than this share. */
 export const COVERAGE_WARNING = 0.8;
+
+/** Lines of business in plain words; the sector name of the data stays in the panel. */
+const BUSINESS: Record<string, string> = {
+  'Information Technology': 'Technology',
+  Financials: 'Banks and insurers',
+  'Consumer Discretionary': 'Shops and brands',
+  'Consumer Staples': 'Everyday goods',
+  'Health Care': 'Health',
+  Industrials: 'Industry',
+  'Communication Services': 'Internet and media',
+  Energy: 'Energy',
+  Materials: 'Materials and mining',
+  Utilities: 'Power and water',
+  'Real Estate': 'Real estate'
+};
+export const business = (label: string) => BUSINESS[label] ?? label;
+
+/** A group's name in the treemap and the tables; groups without a name are the ones Lens made itself. */
+export function groupName(key: string, label: string, by: 'sector' | 'country'): string {
+  if (key.endsWith(':other')) return 'Other countries';
+  if (key.endsWith(':unknown') || /^Unknown/.test(label)) return by === 'sector' ? 'Business not known yet' : 'Country not known yet';
+  return by === 'sector' ? business(label) : label;
+}
+
+export const OTHER_WORDS: Record<string, { label: string; note: string }> = {
+  CASH_OR_OTHER: { label: 'Cash and other assets', note: 'Cash, bonds, gold and anything else that is not a share of a company.' },
+  UNRESOLVED: { label: 'Not looked inside yet', note: 'Funds Lens has not looked inside yet. It tries again with the next runs.' },
+  UNGROUPED_EQUITY: { label: 'Shares not tied to a company', note: 'Shares inside funds that Lens could not tie to a company.' }
+};
+
+const FRACTIONS: [number, string][] = [
+  [0.1, 'a tenth'],
+  [0.2, 'a fifth'],
+  [0.25, 'a quarter'],
+  [1 / 3, 'a third'],
+  [0.4, 'two fifths'],
+  [0.5, 'half'],
+  [0.6, 'three fifths'],
+  [2 / 3, 'two thirds'],
+  [0.75, 'three quarters'],
+  [0.9, 'nine tenths']
+];
+
+/** A share in everyday words, such as "about a third", or a percentage when no fraction is close. */
+export function shareWords(share: number): string {
+  const near = FRACTIONS.reduce((a, f) => (Math.abs(f[0] - share) < Math.abs(a[0] - share) ? f : a));
+  if (Math.abs(near[0] - share) <= 0.015) return near[1];
+  if (Math.abs(near[0] - share) <= 0.03) return `about ${near[1]}`;
+  return percent(share, { decimals: 0 });
+}
+
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+/** The headline of "What do I own?": how much of the money the largest companies are. */
+export function concentrationHeadline(count: number, topTen: number): string {
+  if (count <= 10) return `${COUNT[count] ?? count} ${count === 1 ? 'company is' : 'companies are'} ${shareWords(topTen)} of your money.`;
+  return `Ten companies are ${shareWords(topTen)} of your money.`;
+}
+
+/** How a company's share compares with its weight in the benchmark. */
+export function benchmarkSentence(name: string, share: number, weight: number, benchmark: string): string {
+  if (weight === 0) return `${benchmark} does not hold ${name}.`;
+  const more = share > weight * 1.15;
+  const less = share < weight * 0.85;
+  return `${benchmark} has ${percent(weight, { decimals: weight < 0.001 ? 2 : 1 })} in ${name}. ${more ? 'You hold more of it.' : less ? 'You hold less of it.' : 'You hold about the same.'}`;
+}

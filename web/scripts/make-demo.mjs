@@ -1,7 +1,9 @@
 // Builds fixtures/demo.json: the synthetic golden page data with performance, plus invented month-by-month growth,
-// gold and gap levels, which the synthetic Java run cannot produce. Every figure is synthetic; nothing comes from a
+// gold and gap levels, which the synthetic Java run cannot produce, and an invented look-through of a few hundred
+// companies (demo-own.mjs). Every figure is synthetic; nothing comes from a
 // real portfolio.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { inventLookThrough } from './demo-own.mjs';
 
 const source = new URL('../../src/test/resources/golden/performance.json', import.meta.url);
 const data = JSON.parse(readFileSync(source, 'utf8'));
@@ -52,6 +54,7 @@ for (const period of data.periods) {
   c.reading = { difference: before.points, level, swing };
   period.gold = { benchmarkReturn: goldTotal, difference: before.difference * 0.6, portfolioReturn: before.portfolioReturn, points: before.portfolioReturn - goldTotal, coverage: before.coverage, afterTax: null };
 }
+inventLookThrough(data, random);
 mkdirSync(new URL('../fixtures/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../fixtures/demo.json', import.meta.url), JSON.stringify(data));
 console.log('fixtures/demo.json written');

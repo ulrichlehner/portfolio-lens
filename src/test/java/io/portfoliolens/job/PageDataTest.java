@@ -181,8 +181,8 @@ public class PageDataTest
     @Test
     public void testOnlyHeldCompanies() throws Exception
     {
-        var benchmark = "IE000SYNTH02";
-        var onlyInBenchmark = "US0000SYNTH3";
+        var benchmark = "IE0000000095";
+        var onlyInBenchmark = "US0000000085";
         var providers = new SyntheticProviders();
         HttpGet http = (uri, headers) -> uri.getPath().equals("/api/1/etf/holdings/" + benchmark)
                         ? SyntheticProviders.json(200, "[" + SyntheticProviders.row(benchmark, SyntheticProviders.APPLE, "Apple", "60")

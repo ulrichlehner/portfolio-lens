@@ -30,6 +30,10 @@ final class GuideTexts
     // what's new entries, newest first (change add-whats-new): id, date added, view (empty: the view stays), element,
     // title, text (at most three sentences). A pull request with a feature users can see adds one (AGENTS.md rule 10).
     static final String[][] WhatsNew = {
+        { "excess-levels", "2026-12-07", "overview", "[data-guide=\"lead\"]", "A level for every gap",
+            "The lead card now words its verdict by the size of the gap to the benchmark against the usual swing, with a"
+                + " small scale under it. A gap within the usual swing reads as about level, and the card turns green or red"
+                + " only when the gap is clearly larger." },
         { "bets-scoreboard", "2026-12-07", "strategy", "#perf-bets", "Your bets against the benchmark",
             "The Strategy view now splits your instruments into core and bets and shows what each earned before taxes"
                 + " against the same money in the benchmark. A verdict per row says whether the difference can be told"
@@ -113,6 +117,11 @@ final class GuideTexts
         { "tracking-error", "Tracking error",
             "How much your monthly returns differ from the benchmark's, as a yearly spread. A portfolio that holds"
                 + " much the same as the benchmark has a low tracking error. Lens needs at least 36 monthly returns for it." },
+        { "usual-swing", "Usual swing",
+            "How far your portfolio can end from the benchmark by chance alone over a period. It is the tracking error"
+                + " times the square root of the years of the period, so a longer period has a wider swing. About two of three"
+                + " such periods end within one usual swing, and 95 of 100 within 1.96. A gap of 2 percentage points is about"
+                + " level when the usual swing is 5." },
         { "ter", "Running costs (TER)",
             "The yearly cost of a fund as a share of its value, taken from the fund's price every day. A TER of 0.20%"
                 + " costs EUR 20 per year on EUR 10,000. The return you see is already after it." },
@@ -134,8 +143,9 @@ final class GuideTexts
     // tour steps: view, target, title, text (at most three sentences)
     static final String[][] Steps = {
         { "overview", "[data-guide=\"lead\"]", "The answer first",
-            "The lead card says whether your portfolio is ahead of or behind the benchmark in the chosen period, in"
-                + " money and in percentage points. Green means ahead, red means behind." },
+            "The lead card says whether your portfolio is ahead of, behind or about level with the benchmark in the"
+                + " chosen period, in money and in percentage points. It turns green or red only when the gap is clearly"
+                + " larger than the usual swing." },
         { "overview", "#ov-tabs", "Periods",
             "Choose the period the Overview speaks for. The same periods are in the Performance view." },
         { "performance", "[data-guide=\"instruments\"]", "Every holding",
@@ -177,7 +187,8 @@ final class GuideTexts
     // "How to read" notes per view: the general text, then an example with the user's numbers where the page has it
     static final String HowToOverview = "The lead card answers one question: did your holdings do better or worse than"
                     + " the benchmark in the chosen period? The difference is in money and in percentage points, before"
-                    + " taxes. Below it, the holdings that helped and cost the most, the returns per period and the first"
+                    + " taxes. Its wording follows the size of the gap against the usual swing, shown on the small scale under the"
+                    + " verdict. Below it, the holdings that helped and cost the most, the returns per period and the first"
                     + " signals; each part leads to its view.";
     static final String HowToPerformance = "Pick a period at the top. Each row of the table is one holding:"
                     + " its return, its return against the benchmark, its volatility and its largest drop. A signal chip at"

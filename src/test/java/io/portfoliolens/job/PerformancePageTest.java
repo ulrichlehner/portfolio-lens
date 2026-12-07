@@ -704,12 +704,15 @@ public class PerformancePageTest
             var lead = between(v, "<div class=\"lead", "<div class=\"summary");
             assertTrue(v.indexOf("<div class=\"lead") < v.indexOf("<div class=\"summary"), kind);
             // the verdict names the money and the points at the same weight (change lead-card-layout, D1.1)
-            var m = Pattern.compile("^<div class=\"lead (pos|neg)\" data-guide=\"lead\"><div class=\"verdict\">(Ahead of|Behind) the"
+            // the synthetic history has no 36 monthly intervals, so there is no usual swing and no level: the card stays plain
+            // and says why (change add-excess-levels, spec "No level without a usual swing")
+            var m = Pattern.compile("^<div class=\"lead\" data-guide=\"lead\"><div class=\"verdict\">(Ahead of|Behind) the"
                             + " benchmark by EUR [0-9,.]+ and [0-9.]+ (<a class=\"term\"[^>]*>)?<abbr title=\"percentage points\">pp</abbr>"
                             + "(</a>)? before taxes<details class=\"hint\">")
                             .matcher(lead);
             assertTrue(m.find(), lead);
-            assertEquals(lead.startsWith("<div class=\"lead pos"), lead.contains("Ahead of"), lead);
+            assertTrue(lead.contains("<p class=\"vs level-note\">The history is too short to judge the size of the gap: at least 36 months are needed.</p>"), lead);
+            assertFalse(lead.contains("<figure class=\"scale\""), lead);
             // the parts in reading order: scope, table, lists, sources
             var scope = lead.indexOf("<p class=\"vs\">Your purchases, sales and dividends mirrored in the benchmark");
             var table = lead.indexOf("<table class=\"lead-compare\">");

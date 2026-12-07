@@ -204,7 +204,8 @@ final class PerformanceSection
     record Compare(Optional<BigDecimal> portfolio, Optional<BigDecimal> benchmark, Optional<BigDecimal> excess,
                     Optional<BenchmarkComparison.BeforeTax> beforeTax, Optional<BigDecimal> ttwror, Optional<BigDecimal> irr,
                     Drivers drivers, Optional<BenchmarkComparison.BeforeTax> gold,
-                    List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> growth)
+                    List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> growth,
+                    Optional<io.portfoliolens.core.ExcessLevel.Reading> reading)
     {
         Compare
         {
@@ -371,6 +372,9 @@ final class PerformanceSection
                         Texts.PerformanceChangeHint, true));
         var benchmarkReturn = benchmark.flatMap(PeriodBenchmark::benchmarkReturn);
         var notice = "";
+        // the level of the gap before taxes: one for the lead card, the excess figure and the Strategy verdict (change
+        // add-excess-levels)
+        var reading = level(result, benchmark, benchmarkReturn);
         if (benchmarkReturn.isPresent())
         {
             // the benchmark is named, with the kind of its return (spec "Performance summary")
@@ -390,10 +394,16 @@ final class PerformanceSection
             var vs = benchmark.flatMap(PeriodBenchmark::portfolioBeforeTax).map(t -> MessageFormat.format(
                             Texts.PerformanceExcessBasis, percent(t, true), percent(benchmarkReturn.get(), true))).orElse("")
                             + cashNote();
+            // the level in words next to the figure; an about-level gap keeps its sign and stays plain (guide "Meaning
+            // markers"), the explanation of the usual swing is in its hint
+            var levelNote = reading.map(r -> LevelWords.name(r.level())).orElse("");
             items.add(new Item(Texts.PerformanceExcessReturn,
                             benchmark.flatMap(PeriodBenchmark::excess).map(PerformanceSection::points)
                                             .orElse(Texts.PerformanceNotAvailable),
-                            vs, Texts.PerformanceExcessReturnHint, true));
+                            levelNote.isEmpty() ? vs : vs.isEmpty() ? levelNote : vs + " · " + levelNote,
+                            reading.map(r -> Texts.PerformanceExcessReturnHint + " " + LevelWords.explanation(r))
+                                            .orElse(Texts.PerformanceExcessReturnHint),
+                            reading.map(r -> r.level() != io.portfoliolens.core.ExcessLevel.Level.ABOUT_LEVEL).orElse(true)));
         }
         else if (!input.benchmarks().isEmpty())
         {
@@ -421,7 +431,8 @@ final class PerformanceSection
                         benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent()
                                         ? input.gold().flatMap(g -> g.of(kind)).flatMap(PeriodBenchmark::beforeTax)
                                         : Optional.empty(),
-                        benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent() ? input.growthOf(kind) : List.of());
+                        benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent() ? input.growthOf(kind) : List.of(),
+                        reading);
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
         // since the first trade the money comparison opens on the comparison start when it is later (change
         // lead-card-comparison-start); the own figures keep the whole history
@@ -430,6 +441,28 @@ final class PerformanceSection
                         : Optional.<String>empty();
         return new Panel(kind, LABELS.get(kind), range, compareRange, items, notice, instruments(result, withBenchmark),
                         bridge(result), kinds(result, withBenchmark), rankings, compare);
+    }
+
+    /**
+     * The level of the gap to the benchmark in a period (change add-excess-levels): the difference of the money
+     * comparison before taxes in percentage points, else the excess return; the period's length counts from the
+     * comparison start when the money comparison opens there. Empty without a benchmark return or a usual swing.
+     */
+    private Optional<io.portfoliolens.core.ExcessLevel.Reading> level(PeriodResult result,
+                    Optional<PeriodBenchmark> benchmark, Optional<BigDecimal> benchmarkReturn)
+    {
+        var money = benchmark.flatMap(PeriodBenchmark::beforeTax);
+        // since the first trade the benchmark return of the whole period is missing when the prices start later,
+        // while the money comparison from the comparison start exists: the level then reads that comparison
+        if (benchmarkReturn.isEmpty() && money.isEmpty())
+            return Optional.empty();
+        var difference = money.map(b -> b.portfolioReturn().subtract(b.benchmarkReturn()))
+                        .or(() -> benchmark.flatMap(PeriodBenchmark::excess));
+        var period = result.period();
+        var from = period.kind() == Kind.SINCE_FIRST_TRADE && money.isPresent()
+                        ? input.comparisonStart().orElse(period.opening()) : period.opening();
+        return difference.flatMap(d -> io.portfoliolens.core.ExcessLevel.read(d, input.trackingError(),
+                        io.portfoliolens.core.ExcessLevel.years(from, period.closing())));
     }
 
     private String benchmarkNotice(boolean comparisonExists)

@@ -49,7 +49,7 @@ public class GuideTest
     @Test
     public void testConceptsAreShortAndUnique()
     {
-        assertEquals(19, Guide.CONCEPTS.size());
+        assertEquals(20, Guide.CONCEPTS.size());
         var ids = new HashSet<String>();
         for (var c : Guide.CONCEPTS)
         {
@@ -221,6 +221,24 @@ public class GuideTest
         }
         assertTrue(Guide.button().contains("data-guide-action=\"news\" hidden>What&#39;s new</button>")
                         || Guide.button().contains("data-guide-action=\"news\" hidden>What's new</button>"), Guide.button());
+    }
+
+    @Test
+    public void testTheUsualSwingHasAConceptATourNoteAndTheNewestEntry()
+    {
+        // change add-excess-levels: the lead card words its verdict by level, so the guide explains the usual swing
+        var news = Guide.NEWS.get(0);
+        assertEquals("excess-levels", news.id());
+        assertEquals(java.time.LocalDate.of(2026, 12, 7), news.added());
+        assertEquals("[data-guide=\"lead\"]", news.target());
+        assertTrue(Guide.concept("usual-swing").text().contains("tracking error"));
+        var step = Guide.STEPS.stream().filter(s -> s.title().equals("The answer first")).findFirst().orElseThrow();
+        assertTrue(step.text().contains("about level") && step.text().contains("usual swing"), step.text());
+        assertFalse(step.text().contains("Green means"), step.text());
+        assertTrue(GuideTexts.HowToOverview.contains("usual swing"));
+        // the first mention of the usual swing in a lead card leads to its concept
+        var marked = Guide.markTerms("<p class=\"vs level-note\">The usual swing of this period is 5.00 pp.</p>");
+        assertTrue(marked.contains("<a class=\"term\" href=\"#concept-usual-swing\" data-concept=\"usual-swing\">usual swing</a>"), marked);
     }
 
     @Test

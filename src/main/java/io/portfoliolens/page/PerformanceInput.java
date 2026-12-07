@@ -47,13 +47,29 @@ import io.portfoliolens.core.PerformancePeriods.Period;
  * @param comparisonStart
  *            the day the comparisons since the first trade open on when it is after the first trade, the first day
  *            with prices of every yardstick; empty when they open at the first trade (change comparison-start)
+ * @param trackingError
+ *            the annual tracking error of the monthly returns since the comparison start, the one of the Strategy view;
+ *            empty under 36 monthly intervals (change add-excess-levels)
  */
 public record PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                 List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
                 Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
-                Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate, Optional<LocalDate> comparisonStart)
+                Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate, Optional<LocalDate> comparisonStart,
+                Optional<Double> trackingError)
 {
+    public PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
+                    List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
+                    List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
+                    Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
+                    Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate,
+                    Optional<LocalDate> comparisonStart)
+    {
+        this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
+                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, valuationDate,
+                        comparisonStart, Optional.empty());
+    }
+
     /**
      * Gold as a second yardstick (change lead-chart-and-gold): its identifier and name, the state of its prices and
      * the comparison per period, on the same basis as the benchmark.
@@ -171,6 +187,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         growth = List.copyOf(growth);
         Objects.requireNonNull(valuationDate);
         Objects.requireNonNull(comparisonStart);
+        Objects.requireNonNull(trackingError);
     }
 
     /** A result without periods: no trades, or a failure with its reason. */

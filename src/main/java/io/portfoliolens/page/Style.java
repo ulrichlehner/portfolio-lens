@@ -361,6 +361,13 @@ final class Style
                     @media (max-width:640px){.lead-compare,.lead-compare thead,.lead-compare tbody{display:block}.lead-compare colgroup{display:none}.lead-compare tr{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto;column-gap:var(--sp-3);row-gap:2px;padding:var(--sp-2) 0;border-top:1px solid var(--line)}.lead.pos .lead-compare tr{border-color:var(--good-line)}.lead.neg .lead-compare tr{border-color:var(--bad-line)}.lead-compare thead tr{border-top:0;padding-top:0}.lead-compare thead th:first-child{display:none}.lead-compare th,.lead-compare td{padding:0;border:0}.lead-compare thead th{font-size:var(--fs-s)}.lead-compare tbody th{grid-column:1/-1;margin-bottom:2px}.lead-compare td.pp{grid-column:3}
                     .lead-sources{grid-template-columns:minmax(0,1fr)}.lead-sources dd+dt,.lead-sources>div+div dt{margin-top:var(--sp-1)}}
                     .lead .vs{margin:var(--sp-1) 0 0;color:var(--muted)}.lead .vs.alt{font-size:var(--fs-s);color:var(--faint)}
+                    /* the scale of the usual swings under the verdict: bands and marker from existing tokens (change add-excess-levels) */
+                    .scale{max-width:760px;margin:var(--sp-2) 0 0}.scale svg{display:block;width:100%;height:40px;overflow:visible}
+                    .scale rect.outer{fill:var(--line)}.scale rect.inner{fill:var(--muted);fill-opacity:.35}
+                    .scale line.axis{stroke:var(--muted);stroke-width:1}.scale line.mid{stroke:var(--fg);stroke-width:1}
+                    .scale line.marker{stroke:var(--fg);stroke-width:4;stroke-linecap:round}
+                    .scale figcaption{display:grid;gap:2px;margin-top:var(--sp-1);font-size:var(--fs-s);color:var(--muted)}
+                    .scale-labels{display:flex;justify-content:space-between}
                     #overview-periods .perf-summary{margin-top:var(--sp-3)}
                     .ov-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}
                     .ov-pair>.perf-block,.ov-pair>.chip{margin-top:0}

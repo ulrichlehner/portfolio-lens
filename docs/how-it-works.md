@@ -28,8 +28,10 @@ inputs did not change does almost nothing.
 The page follows the light or dark setting of your system and has seven views. A period picked in
 one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applies to the others.
 
-- **Overview:** the answer first. A card says whether you are ahead of or behind the benchmark, in
-  money and in percentage points, before taxes. Below it: the returns before and after taxes next to
+- **Overview:** the answer first. A card says whether you are ahead of, behind or about level with the
+  benchmark, in money and in percentage points, before taxes. The words follow the size of the gap
+  against the usual swing, and a small scale shows where you stand; the card turns red or green only
+  when the gap is clear (see [How large a gap is](calculations.md#how-large-a-gap-is)). Below it: the returns before and after taxes next to
   the benchmark's, one line on whether you are ahead of or behind gold, up to three holdings that
   cost the most and three that helped the most, and where every figure comes from. Beside it, or
   below it on a small screen, a chart shows how 100 grew over the period in your portfolio, the

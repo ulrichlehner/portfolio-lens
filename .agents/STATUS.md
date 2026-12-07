@@ -7,7 +7,7 @@ Updated: 2026-12-07
 
 ## Needs you
 
-- Nothing.
+- In Codex, run /hooks once and trust the playbook hooks, so session start and after-push run.
 
 ## Workstreams
 

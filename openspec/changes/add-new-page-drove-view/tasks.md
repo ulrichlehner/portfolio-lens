@@ -13,4 +13,4 @@
 ## 3. Checks and docs
 - [x] 3.1 Unit tests (join, stretches, sort); Playwright on the synthetic pages, phone and desktop, light and dark: period change without layout shift, keyboard readout, sort, axe-core clean.
 - [x] 3.2 README and docs name the view in the preview; `docs/calculations.md` explains the gap per stretch.
-- [ ] 3.3 Full Java and web tests, secret scan, PR with screenshots on synthetic data only.
+- [x] 3.3 Full Java and web tests, secret scan, PR with screenshots on synthetic data only.

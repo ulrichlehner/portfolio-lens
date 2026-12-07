@@ -316,7 +316,13 @@ public class PerformancePageTest
             SyntheticPerformance.serve(pp, 3);
             run(pp, true);
             var windows = performanceWindows(pp);
+            // the stretches of "What drove it?" are read too (change add-new-page-drove-view); an interval is a window
+            // that also has its income request
+            var income = pp.requests().stream().filter(r -> r.path().endsWith("&metrics=income"))
+                            .map(r -> r.path().replaceAll(".*openingDate=([0-9-]+)&closingDate=([0-9-]+).*", "$1 $2"))
+                            .collect(java.util.stream.Collectors.toSet());
             var intervals = windows.subList(periods, windows.size()).stream()
+                            .filter(w -> income.contains(w[0] + " " + w[1]))
                             .sorted(java.util.Comparator.comparing((String[] w) -> w[0])).toList();
             assertTrue(intervals.size() > 12, String.valueOf(intervals.size()));
             for (int i = 1; i < intervals.size(); i++)

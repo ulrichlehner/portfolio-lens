@@ -1,0 +1,68 @@
+# page-data Specification
+
+## Purpose
+Gives every figure the page shows a home as data, so that pages and backends can change without changing a figure by
+accident.
+
+## Requirements
+
+### Requirement: Page data file
+A run that writes `index.html` SHALL also write `lens-data.json` to the same directory, from the same inputs, and
+replace both atomically. A run that writes no page SHALL leave the previous page data in place.
+
+#### Scenario: Run writes the page
+- **WHEN** a run writes `index.html`
+- **THEN** `lens-data.json` is written next to it and holds the same `generatedAt`.
+
+#### Scenario: Failed run
+- **WHEN** a run fails before it writes the page
+- **THEN** the previous `lens-data.json` stays unchanged.
+
+### Requirement: Facts, not markup
+The page data SHALL hold amounts as numbers with their currency, shares and returns as decimal fractions, dates in ISO
+8601, and instruments by ISIN and name. It SHALL hold no HTML, no formatted numbers and no wording of the page.
+
+#### Scenario: A return
+- **WHEN** the portfolio returned 4.04% in a period
+- **THEN** the page data holds `0.0404` for it, not `"+4.04%"`.
+
+### Requirement: Schema version
+The page data SHALL carry a `schemaVersion`. A JSON Schema for each version SHALL be kept in the repository, and every
+page data the job writes SHALL pass it. A change that removes or changes the meaning of a field SHALL raise the major
+part of the schema version.
+
+#### Scenario: Output passes the schema
+- **WHEN** a test run of a synthetic portfolio writes page data
+- **THEN** it passes the schema of its `schemaVersion`.
+
+### Requirement: Named comparison instruments
+Each comparison instrument (the benchmark and gold) SHALL appear with its role, ISIN, display name and kind of return
+(price or total return).
+
+#### Scenario: Benchmark
+- **WHEN** the benchmark is configured
+- **THEN** the page data names it with role `benchmark`, its ISIN and the fund's name.
+
+### Requirement: Privacy
+The page data SHALL hold no PP token, provider key, cache path or other secret, and SHALL be written with the same file
+permissions as `index.html`.
+
+#### Scenario: Secrets
+- **WHEN** a run uses a PP token and an Eulerpool key
+- **THEN** neither appears in `lens-data.json`.
+
+### Requirement: Golden files
+For each synthetic test portfolio, the expected page data SHALL be kept as a golden file. A test SHALL fail when a run
+produces page data that differs from it, and SHALL show the first differing paths.
+
+#### Scenario: A figure changes
+- **WHEN** a code change alters one return of the large synthetic portfolio
+- **THEN** the golden test fails and names the path of that return.
+
+### Requirement: Parity with the page
+Every figure that `index.html` shows for a synthetic portfolio SHALL be derivable from its page data. A test SHALL
+compare them and fail on a figure that the page shows and the page data lacks.
+
+#### Scenario: Complete page data
+- **WHEN** the parity test reads the page and the page data of the large synthetic portfolio
+- **THEN** it finds every figure of the page in the page data.

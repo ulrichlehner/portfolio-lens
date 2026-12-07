@@ -3,6 +3,28 @@
     "name": "Apple",
     "share": 0.4
   },
+  "benchmarkMix": {
+    "COUNTRY": [
+      {
+        "key": "group:country:US",
+        "label": "United States",
+        "share": 0.75
+      },
+      {
+        "key": "group:country:DE",
+        "label": "Germany",
+        "share": 0.25
+      }
+    ],
+    "SECTOR": [
+      {
+        "key": "group:sector:45",
+        "label": "Information Technology",
+        "share": 1
+      }
+    ],
+    "known": 1
+  },
   "comparisons": [
     {
       "isin": "IE00BK5BQT80",
@@ -212,6 +234,7 @@
       "grouping": "COMPANY",
       "rows": [
         {
+          "benchmarkShare": 0.4,
           "contributions": [
             {
               "direct": false,
@@ -242,6 +265,7 @@
           "total": 9300.00
         },
         {
+          "benchmarkShare": 0.35,
           "contributions": [
             {
               "direct": false,
@@ -265,6 +289,7 @@
           "total": 5350.00
         },
         {
+          "benchmarkShare": 0.25,
           "contributions": [
             {
               "direct": true,
@@ -289,6 +314,7 @@
           "total": 4250.00
         },
         {
+          "benchmarkShare": 0,
           "contributions": [
             {
               "direct": false,
@@ -13808,7 +13834,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "signalCount": 26,
   "signals": {
     "kinds": [

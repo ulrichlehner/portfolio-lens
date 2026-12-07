@@ -57,6 +57,20 @@
   --pad-lg: 22px;
   --gap: 16px;
   color-scheme: light;
+  /* treemap: four steps of the indigo ramp by share, inks that read on them, pale boxes for the merged and the rest */
+  --tm1: #2b28a8;
+  --tm2: #4340d9;
+  --tm3: #5b58e0;
+  --tm4: #a3a2f2;
+  --tmi1: #ffffff;
+  --tmi2: #ffffff;
+  --tmi3: #ffffff;
+  --tmi4: #171a2e;
+  --tm-rest: #dddff3;
+  --tm-rest-ink: #3b4064;
+  --tm-other: #666c8c;
+  --tm-other-ink: #ffffff;
+  --tm-hatch: rgba(255, 255, 255, 0.4);
 }
 
 :root[data-theme='dark'] {
@@ -94,6 +108,19 @@
   --shadow-thumb: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 6px -2px rgba(0, 0, 0, 0.6);
   --shadow-pop: 0 0 0 1px #3a4070, 0 14px 30px -8px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
+  --tm1: #b4b2ff;
+  --tm2: #8480ff;
+  --tm3: #5e5ad8;
+  --tm4: #423f9c;
+  --tmi1: #0d0f1e;
+  --tmi2: #0d0f1e;
+  --tmi3: #ffffff;
+  --tmi4: #edeffb;
+  --tm-rest: #262b4d;
+  --tm-rest-ink: #b9bedc;
+  --tm-other: #a9aec6;
+  --tm-other-ink: #0d0f1e;
+  --tm-hatch: rgba(13, 15, 30, 0.4);
 }
 
 @media (min-width: 720px) {

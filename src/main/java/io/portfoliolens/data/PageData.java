@@ -14,6 +14,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.Currency;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -52,7 +54,7 @@ public final class PageData
     public static final String FILE = "lens-data.json";
 
     /** Version of the page data's shape; the major part changes when a field is removed or changes its meaning. */
-    public static final String SCHEMA_VERSION = "1.0.0";
+    public static final String SCHEMA_VERSION = "1.1.0";
 
     private static final Gson GSON = new GsonBuilder() //
                     .disableHtmlEscaping() //
@@ -270,8 +272,68 @@ public final class PageData
         root.add("strategy", tree(input.strategy()));
         root.add("riskLimits", tree(input.limits()));
         root.add("benchmarkLeader", tree(input.benchmarkLeader()));
+        root.add("benchmarkMix", benchmarkMix(input));
         root.add("dataStatus", tree(input.dataStatus()));
         return root;
+    }
+
+    /**
+     * Each held company's weight in the benchmark, as {@code benchmarkShare} on its company row: zero when the benchmark
+     * does not hold it, {@code null} on every row without a benchmark look-through (change add-new-page-own-view, D1).
+     * Only held companies get a weight, so the benchmark's constituents never reach the page data.
+     */
+    private static void benchmarkShares(PageInput input, JsonObject company)
+    {
+        Map<String, JsonElement> weights = new java.util.HashMap<>();
+        input.benchmark().ifPresent(benchmark -> {
+            for (var row : new LookThroughViewPresenter().present(benchmark, Grouping.COMPANY, input.attributes()).rows())
+                if (row instanceof LookThroughViewPresenter.CompanyRow c)
+                    weights.put(tree(c.key()).toString(), tree(c.share().orElse(BigDecimal.ZERO)));
+        });
+        for (var element : company.getAsJsonArray("rows"))
+        {
+            var row = element.getAsJsonObject();
+            if (row.has("category"))
+                continue;
+            if (input.benchmark().isEmpty())
+                row.add("benchmarkShare", com.google.gson.JsonNull.INSTANCE);
+            else
+                row.add("benchmarkShare", weights.getOrDefault(row.get("key").toString(), new com.google.gson.JsonPrimitive(0)));
+        }
+    }
+
+    /**
+     * The benchmark's split by line of business and by country, over the constituents whose attributes Lens knows, with
+     * that known share; {@code null} without a benchmark look-through. Aggregates only, never a constituent.
+     */
+    private static JsonElement benchmarkMix(PageInput input)
+    {
+        if (input.benchmark().isEmpty())
+            return com.google.gson.JsonNull.INSTANCE;
+        var presenter = new LookThroughViewPresenter();
+        var mix = new JsonObject();
+        var known = BigDecimal.ZERO;
+        for (var grouping : List.of(Grouping.SECTOR, Grouping.COUNTRY))
+        {
+            var groups = new JsonArray();
+            var sum = BigDecimal.ZERO;
+            for (var row : presenter.present(input.benchmark().get(), grouping, input.attributes()).rows())
+                if (row instanceof LookThroughViewPresenter.GroupRow g && g.groupKind() == LookThroughViewPresenter.GroupKind.REGULAR)
+                {
+                    var group = new JsonObject();
+                    group.add("key", tree(g.key()));
+                    group.addProperty("label", g.label());
+                    var share = g.share().orElse(BigDecimal.ZERO);
+                    group.add("share", tree(share));
+                    groups.add(group);
+                    sum = sum.add(share);
+                }
+            mix.add(grouping.name(), groups);
+            if (grouping == Grouping.SECTOR)
+                known = sum;
+        }
+        mix.add("known", tree(known));
+        return mix;
     }
 
     private static JsonObject run(PageInput input)
@@ -333,6 +395,8 @@ public final class PageData
             toMajor(model.get("coverage"), presented.currencyCode());
             for (var row : model.getAsJsonArray("rows"))
                 compact(row.getAsJsonObject(), grouping != Grouping.COMPANY);
+            if (grouping == Grouping.COMPANY)
+                benchmarkShares(input, model);
             json.add(grouping.name(), model);
         }
         return json;

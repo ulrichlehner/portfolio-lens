@@ -141,6 +141,65 @@ public class PageDataTest
     }
 
     /** Scenario "Secrets". */
+    /** Scenario "Benchmark composition stored": each held company's weight in the benchmark, zero when it holds none. */
+    @Test
+    public void testBenchmarkWeights() throws Exception
+    {
+        var data = withPerformance().json();
+        var weights = new HashMap<String, Double>();
+        for (var row : data.getAsJsonObject("lookThrough").getAsJsonObject("COMPANY").getAsJsonArray("rows"))
+            if (!row.getAsJsonObject().has("category"))
+                weights.put(row.getAsJsonObject().get("label").getAsString(),
+                                row.getAsJsonObject().get("benchmarkShare").getAsDouble());
+        // the synthetic benchmark holds Apple 40 %, Microsoft 35 % and SAP 25 %, and no NVIDIA
+        assertEquals(0.40, weights.get("Apple"), 1e-9);
+        assertEquals(0.35, weights.get("Microsoft"), 1e-9);
+        assertEquals(0.0, weights.get("NVIDIA"), 1e-9);
+        var mix = data.getAsJsonObject("benchmarkMix");
+        assertEquals(1.0, mix.get("known").getAsDouble(), 1e-9);
+        assertEquals("United States", mix.getAsJsonArray("COUNTRY").get(0).getAsJsonObject().get("label").getAsString());
+    }
+
+    /** Scenario "No benchmark composition": with LENS_CORE the composition is not read, so there are no weights. */
+    @Test
+    public void testNoBenchmarkWeightsWithCore() throws Exception
+    {
+        JsonObject data;
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 20);
+            data = run(pp, SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK),
+                            Map.of(LensConfig.BENCHMARK, BENCHMARK, LensConfig.CORE, SyntheticProviders.WORLD_ETF)).json();
+        }
+        assertTrue(data.get("benchmarkMix").isJsonNull());
+        for (var row : data.getAsJsonObject("lookThrough").getAsJsonObject("COMPANY").getAsJsonArray("rows"))
+            if (!row.getAsJsonObject().has("category"))
+                assertTrue(row.getAsJsonObject().get("benchmarkShare").isJsonNull());
+    }
+
+    /** Scenario "Only held companies": a benchmark constituent the person does not hold never reaches the page data. */
+    @Test
+    public void testOnlyHeldCompanies() throws Exception
+    {
+        var benchmark = "IE0000000095";
+        var onlyInBenchmark = "US0000000085";
+        var providers = new SyntheticProviders();
+        HttpGet http = (uri, headers) -> uri.getPath().equals("/api/1/etf/holdings/" + benchmark)
+                        ? SyntheticProviders.json(200, "[" + SyntheticProviders.row(benchmark, SyntheticProviders.APPLE, "Apple", "60")
+                                        + "," + SyntheticProviders.row(benchmark, onlyInBenchmark, "Synthetic Benchmark Only", "40") + "]")
+                        : providers.get(uri, headers);
+        Run run;
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 20);
+            run = run(pp, SyntheticPerformance.withBenchmark(http, benchmark), Map.of(LensConfig.BENCHMARK, benchmark));
+        }
+        var mix = run.json().get("benchmarkMix");
+        assertFalse(mix.isJsonNull(), "the benchmark composition was not used");
+        assertFalse(run.data().contains(onlyInBenchmark));
+        assertFalse(run.data().contains("Synthetic Benchmark Only"));
+    }
+
     /** Scenario "New page beside today's page" and "No web build": lens-next.html exactly when the build has the new page. */
     @Test
     public void testNewPageBesideTodaysPage() throws Exception

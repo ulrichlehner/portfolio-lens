@@ -60,7 +60,7 @@ look-through and the benchmark need an Eulerpool API key. Without it, Lens shows
 6. New to the page? Take the short tour it offers on first opening, or use the **Guide** button at
    the top at any time.
 7. Curious about what comes next? `lens-next.html` beside it is a preview of the new page. It shows
-   "How am I doing?" so far; more views follow.
+   "How am I doing?" and "What do I own?", with a new treemap of everything you own; more views follow.
 
 The page contains your holdings and values. Keep it private.
 

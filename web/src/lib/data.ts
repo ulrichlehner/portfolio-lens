@@ -119,6 +119,43 @@ export interface Segment {
   value: number;
 }
 
+export interface BetRow {
+  key: string;
+  label: string;
+  core: boolean;
+  members: { name: string; overlap: number | null }[];
+  share: number;
+  moneyExcess: number;
+  perYear: number | null;
+  sold: boolean;
+  verdict: { kind: 'TOO_SHORT' | 'LUCK' | 'DISTINGUISHABLE'; months: number; yearsNeeded: number | null } | null;
+}
+
+export interface Strategy {
+  cost: {
+    fees: number;
+    taxes: number;
+    running: number;
+    total: number;
+    unknownTer: string[];
+    years: number;
+    /** since 1.3.0 */
+    funds?: { portfolio: number; benchmark: number; unknown: string[] } | null;
+  } | null;
+  evidence: {
+    years: { year: number; portfolio: number; benchmark: number }[];
+    months: number;
+    risk: { months: number; meanExcess: number; trackingError: number; informationRatio: number | null } | null;
+  } | null;
+  bets: {
+    rows: BetRow[];
+    uncompared: string[];
+    benchmarkMissing: boolean;
+    coreNamed: boolean;
+    leftOut: Record<string, number>;
+  } | null;
+}
+
 export interface PageData {
   schemaVersion: string;
   generatedAt: string;
@@ -132,11 +169,13 @@ export interface PageData {
     benchmarks?: { period: PeriodWindow; instruments: InstrumentBenchmark[] }[];
     taxRate: { rate: number; set: boolean } | null;
     valuationDate: string | null;
+    comparisonStart?: string | null;
   };
   periods: Period[];
   lookThrough: Record<string, { currencyCode: string; coverage: { segments: Segment[] } | null; denominator: { amount: number; currency: string } | null }>;
   signals: { kinds: { kind: string; count: number; signals: Signal[] }[] };
   signalCount: number;
+  strategy?: Strategy | null;
 }
 
 export const SCHEMA_MAJOR = 1;

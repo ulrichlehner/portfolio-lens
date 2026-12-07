@@ -210,6 +210,20 @@ when the sum is more than 5% away. A stretch Portfolio Performance cannot answer
 other bars of its period are marked as rough; so is a stretch whose comparison misses part of the
 money.
 
+## Your mix or one fund
+
+"Is my approach worth it?" in the preview of the new page compares your mix with holding the benchmark
+fund alone, always since the first trade (from the comparison start when it is later). The headline is
+the money comparison of that period, the same as "How am I doing?" shows for it. The years are the
+complete calendar years of the Strategy view, before taxes.
+
+The deepest drop is the largest fall from a high in the growth chart's monthly values since the first
+trade, for your portfolio and the benchmark alike. A fall and recovery within one month does not count.
+
+The fund fees a year are each held fund's running costs (TER) times its value today, added up; shares
+you hold directly cost nothing. The benchmark side is the benchmark's running costs times the same
+securities value. A fund whose running costs are unknown is left out and named.
+
 ## Colours
 
 A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an

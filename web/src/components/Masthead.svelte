@@ -31,7 +31,7 @@
     <nav aria-label="Views">
       {#each VIEWS as v}
         {#if v.built}
-          <a class="navl" href="#{v.id}{shared.period && v.id !== 'own' ? `?period=${shared.period}` : ''}" aria-current={v.id === view ? 'page' : undefined}>{v.label}</a>
+          <a class="navl" href="#{v.id}{shared.period && (v.id === 'doing' || v.id === 'drove') ? `?period=${shared.period}` : ''}" aria-current={v.id === view ? 'page' : undefined}>{v.label}</a>
         {:else}
           <span class="navl soon" aria-disabled="true" title="Coming soon">{v.label}<span class="sr-only">, coming soon</span></span>
         {/if}

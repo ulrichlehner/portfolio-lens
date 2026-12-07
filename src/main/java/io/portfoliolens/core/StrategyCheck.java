@@ -104,8 +104,28 @@ public final class StrategyCheck
      * running-cost difference (change benchmark-best-practice, D7). The extra taxes are zero without a tax rate.
      */
     public record Cost(BigDecimal fees, BigDecimal taxes, BigDecimal running, BigDecimal total, BigDecimal share,
-                    List<String> unknownTer, double years)
+                    List<String> unknownTer, double years, Optional<FundFees> funds)
     {
+        public Cost(BigDecimal fees, BigDecimal taxes, BigDecimal running, BigDecimal total, BigDecimal share,
+                        List<String> unknownTer, double years)
+        {
+            this(fees, taxes, running, total, share, unknownTer, years, Optional.empty());
+        }
+    }
+
+    /**
+     * The fund fees a year at today's values (change add-new-page-approach-view, D4): the held funds with a known TER,
+     * and the benchmark's TER on the same securities value. Directly held shares cost nothing.
+     *
+     * @param unknown
+     *            the held funds whose TER is not known, left out of {@code portfolio}
+     */
+    public record FundFees(BigDecimal portfolio, BigDecimal benchmark, List<String> unknown)
+    {
+        public FundFees
+        {
+            unknown = List.copyOf(unknown);
+        }
     }
 
     /**
@@ -211,6 +231,8 @@ public final class StrategyCheck
         var feesPerYear = fees.divide(y, MC);
         var taxesPerYear = in.extraTaxesPerYear(years);
         var running = BigDecimal.ZERO;
+        var held = BigDecimal.ZERO;
+        var unknownTer = new ArrayList<String>();
         var unknown = new ArrayList<String>();
         for (var item : in.history().instruments())
         {
@@ -218,6 +240,10 @@ public final class StrategyCheck
                 continue;
             var ter = in.funds().get(item.uuid());
             var value = value(item);
+            if (ter.isPresent())
+                held = held.add(ter.get().multiply(value));
+            else if (value.signum() > 0)
+                unknownTer.add(item.performance().name());
             if (ter.isEmpty() || in.benchmarkTer().isEmpty())
             {
                 if (value.signum() > 0)
@@ -228,7 +254,9 @@ public final class StrategyCheck
         }
         var total = feesPerYear.add(taxesPerYear).add(running);
         var share = in.securitiesValue().signum() > 0 ? total.divide(in.securitiesValue(), MC) : BigDecimal.ZERO;
-        return new Cost(feesPerYear, taxesPerYear, running, total, share, List.copyOf(unknown), years);
+        var feesHeld = held;
+        var funds = in.benchmarkTer().map(b -> new FundFees(feesHeld, b.multiply(in.securitiesValue()), unknownTer));
+        return new Cost(feesPerYear, taxesPerYear, running, total, share, List.copyOf(unknown), years, funds);
     }
 
     private static BigDecimal value(PerformanceAnalysis.InstrumentResult item)

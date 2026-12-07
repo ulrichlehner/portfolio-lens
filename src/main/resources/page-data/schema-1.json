@@ -148,7 +148,26 @@
     },
     "signals": { "type": "object" },
     "signalCount": { "type": "integer" },
-    "strategy": { "type": ["object", "null"] },
+    "strategy": {
+      "type": ["object", "null"],
+      "properties": {
+        "cost": {
+          "type": ["object", "null"],
+          "properties": {
+            "funds": {
+              "description": "Since 1.3.0: the fund fees a year at today's values: the held funds with a known running cost (TER) and the benchmark's running cost on the same securities value, and the held funds whose running cost is unknown. Directly held shares cost nothing. null without the benchmark's running cost.",
+              "type": ["object", "null"],
+              "required": ["portfolio", "benchmark", "unknown"],
+              "properties": {
+                "portfolio": { "type": "number" },
+                "benchmark": { "type": "number" },
+                "unknown": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
     "riskLimits": { "type": "object" },
     "benchmarkLeader": { "type": ["object", "null"] },
     "benchmarkMix": {

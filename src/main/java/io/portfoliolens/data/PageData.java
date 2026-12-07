@@ -54,7 +54,7 @@ public final class PageData
     public static final String FILE = "lens-data.json";
 
     /** Version of the page data's shape; the major part changes when a field is removed or changes its meaning. */
-    public static final String SCHEMA_VERSION = "1.2.0";
+    public static final String SCHEMA_VERSION = "1.3.0";
 
     private static final Gson GSON = new GsonBuilder() //
                     .disableHtmlEscaping() //

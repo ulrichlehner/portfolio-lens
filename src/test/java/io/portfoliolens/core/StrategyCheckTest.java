@@ -124,6 +124,34 @@ public class StrategyCheckTest
     }
 
     @Test
+    public void testFundFeesAYear()
+    {
+        // spec "Funds and shares" (change add-new-page-approach-view): two funds of 50,000 at 0.4 % and 20,000 at
+        // 0.1 %, a share of 30,000; the benchmark's 0.2 % on the same 100,000
+        var a = item("f-1", "50000", "0", "0", "0");
+        var b = item("f-2", "20000", "0", "0", "0");
+        var share = item("s-1", "30000", "0", "0", "0");
+        var cost = StrategyCheck.cost(input(List.of(a, b, share), List.of(),
+                        Map.of("f-1", Optional.of(d("0.004")), "f-2", Optional.of(d("0.001"))), "100000"));
+        var funds = cost.funds().orElseThrow();
+        assertNumber("220", funds.portfolio());
+        assertNumber("200", funds.benchmark());
+        assertTrue(funds.unknown().isEmpty());
+    }
+
+    @Test
+    public void testFundFeesNameUnknownFunds()
+    {
+        var a = item("f-1", "50000", "0", "0", "0");
+        var b = item("f-2", "20000", "0", "0", "0");
+        var cost = StrategyCheck.cost(input(List.of(a, b), List.of(), Map.of("f-1", Optional.of(d("0.004")), "f-2",
+                        Optional.empty()), "70000"));
+        var funds = cost.funds().orElseThrow();
+        assertNumber("200", funds.portfolio());
+        assertEquals(List.of("Synthetic f-2"), funds.unknown());
+    }
+
+    @Test
     public void testUnknownTerIsNamedAndLeftOut()
     {
         var fund = item("f-1", "50000", "0", "0", "0");

@@ -14137,7 +14137,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "signalCount": 26,
   "signals": {
     "kinds": [
@@ -15868,6 +15868,7 @@
     "chain": null,
     "cost": {
       "fees": 11.84914841849148,
+      "funds": null,
       "running": 0,
       "share": -0.004923278469779044,
       "taxes": -125.4385369453866,

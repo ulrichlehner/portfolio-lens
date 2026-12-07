@@ -19,6 +19,8 @@ the page or the status file.
 | `LENS_LIMIT_DRAWDOWN` | not set | your limit for the largest drop in percent, such as `25`, shown in the risk budget card |
 | `LENS_LIMIT_TRACKING_ERROR` | not set | your limit for the tracking error against the benchmark in percent, such as `5` |
 | `LENS_LIMIT_COMPANY` | not set | your limit for the largest single company's share in percent, such as `10` |
+| `LENS_CORE` | not set | ISINs of your core, separated by commas; only these instruments, and the benchmark fund, count as core in the bets card of the Strategy view. Without it, a fund with at least half of its weight in common with the benchmark's holdings is core |
+| `LENS_BETS` | not set | named groups of bets, such as `Tech=ISIN1+ISIN2;Energy=ISIN3`; each group is one row of the bets card, and an ISIN belongs to one group only |
 | `LENS_REGISTER_LOOKUP` | `true` | look up company headquarters and legal entities at GLEIF; with `false`, listings of one company are not merged (see [Look-through](calculations.md#look-through)) |
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |

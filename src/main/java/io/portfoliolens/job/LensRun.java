@@ -642,7 +642,10 @@ public final class LensRun
                             io.portfoliolens.core.TaxRate.of(settings.taxRate(), results.stream()
                                             .filter(r -> r.period().kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE)
                                             .findFirst()),
-                            goldInput, growth, closing.isBefore(date) ? Optional.of(date) : Optional.empty(), start);
+                            goldInput, growth, closing.isBefore(date) ? Optional.of(date) : Optional.empty(), start,
+                            // the tracking error of the Strategy view, from the same monthly returns (change add-excess-levels)
+                            monthly.flatMap(m -> benchmark.prices().flatMap(p -> io.portfoliolens.core.MonthlyReturns.risk(m.months(p))))
+                                            .map(io.portfoliolens.core.MonthlyReturns.Risk::trackingError));
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));

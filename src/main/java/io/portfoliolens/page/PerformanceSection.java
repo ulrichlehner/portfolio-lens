@@ -451,9 +451,11 @@ final class PerformanceSection
     private Optional<io.portfoliolens.core.ExcessLevel.Reading> level(PeriodResult result,
                     Optional<PeriodBenchmark> benchmark, Optional<BigDecimal> benchmarkReturn)
     {
-        if (benchmarkReturn.isEmpty())
-            return Optional.empty();
         var money = benchmark.flatMap(PeriodBenchmark::beforeTax);
+        // since the first trade the benchmark return of the whole period is missing when the prices start later,
+        // while the money comparison from the comparison start exists: the level then reads that comparison
+        if (benchmarkReturn.isEmpty() && money.isEmpty())
+            return Optional.empty();
         var difference = money.map(b -> b.portfolioReturn().subtract(b.benchmarkReturn()))
                         .or(() -> benchmark.flatMap(PeriodBenchmark::excess));
         var period = result.period();

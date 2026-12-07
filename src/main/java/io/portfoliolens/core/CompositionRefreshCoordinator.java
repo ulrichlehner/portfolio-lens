@@ -135,6 +135,8 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
         /** The latest attempt has an answer (or was restored from one); false while it runs. */
         private boolean finished;
         private CompletableFuture<Refresh> pending;
+        /** The refresh requests the composition only: its constituents are neither classified nor enriched. */
+        private boolean compositionOnly;
     }
 
     private final FundCompositionProvider provider;
@@ -250,8 +252,18 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
         return entry == null ? emptySnapshot() : entry.snapshot;
     }
 
+    public CompletableFuture<Refresh> refresh(ProviderAccount account, CompositionInstrument fund, boolean manual)
+    {
+        return refresh(account, fund, manual, false);
+    }
+
+    /**
+     * @param compositionOnly
+     *            request the composition and nothing else: no constituent is looked up, so no classification, profile
+     *            or revenue request follows (change add-bet-scoreboard, for the benchmark fund)
+     */
     public synchronized CompletableFuture<Refresh> refresh(ProviderAccount account, CompositionInstrument fund,
-                    boolean manual)
+                    boolean manual, boolean compositionOnly)
     {
         var key = key(account, fund);
         if (closed)
@@ -266,6 +278,7 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
             return CompletableFuture.completedFuture(new Refresh(Disposition.BUSY, entry.snapshot, Optional.empty()));
         var future = new CompletableFuture<Refresh>();
         entry.pending = future;
+        entry.compositionOnly = compositionOnly;
         pendingCount++;
         try
         {
@@ -378,7 +391,8 @@ public final class CompositionRefreshCoordinator implements AutoCloseable
         // Classify the constituents of a received composition (verified or
         // unverified) so the analysis can resolve them to issuers.
         var source = usable.isPresent() ? usable : unverified;
-        var resolutions = source.isPresent() ? enrich(key.account(), source.orElseThrow(), entry, future)
+        var resolutions = source.isPresent() && !entry.compositionOnly
+                        ? enrich(key.account(), source.orElseThrow(), entry, future)
                         : new ArrayList<InstrumentResolution>();
         synchronized (this)
         {

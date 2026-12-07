@@ -609,8 +609,23 @@ public final class LookThroughSession implements RefreshGateway
     }
 
     @Override
-    public synchronized CompletableFuture<Refresh> refresh(ProviderAccount account, CompositionInstrument fund,
-                    boolean manual)
+    public CompletableFuture<Refresh> refresh(ProviderAccount account, CompositionInstrument fund, boolean manual)
+    {
+        return refresh(account, fund, manual, false);
+    }
+
+    /**
+     * Refreshes the composition of a fund that is not held, for a comparison: the composition is requested, kept and
+     * cached like any other, but its constituents are not classified or enriched and the fund itself is not
+     * classified, so it causes exactly one provider request (change add-bet-scoreboard).
+     */
+    public CompletableFuture<Refresh> refreshCompositionOnly(ProviderAccount account, CompositionInstrument fund)
+    {
+        return refresh(account, fund, false, true);
+    }
+
+    private synchronized CompletableFuture<Refresh> refresh(ProviderAccount account, CompositionInstrument fund,
+                    boolean manual, boolean compositionOnly)
     {
         var key = new Key(account, fund.identifiers());
         var existing = pending.get(key);
@@ -619,7 +634,7 @@ public final class LookThroughSession implements RefreshGateway
 
         var result = new CompletableFuture<Refresh>();
         pending.put(key, result);
-        var work = tail.thenComposeAsync(ignored -> retrieve(account, fund, manual), executor);
+        var work = tail.thenComposeAsync(ignored -> retrieve(account, fund, manual, compositionOnly), executor);
         // Even failures must allow the next distinct fund to be admitted.
         tail = work.handle((value, failure) -> null);
         work.whenComplete((value, failure) -> {
@@ -635,7 +650,8 @@ public final class LookThroughSession implements RefreshGateway
         return result;
     }
 
-    private CompletableFuture<Refresh> retrieve(ProviderAccount account, CompositionInstrument fund, boolean manual)
+    private CompletableFuture<Refresh> retrieve(ProviderAccount account, CompositionInstrument fund, boolean manual,
+                    boolean compositionOnly)
     {
         var state = credentials.state(account);
         coordinator.configurationChanged(account, state.revision());
@@ -666,7 +682,8 @@ public final class LookThroughSession implements RefreshGateway
                             : Optional.<NoComposition>empty();
             if (absent.isPresent() && absent.get().storedAt().plus(Duration.ofHours(24)).isAfter(clock.instant()))
             {
-                classifyHeld(account, fund);
+                if (!compositionOnly)
+                    classifyHeld(account, fund);
                 return CompletableFuture.completedFuture(
                                 new Refresh(Disposition.NO_COMPOSITION, read(account, fund), Optional.empty()));
             }
@@ -676,9 +693,9 @@ public final class LookThroughSession implements RefreshGateway
         // Captured before the request, so an answer arriving after a
         // withdrawal of local storage is not written.
         var generation = store.generation(account);
-        return coordinator.refresh(account, fund, manual).thenApply(refresh -> {
-            if (refresh.disposition() == Disposition.COMPLETED
-                            || refresh.disposition() == Disposition.NO_COMPOSITION)
+        return coordinator.refresh(account, fund, manual, compositionOnly).thenApply(refresh -> {
+            if (!compositionOnly && (refresh.disposition() == Disposition.COMPLETED
+                            || refresh.disposition() == Disposition.NO_COMPOSITION))
                 classifyHeld(account, fund);
             var status = refresh.snapshot().latestAttempt().map(CompositionResult::status);
             if (refresh.disposition() == Disposition.COMPLETED && status.isPresent()

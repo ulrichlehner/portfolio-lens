@@ -276,6 +276,7 @@ public final class LensRun
                             .forEach(attempt -> session.coordinator().restore(ACCOUNT, attempt));
 
             var funds = funds(scope);
+            var benchmarkFund = benchmarkFund(benchmark.prices().isPresent());
             var refreshes = new LinkedHashMap<CompositionInstrument, Refresh>();
             int pending = 0;
             CompanyEnrichmentService enrichment = null;
@@ -295,6 +296,11 @@ public final class LensRun
                 var futures = new LinkedHashMap<CompositionInstrument, CompletableFuture<Refresh>>();
                 for (var fund : funds)
                     futures.put(fund, session.refresh(ACCOUNT, fund, false));
+                // the benchmark fund's composition for the split into core and bets: the same store, cadence and
+                // budget as a held fund's, but without classifying or enriching its companies: the one request of the
+                // scoreboard. A held benchmark fund is refreshed above (change add-bet-scoreboard)
+                benchmarkFund.filter(fund -> !funds.contains(fund))
+                                .ifPresent(fund -> futures.put(fund, session.refreshCompositionOnly(ACCOUNT, fund)));
                 await(futures.values(), deadline);
                 for (var entry : futures.entrySet())
                 {
@@ -391,9 +397,11 @@ public final class LensRun
                             Optional.of(overlap)));
             status.signals(signals);
             LOG.info(StatusFile.signalsSummary(signals));
+            var overlaps = benchmarkOverlaps(session, scope, benchmarkFund, retained, attributes);
             var strategy = strategy(performanceRead, benchmark, kindOf(model, session.classifications()), model,
-                            session.budget(), providerHttp);
-            var leader = benchmarkLeader(provider, session.budget(), benchmark.prices().isPresent());
+                            session.budget(), providerHttp, overlaps);
+            var leader = benchmarkLeader(provider, session.budget(), benchmark.prices().isPresent(),
+                            benchmarkFund.flatMap(fund -> composition(session.read(ACCOUNT, fund))));
             var input = new PageInput(clock.instant(), clock.getZone(), model.file().label(), companiesResult, attributes,
                             dataStatus, banner, providerState(), overlap, scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
@@ -646,7 +654,8 @@ public final class LensRun
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
-            return new PerformanceRead(input, trades, monthly);
+            return new PerformanceRead(input, trades, monthly,
+                            Optional.of(new BetData(comparedWindow, dividends, intervals.instruments())));
         }
         catch (PpException e)
         {
@@ -681,31 +690,50 @@ public final class LensRun
      * @param monthly
      *            the portfolio's returns before taxes from short intervals since the first trade, read only with
      *            benchmark prices (change benchmark-best-practice, design D2)
+     * @param bets
+     *            what the scoreboard of the bets needs beyond the periods (change add-bet-scoreboard)
      */
     private record PerformanceRead(PerformanceInput input, Trades trades,
-                    Optional<io.portfoliolens.core.MonthlyReturns> monthly)
+                    Optional<io.portfoliolens.core.MonthlyReturns> monthly, Optional<BetData> bets)
     {
         PerformanceRead(PerformanceInput input, Trades trades)
         {
-            this(input, trades, Optional.empty());
+            this(input, trades, Optional.empty(), Optional.empty());
         }
     }
 
     /**
-     * The reads per interval: the portfolio's returns before taxes and each instrument's dividends dated within the
-     * interval (change trade-mirror, design D4).
+     * @param compared
+     *            the instruments of the window since the comparison start, when there is one
+     * @param dividends
+     *            the dated dividends per instrument, which the mirror takes out of the benchmark account
+     * @param returns
+     *            the instruments' returns per interval from the comparison start, for the verdicts
+     */
+    private record BetData(Optional<PeriodResult> compared,
+                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends,
+                    Optional<io.portfoliolens.core.InstrumentReturns> returns)
+    {
+    }
+
+    /**
+     * The reads per interval: the portfolio's returns before taxes, each instrument's dividends dated within the
+     * interval (change trade-mirror, design D4) and the instruments' returns from the comparison start (change
+     * add-bet-scoreboard, design D4).
      */
     private record Intervals(Optional<io.portfoliolens.core.MonthlyReturns> returns,
-                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends)
+                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends,
+                    Optional<io.portfoliolens.core.InstrumentReturns> instruments)
     {
-        static final Intervals NONE = new Intervals(Optional.empty(), Map.of());
+        static final Intervals NONE = new Intervals(Optional.empty(), Map.of(), Optional.empty());
     }
 
     /**
      * One performance GET and one income GET per interval between the boundaries since the first trade: the monthly
      * grid on the valuation date's day, every 31 December and every period opening. An interval PP cannot deliver stays
      * out, so the periods and months that need it fall back or are left out; an interval whose income PP cannot deliver
-     * adds no dividends. Nothing without the period since the first trade.
+     * adds no dividends. From the comparison start on, one more GET per interval reads the instruments' returns for the
+     * bets (GET only, local). Nothing without the period since the first trade.
      */
     private static Intervals intervals(PpClient client, String file, String currency,
                     List<io.portfoliolens.core.PerformancePeriods.Period> periods, LocalDate valuation, Optional<LocalDate> start)
@@ -722,11 +750,25 @@ public final class LensRun
         var bounds = io.portfoliolens.core.MonthlyReturns.boundaries(first, valuation, openings);
         var intervals = new ArrayList<io.portfoliolens.core.MonthlyReturns.Interval>();
         var dividends = new HashMap<String, List<io.portfoliolens.core.TradeMirror.Dividend>>();
+        var instrumentIntervals = new ArrayList<io.portfoliolens.core.InstrumentReturns.Interval>();
+        var windowOpening = start.orElse(first);
         int missingIncome = 0;
         for (int i = 1; i < bounds.size(); i++)
         {
             var from = bounds.get(i - 1);
             var to = bounds.get(i);
+            if (!from.isBefore(windowOpening))
+                try
+                {
+                    instrumentIntervals.add(io.portfoliolens.core.InstrumentReturns.Interval
+                                    .of(client.instrumentReturns(file, from, to, currency)));
+                }
+                catch (PpException e)
+                {
+                    if (e.kind() == PpException.Kind.UNAUTHORIZED || e.kind() == PpException.Kind.FORBIDDEN
+                                    || e.kind() == PpException.Kind.INCOMPATIBLE)
+                        throw e;
+                }
             try
             {
                 var p = client.performance(file, from, to, Optional.of(currency));
@@ -757,7 +799,7 @@ public final class LensRun
         if (missingIncome > 0)
             LOG.warning("performance: " + missingIncome + " intervals without dividend data");
         return new Intervals(Optional.of(new io.portfoliolens.core.MonthlyReturns(first, valuation, intervals)),
-                        dividends);
+                        dividends, Optional.of(new io.portfoliolens.core.InstrumentReturns(instrumentIntervals)));
     }
 
     /**
@@ -767,7 +809,7 @@ public final class LensRun
      */
     private Optional<io.portfoliolens.core.StrategyCheck.Result> strategy(PerformanceRead read,
                     BenchmarkRefresher.Outcome benchmark, Function<String, InstrumentKind> kindOf, PpModel model,
-                    CompositionRequestBudget budget, CountingHttpGet http)
+                    CompositionRequestBudget budget, CountingHttpGet http, Optional<Map<String, BigDecimal>> overlaps)
     {
         var input = read.input();
         var history = input.results().stream()
@@ -791,13 +833,107 @@ public final class LensRun
             var value = history.get().instruments().stream()
                             .map(i -> i.performance().valuation().map(v -> v.closingValue()).orElse(BigDecimal.ZERO))
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
-            return Optional.of(io.portfoliolens.core.StrategyCheck.evaluate(new io.portfoliolens.core.StrategyCheck.Input(
+            var result = io.portfoliolens.core.StrategyCheck.evaluate(new io.portfoliolens.core.StrategyCheck.Input(
                             history.get(), read.trades().items(), input.taxRate(), funds, benchmarkTer, read.monthly(),
-                            benchmark.prices(), value, sinceFirst(input), input.comparisonStart())));
+                            benchmark.prices(), value, sinceFirst(input), input.comparisonStart()));
+            return Optional.of(result.withBets(scoreboard(read, history.get(), benchmark, isinByUuid, overlaps)));
         }
         catch (RuntimeException e)
         {
             LOG.warning("strategy check: left out (" + e.getClass().getSimpleName() + ")");
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The scoreboard of the core and the bets over the comparison since the comparison start (change add-bet-scoreboard):
+     * the mirror of that window grouped by the split. Empty without benchmark prices or a compared instrument; it never
+     * fails the run.
+     */
+    private Optional<io.portfoliolens.core.BetScoreboard.Result> scoreboard(PerformanceRead read, PeriodResult history,
+                    BenchmarkRefresher.Outcome benchmark, Map<String, String> isinByUuid,
+                    Optional<Map<String, BigDecimal>> overlaps)
+    {
+        if (benchmark.prices().isEmpty() || read.bets().isEmpty())
+            return Optional.empty();
+        try
+        {
+            var data = read.bets().get();
+            var window = data.compared().orElse(history);
+            var mirror = io.portfoliolens.core.TradeMirror.of(window, data.dividends(), benchmark.prices().get());
+            var candidates = mirror.compared().stream().map(c -> new io.portfoliolens.core.BetSplit.Candidate(
+                            c.instrument().uuid(), c.instrument().performance().name(),
+                            Optional.ofNullable(isinByUuid.get(c.instrument().uuid())),
+                            c.instrument().kind() == InstrumentKind.FUND)).toList();
+            var split = io.portfoliolens.core.BetSplit.of(candidates, settings.bets(), settings.benchmark(), overlaps);
+            return io.portfoliolens.core.BetScoreboard.of(mirror, window.period(), split, data.returns(),
+                            benchmark.prices().get());
+        }
+        catch (RuntimeException e)
+        {
+            LOG.warning("bet scoreboard: left out (" + e.getClass().getSimpleName() + ")");
+            return Optional.empty();
+        }
+    }
+
+    /** The extra position that stands for the benchmark fund in the analysis of the overlap. */
+    private static final String BENCHMARK_UUID = "lens-benchmark";
+
+    /** The composition a snapshot holds: the verified one, else the arithmetically accepted one the analysis also uses. */
+    private static Optional<io.portfoliolens.core.FundComposition> composition(
+                    CompositionRefreshCoordinator.Snapshot snapshot)
+    {
+        return snapshot.usableComposition().or(snapshot::unverifiedComposition);
+    }
+
+    /**
+     * The benchmark fund as a source row, when its composition is needed for the split: with benchmark prices, a
+     * confirmed provider key and no {@code LENS_CORE}, which replaces the measure (change add-bet-scoreboard).
+     */
+    private Optional<CompositionInstrument> benchmarkFund(boolean prices)
+    {
+        if (!prices || !settings.providerEnabled() || settings.bets().core().isPresent())
+            return Optional.empty();
+        return settings.benchmark().map(isin -> new CompositionInstrument(isin, Map.of(RestValuationAdapter.ISIN, isin)));
+    }
+
+    /**
+     * The weight each held fund shares with the benchmark's composition, by ISIN (change add-bet-scoreboard, design D1):
+     * the benchmark fund is one more position in the look-through, so the overlap is measured the way the Funds view
+     * measures it, share classes of one company counted together. A pure calculation over what the run already holds;
+     * it sends no request. Empty when the benchmark's composition is not available.
+     */
+    private Optional<Map<String, BigDecimal>> benchmarkOverlaps(LookThroughSession session,
+                    RestValuationAdapter.Scope scope, Optional<CompositionInstrument> benchmarkFund,
+                    List<CompositionRefreshCoordinator.Snapshot> retained, CompanyEnrichmentService.Snapshot attributes)
+    {
+        if (benchmarkFund.isEmpty())
+            return Optional.empty();
+        try
+        {
+            var snapshot = session.read(ACCOUNT, benchmarkFund.get());
+            if (snapshot.usableComposition().isEmpty() && snapshot.unverifiedComposition().isEmpty())
+                return Optional.empty();
+            var all = new ArrayList<>(retained);
+            all.add(snapshot);
+            var valuation = scope.valuation();
+            var currency = valuation.valuedSubset().getCurrencyCode();
+            var isin = benchmarkFund.get().identifiers().get(RestValuationAdapter.ISIN);
+            var held = new io.portfoliolens.core.HeldInstrument(BENCHMARK_UUID, "Benchmark", currency,
+                            Map.of(RestValuationAdapter.ISIN, isin));
+            var positions = new ArrayList<>(valuation.positions());
+            var weight = io.portfoliolens.core.Money.of(currency, 100 * io.portfoliolens.core.Money.FACTOR);
+            positions.add(new io.portfoliolens.core.SecuritiesValuation.Position(held, BigDecimal.ONE, weight));
+            var combined = new io.portfoliolens.core.SecuritiesValuation(valuation.date(), positions,
+                            valuation.diagnostics(),
+                            io.portfoliolens.core.Money.of(currency, valuation.valuedSubset().getAmount() + weight.getAmount()));
+            var result = new LookThroughAnalysis().calculate(combined, all, session.classifications(),
+                            instrument -> session.answered(ACCOUNT, instrument)).merged(attributes.entities());
+            return io.portfoliolens.core.BetSplit.overlaps(FundOverlap.of(result), BENCHMARK_UUID);
+        }
+        catch (RuntimeException e)
+        {
+            LOG.warning("benchmark overlap: left out (" + e.getClass().getSimpleName() + ")");
             return Optional.empty();
         }
     }
@@ -874,7 +1010,7 @@ public final class LensRun
      */
     private Optional<io.portfoliolens.core.RiskBudget.Company> benchmarkLeader(
                     io.portfoliolens.provider.FundCompositionProvider provider, CompositionRequestBudget budget,
-                    boolean prices)
+                    boolean prices, Optional<io.portfoliolens.core.FundComposition> stored)
     {
         var cache = new BenchmarkLeaderCache(settings.cacheDir());
         if (!settings.localStorageConfirmed() || settings.benchmark().isEmpty())
@@ -891,6 +1027,20 @@ public final class LensRun
         if (known.isPresent() && known.get().fresh(isin, today))
             return known.get().leader();
         var kept = known.filter(k -> k.isin().equals(isin)).flatMap(BenchmarkLeaderCache.Entry::leader);
+        // the composition the split into core and bets keeps in the store is the same answer: no second request
+        if (stored.isPresent())
+        {
+            var largest = io.portfoliolens.core.RiskBudget.largest(stored.get());
+            try
+            {
+                cache.store(new BenchmarkLeaderCache.Entry(isin, largest, today));
+            }
+            catch (IOException e)
+            {
+                LOG.warning("benchmark composition: the largest company could not be kept");
+            }
+            return largest;
+        }
         if (settings.eulerpoolKey().isEmpty() || !budget.acquirePermit(ACCOUNT, 1))
             return kept;
         try

@@ -1055,4 +1055,72 @@ public final class Texts
     public static final String StrategyCol5Years = "5 years";
 
     public static final String StrategyCol10Years = "10 years";
+
+    // ---- the bets against the benchmark (change add-bet-scoreboard)
+
+    public static final String StrategyBetsTitle = "Your bets against the benchmark";
+
+    public static final String StrategyBetsHint = "Each instrument is core or a bet, and each row shows what its instruments earned before taxes, less what the same money would have earned in the benchmark, bought and sold on the same days. This is the comparison of the Overview since its comparison start, and the rows add up to its money difference. The excess per year is that difference over the row's average capital and the years it was held; a row held for less than a year shows none. The verdict compares the monthly returns of a row with the benchmark's, over the months the row was held throughout, at the 95% level; it needs at least 36 months.";
+
+    public static final String StrategyBetsUnit = "Amounts in {0}, before taxes · {1} to {2}";
+
+    public static final String StrategyBetsLead = "{0} of the securities value is in bets. Before taxes the bets earned {1} and the core {2}.";
+
+    public static final String StrategyBetsNone = "The portfolio holds no bets: every instrument is part of the core. Before taxes the core earned {0}.";
+
+    public static final String StrategyBetsLess = "{0} less than the same money in the benchmark";
+
+    public static final String StrategyBetsMore = "{0} more than the same money in the benchmark";
+
+    public static final String StrategyBetsSame = "as much as the same money in the benchmark";
+
+    public static final String StrategyBetsCoreLess = "{0} less";
+
+    public static final String StrategyBetsCoreMore = "{0} more";
+
+    public static final String StrategyBetsCoreSame = "the same";
+
+    public static final String StrategyBetsCoreExplained = "Core: a fund that has at least half of its weight in common with the benchmark's holdings, and the benchmark fund itself.";
+
+    public static final String StrategyBetsCoreNamed = "Core: the instruments you name in LENS_CORE.";
+
+    public static final String StrategyBetsBetExplained = "Bet: every other instrument. A bet is a deviation from the benchmark, not a judgement of the instrument.";
+
+    public static final String StrategyBetsMissing = "The benchmark's holdings were not available, so every fund counts as a bet. LENS_CORE names the core without them.";
+
+    public static final String StrategyBetsUncomparedOne = "One fund could not be compared with the benchmark''s holdings and counts as a bet: {0}.";
+
+    public static final String StrategyBetsUncomparedMany = "{0} funds could not be compared with the benchmark''s holdings and count as bets: {1}.";
+
+    public static final String StrategyBetsRowCore = "Core";
+
+    public static final String StrategyBetsRowTotal = "Total";
+
+    public static final String StrategyBetsColRow = "Row";
+
+    public static final String StrategyBetsColShare = "Share of value";
+
+    public static final String StrategyBetsColFirst = "First held";
+
+    public static final String StrategyBetsColExcess = "Excess before taxes";
+
+    public static final String StrategyBetsColPerYear = "Excess per year";
+
+    public static final String StrategyBetsColMonths = "Months";
+
+    public static final String StrategyBetsColVerdict = "Verdict";
+
+    public static final String StrategyBetsColNeeded = "Years needed";
+
+    public static final String StrategyBetsLuck = "consistent with luck";
+
+    public static final String StrategyBetsDistinguishable = "distinguishable from luck";
+
+    public static final String StrategyBetsShort = "history too short";
+
+    public static final String StrategyBetsNeeded = "about {0}";
+
+    public static final String StrategyBetsNeededMany = "more than 999";
+
+    public static final String StrategyBetsDetailShared = "{0}: {1} of its weight in common with the benchmark";
 }

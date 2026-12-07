@@ -167,9 +167,25 @@ public final class StrategyCheck
     {
     }
 
+    /**
+     * @param bets
+     *            the scoreboard of the core and the bets against the benchmark (change add-bet-scoreboard); empty without
+     *            benchmark prices or without a compared instrument
+     */
     public record Result(Cost cost, Evidence evidence, Optional<Chain> chain, Optional<BenchmarkComparison.TaxStep> taxStep,
-                    Optional<Range> range, List<Switch> switches, List<Sale> sales, List<Drag> drags)
+                    Optional<Range> range, List<Switch> switches, List<Sale> sales, List<Drag> drags,
+                    Optional<BetScoreboard.Result> bets)
     {
+        public Result(Cost cost, Evidence evidence, Optional<Chain> chain, Optional<BenchmarkComparison.TaxStep> taxStep,
+                        Optional<Range> range, List<Switch> switches, List<Sale> sales, List<Drag> drags)
+        {
+            this(cost, evidence, chain, taxStep, range, switches, sales, drags, Optional.empty());
+        }
+
+        public Result withBets(Optional<BetScoreboard.Result> scoreboard)
+        {
+            return new Result(cost, evidence, chain, taxStep, range, switches, sales, drags, scoreboard);
+        }
     }
 
     public static Result evaluate(Input in)

@@ -1421,6 +1421,7 @@
     "reportingCurrency": "EUR",
     "results": [],
     "state": "FAILED",
+    "stretches": [],
     "taxRate": null,
     "trackingError": null,
     "tradeWarnings": 0,
@@ -1460,7 +1461,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "signalCount": 3,
   "signals": {
     "kinds": [

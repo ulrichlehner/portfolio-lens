@@ -1,8 +1,8 @@
 # Tasks
 
 ## 1. Page data
-- [ ] 1.1 Stretches per period (quarters or calendar years), the money comparison per stretch, `partial` when PP cannot answer.
-- [ ] 1.2 Schema 1.2.0 in `schema-1.json`, golden files, a test that counts the PP requests and checks GET only.
+- [x] 1.1 Stretches per period (quarters or calendar years), the money comparison per stretch, `partial` when PP cannot answer.
+- [x] 1.2 Schema 1.2.0 in `schema-1.json`, golden files, a test that counts the PP requests and checks GET only.
 
 ## 2. What drove it?
 - [ ] 2.1 Holdings joined by uuid; headline, the balance and the net gap.

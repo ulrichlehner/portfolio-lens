@@ -12833,6 +12833,166 @@
       }
     ],
     "state": "OK",
+    "stretches": [
+      {
+        "kind": "YEAR_TO_DATE",
+        "stretches": [
+          {
+            "closing": "2026-03-31",
+            "difference": -1215.972594397076,
+            "kind": "QUARTER",
+            "opening": "2025-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-06-30",
+            "difference": -906.7976410001962,
+            "kind": "QUARTER",
+            "opening": "2026-03-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -123.3416286155912,
+            "kind": "QUARTER",
+            "opening": "2026-06-30",
+            "partial": true
+          }
+        ]
+      },
+      {
+        "kind": "ONE_YEAR",
+        "stretches": [
+          {
+            "closing": "2025-09-30",
+            "difference": 560.9473033871176,
+            "kind": "QUARTER",
+            "opening": "2025-07-20",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": -251.713679764963,
+            "kind": "QUARTER",
+            "opening": "2025-09-30",
+            "partial": true
+          },
+          {
+            "closing": "2026-03-31",
+            "difference": -1215.972594397076,
+            "kind": "QUARTER",
+            "opening": "2025-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-06-30",
+            "difference": -906.7976410001962,
+            "kind": "QUARTER",
+            "opening": "2026-03-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -123.3416286155912,
+            "kind": "QUARTER",
+            "opening": "2026-06-30",
+            "partial": true
+          }
+        ]
+      },
+      {
+        "kind": "TWO_YEARS",
+        "stretches": [
+          {
+            "closing": "2024-12-31",
+            "difference": -2001.100824931254,
+            "kind": "YEAR",
+            "opening": "2024-07-20",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": 2156.4678528813066,
+            "kind": "YEAR",
+            "opening": "2024-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -2065.5938350952051,
+            "kind": "YEAR",
+            "opening": "2025-12-31",
+            "partial": true
+          }
+        ]
+      },
+      {
+        "kind": "THREE_YEARS",
+        "stretches": [
+          {
+            "closing": "2023-12-31",
+            "difference": 1749.9547308480772,
+            "kind": "YEAR",
+            "opening": "2023-07-20",
+            "partial": true
+          },
+          {
+            "closing": "2024-12-31",
+            "difference": -2663.455829969127,
+            "kind": "YEAR",
+            "opening": "2023-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": 2156.4678528813066,
+            "kind": "YEAR",
+            "opening": "2024-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -2065.5938350952051,
+            "kind": "YEAR",
+            "opening": "2025-12-31",
+            "partial": true
+          }
+        ]
+      },
+      {
+        "kind": "SINCE_FIRST_TRADE",
+        "stretches": [
+          {
+            "closing": "2023-12-31",
+            "difference": 1438.27758770193,
+            "kind": "YEAR",
+            "opening": "2023-03-05",
+            "partial": true
+          },
+          {
+            "closing": "2024-12-31",
+            "difference": -2663.455829969127,
+            "kind": "YEAR",
+            "opening": "2023-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": 2156.4678528813066,
+            "kind": "YEAR",
+            "opening": "2024-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -2065.5938350952051,
+            "kind": "YEAR",
+            "opening": "2025-12-31",
+            "partial": true
+          }
+        ]
+      }
+    ],
     "taxRate": {
       "name": null,
       "rate": 0.06656554712892741,
@@ -13000,6 +13160,29 @@
         "irr": 0.0244,
         "portfolio": 0.0219646098003629764,
         "reading": null,
+        "stretches": [
+          {
+            "closing": "2026-03-31",
+            "difference": -1215.972594397076,
+            "kind": "QUARTER",
+            "opening": "2025-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-06-30",
+            "difference": -906.7976410001962,
+            "kind": "QUARTER",
+            "opening": "2026-03-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -123.3416286155912,
+            "kind": "QUARTER",
+            "opening": "2026-06-30",
+            "partial": true
+          }
+        ],
         "ttwror": 0.0215
       },
       "gold": null,
@@ -13194,6 +13377,43 @@
         "irr": 0.061,
         "portfolio": 0.0541406196213425129,
         "reading": null,
+        "stretches": [
+          {
+            "closing": "2025-09-30",
+            "difference": 560.9473033871176,
+            "kind": "QUARTER",
+            "opening": "2025-07-20",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": -251.713679764963,
+            "kind": "QUARTER",
+            "opening": "2025-09-30",
+            "partial": true
+          },
+          {
+            "closing": "2026-03-31",
+            "difference": -1215.972594397076,
+            "kind": "QUARTER",
+            "opening": "2025-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-06-30",
+            "difference": -906.7976410001962,
+            "kind": "QUARTER",
+            "opening": "2026-03-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -123.3416286155912,
+            "kind": "QUARTER",
+            "opening": "2026-06-30",
+            "partial": true
+          }
+        ],
         "ttwror": 0.0537
       },
       "gold": null,
@@ -13388,6 +13608,29 @@
         "irr": 0.0976,
         "portfolio": 0.0863189852700490998,
         "reading": null,
+        "stretches": [
+          {
+            "closing": "2024-12-31",
+            "difference": -2001.100824931254,
+            "kind": "YEAR",
+            "opening": "2024-07-20",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": 2156.4678528813066,
+            "kind": "YEAR",
+            "opening": "2024-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -2065.5938350952051,
+            "kind": "YEAR",
+            "opening": "2025-12-31",
+            "partial": true
+          }
+        ],
         "ttwror": 0.0859
       },
       "gold": null,
@@ -13582,6 +13825,36 @@
         "irr": 0.1342,
         "portfolio": 0.1184993759750390016,
         "reading": null,
+        "stretches": [
+          {
+            "closing": "2023-12-31",
+            "difference": 1749.9547308480772,
+            "kind": "YEAR",
+            "opening": "2023-07-20",
+            "partial": true
+          },
+          {
+            "closing": "2024-12-31",
+            "difference": -2663.455829969127,
+            "kind": "YEAR",
+            "opening": "2023-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": 2156.4678528813066,
+            "kind": "YEAR",
+            "opening": "2024-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -2065.5938350952051,
+            "kind": "YEAR",
+            "opening": "2025-12-31",
+            "partial": true
+          }
+        ],
         "ttwror": 0.1181
       },
       "gold": null,
@@ -13776,6 +14049,36 @@
         "irr": 0.1586,
         "portfolio": 0.1399872919818456884,
         "reading": null,
+        "stretches": [
+          {
+            "closing": "2023-12-31",
+            "difference": 1438.27758770193,
+            "kind": "YEAR",
+            "opening": "2023-03-05",
+            "partial": true
+          },
+          {
+            "closing": "2024-12-31",
+            "difference": -2663.455829969127,
+            "kind": "YEAR",
+            "opening": "2023-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2025-12-31",
+            "difference": 2156.4678528813066,
+            "kind": "YEAR",
+            "opening": "2024-12-31",
+            "partial": true
+          },
+          {
+            "closing": "2026-07-20",
+            "difference": -2065.5938350952051,
+            "kind": "YEAR",
+            "opening": "2025-12-31",
+            "partial": true
+          }
+        ],
         "ttwror": 0.1396
       },
       "gold": null,
@@ -13834,7 +14137,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "signalCount": 26,
   "signals": {
     "kinds": [

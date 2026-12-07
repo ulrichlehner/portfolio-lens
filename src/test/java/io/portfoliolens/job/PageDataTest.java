@@ -200,6 +200,76 @@ public class PageDataTest
         assertFalse(run.data().contains("Synthetic Benchmark Only"));
     }
 
+    private static JsonObject period(JsonObject data, String kind)
+    {
+        for (var p : data.getAsJsonArray("periods"))
+            if (p.getAsJsonObject().get("kind").getAsString().equals(kind))
+                return p.getAsJsonObject();
+        throw new AssertionError("no period " + kind);
+    }
+
+    /**
+     * Scenarios "One year", "Requests" (change add-new-page-drove-view): quarters for a year, calendar years for three
+     * years, each stretch read once with GET, cut to its period.
+     */
+    @Test
+    public void testGapPerStretch() throws Exception
+    {
+        Run run;
+        List<FakePpServer.Request> requests;
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 20);
+            run = run(pp, SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK),
+                            Map.of(LensConfig.BENCHMARK, BENCHMARK));
+            requests = pp.requests();
+        }
+        assertTrue(requests.stream().allMatch(r -> r.method().equals("GET")));
+        var queries = requests.stream().filter(r -> r.path().split("\\?")[0].endsWith("/performance"))
+                        .map(r -> r.path().split("\\?")[1]).toList();
+        assertEquals(queries.size(), new java.util.HashSet<>(queries).size(), "a performance window was read twice");
+
+        var year = period(run.json(), "ONE_YEAR").getAsJsonObject("compare").getAsJsonArray("stretches");
+        assertEquals(5, year.size());
+        assertEquals("2025-07-20", year.get(0).getAsJsonObject().get("opening").getAsString());
+        assertEquals("2025-09-30", year.get(0).getAsJsonObject().get("closing").getAsString());
+        assertEquals("2026-07-20", year.get(4).getAsJsonObject().get("closing").getAsString());
+        var three = period(run.json(), "THREE_YEARS").getAsJsonObject("compare").getAsJsonArray("stretches");
+        assertEquals(4, three.size());
+        for (var periodKind : List.of("ONE_YEAR", "THREE_YEARS"))
+            for (var e : period(run.json(), periodKind).getAsJsonObject("compare").getAsJsonArray("stretches"))
+            {
+                var s = e.getAsJsonObject();
+                assertEquals(periodKind.equals("ONE_YEAR") ? "QUARTER" : "YEAR", s.get("kind").getAsString());
+                var query = "openingDate=" + s.get("opening").getAsString() + "&closingDate=" + s.get("closing").getAsString();
+                assertTrue(queries.stream().anyMatch(q -> q.startsWith(query)), "not read: " + query);
+            }
+    }
+
+    /** Scenario "Stretch not answered": the run succeeds, the stretch is missing, the others are marked partial. */
+    @Test
+    public void testStretchNotAnswered() throws Exception
+    {
+        Run run;
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            SyntheticPerformance.serve(pp, 20);
+            pp.answer("/v1/files/" + FakePpServer.FILE_ID
+                            + "/performance?openingDate=2025-09-30&closingDate=2025-12-31"
+                            + "&reportingCurrency=EUR&costMethod=fifo", 500, "{}");
+            run = run(pp, SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK),
+                            Map.of(LensConfig.BENCHMARK, BENCHMARK));
+        }
+        var year = period(run.json(), "ONE_YEAR").getAsJsonObject("compare").getAsJsonArray("stretches");
+        assertEquals(4, year.size());
+        for (var e : year)
+        {
+            assertFalse(e.getAsJsonObject().get("opening").getAsString().equals("2025-09-30"));
+            assertTrue(e.getAsJsonObject().get("partial").getAsBoolean());
+        }
+        assertEquals(3, period(run.json(), "YEAR_TO_DATE").getAsJsonObject("compare").getAsJsonArray("stretches").size());
+    }
+
     /** Scenario "New page beside today's page" and "No web build": lens-next.html exactly when the build has the new page. */
     @Test
     public void testNewPageBesideTodaysPage() throws Exception

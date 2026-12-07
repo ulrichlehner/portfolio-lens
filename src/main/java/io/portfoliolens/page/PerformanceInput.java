@@ -1,5 +1,6 @@
 package io.portfoliolens.page;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -56,8 +57,58 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
                 List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
                 Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
                 Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate, Optional<LocalDate> comparisonStart,
-                Optional<Double> trackingError)
+                Optional<Double> trackingError, List<PeriodStretches> stretches)
 {
+    public PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
+                    List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
+                    List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
+                    Optional<String> benchmarkId, Optional<String> benchmarkName, Optional<io.portfoliolens.core.TaxRate> taxRate,
+                    Optional<Gold> gold, List<Growth> growth, Optional<LocalDate> valuationDate,
+                    Optional<LocalDate> comparisonStart, Optional<Double> trackingError)
+    {
+        this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
+                        openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, valuationDate,
+                        comparisonStart, trackingError, List.of());
+    }
+
+    /**
+     * The money comparison of one stretch of a period (change add-new-page-drove-view, D2).
+     *
+     * @param difference
+     *            the gap before taxes in the stretch: what the portfolio earned minus what the same money earned in
+     *            the benchmark
+     * @param partial
+     *            whether the comparison misses money in this stretch, or the period misses a stretch Portfolio
+     *            Performance could not answer
+     */
+    public record Stretch(io.portfoliolens.core.Stretches.Kind kind, LocalDate opening, LocalDate closing,
+                    BigDecimal difference, boolean partial)
+    {
+        public Stretch
+        {
+            Objects.requireNonNull(kind);
+            Objects.requireNonNull(opening);
+            Objects.requireNonNull(closing);
+            Objects.requireNonNull(difference);
+        }
+    }
+
+    /** The stretches of one period, oldest first. */
+    public record PeriodStretches(io.portfoliolens.core.PerformancePeriods.Kind kind, List<Stretch> stretches)
+    {
+        public PeriodStretches
+        {
+            Objects.requireNonNull(kind);
+            stretches = List.copyOf(stretches);
+        }
+    }
+
+    /** The stretches of a period; empty when it has none. */
+    public Optional<List<Stretch>> stretchesOf(io.portfoliolens.core.PerformancePeriods.Kind kind)
+    {
+        return stretches.stream().filter(s -> s.kind() == kind).findFirst().map(PeriodStretches::stretches);
+    }
+
     public PerformanceInput(State state, Optional<String> failure, String reportingCurrency, List<Period> periods,
                     List<PeriodResult> results, BenchmarkState benchmarkState, Optional<LocalDate> benchmarkLastPriceDate,
                     List<PeriodBenchmark> benchmarks, List<OpenLotBenchmark> openLots, int tradeWarnings,
@@ -67,7 +118,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
     {
         this(state, failure, reportingCurrency, periods, results, benchmarkState, benchmarkLastPriceDate, benchmarks,
                         openLots, tradeWarnings, benchmarkId, benchmarkName, taxRate, gold, growth, valuationDate,
-                        comparisonStart, Optional.empty());
+                        comparisonStart, Optional.empty(), List.of());
     }
 
     /**
@@ -188,6 +239,7 @@ public record PerformanceInput(State state, Optional<String> failure, String rep
         Objects.requireNonNull(valuationDate);
         Objects.requireNonNull(comparisonStart);
         Objects.requireNonNull(trackingError);
+        stretches = List.copyOf(stretches);
     }
 
     /** A result without periods: no trades, or a failure with its reason. */

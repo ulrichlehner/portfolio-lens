@@ -24,8 +24,10 @@ what was held at the stretch's start. The page data gets `periods[].compare.stre
 - Each stretch answers "what did the same money in the benchmark do in this stretch", which a person can read alone.
   Because a gap carries over and grows, the stretches do not add up exactly to the whole period's gap. The chart says
   so in one line when the sum differs by more than 5 %; it never forces them to add up.
-- Requests are GET only, local, and skipped for stretches already answered while the inputs are unchanged (the run's
-  input fingerprint). A stretch PP cannot answer is left out and marked `partial`.
+- Requests are GET only and local. Periods share the stretches they have in common, and a stretch that is a whole
+  period (such as the current year) reuses that period's answer, so each window is read once per run. Like every
+  performance read, they happen only when the run recalculates. A stretch PP cannot answer is left out and the other
+  stretches of its period are marked `partial`; a stretch whose comparison misses money is marked `partial` too.
 
 ### D3. Schema 1.2.0
 Additive only, described in `schema-1.json`.

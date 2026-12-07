@@ -280,4 +280,95 @@ public class LensConfigTest
         assertTrue(malformed.settings().isEmpty());
         assertTrue(errors(malformed).contains(LensConfig.GOLD), errors(malformed));
     }
+
+    private static final String FUND_A = "XX0000000002";
+    private static final String FUND_B = "XX0000000010";
+    private static final String FUND_C = "XX0000000028";
+
+    @Test
+    public void testCoreAndBetsUnsetByDefault()
+    {
+        // change add-bet-scoreboard: both settings are optional
+        assertEquals(io.portfoliolens.core.BetSettings.NONE, load(minimal()).settings().orElseThrow().bets());
+    }
+
+    @Test
+    public void testCoreNamed()
+    {
+        // spec "Core setting": a comma-separated list of ISINs, blanks around them and empty entries are ignored
+        var env = minimal();
+        env.put(LensConfig.CORE, " " + FUND_A + " , " + FUND_B + ",");
+        var core = load(env).settings().orElseThrow().bets().core().orElseThrow();
+        assertEquals(java.util.Set.of(FUND_A, FUND_B), core);
+    }
+
+    @Test
+    public void testMalformedCoreNamesTheSetting()
+    {
+        // spec "Malformed value"
+        for (var bad : List.of("WORLD", FUND_A + ",WORLD", FUND_A + ";" + FUND_B, "XX0000000003", ","))
+        {
+            var env = minimal();
+            env.put(LensConfig.CORE, bad);
+            var result = load(env);
+            assertTrue(result.settings().isEmpty(), bad);
+            assertTrue(errors(result).contains(LensConfig.CORE), errors(result));
+            assertFalse(errors(result).contains("WORLD"), "no value in the message");
+        }
+    }
+
+    @Test
+    public void testBetGroups()
+    {
+        // spec "Bet groups": name=ISIN+ISIN entries separated by semicolons
+        var env = minimal();
+        env.put(LensConfig.BETS, "Emerging markets=" + FUND_A + "+" + FUND_B + "; Energy = " + FUND_C + ";");
+        var bets = load(env).settings().orElseThrow().bets();
+        assertEquals(java.util.List.of("Emerging markets", "Energy"), List.copyOf(bets.groups().keySet()));
+        assertEquals(java.util.Set.of(FUND_A, FUND_B), bets.groups().get("Emerging markets"));
+        assertEquals(Optional.of("Energy"), bets.groupOf(FUND_C));
+        assertEquals(Optional.empty(), bets.groupOf("XX0000000036"));
+        assertTrue(bets.core().isEmpty());
+    }
+
+    @Test
+    public void testInvalidBetGroupsNameTheSetting()
+    {
+        // spec "Instrument in two groups", an empty name and a malformed ISIN
+        for (var bad : List.of("One=" + FUND_A + ";Two=" + FUND_A + "+" + FUND_B, "=" + FUND_A, "One=WORLD",
+                        "One=" + FUND_A + "+", "One", "One="))
+        {
+            var env = minimal();
+            env.put(LensConfig.BETS, bad);
+            var result = load(env);
+            assertTrue(result.settings().isEmpty(), bad);
+            assertTrue(errors(result).contains(LensConfig.BETS), errors(result));
+        }
+    }
+
+    @Test
+    public void testGroupedInstrumentCannotBeNamedAsCore()
+    {
+        // spec "Bet groups": an instrument in a group and in LENS_CORE is a configuration error
+        var env = minimal();
+        env.put(LensConfig.CORE, FUND_A);
+        env.put(LensConfig.BETS, "One=" + FUND_A + "+" + FUND_B);
+        var result = load(env);
+        assertTrue(result.settings().isEmpty());
+        assertTrue(errors(result).contains(LensConfig.BETS), errors(result));
+        env.put(LensConfig.BETS, "One=" + FUND_B);
+        assertTrue(load(env).settings().isPresent());
+    }
+
+    @Test
+    public void testCoreAndBetsChangeTheFingerprintPart()
+    {
+        var plain = load(minimal()).settings().orElseThrow().fingerprintPart();
+        var env = minimal();
+        env.put(LensConfig.CORE, FUND_A);
+        var named = load(env).settings().orElseThrow().fingerprintPart();
+        env.put(LensConfig.BETS, "One=" + FUND_B);
+        var grouped = load(env).settings().orElseThrow().fingerprintPart();
+        assertFalse(plain.equals(named) || named.equals(grouped));
+    }
 }

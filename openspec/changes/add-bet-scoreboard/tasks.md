@@ -2,7 +2,7 @@
 
 ## 1. Settings
 
-- [ ] 1.1 Read `LENS_CORE` and `LENS_BETS` in `LensConfig` with the errors of the spec; verify with new cases in the configuration test (`scripts/dev.sh test LensConfigTest`).
+- [x] 1.1 Read `LENS_CORE` and `LENS_BETS` in `LensConfig` with the errors of the spec; verify with new cases in the configuration test (`scripts/dev.sh test LensConfigTest`).
 
 ## 2. Split into core and bets
 

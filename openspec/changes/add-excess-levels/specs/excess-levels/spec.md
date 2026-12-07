@@ -86,3 +86,7 @@ same level for the same period.
 #### Scenario: One period, three views
 - **WHEN** the level since the comparison start is about level
 - **THEN** the lead card, the Performance excess figure for that period and the Strategy verdict all say "About level with the benchmark".
+
+#### Scenario: Prices start after the first trade
+- **WHEN** the period since the first trade opens before the comparison start, the benchmark has no return for the whole period, the money comparison from the comparison start shows a gap of 3.50 pp behind, and the tracking error is 2.00%
+- **THEN** the usual swing counts the years from the comparison start to the closing (2.83 pp over 731 days), the level is behind, within the usual swings, and the lead card and the Strategy verdict show the level and the scale.

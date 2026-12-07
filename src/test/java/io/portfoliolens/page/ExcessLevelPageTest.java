@@ -217,4 +217,31 @@ public class ExcessLevelPageTest
         assertFalse(noneItem.note().contains("benchmark,") || noneItem.note().contains("level"), noneItem.note());
         assertTrue(noneItem.signed());
     }
+
+    @Test
+    public void testPeriodSinceTheFirstTradeWithPricesStartingLaterHasALevel()
+    {
+        // the benchmark has no return for the whole period, the money comparison from the comparison start exists
+        var start = LocalDate.of(2024, 1, 1);
+        var period = new Period(Kind.SINCE_FIRST_TRADE, OPENING, CLOSING, true);
+        var zero = BigDecimal.ZERO;
+        var breakdown = new PerformanceBreakdown(d("100000"), zero, zero, zero, zero, zero, zero, zero, d("100000"));
+        var performance = new Performance(OPENING, CLOSING, "EUR", Optional.of(d("0.08")), Optional.of(d("0.07")),
+                        breakdown);
+        var result = new PeriodResult(period, performance, List.of(), zero, zero, List.of());
+        var before = new BeforeTax(d("6500"), d("10000"), d("100000"), d("100000"));
+        var comparison = new PeriodBenchmark(period, Optional.empty(), Optional.empty(), Optional.empty(), List.of(),
+                        Optional.of(before), Optional.empty());
+        var input = new PerformanceInput(PerformanceInput.State.OK, Optional.empty(), "EUR", List.of(period),
+                        List.of(result), BenchmarkState.OK, Optional.of(CLOSING), List.of(comparison), List.of(), 0,
+                        Optional.of("IE00SYNTH0001"), Optional.empty(), Optional.empty(), Optional.empty(), List.of(),
+                        Optional.empty(), Optional.of(start), Optional.of(0.02));
+        var html = lead(new PerformanceSection(input, new ReviewSignals.Result(List.of(), Map.of())));
+        // 3.50 pp behind; the usual swing over the 731 days from the comparison start is 2.83 pp (over the four years from
+        // the first trade it would be 4.00 pp, and the gap about level)
+        assertTrue(html.contains("<div class=\"verdict down\">Behind the benchmark, within the usual swings, by EUR 3,500.00"), html);
+        assertTrue(text(html).contains("The usual swing of this period is 2.83 pp."), html);
+        assertTrue(html.contains("<figure class=\"scale\""), html);
+        assertTrue(html.startsWith("<div class=\"lead\" data-guide=\"lead\">"), html);
+    }
 }

@@ -102,3 +102,12 @@ carry its dates and whether it is partial. Without a benchmark the stretches SHA
 #### Scenario: One year
 - **WHEN** a run compares the last 12 months with the benchmark
 - **THEN** that period has stretches of up to five quarters, cut to the window, each with its gap in euros.
+
+### Requirement: Fund fees a year
+With the benchmark's running costs known, the page data SHALL give the fund fees a year of the held funds at today's
+values, the same for the same money in the benchmark, and the funds whose running costs are unknown. It SHALL add no
+request to Portfolio Performance or a provider.
+
+#### Scenario: Funds and shares
+- **WHEN** the person holds two funds with known running costs and one share
+- **THEN** the portfolio's fees are the two funds' costs times their values, and the share adds nothing.

@@ -1,8 +1,8 @@
 # Tasks
 
 ## 1. Page data
-- [ ] 1.1 `strategy.cost.funds` (portfolio, benchmark, unknown) from the TERs the Strategy view reads; null without the benchmark's TER.
-- [ ] 1.2 Schema 1.3.0 in `schema-1.json`, golden files, a test with known TERs and one with an unknown TER.
+- [x] 1.1 `strategy.cost.funds` (portfolio, benchmark, unknown) from the TERs the Strategy view reads; null without the benchmark's TER.
+- [x] 1.2 Schema 1.3.0 in `schema-1.json`, golden files, a test with known TERs and one with an unknown TER.
 
 ## 2. Is my approach worth it?
 - [ ] 2.1 Headline and the three facts from the comparison since the first trade and the gap level.

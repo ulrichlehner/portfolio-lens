@@ -91,19 +91,32 @@ data quality line. Each part SHALL lead to its view. It SHALL use only data the 
 - **THEN** the Overview shows the securities value, the largest exposures and the data quality line, and states that there is no performance yet.
 
 ### Requirement: Overview lead card
-The lead card SHALL show four parts in this order: the verdict before taxes with the difference in money and in
-percentage points at the same weight; a table of both returns and their difference in money and points, before and,
-with a tax rate, after taxes; the largest drags and lifts against the benchmark in two lists; and the sources: the
-benchmark's name and ISIN, the TTWROR and IRR as Portfolio Performance shows them, and the tax rate's source, or
-without a rate how to set one.
+The lead card SHALL show four parts in this order: the verdict before taxes, worded by the level of the gap, with the
+difference in money and in percentage points at the same weight; a table of both returns and their difference in
+money and points, before and, with a tax rate, after taxes; the largest drags and lifts against the benchmark in two
+lists; and the sources: the benchmark's name and ISIN, the TTWROR and IRR as Portfolio Performance shows them, and the
+tax rate's source, or without a rate how to set one. Under the verdict it SHALL show the scale of the usual swings
+when there is one.
 
 #### Scenario: Rate matched from the bookings
 - **WHEN** the tax rate was matched to the Austrian capital gains tax from the bookings
 - **THEN** the table's second row is "After taxes 27.50%" and the sources name "Austrian capital gains tax, matched from your bookings".
 
 #### Scenario: Money and points in the verdict
-- **WHEN** before taxes the portfolio returned +8.00% and the benchmark +9.00% on the same money, a difference of -500
-- **THEN** the verdict reads "Behind the benchmark by EUR 500 and 1.00 pp before taxes" and the table's first row shows -EUR 500 and -1.00 pp.
+- **WHEN** before taxes the portfolio returned +8.00% and the benchmark +9.00% on the same money, a difference of -500, and the usual swing is 0.40 pp
+- **THEN** the verdict reads "Clearly behind the benchmark by EUR 500 and 1.00 pp before taxes" and the table's first row shows -EUR 500 and -1.00 pp.
+
+#### Scenario: About level
+- **WHEN** the same difference of -500 and -1.00 pp has a usual swing of 3.00 pp
+- **THEN** the verdict reads "About level with the benchmark: EUR 500 and 1.00 pp behind before taxes".
+
+#### Scenario: Within the usual swings
+- **WHEN** the same difference has a usual swing of 0.80 pp
+- **THEN** the verdict reads "Behind the benchmark, within the usual swings, by EUR 500 and 1.00 pp before taxes".
+
+#### Scenario: History too short
+- **WHEN** the same difference has no usual swing
+- **THEN** the verdict reads "Behind the benchmark by EUR 500 and 1.00 pp before taxes" and a line says that at least 36 months are needed to judge the size of the gap.
 
 #### Scenario: Drags and lifts
 - **WHEN** four instruments have a money excess of -1,700, -500, -300 and -100 and two of +600 and +20
@@ -297,3 +310,25 @@ both dates are the same, the sources SHALL NOT add this line.
 #### Scenario: Same day
 - **WHEN** the comparison date is the valuation date
 - **THEN** the lead card sources show no comparison date line.
+
+### Requirement: Lead card date range
+When the comparison start is after the first trade, the Overview SHALL title the period since the first trade with the
+range from the comparison start to the comparison date and say next to it why the comparison starts there. The
+Performance view SHALL keep the range of the whole history and say that the benchmark comparison starts later. The
+period's label SHALL stay "Since first trade".
+
+#### Scenario: Benchmark history starts later
+- **WHEN** the first trade is on 2023-03-06, the first benchmark price is from 2024-01-02 and the comparison date is 2026-07-20
+- **THEN** the Overview shows "Since first trade" with the range "2024-01-02 to 2026-07-20" and the line "The comparison starts on this day because no benchmark prices exist earlier."
+
+#### Scenario: Gold compared
+- **WHEN** the comparison start is 2024-01-02 and gold is compared
+- **THEN** the line reads "The comparison starts on this day because no benchmark or gold prices exist earlier."
+
+#### Scenario: Prices cover the first trade
+- **WHEN** the benchmark prices start before the first trade
+- **THEN** the range runs from the day before the first trade as before and no line is added.
+
+#### Scenario: Performance view
+- **WHEN** the comparison start is 2024-01-02 and the first trade is in 2023
+- **THEN** the Performance view's range still opens on the whole history and a line says the comparison with the benchmark starts on the first day with benchmark prices.

@@ -3,7 +3,7 @@
 <!-- The agent keeps this file current. One row per workstream. Newest change first.
      State: planned | active | blocked | review | done. Remove "done" rows after one week. -->
 
-Updated: 2026-12-07
+Updated: 2026-12-07 18:40
 
 ## Needs you
 
@@ -13,6 +13,10 @@ Updated: 2026-12-07
 
 | Workstream | State | Next step | Blocker |
 | --- | --- | --- | --- |
+| add-excess-levels (levels for the gap to the benchmark) | done | none (merged as #111, archived) | none |
+| add-bet-scoreboard (core and bets in the Strategy view) | done | none (merged as #109, archived) | none |
+| fix-lead-card-comparison-start | done | none (merged as #107, archived) | none |
+| playbook 0.41.0 and migrations 0013 to 0021 | done | none (merged as #105, #106, #108, #110) | none |
 | add-whats-new (New markers after updates) | done | none (merged as #96, archived in #97) | none |
 | add-page-guide (guide, tour, concepts, How to read) | done | none (merged as #94, archived) | none |
 | ci-parallel-tests | done | none (merged as #93) | none |

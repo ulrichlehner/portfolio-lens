@@ -2,7 +2,7 @@
 
 ## 1. Level
 
-- [ ] 1.1 Add the usual swing and the level in a new core class; verify with a unit test per scenario of "Usual swing" and "Level of a gap" (`scripts/dev.sh test ExcessLevelTest`).
+- [x] 1.1 Add the usual swing and the level in a new core class; verify with a unit test per scenario of "Usual swing" and "Level of a gap" (`scripts/dev.sh test ExcessLevelTest`).
 - [ ] 1.2 Carry the tracking error and the period lengths to the page input; verify with an existing run test that the value reaches the page model.
 
 ## 2. Page

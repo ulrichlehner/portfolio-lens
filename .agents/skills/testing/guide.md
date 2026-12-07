@@ -19,6 +19,10 @@ Test each rule at the lowest level that can prove it. Add a higher-level test on
 
 Tools: the stack's standard runner (for example pytest, Vitest, `go test`, `cargo test`, JUnit). Integration with real services: Testcontainers or Compose services in the dev container. Browser end-to-end: Playwright.
 
+## Scope
+
+Test the code this project owns. Some projects wrap code that another repository owns and tests: a fork, a vendored upstream, a workspace around a checkout. That repository's tests and CI stay the gate for its code. List its test command in `## Tests` as a separate line (`- <repo> code: <command>`), run it before you send changes there, and do not copy its suite into this project's CI. A project with no code of its own marks each level `none - <reason>` and adds no test job.
+
 ## When to write tests
 
 1. **Behaviour change.** Every OpenSpec scenario gets at least one test that checks its WHEN and THEN. Add the tests as tasks in `tasks.md`.
@@ -65,7 +69,7 @@ To set it up:
 2. Add a `## Tests` section to `AGENTS.md`, above the playbook block: one command per level (unit, integration, end-to-end, all). Same format as in "Run" above.
 3. Make each command run in the dev container: `./agent sh -c '<command>'`. Move missing test tools into `.devcontainer/Dockerfile`.
 4. If the `dev-tooling` guide is adopted: add the test tasks (`Test: unit`, `Test: integration`, `Test: e2e`, `Test: all`) and a `Tests (debug)` config to both editors. Leave out levels the project does not have.
-5. If CI does not run the tests on PRs, add a job that runs them in the dev container, for example with `devcontainers/ci`. Pin the action by commit SHA. It becomes a required check: say so in the PR.
+5. If CI does not run the project's own tests on PRs (see "Scope"), add a job that runs them in the dev container, for example with `devcontainers/ci`. Pin the action by commit SHA. It becomes a required check: say so in the PR.
 6. Do not write new tests here. List missing levels as a "Needs you" decision.
 
 In the PR: one line with the test commands per level and the CI test job. Name levels marked `none`.

@@ -66,10 +66,10 @@ Replacing a framework or a database, or a rewrite, is not maintenance. Plan it a
 
 Session start lists due maintenance only once the guide is adopted. To set it up:
 
-1. Find the runtimes, languages, frameworks, databases and major tools, and every file that sets their version: `.devcontainer/Dockerfile`, CI workflows, version files (`.nvmrc`, `.python-version`, `.tool-versions`, `rust-toolchain.toml`, `go.mod`), package manifests, Compose files.
+1. Find the runtimes, languages, frameworks, databases and major tools, and every file that sets their version: `.devcontainer/Dockerfile`, CI workflows, version files (`.nvmrc`, `.python-version`, `go.mod`), package manifests, Compose files.
 2. Add the `## Stack` section (see "The stack") to `AGENTS.md`, above the playbook block. Use endoflife.date names where they exist.
 3. Two files that set one runtime to different versions: list them in the PR; do not fix them here.
-4. In `.github/dependabot.yml`, add a block for every package ecosystem, with the two groups (minor and patch, major). Where a `## Stack` line names an `updates:` job, ignore minor and patch instead (`update-types: ["version-update:semver-minor", "version-update:semver-patch"]`). Leave out the major group there, so each major gets its own PR.
+4. In `.github/dependabot.yml`, add a block for every package ecosystem, with the two groups (minor and patch, major). Where a `## Stack` line names an `updates:` job, ignore minor and patch instead (`update-types: ["version-update:semver-minor", "version-update:semver-patch"]`). Leave out the major group there, so each major gets its own PR. Pin and `ignore` Docker tags with a runtime suffix (`-jdk-21`).
 5. Run `sh .agents/skills/maintain/due.sh`. If it lists anything, add one "Needs you" item: "Pick which upgrades to do now". Do not upgrade here.
 
 In the PR: one line with the stack list and the Dependabot ecosystems added.

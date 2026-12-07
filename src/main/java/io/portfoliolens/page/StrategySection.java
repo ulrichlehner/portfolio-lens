@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import io.portfoliolens.core.BetScoreboard;
 import io.portfoliolens.core.StrategyCheck;
 import io.portfoliolens.page.PerformanceSection.Cell;
 import io.portfoliolens.page.PerformanceSection.Col;
@@ -92,6 +93,8 @@ final class StrategySection
         var r = result.get();
         if (!verdict.isEmpty())
             out.append("<h3 class=\"perf-period\">").append(e(Texts.StrategyVerdictTitle)).append("</h3>").append(verdict);
+        // the card that explains the lead figure by the core and the bets (change add-bet-scoreboard)
+        r.bets().ifPresent(b -> bets(out, b));
         cost(out, r.cost());
         r.taxStep().ifPresent(t -> taxStep(out, t));
         evidence(out, r);
@@ -102,6 +105,101 @@ final class StrategySection
         drags(out, r);
         out.append("</section>\n");
         return out.toString();
+    }
+
+    /**
+     * The core and the bets against the benchmark (change add-bet-scoreboard): a lead sentence, one row for the core, one
+     * per bet and a total, then what "core" and "bet" mean and what the card could not compare. Measurements only.
+     */
+    private void bets(StringBuilder out, BetScoreboard.Result b)
+    {
+        var rows = new ArrayList<Row>();
+        for (var row : b.rows())
+            rows.add(betRow(row));
+        var fixed = List.of(betRow(b.total()));
+        var unit = MessageFormat.format(Texts.StrategyBetsUnit, currency, Values.Date.format(b.period().opening()),
+                        Values.Date.format(b.period().closing()));
+        var table = new Table("bets", Texts.StrategyBetsTitle, Texts.StrategyBetsHint, unit, "",
+                        List.of(new Col(Texts.StrategyBetsColRow, Fit.NAME, false),
+                                        new Col(Texts.StrategyBetsColShare, Fit.PERCENT, false),
+                                        new Col(Texts.StrategyBetsColFirst, Fit.DATE, false),
+                                        Col.signed(Texts.StrategyBetsColExcess, Fit.AMOUNT, false),
+                                        Col.signed(Texts.StrategyBetsColPerYear, Fit.POINTS, false),
+                                        new Col(Texts.StrategyBetsColMonths, Fit.COUNT, false),
+                                        new Col(Texts.StrategyBetsColVerdict, Fit.AMOUNT_MARKED, false),
+                                        new Col(Texts.StrategyBetsColNeeded, Fit.PERCENT, false)),
+                        rows, fixed, -1, "", false, List.of(), betLead(b));
+        PerformanceSection.tableHtml(out, table, "", "");
+        var notes = new ArrayList<String>();
+        notes.add(b.coreNamed() ? Texts.StrategyBetsCoreNamed : Texts.StrategyBetsCoreExplained);
+        notes.add(Texts.StrategyBetsBetExplained);
+        if (b.benchmarkMissing())
+            notes.add(Texts.StrategyBetsMissing);
+        else if (b.uncompared().size() == 1)
+            notes.add(MessageFormat.format(Texts.StrategyBetsUncomparedOne, b.uncompared().get(0)));
+        else if (!b.uncompared().isEmpty())
+            notes.add(MessageFormat.format(Texts.StrategyBetsUncomparedMany, b.uncompared().size(),
+                            String.join(", ", b.uncompared())));
+        // the compared share and what was left out, as the lead card says it
+        var compared = OverviewSection.compared(b.coverage(), b.leftOut());
+        if (!compared.isEmpty())
+            notes.add(compared.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + compared.substring(1) + ".");
+        out.append("<div class=\"perf-block\">");
+        for (var note : notes)
+            out.append("<p>").append(e(note)).append("</p>");
+        out.append("</div>");
+    }
+
+    /** The share of the bets and what the bets and the core earned against the benchmark, before taxes. */
+    private List<String> betLead(BetScoreboard.Result b)
+    {
+        if (!b.hasBets())
+            return List.of(MessageFormat.format(Texts.StrategyBetsNone, against(b.coreExcess(), false)));
+        var share = PerformanceSection.percent(b.betShare(), false).replaceAll("\\.\\d+%", "%");
+        return List.of(MessageFormat.format(Texts.StrategyBetsLead, share, against(b.betExcess(), false),
+                        against(b.coreExcess(), true)));
+    }
+
+    /** "EUR 2,100.00 less than the same money in the benchmark", or the short form for the second clause. */
+    private String against(BigDecimal excess, boolean shortForm)
+    {
+        var amount = currency + " " + PerformanceSection.amount(excess.abs(), false);
+        if (excess.signum() == 0)
+            return shortForm ? Texts.StrategyBetsCoreSame : Texts.StrategyBetsSame;
+        if (shortForm)
+            return MessageFormat.format(excess.signum() < 0 ? Texts.StrategyBetsCoreLess : Texts.StrategyBetsCoreMore,
+                            amount);
+        return MessageFormat.format(excess.signum() < 0 ? Texts.StrategyBetsLess : Texts.StrategyBetsMore, amount);
+    }
+
+    private static Row betRow(BetScoreboard.Row row)
+    {
+        var total = row.verdict().isEmpty();
+        var label = total ? Texts.StrategyBetsRowTotal : row.core() ? Texts.StrategyBetsRowCore : row.label();
+        var marks = row.sold() && !total ? List.of(Texts.PerformanceMarkSold) : List.<String>of();
+        var cells = new ArrayList<Cell>();
+        cells.add(new Cell(label, label, marks));
+        cells.add(new Cell(PerformanceSection.percent(row.share(), false), row.share().toPlainString(), List.of()));
+        cells.add(row.firstHeld().map(d -> Cell.text(Values.Date.format(d))).orElseGet(Cell::none));
+        cells.add(money(row.moneyExcess(), true));
+        cells.add(row.perYear().map(v -> new Cell(PerformanceSection.points(v), null, List.of())).orElseGet(Cell::none));
+        var verdict = row.verdict();
+        cells.add(verdict.map(v -> Cell.text(String.valueOf(v.months()))).orElseGet(Cell::none));
+        cells.add(verdict.map(v -> Cell.text(switch (v.kind())
+        {
+            case TOO_SHORT -> Texts.StrategyBetsShort;
+            case LUCK -> Texts.StrategyBetsLuck;
+            case DISTINGUISHABLE -> Texts.StrategyBetsDistinguishable;
+        })).orElseGet(Cell::none));
+        cells.add(verdict.flatMap(v -> v.yearsNeeded()).map(n -> Cell.text(n > 999 ? Texts.StrategyBetsNeededMany
+                        : MessageFormat.format(Texts.StrategyBetsNeeded, String.valueOf(Math.round(n)))))
+                        .orElseGet(Cell::none));
+        var lines = new ArrayList<String>();
+        for (var m : row.members())
+            lines.add(m.overlap().map(o -> MessageFormat.format(Texts.StrategyBetsDetailShared, m.name(),
+                            PerformanceSection.percent(o, false).replaceAll("\\.\\d+%", "%"))).orElse(m.name()));
+        var open = !total && (row.core() || row.members().size() > 1 || row.members().stream().anyMatch(m -> m.overlap().isPresent()));
+        return new Row(total ? "total" : "", cells, open ? String.join("\n", lines) : null);
     }
 
     private void cost(StringBuilder out, StrategyCheck.Cost c)

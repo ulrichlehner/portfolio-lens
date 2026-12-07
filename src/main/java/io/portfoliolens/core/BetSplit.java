@@ -153,7 +153,8 @@ public final class BetSplit
         var out = new LinkedHashMap<String, BigDecimal>();
         for (int i = 0; i < funds.size(); i++)
         {
-            if (i == at)
+            // a fund whose companies could not be identified has no overlap to show: it counts as not compared
+            if (i == at || overlap.withoutCompanies(funds.get(i).security()))
                 continue;
             var isin = funds.get(i).security().identifiers().get(InstrumentEvidence.ISIN);
             if (isin != null)

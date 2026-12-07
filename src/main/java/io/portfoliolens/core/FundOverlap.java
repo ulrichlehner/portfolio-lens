@@ -60,12 +60,24 @@ public final class FundOverlap
     private final List<Fund> funds;
     private final List<HeldInstrument> excluded;
     private final Map<Long, Pair> pairs;
+    private final Set<HeldInstrument> withoutCompanies;
 
-    private FundOverlap(List<Fund> funds, List<HeldInstrument> excluded, Map<Long, Pair> pairs)
+    private FundOverlap(List<Fund> funds, List<HeldInstrument> excluded, Map<Long, Pair> pairs,
+                    Set<HeldInstrument> withoutCompanies)
     {
+        this.withoutCompanies = Set.copyOf(withoutCompanies);
         this.funds = List.copyOf(funds);
         this.excluded = List.copyOf(excluded);
         this.pairs = pairs;
+    }
+
+    /**
+     * Whether no company of the fund could be identified, so that its overlap with any other fund is not a measure
+     * but the absence of one.
+     */
+    public boolean withoutCompanies(HeldInstrument fund)
+    {
+        return withoutCompanies.contains(fund);
     }
 
     private static long key(int first, int second)
@@ -114,6 +126,7 @@ public final class FundOverlap
         var weights = new ArrayList<Map<Identifier, BigDecimal>>();
         var labels = new ArrayList<Map<Identifier, String>>();
         var excluded = new ArrayList<HeldInstrument>();
+        var noCompanies = new LinkedHashSet<HeldInstrument>();
         holdings.forEach((security, holding) -> {
             if (!holding.decomposed)
             {
@@ -127,6 +140,8 @@ public final class FundOverlap
                 return;
             var fractions = new LinkedHashMap<Identifier, BigDecimal>();
             holding.weights.forEach((company, amount) -> fractions.put(company, amount.divide(value, PRECISION)));
+            if (fractions.isEmpty())
+                noCompanies.add(security);
             funds.add(new Fund(security, Objects.toString(security.name(), ""), value));
             weights.add(fractions);
             labels.add(holding.labels);
@@ -170,7 +185,7 @@ public final class FundOverlap
                 pairs.put(key(ii, jj), new Pair(sortedFunds.get(ii), sortedFunds.get(jj), total, shared));
             }
         }
-        return new FundOverlap(sortedFunds, excluded, pairs);
+        return new FundOverlap(sortedFunds, excluded, pairs, noCompanies);
     }
 
     /** The decomposed funds, the largest held fund first. */

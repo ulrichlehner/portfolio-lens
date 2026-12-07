@@ -12,7 +12,6 @@ Every PR title and description is checked against the `pr` skill (`pr-text` work
 
 1. If `.github/workflows/pr-text.yml` is missing, run the playbook installer once on this branch. Automatic updates cannot add workflow files.
 2. Bring `.github/pull_request_template.md` up to the kit template: the sections Why, What changes, How to check, Checks, the closing lines, and the length hints. Keep project additions that do not contradict it.
-3. On GitHub, make `pr-text` a required check: show `./agent github-setup --dry-run`, ask the user once, then apply it. If you cannot, list it under "Needs you".
 
 ## Check
 

@@ -53,12 +53,12 @@ Replies show in rendered chat, in terminals and as raw text (ADR 0046).
 3. ASCII for structure (`-`, `>`, `2/4`, `(done)`); no arrows, check marks or emoji as markers. A blank line before `---`.
 4. No internals: name branches, paths, tools or checks only when the user acts on them. Details, logs and diffs go in a file or PR, linked once. A flow as a Mermaid file; a large comparison as one HTML file.
 
-## Commands the user runs
+## Steps the user takes
 
-Run every command you can yourself. Hand one over only for a login, a password, a device, or a choice only the user can make (ADR 0048).
+Run every command you can yourself. Hand one over only for a login, a password, a device, or a choice only the user can make (ADR 0048). Bring each step unasked when it matters, never a doc link instead (ADR 0059).
 
-- One command in a code block, copied as is: no placeholders, no flags to choose. Prefer one that asks in the terminal and changes nothing before the user confirms (`./agent help` lists them). Say in one line what it does and what the user will see.
-- Every menu option says its outcome ("Save: write the settings to GitHub now"), never a bare "OK".
+- One command in a code block, copied as is: no placeholders, no flags to choose. Prefer one that asks in the terminal and changes nothing before the user confirms. Say in one line what it does, why now and what the user will see.
+- Every menu option names its outcome, never a bare "OK".
 - A script you write prompts with `.agents/scripts/ask.sh` (`ask_yes`, `ask_pick`, `ask_text`); without a terminal it takes the defaults.
 
 ## Before you send

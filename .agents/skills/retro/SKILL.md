@@ -29,7 +29,7 @@ Not: project-only needs, one-off mistakes, questions. Do it yourself, without as
 1. `sh .agents/scripts/upstream-report.sh find <3-5 key words>`. If an issue matches, use `add <number> <file>` below instead of `new`.
 2. Write the body to a temp file: problem, where it happens (playbook file and version), proposed fix in words. The repo is public: describe the general case. Replace project names, code, paths, people, hosts and data with generic words.
 3. `sh .agents/scripts/upstream-report.sh new "<area>: <problem in one line>" <file>`. It refuses text with a private detail or secret: reword and run it again, never send around it.
-4. Tell the user in one line with the link it prints. If it printed a prefilled link instead, that line asks the user to open it; nothing else.
+4. Tell the user in one line with the link it prints. If it printed a prefilled link instead, that line asks the user to open it; keep the link whole, as a Markdown link, so the body stays in it.
 5. Work around the problem in the project only where the playbook allows it (above the block, a project skill), and say so in the report.
 
 ## Limits

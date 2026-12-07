@@ -11,7 +11,7 @@
 - [x] 2.2 Give the lead card the state background only at the clear level and keep an about-level difference plain; verify with page tests for the scenarios of "State colours" and "Meaning markers", tokens only.
 - [x] 2.3 Draw the scale with its text alternative; verify with a page test for both scenarios of "Scale" and for no scale without a usual swing.
 - [x] 2.4 Use the level in the Performance excess figure and in front of the Strategy verdict; verify with a page test for "Same level in every view".
-- [ ] 2.5 Update the guide: the concept for the level, the tour step and "How to read" note of the lead card, and a what's new entry at the top of `GuideTexts.WhatsNew`; verify with `GuidePageTest`.
+- [x] 2.5 Update the guide: the concept for the level, the tour step and "How to read" note of the lead card, and a what's new entry at the top of `GuideTexts.WhatsNew`; verify with `GuidePageTest`.
 
 ## 3. Docs
 

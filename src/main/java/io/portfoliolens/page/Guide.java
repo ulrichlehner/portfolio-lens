@@ -76,6 +76,7 @@ final class Guide
                     new Mark(">", "Composition date", "</th>", "composition-date", true),
                     new Mark("<th>Your portfolio</th><th>", "Benchmark", "</th>", "benchmark", false),
                     new Mark("<h3>", "Risk budget", "<", "risk-budget", false),
+                    new Mark("level-note\">The ", "usual swing", " of this period", "usual-swing", false),
                     new Mark("", "<abbr title=\"" + Texts.PercentagePoints + "\">pp</abbr>", "", "pp", false));
 
     private static String e(String text)

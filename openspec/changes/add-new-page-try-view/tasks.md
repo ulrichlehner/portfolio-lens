@@ -13,4 +13,4 @@
 ## 3. Checks and docs
 - [x] 3.1 Unit tests (scaling, FIFO tax, biggest company change); Playwright on the synthetic pages, phone and desktop, light and dark: keyboard on the slider, reload keeps the trade, no layout shift while dragging, axe-core clean.
 - [x] 3.2 README and docs name the view in the preview; `docs/calculations.md` explains the trade and the tax estimate.
-- [ ] 3.3 Full Java and web tests, secret scan, PR with screenshots on synthetic data only.
+- [x] 3.3 Full Java and web tests, secret scan, PR with screenshots on synthetic data only.

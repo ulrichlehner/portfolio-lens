@@ -410,7 +410,8 @@ public final class LensRun
                             signals, strategy, settings.limits(), leader);
             try
             {
-                PageData.write(settings.outputDir().orElseThrow(), input);
+                if (!PageData.write(settings.outputDir().orElseThrow(), input))
+                    LOG.info("this build has no new page, so " + PageData.NEXT_PAGE + " is not written");
                 PageWriter.write(settings.outputDir().orElseThrow(), input);
             }
             catch (IOException e)

@@ -10,13 +10,17 @@ IMAGE="portfolio-lens-dev:$( (sha256sum "$ROOT/.devcontainer/Dockerfile" 2>/dev/
 AS_ROOT=(-u root -e HOME=/root)
 VOLUME=portfolio-lens-m2
 CACHE_VOLUME=portfolio-lens-cache
+# The new page's packages live in a volume, so the host keeps no Linux-only binaries in web/node_modules.
+WEB_VOLUME=portfolio-lens-web-modules
 
 usage() {
     cat <<EOF
 Usage: scripts/dev.sh <command>
 
-  test [TestClass]   unit tests, optionally only one test class
-  package            build the application
+  test [TestClass]   build the new page, then the unit tests, optionally only one test class
+  package            build the new page and the application
+  web <task>         the new page in web/: check, test, build or demo (npm run <task>);
+                     the browser tests (e2e) run in CI
   check [options]    build, then check the configuration against Portfolio
                      Performance on this machine (lens check)
   run [options]      build, then make one Lens run (lens run): writes the page
@@ -47,11 +51,19 @@ mvn_in_docker() {
     docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" mvn -B "$@"
 }
 
+# Runs npm in web/: installs the locked packages when the lock file changed, then the given task.
+web_in_docker() {
+    image
+    docker run --rm "${AS_ROOT[@]}" -v "$WEB_VOLUME":/src/web/node_modules -v "$ROOT":/src -w /src/web "$IMAGE" sh -c \
+        'cmp -s package-lock.json node_modules/.lens-lock || { npm ci --no-audit --no-fund && cp package-lock.json node_modules/.lens-lock; }; exec npm run "$@"' npm "$@"
+}
+
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
 
 case "$cmd" in
     test)
+        web_in_docker build
         if [ $# -gt 0 ]; then
             mvn_in_docker test -Dtest="$1" -Dsurefire.failIfNoSpecifiedTests=false
         else
@@ -59,9 +71,15 @@ case "$cmd" in
         fi
         ;;
     package)
+        web_in_docker build
         mvn_in_docker package -DskipTests
         ;;
+    web)
+        [ $# -gt 0 ] || { echo "Name a task: check, test, build or demo" >&2; exit 1; }
+        web_in_docker "$@"
+        ;;
     check|run)
+        web_in_docker build >/dev/null
         mvn_in_docker -q package -DskipTests
         env_file=()
         [ -f "$ROOT/scratch/lens.env" ] && env_file=(--env-file "$ROOT/scratch/lens.env")
@@ -112,13 +130,14 @@ case "$cmd" in
         docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" bash
         ;;
     clean)
-        rm -rf "$ROOT/target"
+        rm -rf "$ROOT/target" "$ROOT/web/build"
         ;;
     purge)
-        rm -rf "$ROOT/target"
+        rm -rf "$ROOT/target" "$ROOT/web/build"
         for id in $(docker image ls -q portfolio-lens-dev | sort -u); do docker image rm -f "$id" >/dev/null || true; done
         docker volume rm "$VOLUME" 2>/dev/null || true
         docker volume rm "$CACHE_VOLUME" 2>/dev/null || true
+        docker volume rm "$WEB_VOLUME" 2>/dev/null || true
         ;;
     ""|-h|--help|help)
         usage

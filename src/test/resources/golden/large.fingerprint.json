@@ -136,7 +136,7 @@
   "run.zone": "468bcc9e8c2c33fb07e7a3b88170dd5e81a8a0ba85d03d58c82a3fa161477c3b",
   "schemaVersion": "39fe4a40977d0585fd5704359e3685b0ada5cf5ee061e5d97385601d120cd0ec",
   "signalCount": "a934c244755c66aebb0d6f9f5687038ffae8f00b00b28b4e17521016393f38b9",
-  "signals.kinds": "6a9226edebb9d269f73b3868597639846cc9cd5ebdc4c4ff232de73c81e5ae3a",
+  "signals.kinds": "937ab525b7befa4ff13a5c7ec00cf8e46e28f55ae0abb9a1d94f17621695c968",
   "signals.leftOut.INCOMPLETE_LOT_DATA": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
   "signals.leftOut.RECENT_LOT": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
   "signals.leftOut.RECENT_PURCHASE": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",

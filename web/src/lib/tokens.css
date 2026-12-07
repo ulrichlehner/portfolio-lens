@@ -1,0 +1,106 @@
+/*
+ * Design tokens of the page, from the approved design. Every colour, radius and shadow of the page is defined here,
+ * with a light and a dark value. Data colours (--you, --bench, --gold, --good, --bad and the treemap ramp) are for
+ * data only. The accent is for links, the active view and focus, and is never data.
+ */
+:root {
+  --bg: #eef0f8;
+  --surface: #ffffff;
+  --sunken: #e4e7f3;
+  --stripe: #f4f5fb;
+  --line: #e0e3f0;
+  --line-strong: #a9aeca;
+  --ink: #171a2e;
+  --ink-2: #454a66;
+  --ink-3: #5f6486;
+  --accent: #171a2e;
+  --accent-soft: #e4e7f3;
+  --you: #4340d9;
+  --bench: #7a80a0;
+  --gold: #b5820f;
+  --good: #0b7a5c;
+  --good-soft: #ddf3eb;
+  --bad: #bf3f0b;
+  --bad-soft: #fbe7dc;
+  --hero-bg: #191b3f;
+  --hero-ink: #ffffff;
+  --hero-ink-2: #c5c9e8;
+  --hero-line: rgba(255, 255, 255, 0.14);
+  --hero-good: #8fe5c6;
+  --hero-bad: #ffb494;
+  --hero-track: #3b3f72;
+  --thumb: #ffffff;
+  --glass: rgba(255, 255, 255, 0.88);
+  --toggle-bg: rgba(23, 26, 46, 0.04);
+  --toggle-line: rgba(23, 26, 46, 0.1);
+  --shadow-card: 0 0 0 1px rgba(23, 26, 46, 0.04), 0 1px 2px rgba(23, 26, 46, 0.05), 0 14px 34px -18px rgba(40, 44, 110, 0.26);
+  --shadow-hero: 0 2px 4px rgba(23, 26, 46, 0.12), 0 26px 48px -22px rgba(25, 27, 63, 0.6);
+  --shadow-thumb: 0 1px 2px rgba(23, 26, 46, 0.14), 0 2px 6px -2px rgba(40, 44, 110, 0.2);
+  --shadow-pop: 0 0 0 1px rgba(23, 26, 46, 0.06), 0 12px 28px -8px rgba(40, 44, 110, 0.32);
+
+  --radius-card: 20px;
+  --radius-tile: 16px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+  --radius-bar: 3px;
+
+  --font: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-display: 'Syne', 'Schibsted Grotesk', system-ui, sans-serif;
+  --fs-label: 12px;
+  --fs-small: 13px;
+  --fs-body: 14px;
+  --fs-lead: 16px;
+  --fs-h2: 18px;
+
+  --gutter: 16px;
+  --pad: 16px;
+  --pad-lg: 22px;
+  --gap: 16px;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0d0f1e;
+  --surface: #171a30;
+  --sunken: #090b17;
+  --stripe: #1c2039;
+  --line: #2a2f52;
+  --line-strong: #5a6090;
+  --ink: #edeffb;
+  --ink-2: #b9bedc;
+  --ink-3: #9197bb;
+  --accent: #edeffb;
+  --accent-soft: #23274a;
+  --you: #8480ff;
+  --bench: #a9aec6;
+  --gold: #d9a93b;
+  --good: #4fd1a5;
+  --good-soft: #143b32;
+  --bad: #ff9a70;
+  --bad-soft: #47241a;
+  --hero-bg: #25287a;
+  --hero-ink: #ffffff;
+  --hero-ink-2: #cdd0f2;
+  --hero-line: rgba(255, 255, 255, 0.16);
+  --hero-good: #8fe5c6;
+  --hero-bad: #ffb494;
+  --hero-track: #4a4ea6;
+  --thumb: #2e3360;
+  --glass: rgba(27, 30, 56, 0.88);
+  --toggle-bg: rgba(237, 239, 251, 0.05);
+  --toggle-line: rgba(237, 239, 251, 0.12);
+  --shadow-card: 0 0 0 1px #2a2f52, 0 18px 40px -22px rgba(0, 0, 0, 0.7);
+  --shadow-hero: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 26px 48px -22px rgba(0, 0, 0, 0.8);
+  --shadow-thumb: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 6px -2px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 0 0 1px #3a4070, 0 14px 30px -8px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 32px;
+    --pad: 24px;
+    --pad-lg: 30px;
+    --gap: 20px;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "portfolio-lens-page",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "node scripts/make-demo.mjs && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "e2e": "vite build && playwright test",
+    "demo": "node scripts/make-demo.mjs && vite build && node scripts/embed.mjs fixtures/demo.json build/demo.html"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
+    "@types/node": "^22.20.7",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "~5.9",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@fontsource/syne": "^5.3.1",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1"
+  }
+}

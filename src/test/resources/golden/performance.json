@@ -13852,7 +13852,11 @@
               }
             ],
             "ordering": 1854.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 20",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000020"
+            },
             "threshold": 2
           },
           {
@@ -13890,7 +13894,11 @@
               }
             ],
             "ordering": 1600,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 11",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000011"
+            },
             "threshold": 2
           },
           {
@@ -13928,7 +13936,11 @@
               }
             ],
             "ordering": 1580.8,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic All-World ETF",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8000-000000000004"
+            },
             "threshold": 2
           },
           {
@@ -13966,7 +13978,11 @@
               }
             ],
             "ordering": 1409.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 10",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000010"
+            },
             "threshold": 2
           },
           {
@@ -14004,7 +14020,11 @@
               }
             ],
             "ordering": 1159.2,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 8",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000008"
+            },
             "threshold": 2
           },
           {
@@ -14042,7 +14062,11 @@
               }
             ],
             "ordering": 1145.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic World Equity ETF",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
             "threshold": 2
           },
           {
@@ -14080,7 +14104,11 @@
               }
             ],
             "ordering": 992,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 14",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000014"
+            },
             "threshold": 2
           },
           {
@@ -14118,7 +14146,11 @@
               }
             ],
             "ordering": 980,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 7",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000007"
+            },
             "threshold": 2
           },
           {
@@ -14156,7 +14188,11 @@
               }
             ],
             "ordering": 0,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 18",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000018"
+            },
             "threshold": 2
           }
         ]
@@ -14211,7 +14247,11 @@
               }
             ],
             "ordering": 1854.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 20",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000020"
+            },
             "threshold": 2
           },
           {
@@ -14259,7 +14299,11 @@
               }
             ],
             "ordering": 1600,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 11",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000011"
+            },
             "threshold": 2
           },
           {
@@ -14307,7 +14351,11 @@
               }
             ],
             "ordering": 1580.8,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic All-World ETF",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8000-000000000004"
+            },
             "threshold": 2
           },
           {
@@ -14355,7 +14403,11 @@
               }
             ],
             "ordering": 1409.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 10",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000010"
+            },
             "threshold": 2
           },
           {
@@ -14403,7 +14455,11 @@
               }
             ],
             "ordering": 1159.2,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 8",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000008"
+            },
             "threshold": 2
           },
           {
@@ -14471,7 +14527,11 @@
               }
             ],
             "ordering": 1145.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic World Equity ETF",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
             "threshold": 2
           },
           {
@@ -14519,7 +14579,11 @@
               }
             ],
             "ordering": 992,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 14",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000014"
+            },
             "threshold": 2
           },
           {
@@ -14567,7 +14631,11 @@
               }
             ],
             "ordering": 980,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 7",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000007"
+            },
             "threshold": 2
           }
         ]
@@ -14622,7 +14690,11 @@
               }
             ],
             "ordering": 1854.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 20",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000020"
+            },
             "threshold": 1
           },
           {
@@ -14670,7 +14742,11 @@
               }
             ],
             "ordering": 1580.8,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic All-World ETF",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8000-000000000004"
+            },
             "threshold": 1
           },
           {
@@ -14718,7 +14794,11 @@
               }
             ],
             "ordering": 1409.4,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 10",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000010"
+            },
             "threshold": 1
           },
           {
@@ -14766,7 +14846,11 @@
               }
             ],
             "ordering": 1159.2,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 8",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000008"
+            },
             "threshold": 1
           },
           {
@@ -14814,7 +14898,11 @@
               }
             ],
             "ordering": 992,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 14",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000014"
+            },
             "threshold": 1
           },
           {
@@ -14862,7 +14950,11 @@
               }
             ],
             "ordering": 980,
-            "subject": {},
+            "subject": {
+              "name": "Synthetic Holding 7",
+              "type": "InstrumentSubject",
+              "uuid": "00000000-0000-4000-8100-000000000007"
+            },
             "threshold": 1
           }
         ]
@@ -14891,7 +14983,13 @@
               }
             ],
             "ordering": 12000,
-            "subject": {},
+            "subject": {
+              "firstName": "Synthetic World Equity ETF",
+              "firstUuid": "00000000-0000-4000-8000-000000000001",
+              "secondName": "Synthetic All-World ETF",
+              "secondUuid": "00000000-0000-4000-8000-000000000004",
+              "type": "FundPairSubject"
+            },
             "threshold": 0.5
           }
         ]
@@ -14941,7 +15039,14 @@
               }
             ],
             "ordering": 9300,
-            "subject": {},
+            "subject": {
+              "identity": {
+                "namespace": "ISIN",
+                "value": "US0378331005"
+              },
+              "label": "Apple",
+              "type": "CompanySubject"
+            },
             "threshold": 0.01
           },
           {
@@ -14977,7 +15082,14 @@
               }
             ],
             "ordering": 4250,
-            "subject": {},
+            "subject": {
+              "identity": {
+                "namespace": "ISIN",
+                "value": "DE0007164600"
+              },
+              "label": "Synthetic German Share",
+              "type": "CompanySubject"
+            },
             "threshold": 0.01
           }
         ]

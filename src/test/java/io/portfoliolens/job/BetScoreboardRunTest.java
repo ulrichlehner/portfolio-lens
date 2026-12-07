@@ -196,7 +196,7 @@ public class BetScoreboardRunTest
     public void testMissingBenchmarkCompositionIsNamed() throws Exception
     {
         // the benchmark ISIN has no holdings at the provider: every fund counts as a bet and the card says so
-        var card = text(bets(standard(Map.of(LensConfig.BENCHMARK, "IE00B3RBWM25"), new ArrayList<>())));
+        var card = text(bets(standard(Map.of(LensConfig.BENCHMARK, "XX0000000010"), new ArrayList<>())));
         assertTrue(card.contains("holdings were not available"), card);
         assertTrue(card.contains("LENS_CORE"), card);
     }

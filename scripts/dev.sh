@@ -25,6 +25,8 @@ Usage: scripts/dev.sh <command>
                      volume $CACHE_VOLUME; options go to Lens, e.g. --config <file>
   page               open scratch/out/index.html in the browser on the Mac; in the dev
                      container it is served on localhost:8765 and opened through VS Code
+  serve              serve scratch/out on localhost:${PORT:-8765} until stopped; the Claude
+                     app's browser pane starts it through .claude/launch.json
   shell              interactive shell in the container
   clean              delete the build output
   purge              clean, then remove the Docker image and volumes
@@ -93,6 +95,15 @@ case "$cmd" in
         else
             echo "Open $page in a browser"
         fi
+        ;;
+    serve)
+        # The image name carries the Dockerfile's hash, so the launch entry cannot name it itself.
+        [ -f "$ROOT/scratch/out/index.html" ] || { echo "No page yet: run scripts/dev.sh run first" >&2; exit 1; }
+        image
+        port="${PORT:-8765}"
+        docker rm -f lens-page >/dev/null 2>&1 || true
+        exec docker run --rm --name lens-page -p "127.0.0.1:$port:8765" -v "$ROOT/scratch/out":/page:ro \
+            "$IMAGE" jwebserver -b 0.0.0.0 -p 8765 -d /page
         ;;
     shell)
         image

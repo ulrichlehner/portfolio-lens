@@ -690,6 +690,18 @@ public class PerformancePageTest
         assertTrue(exposures.startsWith("<table class=\"perf\" data-id=\"exposures\" style=\"min-width:calc("));
         assertTrue(exposures.contains("<th class=\"name\"") && exposures.contains("<th class=\"num bara\"")
                         && exposures.contains("<th class=\"num pct\""));
+        // an amount is in euros, not cents: its share of the securities value is the share the row shows
+        var securities = java.util.regex.Pattern.compile(">Securities value</a></dt><dd><span>EUR ([\\d,.]+)</span>")
+                        .matcher(ov);
+        assertTrue(securities.find(), "securities value");
+        var value = new java.math.BigDecimal(securities.group(1).replace(",", ""));
+        var cells = java.util.regex.Pattern.compile(
+                        "<td class=\"num bara bar\"[^>]*>([\\d,.]+)</td><td class=\"num pct\">([\\d.]+)%</td>")
+                        .matcher(exposures);
+        assertTrue(cells.find(), exposures);
+        var amount = new java.math.BigDecimal(cells.group(1).replace(",", ""));
+        var share = amount.movePointRight(2).divide(value, 2, java.math.RoundingMode.HALF_UP);
+        assertEquals(new java.math.BigDecimal(cells.group(2)), share, exposures);
     }
 
     @Test

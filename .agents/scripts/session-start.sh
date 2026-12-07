@@ -10,13 +10,15 @@ sh .agents/skills/git-hygiene/tidy.sh --quiet 2>/dev/null || true
 gitdir="$(git rev-parse --git-dir 2>/dev/null || echo .git)"
 lockfile=.agents/playbook.lock
 
-# First session after an update: say it once.
+# First session in this clone: greet and guide. First session after an update: say what it brings. Once each.
 now="$(awk '$1=="version" {print $2}' "$lockfile" 2>/dev/null || true)"
 seen="$(sed -n 1p "$gitdir/agent-playbook-seen" 2>/dev/null || true)"
 if [ -n "$now" ] && [ "$now" != "$seen" ]; then
   if [ -n "$seen" ]; then
-    echo "Playbook: now on $now (was $seen). Tell the user once, in one line, what it brings, with the release notes link:"
+    echo "Playbook: now on $now (was $seen). Tell the user in one line what it brings, with this link:"
     echo "https://github.com/ulrichlehner/agent-playbook/releases/tag/v$now"
+  else
+    echo "First session here: open with what the playbook does for the user and their next step, max 3 lines."
   fi
   printf '%s\n' "$now" > "$gitdir/agent-playbook-seen" 2>/dev/null || true
 fi
@@ -35,14 +37,21 @@ if command -v gh >/dev/null 2>&1; then
     printf '%s\n' "$red"
   fi
 
+  # Open PRs with a failed check or a merge conflict, any author: a session that ended red, or CI that turned red later.
+  redprs="$(sh .agents/scripts/before-stop.sh --list 2>/dev/null || true)"
+  if [ -n "$redprs" ]; then
+    echo "Open PRs with a failed check or a conflict. Fix them first (read the log or merge the base), push, tell the user in one line:"
+    printf '%s\n' "$redprs"
+  fi
+
   # Bot PRs that wait for the user: the playbook update and release PRs. GitHub holds their checks until someone
   # with write access approves them; a push by the agent starts them too.
   update="$(gh pr list --state open --head agent-playbook/update --json url --jq '.[0].url // empty' 2>/dev/null || true)"
   # Only the bot's own commit: nobody finished it yet.
   if [ -n "$update" ] && gh pr view "$update" --json body --jq .body 2>/dev/null | grep -qE '^(Workflows|OpenSpec):' \
     && [ "$(gh pr view "$update" --json commits --jq '.commits | length' 2>/dev/null)" = 1 ]; then
-    echo "The playbook update PR cannot change workflow files or refresh the OpenSpec skills on its own: $update"
-    echo "Finish it: check out its branch, run ./agent update, commit (chore(deps): ...) and push. The push also starts its checks."
+    echo "Finish the playbook update PR (it cannot change workflows or refresh OpenSpec itself): on its branch,"
+    echo "run ./agent update, commit (chore(deps): ...) and push; that also starts its checks: $update"
   fi
   prs="$(gh pr list --state open --author app/github-actions --json title,url --jq '.[] | "- \(.title): \(.url)"' 2>/dev/null | head -n 5 || true)"
   if [ -n "$prs" ]; then
@@ -73,19 +82,31 @@ fi
 since="$(git log -1 --format=%H -- .agents/STATUS.md 2>/dev/null || true)"
 behind="$([ -z "$since" ] || git rev-list --count "$since..HEAD" 2>/dev/null || echo 0)"
 if [ "${behind:-0}" -ge 5 ]; then
-  echo ".agents/STATUS.md is stale: $behind commits since it last changed. Refresh it (status skill) and commit it with your next change."
+  echo ".agents/STATUS.md is stale: $behind commits since it last changed. Refresh it (status skill) in your next change."
 fi
 
 # Open "Needs you" items in STATUS.md: remind the user once per session.
 needs="$(sed -n '/^## Needs you/,/^## /p' .agents/STATUS.md 2>/dev/null | grep '^- ' | grep -v '(nothing)' || true)"
 if [ -n "$needs" ]; then
-  echo "Needs you (.agents/STATUS.md). Remove items already done; remind the user of the rest once, one line each:"
+  echo "Needs you (.agents/STATUS.md). Drop done items; remind the user of the rest once, one line each:"
   printf '%s\n' "$needs"
 fi
 
-# CI checks that run on PRs but are not required: a PR could merge while they are red (once a day).
-missing="$(sh .agents/scripts/required-checks.sh --daily 2>/dev/null | paste -sd, - || true)"
-[ -n "$missing" ] && echo "CI checks not required, so a PR can merge while they fail: $missing. Tell the user once: run ./agent github-setup (it asks before it changes anything)."
+# GitHub settings that differ from the playbook standard (github-setup --check, at most once a day; the result is
+# kept, so every session asks again until the user applies them or dismisses these differences).
+cache="$gitdir/agent-playbook-github"
+if [ "$(sed -n 1p "$cache" 2>/dev/null)" != "$(date +%Y-%m-%d)" ]; then
+  d="$(sh .agents/skills/github-setup/setup.sh --check 2>/dev/null)" \
+    && { date +%Y-%m-%d; printf '%s\n' "$d"; } > "$cache" 2>/dev/null || true
+fi
+drift="$(sed '1d' "$cache" 2>/dev/null | grep . || true)"
+hash="$(printf '%s\n' "$drift" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+if [ -n "$drift" ] && ! grep -qx "github-setup dismissed $hash" "$lockfile" 2>/dev/null; then
+  echo "GitHub settings differ from the playbook standard (github-setup skill):"
+  printf '%s\n' "$drift" | sed 's/^/- /'
+  echo "In your first answer, every session until decided: offer \"Apply now (recommended)\": run ./agent github-setup --yes,"
+  echo "or give the user ./agent github-setup if you lack admin rights; and \"Don't ask again\": run ./agent github-setup --dismiss."
+fi
 
 # A newer playbook: shown every session until updated, with what it brings (GitHub is asked at most once a day).
 ver="$(sh .agents/scripts/playbook-version.sh --outdated 2>/dev/null || true)"
@@ -128,6 +149,6 @@ done
 echo "In your first answer, before other work, offer \"Apply now (recommended)\" and \"Later\" (migrate skill),"
 echo "with one line on what they change. Apply them in their own PR."
 if sh .agents/skills/migrate/migrate.sh --breaking 2>/dev/null | grep -q .; then
-  echo "BREAKING migrations change what users see or do: never apply one silently or with others. For each, explain"
+  echo "BREAKING migrations: never apply one silently or with others. For each, explain"
   echo "the impact, offer \"Preview first (recommended)\", \"Apply now\", \"Later\", and apply it in its own PR (migrate skill)."
 fi

@@ -32,7 +32,7 @@ case "${1:-}" in
       skip "$f" && continue
       cmd="$(field check "$f")"; [ -n "$cmd" ] || continue
       echo "migration $(basename "$f" .md): $cmd"
-      sh -c "$cmd" || fail=1
+      sh -c "$cmd" || { echo "FAIL $(basename "$f" .md): its standard is broken; read $f"; fail=1; }
     done
     exit "$fail" ;;
   --breaking)

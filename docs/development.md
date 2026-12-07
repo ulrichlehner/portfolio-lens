@@ -42,7 +42,7 @@ scripts/dev.sh run
 The page is written to `scratch/out/index.html`; `scripts/dev.sh page` opens it in the browser on
 the Mac. In a dev container terminal it serves the page on `localhost:8765` (loopback only) and
 opens it through VS Code. In the Claude desktop app, the `lens-page` entry of
-`.claude/launch.json` serves it in the browser pane. The cache lives in the Docker volume
+`.claude/launch.json` serves it in the browser pane with `scripts/dev.sh serve`. The cache lives in the Docker volume
 `portfolio-lens-cache` (`scripts/dev.sh purge` removes it). Options after the command go to Lens,
 for example `scripts/dev.sh run --config <file>`.
 

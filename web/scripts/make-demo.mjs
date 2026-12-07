@@ -78,6 +78,46 @@ if (data.strategy) {
     r.verdict = i % 7 === 3 ? { kind: 'DISTINGUISHABLE', months: 40, yearsNeeded: null } : i % 5 === 4 ? { kind: 'TOO_SHORT', months: 20, yearsNeeded: null } : { kind: 'LUCK', months: 40, yearsNeeded: 6 + (i * 7) % 30 };
   });
 }
+// the demo holdings: the synthetic run names most of them "Synthetic Holding N"; give them fund names, so that the
+// look-through, the holdings and the trades in "Try it" tell one story
+const NAMES = ['Synthetic Technology ETF', 'Synthetic Quality Fund', 'Synthetic Emerging Markets ETF', 'Synthetic Small Cap Fund', 'Synthetic Europe ETF', 'Synthetic US Large Cap ETF', 'Synthetic Dividend Fund', 'Synthetic Health Care ETF', 'Synthetic Japan ETF', 'Synthetic Clean Energy ETF', 'Synthetic Financials ETF', 'Synthetic Industrials ETF', 'Synthetic Consumer Fund'];
+{
+  const since = data.performance.results.find((r) => r.period.kind === 'SINCE_FIRST_TRADE');
+  const others = since.instruments
+    .filter((i) => /^Synthetic Holding \d+$/.test(i.performance.name))
+    .sort((a, b) => (b.performance.valuation?.closingValue ?? 0) - (a.performance.valuation?.closingValue ?? 0));
+  const renamed = new Map(others.slice(0, NAMES.length).map((i, n) => [i.performance.name, NAMES[n]]));
+  let text = JSON.stringify(data);
+  for (const [from, to] of renamed) text = text.replace(new RegExp(`${from}(?!\\d)`, 'g'), to);
+  Object.assign(data, JSON.parse(text));
+  const funds = new Set(NAMES);
+  for (const r of data.performance.results) for (const i of r.instruments ?? []) if (funds.has(i.performance.name)) i.kind = 'FUND';
+}
+if (data.strategy) {
+  // running costs of the funds, a tax rate set in the configuration, and a second lot for the largest fund
+  const TER = { 'Synthetic World Equity ETF': 0.002, 'Synthetic All-World ETF': 0.0022, 'Synthetic Technology ETF': 0.0035, 'Synthetic Quality Fund': 0.0065, 'Synthetic Emerging Markets ETF': 0.0018, 'Synthetic Small Cap Fund': 0.0045, 'Synthetic Europe ETF': 0.0012, 'Synthetic US Large Cap ETF': 0.0007, 'Synthetic Dividend Fund': 0.0038, 'Synthetic Health Care ETF': 0.0025, 'Synthetic Japan ETF': 0.0015, 'Synthetic Clean Energy ETF': 0.0065, 'Synthetic Financials ETF': 0.0018, 'Synthetic Industrials ETF': 0.0018, 'Synthetic Consumer Fund': 0.0045 };
+  const since = data.performance.results.find((r) => r.period.kind === 'SINCE_FIRST_TRADE');
+  data.strategy.cost.ters = since.instruments
+    .filter((i) => TER[i.performance.name] && (i.performance.valuation?.closingValue ?? 0) > 0)
+    .map((i) => ({ uuid: i.performance.uuid, name: i.performance.name, ter: TER[i.performance.name] }));
+  data.performance.taxRate = { rate: 0.26375, set: true };
+  const tech = since.instruments.find((i) => i.performance.name === 'Synthetic Technology ETF');
+  const sale = data.strategy.sales.find((s) => s.uuid === tech?.performance.uuid);
+  if (tech && sale) {
+    const value = tech.performance.valuation.closingValue;
+    const lot = (start, entry, current) => ({ current, entry, gain: Math.round((current - entry) * 100) / 100, name: tech.performance.name, shares: Math.round(current / 80), start, uuid: tech.performance.uuid });
+    const first = Math.round(value * 0.4 * 100) / 100;
+    sale.lots = [lot('2023-03-20', Math.round(first * 0.62), first), lot('2024-09-02', Math.round((value - first) * 0.93), Math.round((value - first) * 100) / 100)];
+    sale.gain = sale.lots.reduce((a, l) => a + l.gain, 0);
+    // switching it to the benchmark: the tax now, the fee difference and the break-even at a 7% benchmark return
+    const taxNow = Math.max(0, sale.gain) * data.performance.taxRate.rate;
+    const breakEven = (h) => {
+      const g = Math.pow(1.07, h);
+      return Math.pow(g - (taxNow / value) * (g - 1), 1 / h) - 1.07;
+    };
+    data.strategy.switches.unshift({ breakEven: { 5: breakEven(5), 10: breakEven(10) }, costDifference: 0.0015, name: tech.performance.name, taxNow, uuid: tech.performance.uuid, value });
+  }
+}
 inventLookThrough(data, random);
 mkdirSync(new URL('../fixtures/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../fixtures/demo.json', import.meta.url), JSON.stringify(data));

@@ -52,7 +52,6 @@ export function inventLookThrough(data, random) {
     for (const x of list) if ((r -= x[2]) <= 0) return x;
     return list[list.length - 1];
   };
-  const denominator = data.lookThrough.COMPANY.denominator.amount;
   const round = (v) => Math.round(v * 100) / 100;
   const share = (v) => Math.round((v / denominator) * 1e6) / 1e6;
 
@@ -69,20 +68,40 @@ export function inventLookThrough(data, random) {
     return { i, name, key: `COMPANY|ISIN:${isin}`, sector, country, weight: 1 / Math.pow(i + 4, 1.15) };
   });
 
-  // invented funds; the last one is not looked through yet
-  const funds = [
-    { name: 'Synthetic World Equity ETF', isin: 'XF0000000101', share: 0.45, holds: () => true, benchmark: true },
-    { name: 'Synthetic Technology ETF', isin: 'XF0000000102', share: 0.15, holds: (c) => c.sector[0] === '45' || c.sector[0] === '50' },
-    { name: 'Synthetic Quality Fund', isin: 'XF0000000103', share: 0.12, holds: (c) => c.i < 60 && !c.country[3] },
-    { name: 'Synthetic Emerging Markets ETF', isin: 'XF0000000104', share: 0.08, holds: (c) => c.country[3] }
-  ];
-  const unresolved = { name: 'Synthetic Small Cap Fund', isin: 'XF0000000105', share: 0.03 };
+  // the demo holdings (make-demo.mjs names them): funds hold invented companies by theme, shares are held directly,
+  // the Small Cap Fund is not looked through yet, and cash makes up the rest
+  const THEMES = {
+    'Synthetic World Equity ETF': () => true,
+    'Synthetic All-World ETF': () => true,
+    'Synthetic Technology ETF': (c) => c.sector[0] === '45' || c.sector[0] === '50',
+    'Synthetic Quality Fund': (c) => c.i < 60 && !c.country[3],
+    'Synthetic Emerging Markets ETF': (c) => c.country[3],
+    'Synthetic Europe ETF': (c) => ['GB', 'FR', 'DE', 'CH', 'NL'].includes(c.country[0]),
+    'Synthetic US Large Cap ETF': (c) => c.country[0] === 'US' && c.i < 120,
+    'Synthetic Dividend Fund': (c) => ['30', '55', '10', '40'].includes(c.sector[0]) && c.i < 150,
+    'Synthetic Health Care ETF': (c) => c.sector[0] === '35',
+    'Synthetic Japan ETF': (c) => c.country[0] === 'JP',
+    'Synthetic Clean Energy ETF': (c) => c.sector[0] === '10' || c.sector[0] === '55',
+    'Synthetic Financials ETF': (c) => c.sector[0] === '40',
+    'Synthetic Industrials ETF': (c) => c.sector[0] === '20' || c.sector[0] === '15',
+    'Synthetic Consumer Fund': (c) => c.sector[0] === '25' || c.sector[0] === '30'
+  };
+  const UNRESOLVED = 'Synthetic Small Cap Fund';
+  const held = (data.performance.results.find((r) => r.period.kind === 'SINCE_FIRST_TRADE')?.instruments ?? [])
+    .map((i) => ({ name: i.performance.name, kind: i.kind, value: i.performance.valuation?.closingValue ?? 0 }))
+    .filter((h) => h.value > 0);
   const cash = 0.04;
-  const direct = [
-    { company: companies[0], share: 0.035, name: 'Synthetic Direct Share A' },
-    { company: companies[6], share: 0.045, name: 'Synthetic Direct Share B' },
-    { company: companies[21], share: 0.05, name: 'Synthetic Direct Share C' }
-  ];
+  const denominator = Math.round(held.reduce((a, h) => a + h.value, 0) / (1 - cash));
+  data.lookThrough.COMPANY.denominator.amount = denominator;
+  const isin = (n) => `XF${String(n + 101).padStart(9, '0')}0`;
+  const funds = held
+    .filter((h) => THEMES[h.name])
+    .map((h, n) => ({ name: h.name, isin: isin(n), share: h.value / denominator, holds: THEMES[h.name] }));
+  const small = held.find((h) => h.name === UNRESOLVED);
+  const unresolved = { name: UNRESOLVED, isin: isin(90), share: (small?.value ?? 0) / denominator };
+  const shares = held.filter((h) => h.kind === 'SHARE');
+  const direct = shares.map((h, n) => ({ company: companies[[0, 6, 21, 3][n % 4]], share: h.value / denominator, name: h.name }));
+  const world = { holds: () => true };
   for (const c of companies) c.parts = [];
   for (const f of funds) {
     const held = companies.filter(f.holds);
@@ -96,7 +115,6 @@ export function inventLookThrough(data, random) {
     c.indirect = c.total - c.direct;
   }
   companies.sort((a, b) => b.total - a.total);
-  const world = funds[0];
   const worldSum = companies.filter(world.holds).reduce((a, c) => a + c.weight, 0);
   const benchmarkShare = (c) => Math.round((c.weight / worldSum) * 0.97 * 1e6) / 1e6;
 

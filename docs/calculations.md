@@ -224,6 +224,24 @@ The fund fees a year are each held fund's running costs (TER) times its value to
 you hold directly cost nothing. The benchmark side is the benchmark's running costs times the same
 securities value. A fund whose running costs are unknown is left out and named.
 
+## Try a trade
+
+"Try it" in the preview of the new page works out a trade in the page itself and sends nothing. You pick a
+holding, sell part or all of it or buy more, and an amount.
+
+- Everything held through the holding grows or shrinks with it: selling a quarter of a fund shrinks each
+  company inside it by a quarter, selling a share you hold directly shrinks that company. The money from a sale
+  leaves what you own. Shares are worked out again over the new total, so the biggest company or line of
+  business can change.
+- The fund fees a year are each fund's running costs (TER) times its value, before and after the trade. Funds
+  with unknown running costs are named.
+- The tax of a sale is an estimate. The sale closes your oldest purchases first, the last one in part, at their
+  value today. The gain is that value less what you paid; the tax is the gain at your tax rate, never below zero.
+  The page says whether the rate is set (`LENS_TAX_RATE`) or inferred, and names the losses in other holdings
+  that could offset the gain. Church tax, allowances and loss pots are not modelled.
+- For a fund, one line adds what switching all of it to the benchmark fund would cost in tax now, the
+  difference in fees, and the break-even over 10 years of the Strategy view.
+
 ## Colours
 
 A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an

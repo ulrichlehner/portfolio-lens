@@ -75,6 +75,28 @@
     "lookThrough": {
       "type": "object",
       "required": ["COMPANY"],
+      "properties": {
+        "COMPANY": {
+          "type": "object",
+          "required": ["valuationDate", "currencyCode", "rows"],
+          "properties": {
+            "valuationDate": { "type": "string" },
+            "currencyCode": { "type": "string" },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "benchmarkShare": {
+                    "description": "Since 1.1.0, on company rows: the weight in the benchmark fund as a fraction, 0 when the benchmark does not hold the company, null without the benchmark's composition.",
+                    "type": ["number", "null"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "additionalProperties": {
         "type": "object",
         "required": ["valuationDate", "currencyCode", "rows"],
@@ -110,6 +132,22 @@
     "strategy": { "type": ["object", "null"] },
     "riskLimits": { "type": "object" },
     "benchmarkLeader": { "type": ["object", "null"] },
+    "benchmarkMix": {
+      "description": "Since 1.1.0: the benchmark's split by line of business (SECTOR) and by country (COUNTRY) over the constituents with known attributes, and that known share; null without the benchmark's composition. Aggregates only, never a constituent.",
+      "type": ["object", "null"],
+      "required": ["known", "SECTOR", "COUNTRY"],
+      "properties": {
+        "known": { "type": "number" },
+        "SECTOR": {
+          "type": "array",
+          "items": { "type": "object", "required": ["key", "label", "share"], "properties": { "key": { "type": "string" }, "label": { "type": "string" }, "share": { "type": "number" } } }
+        },
+        "COUNTRY": {
+          "type": "array",
+          "items": { "type": "object", "required": ["key", "label", "share"], "properties": { "key": { "type": "string" }, "label": { "type": "string" }, "share": { "type": "number" } } }
+        }
+      }
+    },
     "dataStatus": { "type": "object" }
   }
 }

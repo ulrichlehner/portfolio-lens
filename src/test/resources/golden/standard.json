@@ -1,5 +1,6 @@
 {
   "benchmarkLeader": null,
+  "benchmarkMix": null,
   "comparisons": [
     {
       "isin": "IE00BK5BQT80",
@@ -201,6 +202,7 @@
       "grouping": "COMPANY",
       "rows": [
         {
+          "benchmarkShare": null,
           "contributions": [
             {
               "direct": false,
@@ -231,6 +233,7 @@
           "total": 9300.00
         },
         {
+          "benchmarkShare": null,
           "contributions": [
             {
               "direct": false,
@@ -254,6 +257,7 @@
           "total": 5350.00
         },
         {
+          "benchmarkShare": null,
           "contributions": [
             {
               "direct": true,
@@ -278,6 +282,7 @@
           "total": 4250.00
         },
         {
+          "benchmarkShare": null,
           "contributions": [
             {
               "direct": false,
@@ -1455,7 +1460,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "signalCount": 3,
   "signals": {
     "kinds": [

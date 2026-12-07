@@ -2,7 +2,7 @@
 
 ## 1. Page data
 - [ ] 1.1 Benchmark weight per held company and the benchmark's SECTOR and COUNTRY split from the stored composition; `null` without one.
-- [ ] 1.2 Schema 1.1.0 (`schema-1.1.json`), golden files, schema and privacy tests (no constituent list in the output).
+- [ ] 1.2 Schema 1.1.0 (new fields in `schema-1.json`), golden files, schema and privacy tests (no constituent list in the output).
 
 ## 2. Treemap
 - [ ] 2.1 Squarified layout in TypeScript with unit tests: areas proportional, no gaps, merging below the minimum area, time bound on the large data.

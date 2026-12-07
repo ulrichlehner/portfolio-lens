@@ -19,9 +19,10 @@ benchmark composition these fields SHALL be empty.
 - **THEN** none of them appears by name or identifier in the page data.
 
 ### Requirement: Additive schema versions
-A change that only adds fields SHALL raise the minor part of the schema version and keep the schema of the previous
-version in the repository. The page SHALL read every schema version with the same major part.
+A change that only adds fields SHALL raise the minor part of the schema version and describe the new fields in the
+schema of its major version, which every minor version passes. The page SHALL read every version with the same major
+part.
 
 #### Scenario: Version 1.1.0
 - **WHEN** the job writes benchmark weights
-- **THEN** the page data has `schemaVersion` 1.1.0, passes `schema-1.1.json`, and the new page also shows page data of version 1.0.0.
+- **THEN** the page data has `schemaVersion` 1.1.0, passes `schema-1.json`, and the new page also shows page data of version 1.0.0.

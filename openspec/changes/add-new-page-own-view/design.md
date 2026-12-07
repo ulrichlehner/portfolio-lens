@@ -23,8 +23,8 @@ constituent without known attributes counts as unknown, it is not looked up.
 
 ### D2. Schema 1.1.0
 Additive only: `lookThrough.COMPANY.rows[].benchmarkShare` (fraction or `null`) and a top-level `benchmarkMix`
-(`{ known, SECTOR: [{key, label, share}], COUNTRY: [...] }` or `null`). A new `schema-1.1.json`; the 1.0 schema stays
-for older files. The page reads both versions.
+(`{ known, SECTOR: [{key, label, share}], COUNTRY: [...] }` or `null`), described in `schema-1.json`, which covers
+every 1.x version. The page reads 1.0 and 1.1.
 
 ### D3. Treemap in the browser, as HTML boxes
 The layout is a squarified treemap written for the new page (TypeScript, after Bruls, Huizing and van Wijk; same

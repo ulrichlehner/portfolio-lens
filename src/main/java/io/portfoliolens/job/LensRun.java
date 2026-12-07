@@ -407,7 +407,8 @@ public final class LensRun
                             dataStatus, banner, providerState(), overlap, scope.accountCash(),
                             scope.unsupportedHoldingTypes(), pendingLookups, nextAttempt, Version.get(),
                             settings.providerEnabled() ? Optional.of(session.budget().usage()) : Optional.empty(), performance,
-                            signals, strategy, settings.limits(), leader);
+                            signals, strategy, settings.limits(), leader,
+                            benchmarkLookThrough(session, scope, benchmarkFund, attributes));
             try
             {
                 if (!PageData.write(settings.outputDir().orElseThrow(), input))
@@ -940,6 +941,41 @@ public final class LensRun
         catch (RuntimeException e)
         {
             LOG.warning("benchmark overlap: left out (" + e.getClass().getSimpleName() + ")");
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The look-through of the benchmark fund alone, from the composition the run already holds for the split into core
+     * and bets (change add-new-page-own-view, design D1): the page data takes each held company's weight in the
+     * benchmark and the benchmark's split from it. A pure calculation; it sends no request and looks up nothing.
+     */
+    private Optional<io.portfoliolens.core.LookThroughResult> benchmarkLookThrough(LookThroughSession session,
+                    RestValuationAdapter.Scope scope, Optional<CompositionInstrument> benchmarkFund,
+                    CompanyEnrichmentService.Snapshot attributes)
+    {
+        if (benchmarkFund.isEmpty())
+            return Optional.empty();
+        try
+        {
+            var snapshot = session.read(ACCOUNT, benchmarkFund.get());
+            if (snapshot.usableComposition().isEmpty() && snapshot.unverifiedComposition().isEmpty())
+                return Optional.empty();
+            var valuation = scope.valuation();
+            var currency = valuation.valuedSubset().getCurrencyCode();
+            var isin = benchmarkFund.get().identifiers().get(RestValuationAdapter.ISIN);
+            var held = new io.portfoliolens.core.HeldInstrument(BENCHMARK_UUID, "Benchmark", currency,
+                            Map.of(RestValuationAdapter.ISIN, isin));
+            var weight = io.portfoliolens.core.Money.of(currency, 100 * io.portfoliolens.core.Money.FACTOR);
+            var alone = new io.portfoliolens.core.SecuritiesValuation(valuation.date(),
+                            List.of(new io.portfoliolens.core.SecuritiesValuation.Position(held, BigDecimal.ONE, weight)),
+                            valuation.diagnostics(), weight);
+            return Optional.of(new LookThroughAnalysis().calculate(alone, List.of(snapshot), session.classifications(),
+                            instrument -> session.answered(ACCOUNT, instrument)).merged(attributes.entities()));
+        }
+        catch (RuntimeException e)
+        {
+            LOG.warning("benchmark look-through: left out (" + e.getClass().getSimpleName() + ")");
             return Optional.empty();
         }
     }

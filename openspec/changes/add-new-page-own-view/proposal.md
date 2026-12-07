@@ -42,7 +42,7 @@ do I own?" on the new page, with the treemap at its centre.
 
 - Web: the view, the treemap and its panel, unit and browser tests in `web/`.
 - Java: the job derives the benchmark weights from the benchmark composition it already stores for the split into
-  core and bets; a new JSON Schema `schema-1.1.json`; golden files updated.
+  core and bets; `schema-1.json` describes the new fields; golden files updated.
 - No new provider requests and no new dependencies. Without a benchmark composition (no key, no confirmation, or
   `LENS_CORE` set) the view works and leaves out the benchmark sentences.
 - Today's page does not change. Docs name the new view in the preview.

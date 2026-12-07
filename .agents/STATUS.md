@@ -8,6 +8,7 @@ Updated: 2026-12-07 18:40
 ## Needs you
 
 - In Codex, run /hooks once and trust the playbook hooks, so session start and after-push run.
+- Run the playbook installer once by hand to update the skipped workflow files.
 
 ## Workstreams
 

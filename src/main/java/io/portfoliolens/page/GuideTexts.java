@@ -30,6 +30,10 @@ final class GuideTexts
     // what's new entries, newest first (change add-whats-new): id, date added, view (empty: the view stays), element,
     // title, text (at most three sentences). A pull request with a feature users can see adds one (AGENTS.md rule 10).
     static final String[][] WhatsNew = {
+        { "new-page", "2026-12-07", "", "#newpage", "A new page",
+            "Lens now opens with a new page that answers five questions in plain words, from \"How am I doing?\" to"
+                + " \"Try it\". This page stays beside it as the classic page, with every detail. The New page link at the"
+                + " top takes you there." },
         { "excess-levels", "2026-12-07", "overview", "[data-guide=\"lead\"]", "A level for every gap",
             "The lead card now words its verdict by the size of the gap to the benchmark against the usual swing, with a"
                 + " small scale under it. A gap within the usual swing reads as about level, and the card turns green or red"

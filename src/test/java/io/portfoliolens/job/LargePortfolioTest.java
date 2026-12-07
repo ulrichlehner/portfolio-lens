@@ -68,7 +68,7 @@ public class LargePortfolioTest
                             Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                             })).run();
         }
-        var page = Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+        var page = Files.readString(PageWriter.classic(temp.resolve("out")));
         var bytes = page.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
         var elements = elements(page);
         System.out.println("LARGE PORTFOLIO: bytes=" + bytes + " elements=" + elements + " requests="

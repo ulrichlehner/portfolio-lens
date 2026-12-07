@@ -542,6 +542,9 @@ public final class Texts
 
     public static final String ViewsLabel = "Views";
 
+    /** The header link from the classic page to the new page (change switch-to-new-page, D4). */
+    public static final String NewPage = "New page";
+
     public static final String OverviewSignalsTitle = "Signals";
 
     public static final String OverviewExposuresTitle = "Largest companies";

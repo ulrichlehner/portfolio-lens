@@ -33,6 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import io.portfoliolens.page.PageWriter;
 import io.portfoliolens.testing.FakePpServer;
 import io.portfoliolens.testing.Fixtures;
 import io.portfoliolens.testing.SyntheticProviders;
@@ -116,7 +117,7 @@ public class LensRunTest
 
     private String page() throws IOException
     {
-        return Files.readString(temp.resolve("out/index.html"));
+        return Files.readString(PageWriter.classic(temp.resolve("out")));
     }
 
     private StatusFile status()

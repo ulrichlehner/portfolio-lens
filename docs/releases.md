@@ -32,7 +32,7 @@ What a program that runs a release, for example a container on a server, can rel
 - Portfolio Performance's REST API must be reachable at `127.0.0.1:5712` on the loopback interface
   of the process, so the container shares Portfolio Performance's network namespace or uses a
   forwarder that keeps the `Host` header.
-- `LENS_OUTPUT_DIR` receives `index.html`, `lens-next.html`, `lens-data.json` and `status.json`; monitor `status.json`. `LENS_CACHE_DIR`
+- `LENS_OUTPUT_DIR` receives `index.html`, `lens-classic.html`, `lens-data.json` and `status.json`; monitor `status.json`. `LENS_CACHE_DIR`
   holds the cache and the run state. Both must be persistent directories. Only one run at a time
   uses a cache directory; a lock file guards it, and a second run exits with status 0.
 - A release reads the cache of the previous release or rebuilds it by itself.

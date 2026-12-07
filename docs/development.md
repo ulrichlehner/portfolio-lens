@@ -17,7 +17,8 @@ contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are pl
 agent what you want to change, and it plans the change with you.
 The new page lives in [`web/`](../web/) (Svelte, TypeScript, Vite). `scripts/dev.sh web build` writes one HTML
 file with every script, style and font inside; the Java build packs it into the jar, and each run fills in the page
-data and writes `lens-next.html`. Without that build the jar works as before and writes no `lens-next.html`.
+data and writes it as `index.html`, with the classic page beside it as `lens-classic.html`. Without that build the
+jar writes the classic page as `index.html`.
 `scripts/dev.sh web demo` builds `web/build/demo.html` from synthetic data. Browser tests (Playwright, phone and desktop, light and
 dark, axe-core) run in CI.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`

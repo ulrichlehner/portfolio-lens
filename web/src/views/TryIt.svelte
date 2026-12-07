@@ -89,7 +89,7 @@
     const b = result.business;
     out.push(
       b
-        ? row('Biggest line of business', b.now.share, b.after.share, 'share', b.now.label === b.after.label ? `${business(b.now.label)} companies, as a share of everything` : `${business(b.after.label)} would take over from ${business(b.now.label)} as your biggest line of business`)
+        ? row('Biggest line of business', b.now.share, b.after.share, 'share', b.now.label === b.after.label ? `The companies in ${business(b.now.label)}, as a share of everything` : `${business(b.after.label)} would take over from ${business(b.now.label)} as your biggest line of business`)
         : row('Biggest line of business', 0, 0, 'share', 'Appears once Lens has looked through your funds')
     );
     const f = result.fees;

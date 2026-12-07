@@ -57,7 +57,7 @@ public class ReviewPageTest
                             Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                             })).run();
         }
-        return Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+        return Files.readString(PageWriter.classic(temp.resolve("out")));
     }
 
     private static String between(String text, String from, String to)

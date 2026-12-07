@@ -25,7 +25,7 @@ the page or the status file.
 | `LENS_REQUEST_BUDGET` | `20000` | Eulerpool request units per rolling 24 hours |
 | `LENS_RUN_TIMEOUT` | `PT2M` | time limit for provider work in one run; the rest waits for the next run |
 | `LENS_CACHE_DIR` | `$XDG_CACHE_HOME/portfolio-lens`, else `~/.cache/portfolio-lens` | cache and run state |
-| `LENS_OUTPUT_DIR` | required for `run` | where `index.html`, `lens-next.html`, `lens-data.json` and `status.json` are written |
+| `LENS_OUTPUT_DIR` | required for `run` | where `index.html`, `lens-classic.html`, `lens-data.json` and `status.json` are written |
 | `LENS_LOG_LEVEL` | `INFO` | `FINE` adds one line per provider and register request (type, outcome, HTTP status, ISIN) and one per company lookup put on hold; JDK loggers stay at `INFO` |
 
 `true` and `false` are the only accepted values of the switches; anything else is an error. The
@@ -102,10 +102,12 @@ machine as PP or in the same network namespace (a container started with
   benchmark's largest constituent (`benchmark-leader.json`) (only with the confirmation), GLEIF register data, and `state.json` (request budget, backoff, attempt
   times, lookups on hold by identifier, input fingerprint; no amounts, no provider payloads, no
   secrets). The directory is created readable only by its owner.
-- `LENS_OUTPUT_DIR`: `index.html`, `lens-next.html`, `lens-data.json` and `status.json`. The page contains your
-  holdings and values; serve it only behind authentication.
-- `lens-next.html` is a preview of the new page, with the page data inside. Like the page, it is one file that
-  loads nothing from the internet, is as private as the page and is replaced with it.
+- `LENS_OUTPUT_DIR`: `index.html`, `lens-classic.html`, `lens-data.json` and `status.json`. The pages contain your
+  holdings and values; serve them only behind authentication.
+- `index.html` is the page, with the page data inside; `lens-classic.html` is the classic page with every detail.
+  Each is one file that loads nothing from the internet, and both are replaced together. Earlier releases wrote the
+  page as a preview, `lens-next.html`; a run removes that file, so link `index.html` instead. A build without the
+  page in `web/` writes the classic page as `index.html`.
 - `lens-data.json` holds the figures of the page as data: holdings, values, returns and the look-through, with
   `schemaVersion` and `generatedAt`. With the benchmark fund's composition (a provider key with the confirmation,
   and no `LENS_CORE`) it also holds each of your companies' weight in the benchmark and the benchmark's split by

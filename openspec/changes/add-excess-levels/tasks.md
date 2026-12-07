@@ -3,14 +3,14 @@
 ## 1. Level
 
 - [x] 1.1 Add the usual swing and the level in a new core class; verify with a unit test per scenario of "Usual swing" and "Level of a gap" (`scripts/dev.sh test ExcessLevelTest`).
-- [ ] 1.2 Carry the tracking error and the period lengths to the page input; verify with an existing run test that the value reaches the page model.
+- [x] 1.2 Carry the tracking error and the period lengths to the page input; verify with an existing run test that the value reaches the page model.
 
 ## 2. Page
 
-- [ ] 2.1 Word the Overview verdict by the level and add the explanation sentence; verify with page tests for the four verdict scenarios of "Overview lead card" and for "Words for a level".
-- [ ] 2.2 Give the lead card the state background only at the clear level and keep an about-level difference plain; verify with page tests for the scenarios of "State colours" and "Meaning markers", tokens only.
-- [ ] 2.3 Draw the scale with its text alternative; verify with a page test for both scenarios of "Scale" and for no scale without a usual swing.
-- [ ] 2.4 Use the level in the Performance excess figure and in front of the Strategy verdict; verify with a page test for "Same level in every view".
+- [x] 2.1 Word the Overview verdict by the level and add the explanation sentence; verify with page tests for the four verdict scenarios of "Overview lead card" and for "Words for a level".
+- [x] 2.2 Give the lead card the state background only at the clear level and keep an about-level difference plain; verify with page tests for the scenarios of "State colours" and "Meaning markers", tokens only.
+- [x] 2.3 Draw the scale with its text alternative; verify with a page test for both scenarios of "Scale" and for no scale without a usual swing.
+- [x] 2.4 Use the level in the Performance excess figure and in front of the Strategy verdict; verify with a page test for "Same level in every view".
 - [ ] 2.5 Update the guide: the concept for the level, the tour step and "How to read" note of the lead card, and a what's new entry at the top of `GuideTexts.WhatsNew`; verify with `GuidePageTest`.
 
 ## 3. Docs

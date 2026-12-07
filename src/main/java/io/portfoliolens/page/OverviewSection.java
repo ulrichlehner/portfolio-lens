@@ -166,16 +166,27 @@ final class OverviewSection
         }
         var excess = c.excess();
         var sign = excess.map(BigDecimal::signum).orElse(0);
-        out.append("<div class=\"lead").append(state(sign)).append("\" data-guide=\"lead\"><p class=\"verdict\">");
+        var reading = c.reading();
+        out.append("<div class=\"lead").append(state(reading)).append("\" data-guide=\"lead\"><p class=\"verdict")
+                        .append(verdictTone(reading)).append("\">");
         if (excess.isPresent() && c.portfolio().isPresent() && c.benchmark().isPresent())
         {
-            var text = MessageFormat.format(sign > 0 ? Texts.OverviewAhead : sign < 0 ? Texts.OverviewBehind
-                            : Texts.OverviewEven, "@@");
-            out.append(e(text).replace("@@", byPoints(excess.get()))).append("</p><p class=\"vs\">")
-                            .append(e(Texts.OverviewAfterTaxBasis)).append(e(performance.cashNote())).append("</p>");
+            if (reading.isPresent())
+                out.append(LevelWords.verdict(reading.get(), byPoints(excess.get()), ""));
+            else
+            {
+                var text = MessageFormat.format(sign > 0 ? Texts.OverviewAhead : sign < 0 ? Texts.OverviewBehind
+                                : Texts.OverviewEven, "@@");
+                out.append(e(text).replace("@@", byPoints(excess.get())));
+            }
+            out.append("</p>");
+            reading.ifPresent(r -> out.append(LevelWords.scale(r)));
+            levelNote(out, reading);
+            out.append("<p class=\"vs\">").append(e(Texts.OverviewAfterTaxBasis)).append(e(performance.cashNote()))
+                            .append("</p>");
             compareHead(out);
             compareRow(out, "", e(Texts.OverviewRowTimeWeighted), c.portfolio().get(), c.benchmark().get(),
-                            Optional.empty(), excess.get());
+                            Optional.empty(), excess.get(), reading);
             out.append("</tbody></table>");
             why(out, c.drivers());
             sources(out, c, Optional.empty(), false);
@@ -215,12 +226,19 @@ final class OverviewSection
         // money and points at the same weight in the verdict (change lead-card-layout, D1.1)
         var by = e(currency + " " + PerformanceSection.amount(diff.abs(), false)) + " " + e(Texts.OverviewAnd) + " "
                         + byPoints(points);
+        var reading = c.reading();
         var template = sign > 0 ? Texts.OverviewAheadBeforeTax
                         : sign < 0 ? Texts.OverviewBehindBeforeTax : Texts.OverviewEvenBeforeTax;
-        out.append("<div class=\"lead").append(state(sign)).append("\" data-guide=\"lead\"><div class=\"verdict\">")
-                        .append(e(MessageFormat.format(template, "@@")).replace("@@", by))
-                        .append(PageWriter.hint(Texts.OverviewBeforeTaxHint))
-                        .append("</div><p class=\"vs\">").append(e(Texts.OverviewScope));
+        // the verdict is worded by the level of the gap; the card carries a state only at the clear level (change
+        // add-excess-levels)
+        var verdict = reading.isPresent() ? LevelWords.verdict(reading.get(), by, Texts.LevelBasisBeforeTax)
+                        : e(MessageFormat.format(template, "@@")).replace("@@", by);
+        out.append("<div class=\"lead").append(state(reading)).append("\" data-guide=\"lead\"><div class=\"verdict")
+                        .append(verdictTone(reading)).append("\">").append(verdict)
+                        .append(PageWriter.hint(Texts.OverviewBeforeTaxHint)).append("</div>");
+        reading.ifPresent(r -> out.append(LevelWords.scale(r)));
+        levelNote(out, reading);
+        out.append("<p class=\"vs\">").append(e(Texts.OverviewScope));
         var compared = compared(b);
         if (!compared.isEmpty())
             out.append(" \u00b7 ").append(e(compared));
@@ -231,14 +249,14 @@ final class OverviewSection
         out.append("<div class=\"lead-body").append(chart.isEmpty() ? "" : " with-chart").append("\"><div class=\"lead-main\">");
         compareHead(out);
         compareRow(out, "", e(Texts.OverviewRowBeforeTax), b.portfolioReturn(), b.benchmarkReturn(),
-                        Optional.of(b.difference()), b.portfolioReturn().subtract(b.benchmarkReturn()));
+                        Optional.of(b.difference()), b.portfolioReturn().subtract(b.benchmarkReturn()), reading);
         if (after.isPresent())
         {
             var a = after.get();
             compareRow(out, "alt", e(Texts.OverviewRowAfterTax) + " <span class=\"rate\">"
                             + e(PerformanceSection.percent(rate.get().rate(), false)) + "</span>"
                             + PageWriter.hint(Texts.OverviewAfterTaxHint), a.portfolioReturn(), a.benchmarkReturn(),
-                            Optional.of(a.difference()), a.portfolioReturn().subtract(a.benchmarkReturn()));
+                            Optional.of(a.difference()), a.portfolioReturn().subtract(a.benchmarkReturn()), reading);
         }
         out.append("</tbody></table>");
         // gold before taxes like the verdict (change trade-mirror, design D7)
@@ -305,9 +323,31 @@ final class OverviewSection
         return String.join(" \u00b7 ", parts);
     }
 
-    private static String state(int sign)
+    /**
+     * The state class of the lead card: only a gap beyond the usual swings carries a state background; at the other
+     * levels and without a level the card is plain (change add-excess-levels).
+     */
+    private static String state(Optional<io.portfoliolens.core.ExcessLevel.Reading> reading)
     {
-        return sign > 0 ? " pos" : sign < 0 ? " neg" : "";
+        return reading.filter(r -> r.level().clear()).map(r -> r.level().direction() > 0 ? " pos" : " neg").orElse("");
+    }
+
+    /** The colour of the verdict: the direction of a gap within or beyond the usual swings, plain about level or without a level. */
+    private static String verdictTone(Optional<io.portfoliolens.core.ExcessLevel.Reading> reading)
+    {
+        return reading.map(r -> r.level().direction()).map(d -> d > 0 ? " up" : d < 0 ? " down" : "").orElse("");
+    }
+
+    /**
+     * What stands under the verdict: the scale was drawn by the caller; here the explanation of the usual swing, or
+     * with a history under 36 months the line that it is too short to judge the size of the gap.
+     */
+    private void levelNote(StringBuilder out, Optional<io.portfoliolens.core.ExcessLevel.Reading> reading)
+    {
+        if (reading.isPresent())
+            out.append("<p class=\"vs level-note\">").append(e(LevelWords.explanation(reading.get()))).append("</p>");
+        else if (performance.input().trackingError().isEmpty())
+            out.append("<p class=\"vs level-note\">").append(e(LevelWords.shortHistory())).append("</p>");
     }
 
     /** A difference of two returns without its sign, as the verdict states it, with the unit's full name. */
@@ -328,18 +368,21 @@ final class OverviewSection
      * in columns of their own so both align across the rows.
      */
     private void compareRow(StringBuilder out, String cls, String label, BigDecimal portfolio, BigDecimal benchmark,
-                    Optional<BigDecimal> money, BigDecimal points)
+                    Optional<BigDecimal> money, BigDecimal points,
+                    Optional<io.portfoliolens.core.ExcessLevel.Reading> reading)
     {
+        // a gap about level keeps its sign and stays plain (guide "Meaning markers")
+        var plain = reading.filter(r -> r.level() == io.portfoliolens.core.ExcessLevel.Level.ABOUT_LEVEL).isPresent();
         out.append("<tr").append(cls.isEmpty() ? "" : " class=\"" + cls + "\"").append("><th scope=\"row\">")
                         .append(label).append("</th><td>").append(e(PerformanceSection.percent(portfolio, true)))
                         .append("</td><td>").append(e(PerformanceSection.percent(benchmark, true))).append("</td><td class=\"money\">");
         money.ifPresent(m -> {
             var v = m.setScale(2, java.math.RoundingMode.HALF_UP);
-            out.append("<span class=\"").append(tone(v.signum())).append("\">")
+            out.append("<span class=\"").append(plain ? "even" : tone(v.signum())).append("\">")
                             .append(e(performance.input().reportingCurrency() + " " + PerformanceSection.amount(v, true)))
                             .append("</span>");
         });
-        out.append("</td><td class=\"pp\"><span class=\"").append(tone(points.signum())).append("\">")
+        out.append("</td><td class=\"pp\"><span class=\"").append(plain ? "even" : tone(points.signum())).append("\">")
                         .append(PerformanceSection.figure(PerformanceSection.points(points))).append("</span></td></tr>");
     }
 

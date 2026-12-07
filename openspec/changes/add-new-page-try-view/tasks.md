@@ -1,8 +1,8 @@
 # Tasks
 
 ## 1. Page data
-- [ ] 1.1 `strategy.cost.ters` (uuid, name, ter) for each held fund with a known running cost.
-- [ ] 1.2 Schema 1.4.0 in `schema-1.json`, golden files, a test with a known and an unknown TER.
+- [x] 1.1 `strategy.cost.ters` (uuid, name, ter) for each held fund with a known running cost.
+- [x] 1.2 Schema 1.4.0 in `schema-1.json`, golden files, a test with a known and an unknown TER.
 
 ## 2. Try it
 - [ ] 2.1 The trade model: scale a holding's contributions and fees, recompute shares, FIFO tax with offsets.

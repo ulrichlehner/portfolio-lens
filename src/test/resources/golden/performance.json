@@ -14137,7 +14137,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.3.0",
+  "schemaVersion": "1.4.0",
   "signalCount": 26,
   "signals": {
     "kinds": [
@@ -15872,6 +15872,7 @@
       "running": 0,
       "share": -0.004923278469779044,
       "taxes": -125.4385369453866,
+      "ters": [],
       "total": -113.58938852689512,
       "unknownTer": [
         "Synthetic World Equity ETF",

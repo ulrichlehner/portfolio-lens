@@ -154,6 +154,15 @@
         "cost": {
           "type": ["object", "null"],
           "properties": {
+            "ters": {
+              "description": "Since 1.4.0: the running cost (TER, a yearly fraction) of each held fund whose running cost Lens knows.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["uuid", "name", "ter"],
+                "properties": { "uuid": { "type": "string" }, "name": { "type": "string" }, "ter": { "type": "number" } }
+              }
+            },
             "funds": {
               "description": "Since 1.3.0: the fund fees a year at today's values: the held funds with a known running cost (TER) and the benchmark's running cost on the same securities value, and the held funds whose running cost is unknown. Directly held shares cost nothing. null without the benchmark's running cost.",
               "type": ["object", "null"],

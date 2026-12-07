@@ -13,5 +13,5 @@ done < "$lock"
 echo "These files belong to the agent playbook and are replaced on the next update:"
 for f in $edited; do echo "  - $f"; done
 echo "Put project rules above the playbook block in AGENTS.md, or in your own skill in .agents/skills/<name>/."
-echo "Improvements for every project: propose them at https://github.com/ulrichlehner/agent-playbook/issues"
+echo "Undo the edit (git checkout -- <file>). If the playbook is wrong there, report it: retro skill, .agents/scripts/upstream-report.sh."
 exit 1

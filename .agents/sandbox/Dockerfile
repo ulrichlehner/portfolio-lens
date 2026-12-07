@@ -40,7 +40,7 @@ RUN set -eu; arch="$(uname -m)"; \
 # Shell (ADR 0035): zsh with completion, suggestions, highlighting, fzf and Starship. History stays in the project.
 COPY zshrc /etc/zsh/zshrc.agent
 COPY starship.toml /etc/starship.toml
-COPY agent-user /usr/local/bin/agent-user
+COPY agent-user agent-home-init /usr/local/bin/
 RUN echo '. /etc/zsh/zshrc.agent' >> /etc/zsh/zshrc && chsh -s /bin/zsh node
 
 # Agent tools at the exact versions in package.json. Late, because they change most often (weekly);
@@ -51,6 +51,10 @@ RUN npm install -g --no-fund --no-audit $(node -p "Object.entries(require('/tmp/
 
 # Non-root user "node" with the host user's ids (agent-user remaps them).
 RUN agent-user "$UID" "$GID" && git config --system --add safe.directory '*'
+
+# Dev containers (VS Code, devcontainer CLI) run this entrypoint as root at each start: it hands the login
+# volume to node before the editor writes there. ./agent ignores the label and does the same itself.
+LABEL devcontainer.metadata='[{"entrypoint":"/usr/local/bin/agent-home-init"}]'
 
 ENV OPENSPEC_TELEMETRY=0 \
     DISABLE_AUTOUPDATER=1 \

@@ -306,14 +306,20 @@ final class OverviewSection
      */
     static String compared(io.portfoliolens.core.BenchmarkComparison.BeforeTax b)
     {
+        return compared(b.coverage(), b.leftOut());
+    }
+
+    /** The same from the compared share and the left-out counts, also for the bet scoreboard (change add-bet-scoreboard). */
+    static String compared(BigDecimal coverage, java.util.Map<io.portfoliolens.core.TradeMirror.Exclusion, Integer> leftOut)
+    {
         var parts = new java.util.ArrayList<String>();
-        if (b.coverage().compareTo(new BigDecimal("0.995")) < 0)
+        if (coverage.compareTo(new BigDecimal("0.995")) < 0)
             parts.add(MessageFormat.format(Texts.OverviewCoverage,
-                            PerformanceSection.percent(b.coverage(), false).replaceAll("\\.\\d+%", "%")));
+                            PerformanceSection.percent(coverage, false).replaceAll("\\.\\d+%", "%")));
         var reasons = new java.util.ArrayList<String>();
         for (var reason : io.portfoliolens.core.TradeMirror.Exclusion.values())
         {
-            var count = b.leftOut().getOrDefault(reason, 0);
+            var count = leftOut.getOrDefault(reason, 0);
             if (count > 0)
                 reasons.add(MessageFormat.format(count == 1 ? Texts.OverviewLeftOutOne : Texts.OverviewLeftOutMany,
                                 count, Texts.leftOutReason(reason)));

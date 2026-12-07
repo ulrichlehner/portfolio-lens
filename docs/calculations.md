@@ -98,6 +98,23 @@ uses the basis of a shorter period, because some of the taxes you paid belong to
 Strategy view then estimates the extra taxes per year on that basis and leaves out the step from
 before to after taxes.
 
+## Bets against the benchmark
+
+The bets card in the Strategy view is shown only with a benchmark. It splits your instruments into
+core and bets. Core is a fund with at least half of its weight in common with the benchmark's
+holdings, and the benchmark fund itself. Every other instrument is a bet, also a fund whose holdings
+Lens could not read. `LENS_CORE` replaces this measure with your own list, and `LENS_BETS` joins
+instruments into named groups. The benchmark's holdings are requested like a held fund's, kept in the
+same cache and counted in the same request budget.
+
+For each row, the excess is what its instruments earned before taxes, less what the same money would
+have earned in the benchmark, bought and sold on the same days. The rows add up to the money
+difference of the Overview since its comparison start. The excess per year divides it by the row's
+average capital and the years it was held; a row held for less than a year shows none. The verdict compares the monthly returns of the row with
+the benchmark's over the months the row was held throughout, at the 95% level. It needs at least 36
+months; below that the row shows how many years it would need. Instruments with incomplete trade data
+are left out, as in the Overview, and the card names how many.
+
 ## How large a gap is
 
 A gap of a fraction of a percentage point a year is within what chance alone produces for a

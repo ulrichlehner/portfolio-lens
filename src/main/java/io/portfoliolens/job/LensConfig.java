@@ -51,6 +51,10 @@ public final class LensConfig
     public static final String LIMIT_DRAWDOWN = "LENS_LIMIT_DRAWDOWN";
     public static final String LIMIT_TRACKING_ERROR = "LENS_LIMIT_TRACKING_ERROR";
     public static final String LIMIT_COMPANY = "LENS_LIMIT_COMPANY";
+    /** The ISINs of the core instruments, comma-separated (change add-bet-scoreboard). */
+    public static final String CORE = "LENS_CORE";
+    /** Named bets as {@code name=ISIN+ISIN} entries separated by semicolons (change add-bet-scoreboard). */
+    public static final String BETS = "LENS_BETS";
     public static final String FILE_SUFFIX = "_FILE";
 
     /** The exact setting to add when a provider key is configured without the confirmation. */
@@ -71,7 +75,8 @@ public final class LensConfig
                     Optional<String> reportingCurrency, Optional<String> eulerpoolKey, boolean localStorageConfirmed,
                     boolean registerLookup, long requestBudget, Duration runTimeout, Path cacheDir,
                     Optional<Path> outputDir, Optional<String> benchmark, Optional<java.math.BigDecimal> taxRate,
-                    Optional<String> gold, io.portfoliolens.core.RiskBudget.Limits limits)
+                    Optional<String> gold, io.portfoliolens.core.RiskBudget.Limits limits,
+                    io.portfoliolens.core.BetSettings bets)
     {
         /** A key is set but the confirmation is not: provider data is not used (design D6). */
         public boolean unconfirmedKey()
@@ -97,7 +102,7 @@ public final class LensConfig
             return String.join("|", ppUrl.toString(), ppFile.orElse(""), reportingCurrency.orElse(""),
                             String.valueOf(eulerpoolKey.isPresent()), String.valueOf(localStorageConfirmed),
                             String.valueOf(registerLookup), String.valueOf(requestBudget), benchmark.orElse(""), gold.orElse(""),
-                            limits.toString());
+                            limits.toString(), bets.fingerprintPart());
         }
 
         @Override
@@ -267,7 +272,81 @@ public final class LensConfig
         return new Settings(ppUrl, token, text(PP_FILE).map(String::trim), currency, key, confirmed, register, budget,
                         timeout, cacheDir, outputDir, benchmark, taxRate, gold,
                         new io.portfoliolens.core.RiskBudget.Limits(limit(LIMIT_DRAWDOWN, errors),
-                                        limit(LIMIT_TRACKING_ERROR, errors), limit(LIMIT_COMPANY, errors)));
+                                        limit(LIMIT_TRACKING_ERROR, errors), limit(LIMIT_COMPANY, errors)),
+                        bets());
+    }
+
+    private static final String ISIN_HINT = "an ISIN is 12 characters with a valid check digit";
+
+    /**
+     * The core and the bet groups (change add-bet-scoreboard). A malformed value, an instrument in two groups, a group
+     * without a name and an instrument in the core and in a group are errors that name the setting, never the value.
+     */
+    private io.portfoliolens.core.BetSettings bets()
+    {
+        Optional<java.util.Set<String>> core = Optional.empty();
+        var coreText = text(CORE).map(String::trim);
+        if (coreText.isPresent())
+        {
+            var isins = new java.util.LinkedHashSet<String>();
+            var valid = true;
+            for (var part : coreText.get().split(",", -1))
+            {
+                var isin = part.trim();
+                if (isin.isEmpty())
+                    continue;
+                if (Isin.isValid(isin))
+                    isins.add(isin);
+                else
+                    valid = false;
+            }
+            if (!valid || isins.isEmpty())
+                errors.add(new Error(CORE, "must be a comma-separated list of ISINs: " + ISIN_HINT));
+            else
+                core = Optional.of(isins);
+        }
+        var groups = new java.util.LinkedHashMap<String, java.util.Set<String>>();
+        var seen = new java.util.HashSet<String>();
+        var betsText = text(BETS);
+        var ok = true;
+        if (betsText.isPresent())
+            for (var entry : betsText.get().split(";", -1))
+            {
+                if (entry.isBlank())
+                    continue;
+                var at = entry.indexOf('=');
+                var name = at < 0 ? "" : entry.substring(0, at).trim();
+                var members = new java.util.LinkedHashSet<String>();
+                if (at < 0 || name.isEmpty())
+                    ok = false;
+                else
+                    for (var part : entry.substring(at + 1).split("\\+", -1))
+                    {
+                        var isin = part.trim();
+                        if (!Isin.isValid(isin))
+                            ok = false;
+                        else if (!seen.add(isin) && !members.contains(isin))
+                            ok = false;
+                        else
+                            members.add(isin);
+                    }
+                if (members.isEmpty())
+                    ok = false;
+                else
+                    groups.computeIfAbsent(name, k -> new java.util.LinkedHashSet<>()).addAll(members);
+            }
+        if (!ok)
+        {
+            errors.add(new Error(BETS, "must be name=ISIN+ISIN entries separated by semicolons, with a name, valid ISINs ("
+                            + ISIN_HINT + ") and every ISIN in one group only"));
+            groups.clear();
+        }
+        else if (core.isPresent() && core.get().stream().anyMatch(isin -> groups.values().stream().anyMatch(g -> g.contains(isin))))
+        {
+            errors.add(new Error(BETS, "names an instrument that " + CORE + " names as core: an instrument is in one or the other"));
+            groups.clear();
+        }
+        return new io.portfoliolens.core.BetSettings(core, groups);
     }
 
     /** A limit as a fraction: a percentage above 0 and at most 100 with a decimal point, or empty when not set. */

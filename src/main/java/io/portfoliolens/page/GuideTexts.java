@@ -34,6 +34,10 @@ final class GuideTexts
             "The lead card now words its verdict by the size of the gap to the benchmark against the usual swing, with a"
                 + " small scale under it. A gap within the usual swing reads as about level, and the card turns green or red"
                 + " only when the gap is clearly larger." },
+        { "bets-scoreboard", "2026-12-07", "strategy", "#perf-bets", "Your bets against the benchmark",
+            "The Strategy view now splits your instruments into core and bets and shows what each earned before taxes"
+                + " against the same money in the benchmark. A verdict per row says whether the difference can be told"
+                + " from luck. LENS_CORE and LENS_BETS set the split yourself." },
         { "whats-new", "2026-12-05", "", "#guide-btn", "What's new",
             "After an update, new features get a small New marker and the Guide button counts them. Open a marker or"
                 + " choose What's new in the Guide menu to see what a feature does; the marker then goes away." },
@@ -121,6 +125,11 @@ final class GuideTexts
         { "ter", "Running costs (TER)",
             "The yearly cost of a fund as a share of its value, taken from the fund's price every day. A TER of 0.20%"
                 + " costs EUR 20 per year on EUR 10,000. The return you see is already after it." },
+        { "core-bets", "Core and bets",
+            "Core is what follows the benchmark: funds with at least half of their weight in common with its holdings,"
+                + " and the benchmark fund itself. A bet is every other instrument. Each row shows what it earned before"
+                + " taxes against the same money in the benchmark. A bet is a deviation from the benchmark, not a"
+                + " judgement of the instrument." },
         { "risk-budget", "Risk budget",
             "Three measures of risk since the first trade: the largest drop, the tracking error and the largest single"
                 + " company. Each is shown for your portfolio, the benchmark and the limit you set. Lens only reports against"
@@ -145,6 +154,9 @@ final class GuideTexts
         { "performance", "#perf-subtabs", "Where the result came from",
             "The value bridge shows how the opening value became the closing value. The other tabs group the result by"
                 + " kind and by open lot." },
+        { "strategy", "#perf-bets", "Your bets against the benchmark",
+            "Core follows the benchmark, every other instrument is a bet. Each row shows what it earned against the"
+                + " same money in the benchmark, and whether the difference can be told from luck." },
         { "strategy", "#perf-cost", "The cost of activity",
             "What the way of investing as a whole costs per year: trading, taxes and fund costs, against simply holding"
                 + " the benchmark." },
@@ -182,7 +194,7 @@ final class GuideTexts
                     + " its return, its return against the benchmark, its volatility and its largest drop. A signal chip at"
                     + " the end of a row leads to the signal. The tabs below explain where the result came from.";
     static final String HowToStrategy = "This view looks at the way of investing as a whole, since the first trade."
-                    + " It starts with the cost of activity, then the excess per calendar year and whether it can be told"
+                    + " It starts with your bets against the benchmark and the cost of activity, then the excess per calendar year and whether it can be told"
                     + " from luck, then the risk budget and what a fund costs against the benchmark.";
     static final String HowToReview = "Each signal is a measurement against a fixed rule, grouped by kind. Open one to"
                     + " see the figures behind it. Kinds that could not be evaluated name the reason.";

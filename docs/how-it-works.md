@@ -40,7 +40,8 @@ one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applie
 - **Performance:** every holding with its return, its return against the benchmark, its
   contribution, volatility and largest drop, plus a value bridge, contributions by kind of
   instrument and your open lots against the benchmark.
-- **Strategy:** the way of investing as a whole: what trading, taxes and fund costs cost per year,
+- **Strategy:** the way of investing as a whole: your bets against the benchmark (each instrument is
+  core or a bet, with what it earned before taxes against the same money in the benchmark), what trading, taxes and fund costs cost per year,
   the result of each calendar year, whether the difference to the benchmark and its part at the same
   market exposure (alpha) are more than luck, and what replacing a fund or selling a position would mean, with the tax it would cost. For each fund
   a break-even over 5 and 10 years gives the excess per year, after the fund's costs, above which

@@ -159,10 +159,18 @@ final class PerformanceSection
      *            whether the first cell shows the count chip of its signals at its end
      * @param sold
      *            rows of instruments sold in the period, a group of their own after the others (design D7)
+     * @param lead
+     *            sentences between the heading and the table (change add-bet-scoreboard)
      */
     record Table(String id, String title, String hint, String unit, String empty, List<Col> cols, List<Row> rows,
-                    List<Row> fixed, int sortCol, String sortDir, boolean chips, List<Row> sold)
+                    List<Row> fixed, int sortCol, String sortDir, boolean chips, List<Row> sold, List<String> lead)
     {
+        Table(String id, String title, String hint, String unit, String empty, List<Col> cols, List<Row> rows,
+                        List<Row> fixed, int sortCol, String sortDir, boolean chips, List<Row> sold)
+        {
+            this(id, title, hint, unit, empty, cols, rows, fixed, sortCol, sortDir, chips, sold, List.of());
+        }
+
         Table(String id, String title, String hint, String unit, String empty, List<Col> cols, List<Row> rows,
                         List<Row> fixed, int sortCol, String sortDir, boolean chips)
         {
@@ -1170,6 +1178,8 @@ final class PerformanceSection
             out.append("<p class=\"empty\">").append(e(t.empty())).append("</p></div>");
             return false;
         }
+        for (var sentence : t.lead())
+            out.append("<p>").append(e(sentence)).append("</p>");
         if (!t.unit().isEmpty())
             out.append("<p class=\"table-unit\">").append(e(t.unit())).append("</p>");
         out.append("<div class=\"perf-scroll\"><table class=\"perf\" data-id=\"").append(t.id())

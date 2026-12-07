@@ -106,7 +106,7 @@ public final class SyntheticProviders implements HttpGet
         return json(404, "");
     }
 
-    private static String row(String etf, String isin, String name, String percent)
+    public static String row(String etf, String isin, String name, String percent)
     {
         return "{\"etf_symbol\":\"" + etf + "\",\"symbol\":" + (isin == null ? "null" : "\"" + name.toUpperCase() + "\"")
                         + ",\"name\":\"" + name + "\",\"isin\":" + (isin == null ? "null" : "\"" + isin + "\"")
@@ -122,7 +122,7 @@ public final class SyntheticProviders implements HttpGet
                         + "\"website\":null,\"wkn\":null,\"description\":\"Invented\"}";
     }
 
-    private static Response json(int status, String body)
+    public static Response json(int status, String body)
     {
         return RecordingHttp.json(status, body);
     }

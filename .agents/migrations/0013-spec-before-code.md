@@ -16,7 +16,7 @@ A feature or behaviour change starts as an OpenSpec proposal, and no code is wri
 
 ## Check
 
-The PR template names the `Spec:` line.
+The PR template contains the literal text `**Spec:** openspec/changes/<name>` (or the same without bold); other wording fails the check.
 
 ## In the PR
 

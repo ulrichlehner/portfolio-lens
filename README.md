@@ -61,8 +61,9 @@ look-through and the benchmark need an Eulerpool API key. Without it, Lens shows
    the top at any time.
 7. Curious about what comes next? `lens-next.html` beside it is a preview of the new page. It shows
    "How am I doing?", "What drove it?" (each holding against the benchmark, and the gap per quarter or
-   year), "What do I own?", with a new treemap of everything you own, and "Is my approach worth it?"
-   (your mix against the benchmark fund alone); more views follow.
+   year), "What do I own?", with a new treemap of everything you own, "Is my approach worth it?"
+   (your mix against the benchmark fund alone), and "Try it", which shows what selling or buying part
+   of a holding would change before you trade.
 
 The page contains your holdings and values. Keep it private.
 

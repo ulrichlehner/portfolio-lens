@@ -149,6 +149,10 @@ public class StrategyCheckTest
         var funds = cost.funds().orElseThrow();
         assertNumber("200", funds.portfolio());
         assertEquals(List.of("Synthetic f-2"), funds.unknown());
+        // spec "One fund unknown" (change add-new-page-try-view)
+        assertEquals(1, cost.ters().size());
+        assertEquals("f-1", cost.ters().get(0).uuid());
+        assertNumber("0.004", cost.ters().get(0).ter());
     }
 
     @Test

@@ -7,7 +7,7 @@ export const VIEWS = [
   { id: 'drove', label: 'What drove it?', built: true },
   { id: 'own', label: 'What do I own?', built: true },
   { id: 'approach', label: 'Is my approach worth it?', built: true },
-  { id: 'try', label: 'Try it', built: false }
+  { id: 'try', label: 'Try it', built: true }
 ] as const;
 
 export const PERIOD_SHORT: Record<PeriodKind, string> = {

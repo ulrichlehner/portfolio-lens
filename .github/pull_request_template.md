@@ -32,7 +32,7 @@
 ## Notes
 
 <!-- Only the lines that apply, one bold label each.
-     **Spec:** a feature adds "openspec/changes/<name>", or "none - <reason>".
+     **Spec:** openspec/changes/<name> for a feature, or "none - <reason>".
      **Risk:** <what could break>; undo: <how>, for data, deploy, security or breaking changes.
      **Migration:** <what users or maintainers must do>.
      Depends on #<number>: plain text, no bold, if another PR must merge first. -->

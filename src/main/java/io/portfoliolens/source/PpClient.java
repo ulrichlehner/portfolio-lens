@@ -173,6 +173,16 @@ public final class PpClient
         return instrumentPerformance(file, openingDate, closingDate, reportingCurrency, "income");
     }
 
+    /**
+     * Every instrument the period touched with only its valuation and its time-weighted return, for the returns of
+     * the bets per interval (change add-bet-scoreboard, design D4).
+     */
+    public InstrumentPerformances instrumentReturns(String file, LocalDate openingDate, LocalDate closingDate,
+                    String reportingCurrency) throws PpException
+    {
+        return instrumentPerformance(file, openingDate, closingDate, reportingCurrency, "valuation,timeWeighted");
+    }
+
     private InstrumentPerformances instrumentPerformance(String file, LocalDate openingDate, LocalDate closingDate,
                     String reportingCurrency, String metrics) throws PpException
     {

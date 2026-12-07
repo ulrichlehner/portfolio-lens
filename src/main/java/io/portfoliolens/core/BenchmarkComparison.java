@@ -408,7 +408,7 @@ public final class BenchmarkComparison
                         mirror.totalWeight(), taxes, unrealized, items, mirror.leftOut()));
     }
 
-    private static BigDecimal taxes(InstrumentResult instrument)
+    static BigDecimal taxes(InstrumentResult instrument)
     {
         return instrument.performance().expenses().map(e -> e.taxes()).orElse(BigDecimal.ZERO);
     }

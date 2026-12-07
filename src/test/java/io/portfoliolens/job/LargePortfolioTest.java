@@ -91,8 +91,8 @@ public class LargePortfolioTest
         System.out.println("LARGE PORTFOLIO SIGNALS: " + signals + " review bytes=" + review.length());
         assertTrue(signals > 100, "signals " + signals);
         assertTrue(page.contains("data-signal=\""));
-        // a few MB at most for about 4,000 companies (finding of the first real run: 21.8 MB)
-        assertTrue(bytes < 3_000_000, "page size " + bytes);
+        // a few MB at most for about 4,000 companies (finding of the first real run: 21.8 MB); the bet scoreboard adds about 75 KB for 200 instruments
+        assertTrue(bytes < 3_200_000, "page size " + bytes);
         assertTrue(elements < 30_000, "elements " + elements);
         // the merged tile can be explored: its members are in the embedded data and match its label
         var start = page.indexOf("<script type=\"application/json\" id=\"lens-data\">");

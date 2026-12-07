@@ -119,6 +119,11 @@ public final class PpModel
     /** Fees and taxes are positive magnitudes here. */
     public record InstrumentExpenses(BigDecimal fees, BigDecimal taxes)
     {
+        /** Fees and taxes together: the costs of an instrument in a period. */
+        public BigDecimal costs()
+        {
+            return fees.add(taxes);
+        }
     }
 
     public record InstrumentMoneyWeighted(Optional<BigDecimal> irr)

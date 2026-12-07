@@ -281,7 +281,7 @@ final class PerformanceSection
         return panels.isEmpty() ? Kind.ONE_YEAR : panels.get(0).kind();
     }
 
-    private Optional<PeriodBenchmark> benchmarkOf(PeriodResult result)
+    Optional<PeriodBenchmark> benchmarkOf(PeriodResult result)
     {
         return input.benchmarks().stream().filter(b -> b.period().kind() == result.period().kind()).findFirst();
     }
@@ -515,7 +515,7 @@ final class PerformanceSection
         var change = result.performanceChange().setScale(2, RoundingMode.HALF_UP);
         var deposits = b.netDeposits().setScale(2, RoundingMode.HALF_UP);
         var closing = b.closingValue().setScale(2, RoundingMode.HALF_UP);
-        var valueChange = change.add(deposits);
+        var valueChange = valueChange(result);
         // a waterfall from zero (design D5): the parts, the performance-driven change, net deposits and the change
         // in value; opening and closing value are figures of the heading line, not bars
         var running = new ArrayList<Double>(List.of(0.0));
@@ -680,7 +680,7 @@ final class PerformanceSection
             lines.add(Texts.PerformanceColCurrency + ": " + text(money(item.currencyPart())));
             lines.add(Texts.PerformanceColDividends + ": " + text(money(perf.income().map(i -> i.dividends()))));
             lines.add(Texts.PerformanceColCosts + ": "
-                            + text(money(perf.expenses().map(x -> x.fees().add(x.taxes()).negate()))));
+                            + text(money(perf.expenses().map(x -> x.costs().negate()))));
             if (withBenchmark)
             {
                 lines.add(Texts.PerformanceDetailBenchmark + ": "
@@ -797,6 +797,43 @@ final class PerformanceSection
                         withBars(rows, 1, null), List.of(), -1, "", false);
     }
 
+    /**
+     * The money excess of the instruments of one kind, summed: complete when every instrument of the kind has one over
+     * its whole holding.
+     */
+    public record KindExcess(InstrumentKind kind, BigDecimal moneyExcess, boolean complete)
+    {
+    }
+
+    /** The money excess of each kind the period holds, in the order of the kinds table; empty without a benchmark. */
+    static List<KindExcess> kindExcesses(PeriodResult result, Optional<PeriodBenchmark> benchmark)
+    {
+        if (benchmark.isEmpty())
+            return List.of();
+        var byUuid = new LinkedHashMap<String, InstrumentBenchmark>();
+        benchmark.get().instruments().forEach(i -> byUuid.put(i.uuid(), i));
+        return result.kinds().stream().filter(total -> total.instruments() != 0)
+                        .map(total -> kindExcess(result, total.kind(), byUuid)).toList();
+    }
+
+    private static KindExcess kindExcess(PeriodResult result, InstrumentKind kind, Map<String, InstrumentBenchmark> byUuid)
+    {
+        var sum = BigDecimal.ZERO;
+        var complete = true;
+        for (var item : result.instruments())
+        {
+            if (item.kind() != kind)
+                continue;
+            var ib = Optional.ofNullable(byUuid.get(item.uuid()));
+            var excess = ib.flatMap(InstrumentBenchmark::moneyExcess);
+            if (excess.isPresent())
+                sum = sum.add(excess.get());
+            if (excess.isEmpty() || ib.get().partial())
+                complete = false;
+        }
+        return new KindExcess(kind, sum, complete);
+    }
+
     private Table kinds(PeriodResult result, Optional<PeriodBenchmark> benchmark)
     {
         var withBenchmark = benchmark.isPresent();
@@ -820,21 +857,9 @@ final class PerformanceSection
             cells.add(Cell.text(amount(total.currencyPart(), true)));
             if (withBenchmark)
             {
-                var sum = BigDecimal.ZERO;
-                var complete = true;
-                for (var item : result.instruments())
-                {
-                    if (item.kind() != total.kind())
-                        continue;
-                    var ib = Optional.ofNullable(byUuid.get(item.uuid()));
-                    var excess = ib.flatMap(InstrumentBenchmark::moneyExcess);
-                    if (excess.isPresent())
-                        sum = sum.add(excess.get());
-                    if (excess.isEmpty() || ib.get().partial())
-                        complete = false;
-                }
-                cells.add(new Cell(amount(sum, true), null,
-                                complete ? List.of() : List.of(Texts.PerformanceMarkPartial)));
+                var excess = kindExcess(result, total.kind(), byUuid);
+                cells.add(new Cell(amount(excess.moneyExcess(), true), null,
+                                excess.complete() ? List.of() : List.of(Texts.PerformanceMarkPartial)));
             }
             rows.add(new Row("", cells));
         }
@@ -1365,6 +1390,13 @@ final class PerformanceSection
     }
 
     /** The panels, one per available period. */
+    /** The change in value of the value bridge: the performance-driven change and net deposits, each in cents. */
+    static BigDecimal valueChange(PeriodResult result)
+    {
+        return result.performanceChange().setScale(2, RoundingMode.HALF_UP)
+                        .add(result.performance().breakdown().netDeposits().setScale(2, RoundingMode.HALF_UP));
+    }
+
     List<Panel> panels()
     {
         return List.copyOf(panels);

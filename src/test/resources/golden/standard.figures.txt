@@ -1,0 +1,478 @@
+3
+Portfolio Lens · synthetic.xml · As of 2026-07-20 · Generated
+2026-07-20 08:00
+EUR 22,840.00
+3
+3 of 3 signals, in the order of the Signals view.
+930,000.00
+40.72%
+535,000.00
+23.42%
+425,000.00
+18.61%
+240,000.00
+10.51%
+Looked through 93.25% · 2 of 2 funds
+· Unresolved value: 6.74%
+0
+3
+0
+0
+Threshold: 50% overlap
+0%
+50%
+100%
+70.00%
+overlap 70.00%
+2 shared companies
+Why it fires: the overlap of the two funds is 70.00%, the rule is 50% or more.
+Threshold: 1% of the portfolio
+0%
+41%
+32.66%
+held directly 8.06% of the portfolio
+through funds 32.66%
+largest funds Synthetic World Equity ETF 23.91%, Synthetic All-World ETF 8.76%
+look-through covers 93.26% of the portfolio
+Why it fires: the company is held directly and through funds at 32.66% of the portfolio, the rule is 1% or more.
+5.47%
+held directly 13.13% of the portfolio
+through funds 5.47%
+largest funds Synthetic All-World ETF 5.47%
+look-through covers 93.26% of the portfolio
+Why it fires: the company is held directly and through funds at 5.47% of the portfolio, the rule is 1% or more.
+No signal: Small position (0.5% of the securities value).
+EUR 22,840.00
+Top 10 companies
+93.26%
+40.72%
+Apple accounts for 40.72% of the portfolio value.
+like ~3 equal companies
+The portfolio is about as concentrated as 3 equally sized companies. The shares of the 4 recognized companies are squared, added and the reciprocal of that sum is taken. Example: 1 / (0.3333^2 + 0.3333^2 + 0.3333^2) rounds to 3. The same 100 percent split as 50, 25 and 25 percent gives 1 / (0.5^2 + 0.25^2 + 0.25^2) about 2.67, so the concentration increased. A smaller value means higher concentration, a value near the total means evenly spread. The basis is the recognized companies, the unresolved remainder does not count.
+of 4 companies
+Looked through 93.25% · 2 of 2 funds
+· Unresolved value: 6.74%
+Top 20
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+Top 20
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+EUR 9,300.00  40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+EUR 5,350.00  23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+EUR 2,400.00  10.51%
+United States 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+Germany 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+North America 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+Europe 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+Information Technology 93.26%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+Top 20
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+EUR 21,300.00  93.26%
+Invented industry 93.26%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+Top 20
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+EUR 21,300.00  93.26%
+USD 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+United States 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+Germany 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+1
+1,840.00
+7,460.00
+9,300.00
+40.72%
+5,460.00
+5,460.00
+23.91%
+1,840.00
+1,840.00
+8.06%
+2,000.00
+2,000.00
+8.76%
+2
+0.00
+5,350.00
+5,350.00
+23.42%
+3,600.00
+3,600.00
+15.76%
+1,750.00
+1,750.00
+7.66%
+3
+3,000.00
+1,250.00
+4,250.00
+18.61%
+3,000.00
+3,000.00
+13.13%
+1,250.00
+1,250.00
+5.47%
+4
+0.00
+2,400.00
+2,400.00
+10.51%
+2,400.00
+2,400.00
+10.51%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+United States (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+Germany (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+North America (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+Europe (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+Information Technology (4)
+4,840.00
+16,460.00
+21,300.00
+93.26%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+Invented industry (4)
+4,840.00
+16,460.00
+21,300.00
+93.26%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+USD (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+EUR (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+Revenue data: 0.00% by revenue, 100.00% by headquarters as fallback, 0.00% without data; reporting periods: –.
+1
+United States (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+Germany (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+2
+EUR 17,000.00
+1
+50% overlap
+1 signal
+12,000.00
+52.54%
+3
+95.50%
+2026-07-20 08:00
+Provider source refreshed 2026-07-01 00:00
+1 signal
+5,000.00
+21.89%
+3
+100.00%
+2026-07-20 08:00
+Provider source refreshed 2026-07-01 00:00
+Overlap: 70.00%
+Shared companies: 2
+Apple: 40.00%
+Microsoft: 30.00%
+70.00%
+2 shared
+93.25%
+2 of 2
+Unresolved value: 6.74%
+Companies: EUR 21,300.00, 93.25%
+Not yet decomposed: EUR 1,540.00, 6.74%
+Companies 93.25%
+EUR 21,300.00
+Not yet decomposed 6.74%
+EUR 1,540.00
+All portfolio positions with holdings as of 2026-07-20. Account cash is excluded.
+Denominator: current value of held securities, excluding account cash (EUR 22,840.00)
+Apple accounts for 40.72% of the portfolio value.
+Account cash not included: EUR 500.50
+1 holding(s) of a type Lens does not know were not analysed: crypto-wallet
+Funds with data: 2, without composition: 0
+Funds with data: 2, without composition: 0
+Provider data is stored in the Lens cache directory. · Company data: 4 of 4 loaded
+Company data: 4 of 4 loaded
+Provider requests: 16 of 20000 units used in the last 24 hours

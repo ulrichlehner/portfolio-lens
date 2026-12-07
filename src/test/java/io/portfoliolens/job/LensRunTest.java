@@ -262,11 +262,14 @@ public class LensRunTest
     {
         run(env(true, true)).run();
         var before = page();
+        var dataBefore = Files.readString(temp.resolve("out").resolve(io.portfoliolens.data.PageData.FILE));
         pp.close();
         now = now.plus(Duration.ofHours(1));
         var failure = assertThrows(LensRun.Failure.class, () -> run(env(true, true)).run());
         assertEquals(ExitStatus.UNAVAILABLE, failure.exitStatus());
         assertEquals(before, page());
+        // the page data stays with the page (change add-page-data-contract, scenario "Failed run")
+        assertEquals(dataBefore, Files.readString(temp.resolve("out").resolve(io.portfoliolens.data.PageData.FILE)));
         assertEquals(Optional.of("failed"), status().get("result"));
         assertTrue(status().get("lastSuccessAt").isPresent());
         assertTrue(status().get("lastFailureAt").isPresent());

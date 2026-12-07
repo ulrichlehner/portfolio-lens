@@ -1006,6 +1006,15 @@ public final class LookThroughViewPresenter
     }
 
     /**
+     * The decomposed share of each held fund, by the fund's identifiers: the fraction behind the page's "Looked
+     * through" column.
+     */
+    public static Map<Map<String, String>, BigDecimal> decomposedFractions(LookThroughResult result)
+    {
+        return Map.copyOf(new FundCounts(result).fractions());
+    }
+
+    /**
      * Held funds and how many of them were decomposed, counted per held
      * security that the provider evidence classifies as a fund. A fund is
      * decomposed when at least one contribution passes through its
@@ -1067,12 +1076,27 @@ public final class LookThroughViewPresenter
                 if (value.signum() <= 0)
                     return;
                 var resolved = decomposed.getOrDefault(security, BigDecimal.ZERO);
-                var fraction = resolved.divide(value, SHARE_SCALE, RoundingMode.DOWN);
-                var text = boundedShareText(Values.Percent, fraction, resolved.signum() != 0,
+                var text = boundedShareText(Values.Percent, fraction(security), resolved.signum() != 0,
                                 resolved.compareTo(value) < 0);
                 shares.putIfAbsent(security.asCompositionInstrument().identifiers(), text);
             });
             return shares;
+        }
+
+        private Map<Map<String, String>, BigDecimal> fractions()
+        {
+            var fractions = new HashMap<Map<String, String>, BigDecimal>();
+            held.forEach((security, value) -> {
+                if (value.signum() > 0)
+                    fractions.putIfAbsent(security.asCompositionInstrument().identifiers(), fraction(security));
+            });
+            return fractions;
+        }
+
+        private BigDecimal fraction(HeldInstrument security)
+        {
+            return decomposed.getOrDefault(security, BigDecimal.ZERO).divide(held.get(security), SHARE_SCALE,
+                            RoundingMode.DOWN);
         }
     }
 

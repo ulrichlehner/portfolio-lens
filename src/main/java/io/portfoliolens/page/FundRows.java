@@ -29,7 +29,7 @@ public final class FundRows
     private static final String NOT_AVAILABLE = LookThroughDataStatus.NOT_AVAILABLE;
 
     public record Row(FundStatus status, Optional<BigDecimal> value, String valueText, String shareText,
-                    String companiesText, String lookedThroughText)
+                    int companies, String companiesText, String lookedThroughText)
     {
     }
 
@@ -64,10 +64,11 @@ public final class FundRows
                                             .reduce(BigDecimal.ZERO, BigDecimal::add);
                             var share = denominator.map(amount -> value.divide(amount, 6, RoundingMode.HALF_UP));
                             var usable = row.usableData();
+                            var count = companies.get(key).size();
                             return new Row(row, Optional.of(value), plain(value, currency),
                                             share.map(fraction -> Values.Percent2.format(fraction.doubleValue()))
                                                             .orElse(NOT_AVAILABLE),
-                                            usable ? String.valueOf(companies.get(key).size()) : NOT_AVAILABLE,
+                                            count, usable ? String.valueOf(count) : NOT_AVAILABLE,
                                             LookThroughDataStatus.shareText(row, company.decomposedShares()));
                         })
                         .sorted(Comparator.comparing((Row row) -> row.value().orElseThrow()).reversed()

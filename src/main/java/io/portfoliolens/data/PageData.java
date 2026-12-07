@@ -1,0 +1,471 @@
+package io.portfoliolens.data;
+
+import java.io.IOException;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.Currency;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
+
+import com.google.gson.ExclusionStrategy;
+import com.google.gson.FieldAttributes;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
+import com.google.gson.ToNumberPolicy;
+
+import io.portfoliolens.core.FundOverlap;
+import io.portfoliolens.core.HeldInstrument;
+import io.portfoliolens.core.Money;
+import io.portfoliolens.page.FundRows;
+import io.portfoliolens.page.LookThroughDataStatus;
+import io.portfoliolens.page.LookThroughGrouping.Grouping;
+import io.portfoliolens.page.LookThroughViewPresenter;
+import io.portfoliolens.page.PageFacts;
+import io.portfoliolens.page.PageInput;
+import io.portfoliolens.page.PerformanceInput;
+
+/**
+ * Writes the page data: every fact the page is built from, as JSON next to the page (change add-page-data-contract).
+ * It is a faithful serialization of {@link PageInput}, so the page and the page data come from the same inputs.
+ */
+public final class PageData
+{
+    /** The file name next to {@code index.html}. */
+    public static final String FILE = "lens-data.json";
+
+    /** Version of the page data's shape; the major part changes when a field is removed or changes its meaning. */
+    public static final String SCHEMA_VERSION = "1.0.0";
+
+    private static final Gson GSON = new GsonBuilder() //
+                    .disableHtmlEscaping() //
+                    .serializeNulls() //
+                    .setNumberToNumberStrategy(ToNumberPolicy.BIG_DECIMAL) //
+                    .registerTypeHierarchyAdapter(Optional.class, (JsonSerializer<Optional<?>>) (value, type, context) -> value
+                                    .<JsonElement>map(v -> context.serialize(v, inner(type))).orElse(JsonNull.INSTANCE))
+                    .registerTypeAdapter(OptionalDouble.class, (JsonSerializer<OptionalDouble>) (value, type,
+                                    context) -> value.isPresent() ? new JsonPrimitive(value.getAsDouble()) : JsonNull.INSTANCE)
+                    .registerTypeAdapter(OptionalInt.class, (JsonSerializer<OptionalInt>) (value, type,
+                                    context) -> value.isPresent() ? new JsonPrimitive(value.getAsInt()) : JsonNull.INSTANCE)
+                    .registerTypeAdapter(OptionalLong.class, (JsonSerializer<OptionalLong>) (value, type,
+                                    context) -> value.isPresent() ? new JsonPrimitive(value.getAsLong()) : JsonNull.INSTANCE)
+                    .registerTypeAdapter(Instant.class, string())
+                    .registerTypeAdapter(LocalDate.class, string())
+                    .registerTypeAdapter(YearMonth.class, string())
+                    .registerTypeAdapter(Duration.class, string())
+                    .registerTypeHierarchyAdapter(ZoneId.class, string())
+                    .registerTypeAdapter(Money.class, (JsonSerializer<Money>) (value, type, context) -> {
+                        var money = new JsonObject();
+                        money.addProperty("currency", value.currencyCode());
+                        money.add("amount", new JsonPrimitive(major(BigDecimal.valueOf(value.amount()), value.currencyCode())));
+                        return money;
+                    })
+                    .registerTypeAdapter(Currency.class, (JsonSerializer<Currency>) (value, type,
+                                    context) -> new JsonPrimitive(value.getCurrencyCode()))
+                    .registerTypeAdapter(BigDecimal.class, (JsonSerializer<BigDecimal>) (value, type,
+                                    context) -> new JsonPrimitive(value.stripTrailingZeros().scale() < 0
+                                                    ? value.setScale(0) : value.stripTrailingZeros()))
+                    .registerTypeHierarchyAdapter(Path.class, (JsonSerializer<Path>) (value, type,
+                                    context) -> JsonNull.INSTANCE)
+                    .registerTypeAdapter(LookThroughViewPresenter.RowKey.class, (JsonSerializer<LookThroughViewPresenter.RowKey>) (
+                                    value, type, context) -> new JsonPrimitive(key(value)))
+                    .registerTypeHierarchyAdapter(Record.class, (JsonSerializer<Record>) PageData::record)
+                    // a set has no order of its own: its items in the order of their JSON text, so equal data is equal text
+                    .registerTypeHierarchyAdapter(java.util.Set.class, (JsonSerializer<java.util.Set<?>>) (value, type, context) -> {
+                        var items = new java.util.ArrayList<JsonElement>();
+                        for (var item : value)
+                            items.add(context.serialize(item));
+                        items.sort(java.util.Comparator.comparing(JsonElement::toString));
+                        var array = new JsonArray();
+                        items.forEach(array::add);
+                        return array;
+                    })
+                    .setExclusionStrategies(new WordingExclusion()) //
+                    .create();
+
+    /** The page's tooltips name up to this many shared companies of a pair of funds. */
+    private static final int SHARED_COMPANIES = 5;
+
+    /**
+     * Leaves out the page's wording: fields that hold sentences, tooltips or formatted numbers. The page data holds facts,
+     * a page words them.
+     */
+    private static final class WordingExclusion implements ExclusionStrategy
+    {
+        @Override
+        public boolean shouldSkipField(FieldAttributes field)
+        {
+            return wording(field.getName());
+        }
+
+        @Override
+        public boolean shouldSkipClass(Class<?> type)
+        {
+            return false;
+        }
+    }
+
+    private PageData()
+    {
+    }
+
+    /** An amount in minor units (cents) in major units (euros), as the page shows it. */
+    private static BigDecimal major(BigDecimal minor, String currencyCode)
+    {
+        int digits;
+        try
+        {
+            digits = Math.max(0, Currency.getInstance(currencyCode).getDefaultFractionDigits());
+        }
+        catch (IllegalArgumentException e)
+        {
+            digits = 2;
+        }
+        return minor.movePointLeft(digits);
+    }
+
+    /** Look-through amounts are kept in minor units; the page data has every amount in major units. */
+    private static void toMajor(JsonElement element, String currencyCode)
+    {
+        if (element.isJsonArray())
+            for (var item : element.getAsJsonArray())
+                toMajor(item, currencyCode);
+        else if (element.isJsonObject())
+            for (var entry : element.getAsJsonObject().entrySet())
+            {
+                var value = entry.getValue();
+                if (AMOUNTS.contains(entry.getKey()) && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber())
+                    entry.setValue(new JsonPrimitive(major(value.getAsBigDecimal(), currencyCode)));
+                else
+                    toMajor(value, currencyCode);
+            }
+    }
+
+    private static final java.util.Set<String> AMOUNTS = java.util.Set.of("direct", "indirect", "total", "value");
+
+    private static final java.util.Set<Class<?>> FIGURES = java.util.Set.of(BigDecimal.class, int.class, long.class,
+                    double.class, Integer.class, Long.class, Double.class);
+
+    /**
+     * A record of the page model: its components, plus the figures it derives without arguments, such as a gain or a
+     * difference, since the page shows those too. Wording is left out.
+     */
+    private static JsonElement record(Record value, Type type, com.google.gson.JsonSerializationContext context)
+    {
+        var json = new JsonObject();
+        var names = new java.util.HashSet<String>();
+        for (var component : value.getClass().getRecordComponents())
+        {
+            names.add(component.getName());
+            if (wording(component.getName()))
+                continue;
+            try
+            {
+                var accessor = component.getAccessor();
+                accessor.setAccessible(true);
+                json.add(component.getName(), context.serialize(accessor.invoke(value), component.getGenericType()));
+            }
+            catch (ReflectiveOperationException e)
+            {
+                throw new IllegalStateException("cannot read " + component, e);
+            }
+        }
+        if (!value.getClass().getName().startsWith("io.portfoliolens."))
+            return json;
+        var derived = java.util.Arrays.stream(value.getClass().getDeclaredMethods())
+                        .filter(m -> m.getParameterCount() == 0 && !java.lang.reflect.Modifier.isStatic(m.getModifiers())
+                                        && !m.isSynthetic() && !names.contains(m.getName()) && !wording(m.getName())
+                                        && (FIGURES.contains(m.getReturnType()) || figureOption(m.getGenericReturnType())))
+                        .sorted(java.util.Comparator.comparing(java.lang.reflect.Method::getName)).toList();
+        for (var method : derived)
+        {
+            try
+            {
+                method.setAccessible(true);
+                json.add(method.getName(), context.serialize(method.invoke(value), method.getGenericReturnType()));
+            }
+            catch (ReflectiveOperationException | RuntimeException e)
+            {
+                // a figure that does not exist for this value, such as a return on no capital
+            }
+        }
+        return json;
+    }
+
+    private static boolean figureOption(Type type)
+    {
+        return type instanceof ParameterizedType p && p.getRawType() == Optional.class
+                        && p.getActualTypeArguments()[0] == BigDecimal.class;
+    }
+
+    private static boolean wording(String name)
+    {
+        return name.endsWith("Text") || name.endsWith("Notice") || name.equals("decomposedShares") || name.equals("tooltip")
+                        || name.equals("text") || name.equals("note") || name.equals("html") || name.equals("hashCode");
+    }
+
+    /** A row's key as one string, such as {@code COMPANY|ISIN:XS0000000038}. */
+    private static String key(LookThroughViewPresenter.RowKey key)
+    {
+        var parts = new java.util.ArrayList<String>();
+        for (var part : key.parts())
+            parts.add(part instanceof io.portfoliolens.core.InstrumentEvidence.Identifier id ? id.namespace() + ":" + id.value()
+                            : String.valueOf(part));
+        return String.join("|", parts);
+    }
+
+    private static <T> JsonSerializer<T> string()
+    {
+        return (value, type, context) -> new JsonPrimitive(value.toString());
+    }
+
+    private static Type inner(Type type)
+    {
+        return type instanceof ParameterizedType parameterized ? parameterized.getActualTypeArguments()[0] : Object.class;
+    }
+
+    /** The page data of one page, as a JSON tree. */
+    public static JsonObject of(PageInput input)
+    {
+        var root = new JsonObject();
+        root.addProperty("schemaVersion", SCHEMA_VERSION);
+        root.addProperty("generatedAt", input.generatedAt().toString());
+        root.add("run", run(input));
+        root.add("comparisons", comparisons(input.performance()));
+        root.add("performance", tree(input.performance()));
+        root.add("periods", tree(PageFacts.periods(input)));
+        var company = new LookThroughViewPresenter().present(input.result(), Grouping.COMPANY, input.attributes());
+        root.add("lookThrough", lookThrough(input));
+        root.add("funds", funds(input, company));
+        root.add("overlap", overlap(input.overlap(), company.currencyCode()));
+        root.add("signals", tree(input.signals()));
+        root.addProperty("signalCount", input.signals().signals().size());
+        root.add("strategy", tree(input.strategy()));
+        root.add("riskLimits", tree(input.limits()));
+        root.add("benchmarkLeader", tree(input.benchmarkLeader()));
+        root.add("dataStatus", tree(input.dataStatus()));
+        return root;
+    }
+
+    private static JsonObject run(PageInput input)
+    {
+        var run = new JsonObject();
+        run.addProperty("version", input.version());
+        run.addProperty("zone", input.zone().getId());
+        run.addProperty("file", input.fileLabel());
+        run.addProperty("providerData", input.provider().name());
+        run.add("banner", tree(input.banner()));
+        run.add("accountCash", tree(input.accountCash()));
+        run.add("unsupportedHoldingTypes", tree(input.unsupportedHoldingTypes()));
+        run.addProperty("pendingLookups", input.pendingLookups());
+        // how many companies with an ISIN have company data, and why the rest is missing
+        run.add("companyData", tree(input.attributes().progress()));
+        run.add("nextAttempt", tree(input.nextAttempt()));
+        run.add("budget", tree(input.budget()));
+        return run;
+    }
+
+    /** The benchmark and gold by role, ISIN and name, so that a page never has to show a bare role. */
+    private static JsonArray comparisons(PerformanceInput performance)
+    {
+        var list = new JsonArray();
+        performance.benchmarkId().ifPresent(id -> {
+            var benchmark = new JsonObject();
+            benchmark.addProperty("role", "benchmark");
+            benchmark.addProperty("isin", id);
+            benchmark.add("name", tree(performance.benchmarkName()));
+            benchmark.addProperty("returnKind", "price");
+            benchmark.addProperty("state", performance.benchmarkState().name());
+            benchmark.add("lastPriceDate", tree(performance.benchmarkLastPriceDate()));
+            list.add(benchmark);
+        });
+        performance.gold().ifPresent(g -> {
+            var gold = new JsonObject();
+            gold.addProperty("role", "gold");
+            gold.addProperty("isin", g.id());
+            gold.add("name", tree(g.name()));
+            gold.addProperty("returnKind", "price");
+            gold.addProperty("state", g.state().name());
+            gold.add("lastPriceDate", tree(g.lastPriceDate()));
+            list.add(gold);
+        });
+        return list;
+    }
+
+    /** The look-through rows of every grouping, from the same presenter the page uses. */
+    private static JsonObject lookThrough(PageInput input)
+    {
+        var presenter = new LookThroughViewPresenter();
+        var json = new JsonObject();
+        for (var grouping : Grouping.values())
+        {
+            var presented = presenter.present(input.result(), grouping, input.attributes());
+            var model = tree(presented).getAsJsonObject();
+            toMajor(model.get("rows"), presented.currencyCode());
+            toMajor(model.get("summary"), presented.currencyCode());
+            toMajor(model.get("coverage"), presented.currencyCode());
+            for (var row : model.getAsJsonArray("rows"))
+                compact(row.getAsJsonObject(), grouping != Grouping.COMPANY);
+            json.add(grouping.name(), model);
+        }
+        return json;
+    }
+
+    /** Funds with usable compositions and the overlap of every pair, with the shared companies the page names. */
+    /**
+     * The held funds as the page's fund table lists them, largest first: value, share of the portfolio, companies
+     * reached and the looked-through fraction of the fund.
+     */
+    private static JsonArray funds(PageInput input, LookThroughViewPresenter.Model company)
+    {
+        var statuses = LookThroughDataStatus.listed(input.dataStatus(), company.directlyClassified());
+        var fractions = LookThroughViewPresenter.decomposedFractions(input.result());
+        var denominator = company.denominator().map(money -> BigDecimal.valueOf(money.getAmount()))
+                        .filter(amount -> amount.signum() > 0);
+        var list = new JsonArray();
+        for (var row : FundRows.funds(input.result(), company, statuses))
+        {
+            var identifiers = row.status().reference().fund().identifiers();
+            var value = row.value().orElseThrow();
+            var item = new JsonObject();
+            item.addProperty("name", row.status().fundLabel());
+            item.add("identifiers", tree(identifiers));
+            item.addProperty("value", major(value, company.currencyCode()));
+            item.add("share", tree(denominator.map(amount -> value.divide(amount, 6, java.math.RoundingMode.HALF_UP))));
+            item.add("companies", row.status().usableData() ? new JsonPrimitive(row.companies()) : JsonNull.INSTANCE);
+            item.add("lookedThrough", row.status().usableData() ? tree(Optional.ofNullable(fractions.get(identifiers)))
+                            : JsonNull.INSTANCE);
+            list.add(item);
+        }
+        return list;
+    }
+
+    private static JsonObject overlap(FundOverlap overlap, String currencyCode)
+    {
+        var json = new JsonObject();
+        var funds = new JsonArray();
+        for (var fund : overlap.funds())
+        {
+            var item = new JsonObject();
+            item.addProperty("name", fund.name());
+            item.add("identifiers", tree(fund.security().identifiers()));
+            item.addProperty("value", major(fund.value(), currencyCode));
+            funds.add(item);
+        }
+        json.add("funds", funds);
+        json.add("excluded", tree(overlap.excluded().stream().map(HeldInstrument::name).toList()));
+        var pairs = new JsonArray();
+        for (int i = 0; i < overlap.funds().size(); i++)
+            for (int j = i + 1; j < overlap.funds().size(); j++)
+            {
+                var pair = overlap.pair(i, j);
+                if (pair == null)
+                    continue;
+                var item = new JsonObject();
+                item.addProperty("first", i);
+                item.addProperty("second", j);
+                item.add("overlap", tree(pair.overlap()));
+                item.addProperty("sharedCount", pair.sharedCount());
+                item.add("topShared", tree(pair.shared().stream().limit(SHARED_COMPANIES).toList()));
+                pairs.add(item);
+            }
+        json.add("pairs", pairs);
+        return json;
+    }
+
+    /**
+     * Keeps a row's facts once: a contribution names its source, not the company again, and a group lists its
+     * companies by key with their part in the group; the company grouping holds their names and sources.
+     */
+    private static void compact(JsonObject row, boolean companiesByKey)
+    {
+        if (row.has("contributions"))
+            for (var contribution : row.getAsJsonArray("contributions"))
+            {
+                contribution.getAsJsonObject().remove("key");
+                contribution.getAsJsonObject().remove("label");
+                var item = contribution.getAsJsonObject();
+                if (item.has("path") && item.get("path").equals(item.get("origin")))
+                    item.remove("path");
+            }
+        if (companiesByKey && row.has("companies"))
+            for (var company : row.getAsJsonArray("companies"))
+            {
+                company.getAsJsonObject().remove("contributions");
+                company.getAsJsonObject().remove("label");
+            }
+    }
+
+    /** The same tree with the keys of every object in alphabetical order, so that equal data is equal text. */
+    public static JsonElement sorted(JsonElement element)
+    {
+        if (element.isJsonArray())
+        {
+            var array = new JsonArray();
+            for (var item : element.getAsJsonArray())
+                array.add(sorted(item));
+            return array;
+        }
+        if (element.isJsonObject())
+        {
+            var object = new JsonObject();
+            element.getAsJsonObject().entrySet().stream().sorted(java.util.Map.Entry.comparingByKey())
+                            .forEach(e -> object.add(e.getKey(), sorted(e.getValue())));
+            return object;
+        }
+        return element;
+    }
+
+    private static JsonElement tree(Object value)
+    {
+        return value == null ? JsonNull.INSTANCE : GSON.toJsonTree(value);
+    }
+
+    /** The page data as text, the same for the same input. */
+    public static String json(PageInput input)
+    {
+        return GSON.toJson(sorted(of(input))) + "\n";
+    }
+
+    /** Writes the page data next to the page, replacing it atomically. */
+    public static void write(Path outputDir, PageInput input) throws IOException
+    {
+        var content = json(input).getBytes(StandardCharsets.UTF_8);
+        Files.createDirectories(outputDir);
+        var target = outputDir.resolve(FILE);
+        var temporary = Files.createTempFile(outputDir, "." + FILE, ".tmp");
+        try
+        {
+            Files.write(temporary, content);
+            try
+            {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            }
+            catch (java.nio.file.AtomicMoveNotSupportedException e)
+            {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        finally
+        {
+            Files.deleteIfExists(temporary);
+        }
+    }
+}

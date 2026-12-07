@@ -62,6 +62,7 @@ import io.portfoliolens.core.ProviderAccount;
 import io.portfoliolens.http.HttpGet;
 import io.portfoliolens.page.LookThroughBanner;
 import io.portfoliolens.page.LookThroughDataStatus;
+import io.portfoliolens.data.PageData;
 import io.portfoliolens.page.PageInput;
 import io.portfoliolens.page.PageInput.ProviderState;
 import io.portfoliolens.page.PageWriter;
@@ -409,6 +410,7 @@ public final class LensRun
                             signals, strategy, settings.limits(), leader);
             try
             {
+                PageData.write(settings.outputDir().orElseThrow(), input);
                 PageWriter.write(settings.outputDir().orElseThrow(), input);
             }
             catch (IOException e)

@@ -180,7 +180,17 @@ public final class PageData
             {
                 var accessor = component.getAccessor();
                 accessor.setAccessible(true);
-                json.add(component.getName(), context.serialize(accessor.invoke(value), component.getGenericType()));
+                var item = accessor.invoke(value);
+                // a sealed interface, such as the subject of a signal: its record by its own type, named
+                if (item instanceof Record record && component.getType().isInterface())
+                {
+                    var element = context.serialize(record, record.getClass());
+                    if (element.isJsonObject())
+                        element.getAsJsonObject().addProperty("type", record.getClass().getSimpleName());
+                    json.add(component.getName(), element);
+                }
+                else
+                    json.add(component.getName(), context.serialize(item, component.getGenericType()));
             }
             catch (ReflectiveOperationException e)
             {

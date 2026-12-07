@@ -1501,7 +1501,13 @@
               }
             ],
             "ordering": 12000,
-            "subject": {},
+            "subject": {
+              "firstName": "Synthetic World Equity ETF",
+              "firstUuid": "00000000-0000-4000-8000-000000000001",
+              "secondName": "Synthetic All-World ETF",
+              "secondUuid": "00000000-0000-4000-8000-000000000004",
+              "type": "FundPairSubject"
+            },
             "threshold": 0.5
           }
         ]
@@ -1551,7 +1557,14 @@
               }
             ],
             "ordering": 9300,
-            "subject": {},
+            "subject": {
+              "identity": {
+                "namespace": "ISIN",
+                "value": "US0378331005"
+              },
+              "label": "Apple",
+              "type": "CompanySubject"
+            },
             "threshold": 0.01
           },
           {
@@ -1587,7 +1600,14 @@
               }
             ],
             "ordering": 4250,
-            "subject": {},
+            "subject": {
+              "identity": {
+                "namespace": "ISIN",
+                "value": "DE0007164600"
+              },
+              "label": "Synthetic German Share",
+              "type": "CompanySubject"
+            },
             "threshold": 0.01
           }
         ]

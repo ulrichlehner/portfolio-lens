@@ -400,6 +400,12 @@ public class PerformancePageTest
             var named = "<dt>Compared from</dt><dd>2024-01-02, the first day with benchmark prices; positions held then"
                             + " count at their value on that day</dd>";
             assertTrue(overview.contains(named), overview);
+            // the range opens on the comparison start and says why; the Performance view keeps the whole history
+            assertTrue(overview.contains("<h3 class=\"perf-period\">Since first trade<span class=\"perf-range\">2024-01-02 to 2026-07-20</span></h3>"
+                            + "<p class=\"view-notice\">The comparison starts on this day because no benchmark prices exist earlier.</p>"), overview);
+            var performancePage = performance(page);
+            assertTrue(performancePage.contains("<h3 class=\"perf-period\">Since first trade<span class=\"perf-range\">2023-"), performancePage);
+            assertTrue(performancePage.contains(Texts.PerformanceComparisonStartsLater), performancePage);
             var strategy = strategy(page);
             assertTrue(strategy.contains(named), strategy);
             // the Strategy view repeats the since-first-trade card: every lot held on the comparison start enters with
@@ -419,6 +425,8 @@ public class PerformancePageTest
             SyntheticPerformance.serve(pp, 6);
             var page = run(pp, true);
             assertFalse(page.contains("Compared from"));
+            assertFalse(page.contains(Texts.OverviewRangeFromBenchmark));
+            assertFalse(page.contains(Texts.PerformanceComparisonStartsLater));
             assertFalse(page.contains("Extra taxes estimated from"));
             assertEquals(0, pp.requests().stream().filter(r -> r.path().contains("openingDate=2020-01-01")
                             || r.path().contains("openingDate=2020-01-02")).count());

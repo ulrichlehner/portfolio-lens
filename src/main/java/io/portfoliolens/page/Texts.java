@@ -501,6 +501,10 @@ public final class Texts
     public static final String OverviewSourceComparedFrom = "Compared from";
     public static final String OverviewComparedFromValue = "{0}, the first day with benchmark prices; positions held then count at their value on that day";
     public static final String OverviewComparedFromValueGold = "{0}, the first day with benchmark and gold prices; positions held then count at their value on that day";
+    public static final String OverviewRangeFromBenchmark = "The comparison starts on this day because no benchmark prices exist earlier.";
+    public static final String OverviewRangeFromGold = "The comparison starts on this day because no benchmark or gold prices exist earlier.";
+    public static final String PerformanceComparisonStartsLater = "The comparison with the benchmark starts on the first day with benchmark prices; your own figures cover the whole history.";
+    public static final String PerformanceComparisonStartsLaterGold = "The comparison with the benchmark and gold starts on the first day with prices for both; your own figures cover the whole history.";
     public static final String OverviewPpValue = "TTWROR {0} \u00b7 IRR {1} \u00b7 after taxes and fees";
     public static final String OverviewPpValueNoIrr = "TTWROR {0} \u00b7 after taxes and fees";
     public static final String OverviewReturnOnly = "Time-weighted return {0}";

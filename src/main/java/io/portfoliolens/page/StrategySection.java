@@ -195,10 +195,12 @@ final class StrategySection
                         : MessageFormat.format(Texts.StrategyBetsNeeded, String.valueOf(Math.round(n)))))
                         .orElseGet(Cell::none));
         var lines = new ArrayList<String>();
+        // the overlap is named for core funds only: it is what makes them core. For a bet the measure rests on
+        // the few companies both sides identify alike, and a rounded 0% would read as a finding
         for (var m : row.members())
-            lines.add(m.overlap().map(o -> MessageFormat.format(Texts.StrategyBetsDetailShared, m.name(),
+            lines.add(m.overlap().filter(o -> row.core()).map(o -> MessageFormat.format(Texts.StrategyBetsDetailShared, m.name(),
                             PerformanceSection.percent(o, false).replaceAll("\\.\\d+%", "%"))).orElse(m.name()));
-        var open = !total && (row.core() || row.members().size() > 1 || row.members().stream().anyMatch(m -> m.overlap().isPresent()));
+        var open = !total && (row.core() || row.members().size() > 1);
         return new Row(total ? "total" : "", cells, open ? String.join("\n", lines) : null);
     }
 

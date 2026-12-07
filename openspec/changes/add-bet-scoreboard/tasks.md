@@ -29,4 +29,4 @@
 
 - [x] 6.1 Run `scripts/dev.sh test` and the script tests; all pass.
 - [x] 6.2 Make one run against a local PP (`scripts/dev.sh run`), check that the total row equals the lead card and note the run time before and after.
-- [ ] 6.3 Scan the diff for personal data (`sh .agents/scripts/secret-scan.sh`), commit on `feat/add-bet-scoreboard` and open the pull request into `main` with the `pr` skill, once the user authorizes the push.
+- [x] 6.3 Scan the diff for personal data (`sh .agents/scripts/secret-scan.sh`), commit on `feat/add-bet-scoreboard` and open the pull request into `main` with the `pr` skill, once the user authorizes the push.

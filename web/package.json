@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "node scripts/make-demo.mjs && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "e2e": "vite build && playwright test",
     "demo": "node scripts/make-demo.mjs && vite build && node scripts/embed.mjs fixtures/demo.json build/demo.html"

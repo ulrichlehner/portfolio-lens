@@ -1,0 +1,1623 @@
+{
+  "benchmarkLeader": null,
+  "comparisons": [
+    {
+      "isin": "IE00BK5BQT80",
+      "lastPriceDate": null,
+      "name": null,
+      "returnKind": "price",
+      "role": "benchmark",
+      "state": "UNAVAILABLE"
+    }
+  ],
+  "dataStatus": {
+    "canShowWithoutUploadOrMapping": true,
+    "funds": [
+      {
+        "age": "PT0S",
+        "explanation": null,
+        "freshness": "FRESH",
+        "fundLabel": "Synthetic World Equity ETF",
+        "health": "OK",
+        "holdingsEffectiveDate": null,
+        "kind": "OK",
+        "latestAttempt": "RECEIVED",
+        "providerRefreshedAt": "2026-07-01T00:00:00Z",
+        "reference": {
+          "account": {
+            "accountId": "local",
+            "providerId": "EULERPOOL"
+          },
+          "fund": {
+            "identifiers": {
+              "ISIN": "IE00B4L5Y983"
+            },
+            "label": "Synthetic World Equity ETF"
+          }
+        },
+        "refreshPending": false,
+        "retrieval": "2026-07-20T08:00:00Z",
+        "retryAfter": null,
+        "usableData": true
+      },
+      {
+        "age": "PT0S",
+        "explanation": null,
+        "freshness": "FRESH",
+        "fundLabel": "Synthetic All-World ETF",
+        "health": "OK",
+        "holdingsEffectiveDate": null,
+        "kind": "OK",
+        "latestAttempt": "RECEIVED",
+        "providerRefreshedAt": "2026-07-01T00:00:00Z",
+        "reference": {
+          "account": {
+            "accountId": "local",
+            "providerId": "EULERPOOL"
+          },
+          "fund": {
+            "identifiers": {
+              "ISIN": "IE00BK5BQT80"
+            },
+            "label": "Synthetic All-World ETF"
+          }
+        },
+        "refreshPending": false,
+        "retrieval": "2026-07-20T08:00:00Z",
+        "retryAfter": null,
+        "usableData": true
+      },
+      {
+        "age": null,
+        "explanation": null,
+        "freshness": null,
+        "fundLabel": "Synthetic German Share",
+        "health": "NONE",
+        "holdingsEffectiveDate": null,
+        "kind": "NO_COMPOSITION",
+        "latestAttempt": "UNAVAILABLE",
+        "providerRefreshedAt": null,
+        "reference": {
+          "account": {
+            "accountId": "local",
+            "providerId": "EULERPOOL"
+          },
+          "fund": {
+            "identifiers": {
+              "ISIN": "DE0007164600"
+            },
+            "label": "Synthetic German Share"
+          }
+        },
+        "refreshPending": false,
+        "retrieval": null,
+        "retryAfter": null,
+        "usableData": false
+      },
+      {
+        "age": null,
+        "explanation": null,
+        "freshness": null,
+        "fundLabel": "Synthetic US Share",
+        "health": "NONE",
+        "holdingsEffectiveDate": null,
+        "kind": "NO_COMPOSITION",
+        "latestAttempt": "UNAVAILABLE",
+        "providerRefreshedAt": null,
+        "reference": {
+          "account": {
+            "accountId": "local",
+            "providerId": "EULERPOOL"
+          },
+          "fund": {
+            "identifiers": {
+              "ISIN": "US0378331005"
+            },
+            "label": "Synthetic US Share"
+          }
+        },
+        "refreshPending": false,
+        "retrieval": null,
+        "retryAfter": null,
+        "usableData": false
+      }
+    ],
+    "mode": "PERSISTENT",
+    "reason": "PERMITTED"
+  },
+  "funds": [
+    {
+      "companies": 3,
+      "identifiers": {
+        "ISIN": "IE00B4L5Y983"
+      },
+      "lookedThrough": 0.955,
+      "name": "Synthetic World Equity ETF",
+      "share": 0.525394,
+      "value": 12000.00
+    },
+    {
+      "companies": 3,
+      "identifiers": {
+        "ISIN": "IE00BK5BQT80"
+      },
+      "lookedThrough": 1,
+      "name": "Synthetic All-World ETF",
+      "share": 0.218914,
+      "value": 5000.00
+    }
+  ],
+  "generatedAt": "2026-07-20T08:00:00Z",
+  "lookThrough": {
+    "COMPANY": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "COMPANY",
+      "rows": [
+        {
+          "contributions": [
+            {
+              "direct": false,
+              "origin": "Synthetic World Equity ETF",
+              "share": 0.239054,
+              "value": 5460.00
+            },
+            {
+              "direct": true,
+              "origin": "Synthetic US Share",
+              "path": "",
+              "share": 0.08056,
+              "value": 1840.00
+            },
+            {
+              "direct": false,
+              "origin": "Synthetic All-World ETF",
+              "share": 0.087566,
+              "value": 2000.00
+            }
+          ],
+          "detail": null,
+          "direct": 1840.00,
+          "indirect": 7460.00,
+          "key": "COMPANY|ISIN:US0378331005",
+          "label": "Apple",
+          "share": 0.40718,
+          "total": 9300.00
+        },
+        {
+          "contributions": [
+            {
+              "direct": false,
+              "origin": "Synthetic World Equity ETF",
+              "share": 0.157618,
+              "value": 3600.00
+            },
+            {
+              "direct": false,
+              "origin": "Synthetic All-World ETF",
+              "share": 0.07662,
+              "value": 1750.00
+            }
+          ],
+          "detail": null,
+          "direct": 0.00,
+          "indirect": 5350.00,
+          "key": "COMPANY|ISIN:US5949181045",
+          "label": "Microsoft",
+          "share": 0.234238,
+          "total": 5350.00
+        },
+        {
+          "contributions": [
+            {
+              "direct": true,
+              "origin": "Synthetic German Share",
+              "path": "",
+              "share": 0.131349,
+              "value": 3000.00
+            },
+            {
+              "direct": false,
+              "origin": "Synthetic All-World ETF",
+              "share": 0.054729,
+              "value": 1250.00
+            }
+          ],
+          "detail": null,
+          "direct": 3000.00,
+          "indirect": 1250.00,
+          "key": "COMPANY|ISIN:DE0007164600",
+          "label": "Synthetic German Share",
+          "share": 0.186077,
+          "total": 4250.00
+        },
+        {
+          "contributions": [
+            {
+              "direct": false,
+              "origin": "Synthetic World Equity ETF",
+              "share": 0.105079,
+              "value": 2400.00
+            }
+          ],
+          "detail": null,
+          "direct": 0.00,
+          "indirect": 2400.00,
+          "key": "COMPANY|ISIN:US67066G1040",
+          "label": "NVIDIA",
+          "share": 0.105079,
+          "total": 2400.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    },
+    "COUNTRY": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "COUNTRY",
+      "rows": [
+        {
+          "companies": [
+            {
+              "detail": "Country: United States (source: provider profile)",
+              "direct": 1840.00,
+              "indirect": 7460.00,
+              "key": "COMPANY|ISIN:US0378331005",
+              "share": 0.40718,
+              "total": 9300.00
+            },
+            {
+              "detail": "Country: United States (source: provider profile)",
+              "direct": 0.00,
+              "indirect": 5350.00,
+              "key": "COMPANY|ISIN:US5949181045",
+              "share": 0.234238,
+              "total": 5350.00
+            },
+            {
+              "detail": "Country: United States (source: provider profile)",
+              "direct": 0.00,
+              "indirect": 2400.00,
+              "key": "COMPANY|ISIN:US67066G1040",
+              "share": 0.105079,
+              "total": 2400.00
+            }
+          ],
+          "count": 3,
+          "direct": 1840.00,
+          "groupKind": "REGULAR",
+          "grouping": "COUNTRY",
+          "indirect": 15210.00,
+          "key": "group:country:US",
+          "label": "United States",
+          "share": 0.746497,
+          "total": 17050.00
+        },
+        {
+          "companies": [
+            {
+              "detail": "Country: Germany (source: provider profile)",
+              "direct": 3000.00,
+              "indirect": 1250.00,
+              "key": "COMPANY|ISIN:DE0007164600",
+              "share": 0.186077,
+              "total": 4250.00
+            }
+          ],
+          "count": 1,
+          "direct": 3000.00,
+          "groupKind": "REGULAR",
+          "grouping": "COUNTRY",
+          "indirect": 1250.00,
+          "key": "group:country:DE",
+          "label": "Germany",
+          "share": 0.186077,
+          "total": 4250.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    },
+    "CURRENCY": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "CURRENCY",
+      "rows": [
+        {
+          "companies": [
+            {
+              "detail": null,
+              "direct": 1840.00,
+              "indirect": 7460.00,
+              "key": "COMPANY|ISIN:US0378331005",
+              "share": 0.40718,
+              "total": 9300.00
+            },
+            {
+              "detail": null,
+              "direct": 0.00,
+              "indirect": 5350.00,
+              "key": "COMPANY|ISIN:US5949181045",
+              "share": 0.234238,
+              "total": 5350.00
+            },
+            {
+              "detail": null,
+              "direct": 0.00,
+              "indirect": 2400.00,
+              "key": "COMPANY|ISIN:US67066G1040",
+              "share": 0.105079,
+              "total": 2400.00
+            }
+          ],
+          "count": 3,
+          "direct": 1840.00,
+          "groupKind": "REGULAR",
+          "grouping": "CURRENCY",
+          "indirect": 15210.00,
+          "key": "group:currency:USD",
+          "label": "USD",
+          "share": 0.746497,
+          "total": 17050.00
+        },
+        {
+          "companies": [
+            {
+              "detail": null,
+              "direct": 3000.00,
+              "indirect": 1250.00,
+              "key": "COMPANY|ISIN:DE0007164600",
+              "share": 0.186077,
+              "total": 4250.00
+            }
+          ],
+          "count": 1,
+          "direct": 3000.00,
+          "groupKind": "REGULAR",
+          "grouping": "CURRENCY",
+          "indirect": 1250.00,
+          "key": "group:currency:EUR",
+          "label": "EUR",
+          "share": 0.186077,
+          "total": 4250.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    },
+    "INDUSTRY": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "INDUSTRY",
+      "rows": [
+        {
+          "companies": [
+            {
+              "detail": null,
+              "direct": 1840.00,
+              "indirect": 7460.00,
+              "key": "COMPANY|ISIN:US0378331005",
+              "share": 0.40718,
+              "total": 9300.00
+            },
+            {
+              "detail": null,
+              "direct": 0.00,
+              "indirect": 5350.00,
+              "key": "COMPANY|ISIN:US5949181045",
+              "share": 0.234238,
+              "total": 5350.00
+            },
+            {
+              "detail": null,
+              "direct": 3000.00,
+              "indirect": 1250.00,
+              "key": "COMPANY|ISIN:DE0007164600",
+              "share": 0.186077,
+              "total": 4250.00
+            },
+            {
+              "detail": null,
+              "direct": 0.00,
+              "indirect": 2400.00,
+              "key": "COMPANY|ISIN:US67066G1040",
+              "share": 0.105079,
+              "total": 2400.00
+            }
+          ],
+          "count": 4,
+          "direct": 4840.00,
+          "groupKind": "REGULAR",
+          "grouping": "INDUSTRY",
+          "indirect": 16460.00,
+          "key": "group:industry:invented industry",
+          "label": "Invented industry",
+          "share": 0.932574,
+          "total": 21300.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    },
+    "REGION": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "REGION",
+      "rows": [
+        {
+          "companies": [
+            {
+              "detail": "Country: United States (source: provider profile)",
+              "direct": 1840.00,
+              "indirect": 7460.00,
+              "key": "COMPANY|ISIN:US0378331005",
+              "share": 0.40718,
+              "total": 9300.00
+            },
+            {
+              "detail": "Country: United States (source: provider profile)",
+              "direct": 0.00,
+              "indirect": 5350.00,
+              "key": "COMPANY|ISIN:US5949181045",
+              "share": 0.234238,
+              "total": 5350.00
+            },
+            {
+              "detail": "Country: United States (source: provider profile)",
+              "direct": 0.00,
+              "indirect": 2400.00,
+              "key": "COMPANY|ISIN:US67066G1040",
+              "share": 0.105079,
+              "total": 2400.00
+            }
+          ],
+          "count": 3,
+          "direct": 1840.00,
+          "groupKind": "REGULAR",
+          "grouping": "REGION",
+          "indirect": 15210.00,
+          "key": "group:region:north-america",
+          "label": "North America",
+          "share": 0.746497,
+          "total": 17050.00
+        },
+        {
+          "companies": [
+            {
+              "detail": "Country: Germany (source: provider profile)",
+              "direct": 3000.00,
+              "indirect": 1250.00,
+              "key": "COMPANY|ISIN:DE0007164600",
+              "share": 0.186077,
+              "total": 4250.00
+            }
+          ],
+          "count": 1,
+          "direct": 3000.00,
+          "groupKind": "REGULAR",
+          "grouping": "REGION",
+          "indirect": 1250.00,
+          "key": "group:region:europe",
+          "label": "Europe",
+          "share": 0.186077,
+          "total": 4250.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    },
+    "REVENUE_REGION": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "REVENUE_REGION",
+      "rows": [
+        {
+          "companies": [
+            {
+              "detail": "100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)",
+              "direct": 1840.00,
+              "indirect": 7460.00,
+              "key": "COMPANY|ISIN:US0378331005|revenue|country:US",
+              "share": 0.40718,
+              "total": 9300.00
+            },
+            {
+              "detail": "100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)",
+              "direct": 0.00,
+              "indirect": 5350.00,
+              "key": "COMPANY|ISIN:US5949181045|revenue|country:US",
+              "share": 0.234238,
+              "total": 5350.00
+            },
+            {
+              "detail": "100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)",
+              "direct": 0.00,
+              "indirect": 2400.00,
+              "key": "COMPANY|ISIN:US67066G1040|revenue|country:US",
+              "share": 0.105079,
+              "total": 2400.00
+            }
+          ],
+          "count": 3,
+          "direct": 1840.00,
+          "groupKind": "REGULAR",
+          "grouping": "REVENUE_REGION",
+          "indirect": 15210.00,
+          "key": "group:revenue_region:US",
+          "label": "United States",
+          "share": 0.746497,
+          "total": 17050.00
+        },
+        {
+          "companies": [
+            {
+              "detail": "100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)",
+              "direct": 3000.00,
+              "indirect": 1250.00,
+              "key": "COMPANY|ISIN:DE0007164600|revenue|country:DE",
+              "share": 0.186077,
+              "total": 4250.00
+            }
+          ],
+          "count": 1,
+          "direct": 3000.00,
+          "groupKind": "REGULAR",
+          "grouping": "REVENUE_REGION",
+          "indirect": 1250.00,
+          "key": "group:revenue_region:DE",
+          "label": "Germany",
+          "share": 0.186077,
+          "total": 4250.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    },
+    "SECTOR": {
+      "assumedCompanies": null,
+      "completeness": "PARTIAL",
+      "coverage": {
+        "segments": [
+          {
+            "fraction": 0.932574,
+            "kind": "COMPANIES",
+            "label": "Companies",
+            "nonzero": true,
+            "value": 21300.00
+          },
+          {
+            "fraction": 0,
+            "kind": "UNGROUPED_EQUITY",
+            "label": "Ungrouped equity",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0,
+            "kind": "CASH_OR_OTHER",
+            "label": "Cash or other assets",
+            "nonzero": false,
+            "value": 0.00
+          },
+          {
+            "fraction": 0.067426,
+            "kind": "UNRESOLVED",
+            "label": "Not yet decomposed",
+            "nonzero": true,
+            "value": 1540.00
+          }
+        ]
+      },
+      "currencyCode": "EUR",
+      "denominator": {
+        "amount": 22840.00,
+        "currency": "EUR"
+      },
+      "directlyClassified": [
+        {
+          "ISIN": "DE0007164600"
+        },
+        {
+          "ISIN": "US0378331005"
+        }
+      ],
+      "empty": false,
+      "grouping": "SECTOR",
+      "rows": [
+        {
+          "companies": [
+            {
+              "detail": null,
+              "direct": 1840.00,
+              "indirect": 7460.00,
+              "key": "COMPANY|ISIN:US0378331005",
+              "share": 0.40718,
+              "total": 9300.00
+            },
+            {
+              "detail": null,
+              "direct": 0.00,
+              "indirect": 5350.00,
+              "key": "COMPANY|ISIN:US5949181045",
+              "share": 0.234238,
+              "total": 5350.00
+            },
+            {
+              "detail": null,
+              "direct": 3000.00,
+              "indirect": 1250.00,
+              "key": "COMPANY|ISIN:DE0007164600",
+              "share": 0.186077,
+              "total": 4250.00
+            },
+            {
+              "detail": null,
+              "direct": 0.00,
+              "indirect": 2400.00,
+              "key": "COMPANY|ISIN:US67066G1040",
+              "share": 0.105079,
+              "total": 2400.00
+            }
+          ],
+          "count": 4,
+          "direct": 4840.00,
+          "groupKind": "REGULAR",
+          "grouping": "SECTOR",
+          "indirect": 16460.00,
+          "key": "group:sector:45",
+          "label": "Information Technology",
+          "share": 0.932574,
+          "total": 21300.00
+        },
+        {
+          "category": "UNGROUPED_EQUITY",
+          "details": [],
+          "key": "CATEGORY|UNGROUPED_EQUITY",
+          "label": "Ungrouped equity",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "CASH_OR_OTHER",
+          "details": [],
+          "key": "CATEGORY|CASH_OR_OTHER",
+          "label": "Cash or other assets",
+          "share": 0,
+          "value": 0.00
+        },
+        {
+          "category": "UNRESOLVED",
+          "details": [
+            {
+              "direct": true,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000005|[]|{}",
+              "label": "Synthetic Unlisted Note",
+              "share": 0.043783,
+              "value": 1000.00
+            },
+            {
+              "direct": false,
+              "key": "CATEGORY|UNRESOLVED|00000000-0000-4000-8000-000000000001|[[{ISIN=IE00B4L5Y983}, 3]]|{}",
+              "label": "Cash",
+              "share": 0.023643,
+              "value": 540.00
+            }
+          ],
+          "key": "CATEGORY|UNRESOLVED",
+          "label": "Not yet decomposed",
+          "share": 0.067426,
+          "value": 1540.00
+        }
+      ],
+      "summary": {
+        "attention": true,
+        "decomposedFunds": 2,
+        "effective": {
+          "companies": 4,
+          "value": 0.03265483859358692
+        },
+        "heldFunds": 2,
+        "largest": {
+          "name": "Apple",
+          "share": 0.40718
+        },
+        "largestDominant": true,
+        "needsCompositions": true,
+        "resolvedShare": 0.932574,
+        "topTenShare": 0.932574,
+        "unresolvedValue": 154000,
+        "valuationProblem": false
+      },
+      "valuationDate": "2026-07-20"
+    }
+  },
+  "overlap": {
+    "excluded": [],
+    "funds": [
+      {
+        "identifiers": {
+          "ISIN": "IE00B4L5Y983",
+          "display:ticker": "EUNL.DE"
+        },
+        "name": "Synthetic World Equity ETF",
+        "value": 12000.00
+      },
+      {
+        "identifiers": {
+          "ISIN": "IE00BK5BQT80"
+        },
+        "name": "Synthetic All-World ETF",
+        "value": 5000.00
+      }
+    ],
+    "pairs": [
+      {
+        "first": 0,
+        "overlap": 0.7,
+        "second": 1,
+        "sharedCount": 2,
+        "topShared": [
+          {
+            "firstWeight": 0.455,
+            "identity": {
+              "namespace": "ISIN",
+              "value": "US0378331005"
+            },
+            "label": "Apple",
+            "overlap": 0.4,
+            "secondWeight": 0.4
+          },
+          {
+            "firstWeight": 0.3,
+            "identity": {
+              "namespace": "ISIN",
+              "value": "US5949181045"
+            },
+            "label": "Microsoft",
+            "overlap": 0.3,
+            "secondWeight": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  "performance": {
+    "benchmarkId": "IE00BK5BQT80",
+    "benchmarkLastPriceDate": null,
+    "benchmarkName": null,
+    "benchmarkState": "UNAVAILABLE",
+    "benchmarks": [],
+    "comparisonStart": null,
+    "failure": "Portfolio Performance could not deliver the performance data (not-found)",
+    "gold": null,
+    "growth": [],
+    "instrumentCount": 0,
+    "openLots": [],
+    "periods": [],
+    "reportingCurrency": "EUR",
+    "results": [],
+    "state": "FAILED",
+    "taxRate": null,
+    "trackingError": null,
+    "tradeWarnings": 0,
+    "valuationDate": null
+  },
+  "periods": [],
+  "riskLimits": {
+    "company": null,
+    "drawdown": null,
+    "trackingError": null
+  },
+  "run": {
+    "accountCash": {
+      "amount": 500.50,
+      "currency": "EUR"
+    },
+    "banner": null,
+    "budget": {
+      "capacity": 20000,
+      "oldestExpiresAt": "2026-07-21T08:00:00Z",
+      "used": 16,
+      "window": "PT24H"
+    },
+    "companyData": {
+      "loaded": 4,
+      "retryAt": null,
+      "state": "COMPLETE",
+      "total": 4
+    },
+    "file": "synthetic.xml",
+    "nextAttempt": null,
+    "pendingLookups": 0,
+    "providerData": "ENABLED",
+    "unsupportedHoldingTypes": [
+      "crypto-wallet"
+    ],
+    "version": "(build)",
+    "zone": "Z"
+  },
+  "schemaVersion": "1.0.0",
+  "signalCount": 3,
+  "signals": {
+    "kinds": [
+      {
+        "count": 0,
+        "kind": "BEHIND_BENCHMARK",
+        "reason": "NO_TRADES",
+        "signals": []
+      },
+      {
+        "count": 0,
+        "kind": "BEHIND_PORTFOLIO",
+        "reason": "NO_TRADES",
+        "signals": []
+      },
+      {
+        "count": 0,
+        "kind": "RETURN_FOR_RISK",
+        "reason": "NO_TRADES",
+        "signals": []
+      },
+      {
+        "count": 1,
+        "kind": "FUND_DUPLICATION",
+        "reason": null,
+        "signals": [
+          {
+            "kind": "FUND_DUPLICATION",
+            "measures": [
+              {
+                "label": null,
+                "metric": "OVERLAP",
+                "period": null,
+                "value": 0.7,
+                "window": null
+              },
+              {
+                "label": null,
+                "metric": "SHARED_COMPANIES",
+                "period": null,
+                "value": 2,
+                "window": null
+              }
+            ],
+            "ordering": 12000,
+            "subject": {},
+            "threshold": 0.5
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "kind": "HELD_VIA_FUNDS",
+        "reason": null,
+        "signals": [
+          {
+            "kind": "HELD_VIA_FUNDS",
+            "measures": [
+              {
+                "label": null,
+                "metric": "DIRECT_SHARE",
+                "period": null,
+                "value": 0.08056042031523643,
+                "window": null
+              },
+              {
+                "label": null,
+                "metric": "FUND_SHARE",
+                "period": null,
+                "value": 0.3266199649737303,
+                "window": null
+              },
+              {
+                "label": "Synthetic World Equity ETF",
+                "metric": "FUND_CONTRIBUTION",
+                "period": null,
+                "value": 0.2390542907180385,
+                "window": null
+              },
+              {
+                "label": "Synthetic All-World ETF",
+                "metric": "FUND_CONTRIBUTION",
+                "period": null,
+                "value": 0.08756567425569177,
+                "window": null
+              },
+              {
+                "label": null,
+                "metric": "LOOK_THROUGH_COVERAGE",
+                "period": null,
+                "value": 0.9325744308231173,
+                "window": null
+              }
+            ],
+            "ordering": 9300,
+            "subject": {},
+            "threshold": 0.01
+          },
+          {
+            "kind": "HELD_VIA_FUNDS",
+            "measures": [
+              {
+                "label": null,
+                "metric": "DIRECT_SHARE",
+                "period": null,
+                "value": 0.1313485113835377,
+                "window": null
+              },
+              {
+                "label": null,
+                "metric": "FUND_SHARE",
+                "period": null,
+                "value": 0.05472854640980736,
+                "window": null
+              },
+              {
+                "label": "Synthetic All-World ETF",
+                "metric": "FUND_CONTRIBUTION",
+                "period": null,
+                "value": 0.05472854640980736,
+                "window": null
+              },
+              {
+                "label": null,
+                "metric": "LOOK_THROUGH_COVERAGE",
+                "period": null,
+                "value": 0.9325744308231173,
+                "window": null
+              }
+            ],
+            "ordering": 4250,
+            "subject": {},
+            "threshold": 0.01
+          }
+        ]
+      },
+      {
+        "count": 0,
+        "kind": "SMALL_POSITION",
+        "reason": null,
+        "signals": []
+      },
+      {
+        "count": 0,
+        "kind": "LOT_AT_LOSS",
+        "reason": "NO_TRADES",
+        "signals": []
+      },
+      {
+        "count": 0,
+        "kind": "COSTS_VS_RESULT",
+        "reason": "NO_TRADES",
+        "signals": []
+      }
+    ],
+    "leftOut": {
+      "INCOMPLETE_LOT_DATA": 0,
+      "RECENT_LOT": 0,
+      "RECENT_PURCHASE": 0,
+      "SHORT_HOLDING": 0,
+      "SHORT_POSITION": 0
+    }
+  },
+  "strategy": null
+}

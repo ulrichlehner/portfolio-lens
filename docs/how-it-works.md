@@ -17,8 +17,8 @@ Portfolio Performance  --(read only, local REST API)-->  Portfolio Lens  -->  in
    Answers are cached, so later runs ask only for what is missing or out of date.
 3. **Calculate.** Lens combines your holdings with the fund compositions, compares your returns with
    the benchmark and checks the signal rules.
-4. **Write.** Lens writes `index.html`, a single file that loads nothing from the internet, and
-   `status.json` for monitoring.
+4. **Write.** Lens writes `index.html`, a single file that loads nothing from the internet,
+   `lens-data.json`, the figures of the page as data, and `status.json` for monitoring.
 
 Lens is a job that runs once and exits. Run it every 5 to 15 minutes from a scheduler; a run whose
 inputs did not change does almost nothing.

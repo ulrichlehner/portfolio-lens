@@ -16,8 +16,12 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import io.portfoliolens.data.PageData;
 import io.portfoliolens.page.PageWriter;
 import io.portfoliolens.testing.FakePpServer;
+import io.portfoliolens.testing.GoldenFiles;
+import io.portfoliolens.testing.PageFigures;
+import io.portfoliolens.testing.SchemaCheck;
 import io.portfoliolens.testing.SyntheticPerformance;
 import io.portfoliolens.testing.SyntheticUniverse;
 
@@ -74,8 +78,21 @@ public class LargePortfolioTest
         {
             Files.createDirectories(Path.of(demo));
             Files.writeString(Path.of(demo).resolve("large.html"), page);
+            Files.copy(temp.resolve("out").resolve(PageData.FILE), Path.of(demo).resolve("large.json"),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         assertTrue(page.contains("Invented Company 1 Inc."));
+        // the page data of the large portfolio: a fingerprint per part, since the whole file is too large for a
+        // golden file, the figures of the page as a hash, and every figure of the page in the data
+        var pageData = Files.readString(temp.resolve("out").resolve(PageData.FILE));
+        var pageDataBytes = pageData.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        System.out.println("LARGE PORTFOLIO PAGE DATA: bytes=" + pageDataBytes);
+        assertTrue(pageDataBytes < 12_000_000, "page data size " + pageDataBytes);
+        var pageJson = com.google.gson.JsonParser.parseString(pageData);
+        assertEquals(java.util.List.of(), SchemaCheck.problems(PageDataTest.schema(), pageJson));
+        GoldenFiles.assertFingerprint("large", pageJson);
+        GoldenFiles.assertText("large.figures.sha256", GoldenFiles.hash(PageFigures.snapshot(page)) + "\n");
+        PageDataTest.assertParity(page, pageJson);
         // the default period is markup and the others are data the script builds from (change more-periods, D2), so
         // every available period of the 200 instruments fits the same budget
         assertTrue(page.contains("id=\"perf-data\""));

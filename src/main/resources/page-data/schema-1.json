@@ -11,13 +11,22 @@
     "generatedAt": { "type": "string", "format": "date-time" },
     "run": {
       "type": "object",
-      "required": ["version", "zone", "file", "providerData", "pendingLookups"],
+      "required": ["version", "zone", "file", "providerData", "pendingLookups", "companyData"],
       "properties": {
         "version": { "type": "string" },
         "zone": { "type": "string" },
         "file": { "type": "string" },
         "providerData": { "type": "string" },
         "pendingLookups": { "type": "integer" },
+        "companyData": {
+          "type": "object",
+          "required": ["loaded", "total", "state"],
+          "properties": {
+            "loaded": { "type": "integer" },
+            "total": { "type": "integer" },
+            "state": { "type": "string" }
+          }
+        },
         "accountCash": {
           "type": "object",
           "required": ["currency", "amount"],

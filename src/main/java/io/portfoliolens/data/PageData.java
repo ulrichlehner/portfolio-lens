@@ -275,6 +275,8 @@ public final class PageData
         run.add("accountCash", tree(input.accountCash()));
         run.add("unsupportedHoldingTypes", tree(input.unsupportedHoldingTypes()));
         run.addProperty("pendingLookups", input.pendingLookups());
+        // how many companies with an ISIN have company data, and why the rest is missing
+        run.add("companyData", tree(input.attributes().progress()));
         run.add("nextAttempt", tree(input.nextAttempt()));
         run.add("budget", tree(input.budget()));
         return run;

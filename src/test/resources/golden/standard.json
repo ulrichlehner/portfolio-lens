@@ -1439,6 +1439,12 @@
       "used": 16,
       "window": "PT24H"
     },
+    "companyData": {
+      "loaded": 4,
+      "retryAt": null,
+      "state": "COMPLETE",
+      "total": 4
+    },
     "file": "synthetic.xml",
     "nextAttempt": null,
     "pendingLookups": 0,

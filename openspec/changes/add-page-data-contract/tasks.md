@@ -22,6 +22,6 @@
 
 ## 5. Verification and delivery
 
-- [ ] 5.1 Run `scripts/dev.sh test` and the script tests; all pass.
-- [ ] 5.2 Make one run against a local PP, keep its page data in `scratch/`, and check that the parity test passes on it.
+- [x] 5.1 Run `scripts/dev.sh test` and the script tests; all pass.
+- [x] 5.2 Make one run against a local PP, keep its page data in `scratch/`, and check that the parity test passes on it.
 - [ ] 5.3 Scan the diff for personal data (`sh .agents/scripts/secret-scan.sh`), commit, and open the pull request into `main` with the `pr` skill.

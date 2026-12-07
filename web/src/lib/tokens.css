@@ -68,8 +68,8 @@
   --tmi4: #171a2e;
   --tm-rest: #dddff3;
   --tm-rest-ink: #3b4064;
-  --tm-other: #666c8c;
-  --tm-other-ink: #ffffff;
+  --tm-other: #c9ccd8;
+  --tm-other-ink: #23263d;
   --tm-hatch: rgba(255, 255, 255, 0.4);
 }
 
@@ -118,8 +118,8 @@
   --tmi4: #edeffb;
   --tm-rest: #262b4d;
   --tm-rest-ink: #b9bedc;
-  --tm-other: #a9aec6;
-  --tm-other-ink: #0d0f1e;
+  --tm-other: #3c4054;
+  --tm-other-ink: #e6e8f2;
   --tm-hatch: rgba(13, 15, 30, 0.4);
 }
 

@@ -52,6 +52,8 @@ for (const period of data.periods) {
   const behind = before.points < 0;
   const level = ratio <= 1 ? 'ABOUT_LEVEL' : ratio <= 1.96 ? (behind ? 'BEHIND_WITHIN' : 'AHEAD_WITHIN') : behind ? 'CLEARLY_BEHIND' : 'CLEARLY_AHEAD';
   c.reading = { difference: before.points, level, swing };
+  // the synthetic run marks every stretch partial (its holdings miss trades); the demo shows complete ones
+  for (const s of c.stretches ?? []) s.partial = false;
   period.gold = { benchmarkReturn: goldTotal, difference: before.difference * 0.6, portfolioReturn: before.portfolioReturn, points: before.portfolioReturn - goldTotal, coverage: before.coverage, afterTax: null };
 }
 inventLookThrough(data, random);

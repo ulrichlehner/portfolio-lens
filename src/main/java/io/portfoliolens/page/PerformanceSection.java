@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -205,11 +206,13 @@ final class PerformanceSection
                     Optional<BenchmarkComparison.BeforeTax> beforeTax, Optional<BigDecimal> ttwror, Optional<BigDecimal> irr,
                     Drivers drivers, Optional<BenchmarkComparison.BeforeTax> gold,
                     List<io.portfoliolens.core.MonthlyReturns.GrowthPoint> growth,
-                    Optional<io.portfoliolens.core.ExcessLevel.Reading> reading)
+                    Optional<io.portfoliolens.core.ExcessLevel.Reading> reading,
+                    Optional<List<PerformanceInput.Stretch>> stretches)
     {
         Compare
         {
             growth = List.copyOf(growth);
+            Objects.requireNonNull(stretches);
         }
     }
 
@@ -432,7 +435,10 @@ final class PerformanceSection
                                         ? input.gold().flatMap(g -> g.of(kind)).flatMap(PeriodBenchmark::beforeTax)
                                         : Optional.empty(),
                         benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent() ? input.growthOf(kind) : List.of(),
-                        reading);
+                        reading,
+                        // the gap per stretch, only next to the money comparison (change add-new-page-drove-view, D2)
+                        benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent() ? input.stretchesOf(kind)
+                                        : Optional.empty());
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
         // since the first trade the money comparison opens on the comparison start when it is later (change
         // lead-card-comparison-start); the own figures keep the whole history

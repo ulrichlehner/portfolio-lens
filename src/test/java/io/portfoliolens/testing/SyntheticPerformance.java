@@ -108,6 +108,7 @@ public final class SyntheticPerformance
                             + "&taxesAndFees=excluded&metrics=valuation,gains,income,expenses,moneyWeighted,"
                             + "timeWeighted,risk", 200, instruments(n, openings[p], SCALES[p]));
         }
+        serveStretches(pp, n, closing, openings);
         // a file whose first trade is on 2024-03-06 opens its since-first-trade period here
         var late = "?openingDate=2024-03-05&closingDate=" + closing;
         pp.answer(FILE + "/performance" + late + "&reportingCurrency=EUR&costMethod=fifo", 200,
@@ -115,6 +116,33 @@ public final class SyntheticPerformance
         pp.answer(FILE + "/performance/instruments" + late + "&reportingCurrency=EUR&costMethod=fifo"
                         + "&taxesAndFees=excluded&metrics=valuation,gains,income,expenses,moneyWeighted,"
                         + "timeWeighted,risk", 200, instruments(n, "2024-03-05", 1.8));
+    }
+
+    /**
+     * Registers the answers of every stretch of the periods opening on {@code openings} (change
+     * add-new-page-drove-view): quarters or calendar years, with figures scaled by the stretch's length, larger in odd
+     * years, so the gap changes from stretch to stretch.
+     */
+    private static void serveStretches(FakePpServer pp, int n, LocalDate closing, String... openings)
+    {
+        var served = new java.util.HashSet<String>();
+        // a stretch that is a whole period keeps the period's answer
+        for (var opening : openings)
+            served.add("?openingDate=" + opening + "&closingDate=" + closing);
+        for (var opening : openings)
+            for (var w : io.portfoliolens.core.Stretches.of(LocalDate.parse(opening), closing))
+            {
+                var query = "?openingDate=" + w.opening() + "&closingDate=" + w.closing();
+                if (!served.add(query))
+                    continue;
+                double days = java.time.temporal.ChronoUnit.DAYS.between(w.opening(), w.closing());
+                double scale = round(days / 365.0 * (w.closing().getYear() % 2 == 1 ? 1.4 : 0.5));
+                pp.answer(FILE + "/performance" + query + "&reportingCurrency=EUR&costMethod=fifo", 200,
+                                performance(n, w.opening().toString(), scale));
+                pp.answer(FILE + "/performance/instruments" + query + "&reportingCurrency=EUR&costMethod=fifo"
+                                + "&taxesAndFees=excluded&metrics=valuation,gains,income,expenses,moneyWeighted,"
+                                + "timeWeighted,risk", 200, instruments(n, w.opening().toString(), scale));
+            }
     }
 
     /**

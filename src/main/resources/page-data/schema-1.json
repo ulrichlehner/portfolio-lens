@@ -68,7 +68,26 @@
         "properties": {
           "kind": { "type": "string" },
           "label": { "type": "string" },
-          "compare": { "type": "object" }
+          "compare": {
+            "type": "object",
+            "properties": {
+              "stretches": {
+                "description": "Since 1.2.0: the gap before taxes per stretch of the period, oldest first: calendar quarters for periods of a year or less, calendar years otherwise, the first and last cut to the period. A stretch Portfolio Performance could not answer is left out and the others are marked partial. null without the money comparison with the benchmark.",
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "required": ["kind", "opening", "closing", "difference", "partial"],
+                  "properties": {
+                    "kind": { "enum": ["QUARTER", "YEAR"] },
+                    "opening": { "type": "string", "format": "date" },
+                    "closing": { "type": "string", "format": "date" },
+                    "difference": { "type": "number" },
+                    "partial": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },

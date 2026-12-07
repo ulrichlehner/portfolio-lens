@@ -630,6 +630,11 @@ public final class LensRun
             var comparisons = benchmark.prices().map(prices -> results.stream()
                             .map(result -> compare(result, comparedWindow, prices, monthly, dividends)).toList())
                             .orElse(List.of());
+            // the gap per stretch of each period for "What drove it?" (change add-new-page-drove-view, D2)
+            var stretches = benchmark.prices().isPresent()
+                            ? stretches(client, model.file().id(), currency, results, start, trades, kindOf,
+                                            benchmark.prices().get(), monthly, dividends)
+                            : List.<PerformanceInput.PeriodStretches>of();
             var openLots = benchmark.prices().map(prices -> BenchmarkComparison.openLots(trades, prices, date))
                             .orElse(List.of());
             // gold on the same basis, and the growth of 100 per period for the lead card chart (lead-chart-and-gold)
@@ -657,7 +662,8 @@ public final class LensRun
                             goldInput, growth, closing.isBefore(date) ? Optional.of(date) : Optional.empty(), start,
                             // the tracking error of the Strategy view, from the same monthly returns (change add-excess-levels)
                             monthly.flatMap(m -> benchmark.prices().flatMap(p -> io.portfoliolens.core.MonthlyReturns.risk(m.months(p))))
-                                            .map(io.portfoliolens.core.MonthlyReturns.Risk::trackingError));
+                                            .map(io.portfoliolens.core.MonthlyReturns.Risk::trackingError),
+                            stretches);
             LOG.info("performance: " + results.size() + " periods evaluated, " + input.instrumentCount()
                             + " instruments, " + trades.warnings().size() + " trade warnings, benchmark "
                             + benchmark.state().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
@@ -675,6 +681,88 @@ public final class LensRun
             return new PerformanceRead(PerformanceInput.without(State.FAILED, Optional.of(reason), currency,
                             benchmark.state(), benchmark.lastPriceDate(), settings.benchmark(), benchmark.name()),
                             new Trades(currency, date, List.of(), List.of()));
+        }
+    }
+
+    /** Below this share of compared money a stretch counts as partial, as on the lead card. */
+    private static final BigDecimal STRETCH_COVERAGE = new BigDecimal("0.995");
+
+    /**
+     * The money comparison per stretch of each period (change add-new-page-drove-view, design D2): one performance and
+     * one instrument performance request per distinct stretch, both GET; periods share the stretches they have in
+     * common. Since the first trade the stretches open on the comparison start when it is later. A stretch PP cannot
+     * answer is left out and the other stretches of its period are marked partial; it never fails the run.
+     */
+    private static List<PerformanceInput.PeriodStretches> stretches(PpClient client, String file, String currency,
+                    List<PeriodResult> results, Optional<LocalDate> start, Trades trades,
+                    Function<String, InstrumentKind> kindOf, io.portfoliolens.core.BenchmarkPrices prices,
+                    Optional<io.portfoliolens.core.MonthlyReturns> monthly,
+                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends) throws PpException
+    {
+        var answered = new java.util.HashMap<List<LocalDate>, Optional<BenchmarkComparison.BeforeTax>>();
+        var out = new ArrayList<PerformanceInput.PeriodStretches>();
+        int missing = 0;
+        for (var result : results)
+        {
+            var period = result.period();
+            var opening = period.kind() == io.portfoliolens.core.PerformancePeriods.Kind.SINCE_FIRST_TRADE
+                            && start.isPresent() ? start.get() : period.opening();
+            var found = new ArrayList<PerformanceInput.Stretch>();
+            boolean gap = false;
+            for (var window : io.portfoliolens.core.Stretches.of(opening, period.closing()))
+            {
+                var key = List.of(window.opening(), window.closing());
+                var money = answered.get(key);
+                if (money == null)
+                {
+                    // a stretch that is a whole period, like the current year, reuses that period's answer
+                    var same = results.stream().filter(r -> r.period().opening().equals(window.opening())
+                                    && r.period().closing().equals(window.closing())).findFirst();
+                    money = same.isPresent() ? BenchmarkComparison.compare(same.get(), prices, monthly, dividends).beforeTax()
+                                    : stretch(client, file, currency, period.kind(), window, trades, kindOf, prices,
+                                                    monthly, dividends);
+                    answered.put(key, money);
+                    if (money.isEmpty())
+                        missing++;
+                }
+                if (money.isEmpty())
+                {
+                    gap = true;
+                    continue;
+                }
+                found.add(new PerformanceInput.Stretch(window.kind(), window.opening(), window.closing(),
+                                money.get().difference(), money.get().coverage().compareTo(STRETCH_COVERAGE) < 0));
+            }
+            if (gap)
+                found.replaceAll(s -> new PerformanceInput.Stretch(s.kind(), s.opening(), s.closing(), s.difference(), true));
+            out.add(new PerformanceInput.PeriodStretches(period.kind(), found));
+        }
+        LOG.info("performance: " + answered.size() + " stretches compared"
+                        + (missing > 0 ? ", " + missing + " without an answer from Portfolio Performance" : ""));
+        return out;
+    }
+
+    /** The money comparison of one stretch; empty when PP cannot answer or nothing can be compared. */
+    private static Optional<BenchmarkComparison.BeforeTax> stretch(PpClient client, String file, String currency,
+                    io.portfoliolens.core.PerformancePeriods.Kind kind, io.portfoliolens.core.Stretches.Window window,
+                    Trades trades, Function<String, InstrumentKind> kindOf, io.portfoliolens.core.BenchmarkPrices prices,
+                    Optional<io.portfoliolens.core.MonthlyReturns> monthly,
+                    Map<String, List<io.portfoliolens.core.TradeMirror.Dividend>> dividends) throws PpException
+    {
+        try
+        {
+            var performance = client.performance(file, window.opening(), window.closing(), Optional.of(currency));
+            var instruments = client.instrumentPerformance(file, window.opening(), window.closing(), currency);
+            var period = new io.portfoliolens.core.PerformancePeriods.Period(kind, window.opening(), window.closing(), true);
+            var result = PerformanceAnalysis.analyse(period, performance, instruments, trades, kindOf);
+            return BenchmarkComparison.compare(result, prices, monthly, dividends).beforeTax();
+        }
+        catch (PpException e)
+        {
+            if (e.kind() == PpException.Kind.UNAUTHORIZED || e.kind() == PpException.Kind.FORBIDDEN
+                            || e.kind() == PpException.Kind.INCOMPATIBLE)
+                throw e;
+            return Optional.empty();
         }
     }
 

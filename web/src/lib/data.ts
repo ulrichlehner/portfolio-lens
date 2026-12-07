@@ -49,7 +49,38 @@ export interface Period {
     growth: GrowthPoint[];
     reading: { difference: number; swing: number; level: Level } | null;
     drivers: { againstBenchmark: boolean; drags: Driver[]; lifts: Driver[] };
+    /** since 1.2.0: the gap per quarter or calendar year; null without the money comparison */
+    stretches?: Stretch[] | null;
   };
+}
+
+export interface Stretch {
+  kind: 'QUARTER' | 'YEAR';
+  opening: string;
+  closing: string;
+  difference: number;
+  partial: boolean;
+}
+
+/** A holding in a period, as Portfolio Performance reports it. */
+export interface InstrumentResult {
+  kind: string;
+  performance: {
+    uuid: string;
+    name: string;
+    valuation: { closingValue: number; openingValue: number } | null;
+    timeWeighted: { ttwror: number | null } | null;
+  };
+}
+
+/** A holding against the same money in the benchmark. */
+export interface InstrumentBenchmark {
+  uuid: string;
+  capital: number;
+  moneyExcess: number | null;
+  benchmarkReturn: number | null;
+  excessReturn: number | null;
+  partial: boolean;
 }
 
 export interface PeriodWindow {
@@ -97,7 +128,8 @@ export interface PageData {
     state: string;
     reportingCurrency: string;
     periods: PeriodWindow[];
-    results: { period: PeriodWindow; performance: { ttwror: number; breakdown: { closingValue: number } } }[];
+    results: { period: PeriodWindow; performance: { ttwror: number; breakdown: { closingValue: number } }; instruments?: InstrumentResult[] }[];
+    benchmarks?: { period: PeriodWindow; instruments: InstrumentBenchmark[] }[];
     taxRate: { rate: number; set: boolean } | null;
     valuationDate: string | null;
   };

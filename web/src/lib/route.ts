@@ -1,4 +1,5 @@
 // The view and its state in the page address, such as "#own?by=country&box=…", so a reload shows the same.
+import { shared } from './period.svelte';
 
 export interface Route {
   view: string;
@@ -15,6 +16,7 @@ export function route(hash: string = location.hash): Route {
 /** Keeps a view's state in the address without a new history entry. */
 export function keep(view: string, params: Record<string, string | null>) {
   const p = new URLSearchParams();
+  if (shared.period && !('period' in params)) p.set('period', shared.period);
   for (const [k, v] of Object.entries(params)) if (v) p.set(k, v);
   const text = p.toString();
   history.replaceState(history.state, '', `#${view}${text ? '?' + text : ''}`);

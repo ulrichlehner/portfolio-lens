@@ -9,15 +9,23 @@
   import GapDrivers from '../components/GapDrivers.svelte';
   import WorthALook from '../components/WorthALook.svelte';
   import Segmented from '../components/Segmented.svelte';
+  import { shared } from '../lib/period.svelte';
+  import { keep } from '../lib/route';
 
   let { data }: { data: PageData } = $props();
 
   const periods = $derived(shownPeriods(data).filter((p) => p.beforeTax));
   const initial = (): PeriodKind => {
     const kinds = shownPeriods(data).filter((p) => p.beforeTax).map((p) => p.kind);
+    if (shared.period && kinds.includes(shared.period)) return shared.period;
     return kinds.includes('ONE_YEAR') ? 'ONE_YEAR' : (kinds[0] ?? 'ONE_YEAR');
   };
   let kind = $state<PeriodKind>(initial());
+  function pick(id: PeriodKind) {
+    kind = id;
+    shared.period = id;
+    keep('doing', {});
+  }
   const period = $derived(periods.find((p) => p.kind === kind));
   const win = $derived(windowOf(data, kind));
   const yearsOf = (k: PeriodKind) => {
@@ -47,7 +55,7 @@
 <main>
 <div class="controls" role="group" aria-label="Period and comparison">
   {#if periods.length > 0}
-    <Segmented label="Period" options={periods.map((p) => ({ id: p.kind, label: PERIOD_SHORT[p.kind] }))} value={kind} onpick={(id) => (kind = id as PeriodKind)} />
+    <Segmented label="Period" options={periods.map((p) => ({ id: p.kind, label: PERIOD_SHORT[p.kind] }))} value={kind} onpick={(id) => pick(id as PeriodKind)} />
   {/if}
   {#if bench}<div class="bench"><span class="label">Compared with</span> <strong>{benchName}</strong></div>{/if}
   {#if win}<div class="asof">Prices as of {day(win.closing)}</div>{/if}
@@ -87,7 +95,7 @@
     {:else}
       <FigureTile label="Gap after taxes" value="–" note="Set your tax rate to see it" icon={ICON.tax} />
     {/if}
-    <GapDrivers drags={period.compare.drivers.drags} lifts={period.compare.drivers.lifts} benchmark={benchName} {currency} againstBenchmark={period.compare.drivers.againstBenchmark} {slots} />
+    <GapDrivers drags={period.compare.drivers.drags} lifts={period.compare.drivers.lifts} benchmark={benchName} {currency} againstBenchmark={period.compare.drivers.againstBenchmark} {slots} more={`#drove?period=${kind}`} />
     <WorthALook items={look} total={signals.length} />
     <p class="s12 foot">
       {#if cover != null && cover < COVERAGE_WARNING}<strong class="warn">Lens could look inside only {percent(cover, { decimals: 0 })} of what you own,</strong> so company figures are incomplete.

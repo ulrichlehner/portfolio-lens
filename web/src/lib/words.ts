@@ -4,7 +4,7 @@ import { percent, points } from './format';
 
 export const VIEWS = [
   { id: 'doing', label: 'How am I doing?', built: true },
-  { id: 'drove', label: 'What drove it?', built: false },
+  { id: 'drove', label: 'What drove it?', built: true },
   { id: 'own', label: 'What do I own?', built: true },
   { id: 'approach', label: 'Is my approach worth it?', built: false },
   { id: 'try', label: 'Try it', built: false }
@@ -193,4 +193,17 @@ export function benchmarkSentence(name: string, share: number, weight: number, b
   const more = share > weight * 1.15;
   const less = share < weight * 0.85;
   return `${benchmark} has ${percent(weight, { decimals: weight < 0.001 ? 2 : 1 })} in ${name}. ${more ? 'You hold more of it.' : less ? 'You hold less of it.' : 'You hold about the same.'}`;
+}
+
+/** The headline of "What drove it?": the holding that did the most for or against the person. */
+export function droveHeadline(name: string, helped: boolean): string {
+  return helped ? `${name} did the most for you.` : `${name} cost you the most.`;
+}
+
+/** How many holdings beat the same money in the benchmark and how many fell short. */
+export function droveLine(helped: number, cost: number, compared: number, benchmark: string): string {
+  const of = compared === 1 ? 'your 1 holding' : `your ${compared} holdings`;
+  if (cost === 0) return compared === 1 ? `Your 1 holding beat the same money in ${benchmark}.` : `All of ${of} beat the same money in ${benchmark}.`;
+  if (helped === 0) return `None of ${of} beat the same money in ${benchmark}.`;
+  return `${helped} of ${of} beat the same money in ${benchmark}, ${cost} fell short.`;
 }

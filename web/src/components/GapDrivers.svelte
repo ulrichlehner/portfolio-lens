@@ -6,7 +6,7 @@
   // What made the gap: the holdings that cost or helped most against the same money in the benchmark, as bars on
   // both sides of one zero line.
   // slots: the most rows any period has; empty rows keep the card as tall, so a period change moves nothing below it.
-  let { drags, lifts, benchmark, currency, againstBenchmark, slots = 0 }: { drags: Driver[]; lifts: Driver[]; benchmark: string; currency: string; againstBenchmark: boolean; slots?: number } = $props();
+  let { drags, lifts, benchmark, currency, againstBenchmark, slots = 0, more = null }: { drags: Driver[]; lifts: Driver[]; benchmark: string; currency: string; againstBenchmark: boolean; slots?: number; more?: string | null } = $props();
 
   const rows = $derived([...drags, ...lifts].sort((a, b) => a.amount - b.amount));
   const max = $derived(Math.max(1, ...rows.map((r) => Math.abs(r.amount))));
@@ -22,7 +22,7 @@
 </script>
 
 <section class="card s7 drivers">
-  <div class="card-head"><h2 class="card-title">What made the gap</h2></div>
+  <div class="card-head"><h2 class="card-title">What made the gap</h2>{#if more}<a class="more" href={more}>See all holdings</a>{/if}</div>
   <p class="card-note">{againstBenchmark ? `Euros each holding earned more or less than the same money in ${benchmark}` : 'What each holding earned'}</p>
   {#if rows.length === 0}
     <p class="empty">No holding made a difference in this period.</p>
@@ -184,6 +184,14 @@
     .hide-s {
       display: inline;
     }
+  }
+  .more {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
   }
   .empty {
     margin: 0 var(--pad);

@@ -65,7 +65,7 @@ public final class BetScoreboard
      * @param moneyExcess
      *            what its instruments earned before taxes less what the same money earned in the benchmark
      * @param perYear
-     *            the money excess divided by the row's average capital and by the years of the period, as a
+     *            the money excess divided by the row's average capital and by the years it was held, empty for a row held under a year, as a
      *            fraction. The average capital weighs each flow by the part of the period it stays in, so the product
      *            is the capital-years the row had at work: a bet held for part of the period is not understated
      * @param sold
@@ -202,7 +202,8 @@ public final class BetScoreboard
         var uuids = new LinkedHashSet<String>();
         items.forEach(i -> uuids.add(i.uuid()));
         return new Row(key, first.label(), core, members, share, firstHeld(items, window.opening()), excess,
-                        perYear(excess, capital, years), closing.signum() == 0, Optional.of(verdict(
+                        perYear(excess, capital, years, heldYears(items, window)), closing.signum() == 0,
+                        Optional.of(verdict(
                                         months(uuids, window, returns, prices))));
     }
 
@@ -213,8 +214,9 @@ public final class BetScoreboard
                         BigDecimal::add);
         var closing = items.stream().map(Item::closing).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new Row("total", "", false, List.of(), value.signum() > 0 ? BigDecimal.ONE : BigDecimal.ZERO,
-                        firstHeld(items, window.opening()), excess, perYear(excess, capital, years),
-                        closing.signum() == 0, Optional.empty());
+                        firstHeld(items, window.opening()), excess,
+                        perYear(excess, capital, years, heldYears(items, window)), closing.signum() == 0,
+                        Optional.empty());
     }
 
     /** The earliest start of a lot of the items inside the period; the opening for a lot carried into it. */
@@ -225,9 +227,32 @@ public final class BetScoreboard
                         .min(Comparator.naturalOrder()).or(() -> Optional.of(opening));
     }
 
-    private static Optional<BigDecimal> perYear(BigDecimal excess, BigDecimal capital, double years)
+    /** The years from the first lot of the items in the period to the last sale, or to the closing while one is open. */
+    private static double heldYears(List<Item> items, Period window)
     {
-        if (capital.signum() <= 0)
+        var first = firstHeld(items, window.opening()).orElse(window.opening());
+        var last = first;
+        for (var item : items)
+            for (var trade : item.compared().instrument().trades())
+            {
+                var end = trade.end().map(t -> t.toLocalDate()).orElse(window.closing());
+                if (end.isAfter(window.closing()))
+                    end = window.closing();
+                if (end.isAfter(last))
+                    last = end;
+            }
+        return ChronoUnit.DAYS.between(first, last) / 365.25;
+    }
+
+    /**
+     * The excess over the average capital and the years the row was held; none for a row held for less than a year,
+     * which a yearly figure would overstate, and none without capital. The capital is averaged over the period, so
+     * dividing by the years of the period is the same as dividing the capital averaged over the time held by the
+     * years held.
+     */
+    private static Optional<BigDecimal> perYear(BigDecimal excess, BigDecimal capital, double years, double held)
+    {
+        if (capital.signum() <= 0 || held < 1.0)
             return Optional.empty();
         return Optional.of(excess.divide(capital, MC).divide(BigDecimal.valueOf(years), MC));
     }

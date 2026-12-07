@@ -110,7 +110,7 @@ same cache and counted in the same request budget.
 For each row, the excess is what its instruments earned before taxes, less what the same money would
 have earned in the benchmark, bought and sold on the same days. The rows add up to the money
 difference of the Overview since its comparison start. The excess per year divides it by the row's
-average capital and the years of the period. The verdict compares the monthly returns of the row with
+average capital and the years it was held; a row held for less than a year shows none. The verdict compares the monthly returns of the row with
 the benchmark's over the months the row was held throughout, at the 95% level. It needs at least 36
 months; below that the row shows how many years it would need. Instruments with incomplete trade data
 are left out, as in the Overview, and the card names how many.

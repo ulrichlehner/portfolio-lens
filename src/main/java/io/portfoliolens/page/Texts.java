@@ -1060,7 +1060,7 @@ public final class Texts
 
     public static final String StrategyBetsTitle = "Your bets against the benchmark";
 
-    public static final String StrategyBetsHint = "Each instrument is core or a bet, and each row shows what its instruments earned before taxes, less what the same money would have earned in the benchmark, bought and sold on the same days. This is the comparison of the Overview since its comparison start, and the rows add up to its money difference. The excess per year is that difference over the row's average capital and the years of the period. The verdict compares the monthly returns of a row with the benchmark's, over the months the row was held throughout, at the 95% level; it needs at least 36 months.";
+    public static final String StrategyBetsHint = "Each instrument is core or a bet, and each row shows what its instruments earned before taxes, less what the same money would have earned in the benchmark, bought and sold on the same days. This is the comparison of the Overview since its comparison start, and the rows add up to its money difference. The excess per year is that difference over the row's average capital and the years it was held; a row held for less than a year shows none. The verdict compares the monthly returns of a row with the benchmark's, over the months the row was held throughout, at the 95% level; it needs at least 36 months.";
 
     public static final String StrategyBetsUnit = "Amounts in {0}, before taxes · {1} to {2}";
 

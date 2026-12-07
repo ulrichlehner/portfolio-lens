@@ -177,6 +177,20 @@ public class BetScoreboardTest
     }
 
     @Test
+    public void testRowHeldUnderAYearShowsNoExcessPerYear()
+    {
+        // spec "Held under a year": held for 6 months to the closing date, 1,000 less than the benchmark: a dash
+        var result = scoreboard(mirror(compared("short", "11000", "-1000", "1250", "2023-07-01"),
+                        compared("long", "11000", "-1000", "10000", "2020-01-01")),
+                        split(Map.of("short", bet("short"), "long", bet("long"))));
+        var rows = result.rows();
+        var shortRow = rows.stream().filter(r -> r.label().contains("short")).findFirst().orElseThrow();
+        var longRow = rows.stream().filter(r -> r.label().contains("long")).findFirst().orElseThrow();
+        assertTrue(shortRow.perYear().isEmpty());
+        assertNumber("-0.025", longRow.perYear().orElseThrow());
+    }
+
+    @Test
     public void testNoCapitalMeansNoExcessPerYear()
     {
         var result = scoreboard(mirror(compared("bet", "11000", "-1000", "0", "2020-01-01")),

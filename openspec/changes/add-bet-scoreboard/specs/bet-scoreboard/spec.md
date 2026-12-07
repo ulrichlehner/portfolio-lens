@@ -61,7 +61,8 @@ composition would make it core, unless `LENS_CORE` names it, which SHALL be a co
 The card SHALL show one row for the core, one row per bet and a total row, for the period since the comparison start.
 Each row SHALL show its share of today's securities value, the date its first instrument was held in the period, its
 money excess before taxes against the benchmark, and its excess per year in percentage points: the money excess
-divided by the row's average capital and by the years it was held. Bets SHALL be ordered by money excess, the
+divided by the row's average capital and by the years it was held. A row held for less than a year SHALL show no
+excess per year, and the card's explanation SHALL say so. Bets SHALL be ordered by money excess, the
 largest loss first. A bet whose instruments are all sold SHALL show a share of 0% and be marked as sold.
 
 #### Scenario: Core and two bets
@@ -75,6 +76,10 @@ largest loss first. A bet whose instruments are all sold SHALL show a share of 0
 #### Scenario: Excess per year
 - **WHEN** a bet with an average capital of 10,000 was held for 4 years and earned 1,000 less than the benchmark
 - **THEN** its excess per year is −2.50 pp.
+
+#### Scenario: Held under a year
+- **WHEN** a bet was held for 6 months and earned 1,000 less than the benchmark
+- **THEN** its excess per year shows a dash, and the card's explanation says that rows held under a year show none.
 
 ### Requirement: Total equals the lead card
 The total row SHALL equal the money excess before taxes of the comparison since the comparison start. Instruments

@@ -3,11 +3,11 @@
 <!-- The agent keeps this file current. One row per workstream. Newest change first.
      State: planned | active | blocked | review | done. Remove "done" rows after one week. -->
 
-Updated: 2026-12-05 14:20
+Updated: 2026-12-07
 
 ## Needs you
 
-- Merge PR #101 (migration 0012, PR text check). `pr-text` is a required check since 2026-12-05.
+- Nothing.
 
 ## Workstreams
 

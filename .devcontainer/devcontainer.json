@@ -37,6 +37,7 @@
     "CODEX_HOME": "/root/.codex"
   },
 
+  "containerUser": "root",
   "remoteUser": "root",
   "init": true,
 

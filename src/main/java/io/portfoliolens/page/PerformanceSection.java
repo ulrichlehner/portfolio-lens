@@ -192,7 +192,7 @@ final class PerformanceSection
      * One period. The instrument table belongs to the Performance view, the bridge and the kinds to its sub-tabs and
      * the rankings to the Overview.
      */
-    record Panel(Kind kind, String label, String range, List<Item> items, String notice, Table instruments,
+    record Panel(Kind kind, String label, String range, Optional<String> compareRange, List<Item> items, String notice, Table instruments,
                     Table bridge, Table kinds, List<Table> rankings, Compare compare)
     {
     }
@@ -423,7 +423,12 @@ final class PerformanceSection
                                         : Optional.empty(),
                         benchmark.flatMap(PeriodBenchmark::beforeTax).isPresent() ? input.growthOf(kind) : List.of());
         var range = Values.Date.format(perf.openingDate()) + " to " + Values.Date.format(perf.closingDate());
-        return new Panel(kind, LABELS.get(kind), range, items, notice, instruments(result, withBenchmark),
+        // since the first trade the money comparison opens on the comparison start when it is later (change
+        // lead-card-comparison-start); the own figures keep the whole history
+        var compareRange = kind == Kind.SINCE_FIRST_TRADE && compare.beforeTax().isPresent()
+                        ? input.comparisonStart().map(d -> Values.Date.format(d) + " to " + Values.Date.format(perf.closingDate()))
+                        : Optional.<String>empty();
+        return new Panel(kind, LABELS.get(kind), range, compareRange, items, notice, instruments(result, withBenchmark),
                         bridge(result), kinds(result, withBenchmark), rankings, compare);
     }
 
@@ -1028,8 +1033,18 @@ final class PerformanceSection
                             .append(item.note().isEmpty() ? "" : "<small>" + e(item.note()) + "</small>")
                             .append("</dd></div>");
         out.append("</dl></div>");
+        // the benchmark figures open later than the own figures above (change lead-card-comparison-start)
+        if (panel.compareRange().isPresent())
+            out.append("<p class=\"view-notice\">").append(e(comparisonReason(panel))).append("</p>");
         if (!panel.notice().isEmpty())
             out.append("<p class=\"view-notice\">").append(e(panel.notice())).append("</p>");
+    }
+
+    /** Why the comparison since the first trade opens after it, in plain words; names gold when it is compared. */
+    static String comparisonReason(Panel panel)
+    {
+        return panel.compare().gold().isPresent() ? Texts.PerformanceComparisonStartsLaterGold
+                        : Texts.PerformanceComparisonStartsLater;
     }
 
     /**

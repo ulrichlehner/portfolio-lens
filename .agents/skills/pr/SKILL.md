@@ -29,7 +29,11 @@ A PR is a message to a busy person, often read on a phone. Write it like a reply
 10. A risky change (data, deploy, security, breaking) has a Notes line `**Risk:** <what could break>; undo: <how>`.
 11. Keep the description true. After new commits, update it in the same turn; in Claude Code and Codex a hook reminds you after each push. Describe the state the branch ends in, not the attempts on the way. Also update a PR that someone else opened on your branch.
 
-The required `pr-text` check enforces the title, the context paragraph, the summary lines, the filled sections, the bold leads in What changes and Checks, the limits, no em-dashes, and rule 9 (`sh .agents/scripts/pr-text.sh` with `PR_TITLE` and `PR_BODY` set). Run it before you open the PR. It skips bot PRs.
+The required `pr-text` check enforces the title, the context paragraph, the summary lines, the filled sections, the bold leads in What changes and Checks, the limits, no em-dashes, and rule 9 (`sh .agents/scripts/pr-text.sh` with `PR_TITLE` and `PR_BODY` set). Run it before you open the PR and before every later edit of the title or text: an edit runs the check again. It skips bot PRs.
+
+## Ready means green
+
+Never call a PR ready, done or ready to merge while a check is pending or red. After every push and every edit of the PR text, wait for the checks (`gh pr checks <number> --watch`), fix what fails, and only then report. If a check is still running when you must answer, say so and name it.
 
 ## Order
 

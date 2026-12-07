@@ -133,7 +133,10 @@ final class OverviewSection
         var kind = panel.kind().name();
         {
             out.append("<h3 class=\"perf-period\">").append(e(panel.label())).append("<span class=\"perf-range\">")
-                            .append(e(panel.range())).append("</span></h3>");
+                            .append(e(panel.compareRange().orElse(panel.range()))).append("</span></h3>");
+            if (panel.compareRange().isPresent())
+                out.append("<p class=\"view-notice\">").append(e(panel.compare().gold().isPresent()
+                                ? Texts.OverviewRangeFromGold : Texts.OverviewRangeFromBenchmark)).append("</p>");
             lead(out, panel);
             row(out, panel);
             // the first ranking (lift and drag with a benchmark, else the contributors) next to the returns per period

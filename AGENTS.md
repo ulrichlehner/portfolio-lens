@@ -97,7 +97,7 @@ You are the one agent the user talks to. You plan, decide and review; cheaper su
 10. Write commit messages and PR titles as [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, `chore:` ...). Mark breaking changes with `!`. Version releases with [SemVer](https://semver.org), unless the project already uses another scheme.
 11. Work on short-lived feature branches (`git-hygiene` skill). Write PRs with the `pr` skill. Answer and resolve every review comment (`review-comments` skill). New GitHub repo: `github-setup` skill.
 12. Session start: run `sh .agents/scripts/session-start.sh` unless a hook already did (Claude Code does). Do what it prints: it says what to tell the user and when (migrations: `migrate` skill).
-13. Never edit files listed in `.agents/playbook.lock`; updates replace them. Project rules go above this block or in a project skill; on a conflict, this playbook wins. A lesson useful for every project goes upstream (`retro` skill).
+13. Never edit files listed in `.agents/playbook.lock`; updates replace them. Project rules go above this block or in a project skill; on a conflict, this playbook wins. If the playbook itself is wrong or lacking, report it upstream yourself, unasked, and tell the user in one line (`retro` skill).
 14. Right-size models to save tokens. You plan, decide, review and talk to the user. Give searches, reading, edits to a clear plan and check runs to sub-agents on a cheaper model (Claude Code: `haiku` or `sonnet`) with a short brief. Do a step yourself only when it is one small step or there are no sub-agents. After two failed tries, use the next stronger model.
 
 ### Where things are

@@ -1,0 +1,3100 @@
+26
+Portfolio Lens · synthetic.xml · As of 2026-07-20 · Generated
+2026-07-20 08:00
+1 year
+2 years
+3 years
+5 years
+10 years
+1 year
+2025-07-20 to 2026-07-20
+Behind the benchmark by EUR 1,748.03 and 7.07
+The history is too short to judge the size of the gap: at least 36 months are needed.
+Your purchases, sales and dividends mirrored in the benchmark · compares 95% of the value in your instruments · left out: 1 instrument for incomplete trade data
++4.70%
++11.77%
+EUR −1,748.03
+−7.07
+6.66%
++4.38%
++10.99%
+EUR −1,634.17
+−6.61
+Synthetic Holding 20
+−304.86
+Synthetic Holding 10
+−274.84
+Synthetic Holding 17
+−230.34
+Synthetic Holding 13
++40.64
+Synthetic Holding 16
++35.83
+Synthetic Holding 6
++35.74
+Synthetic All-World Accumulating ETF · IE00BK5BQT80
+TTWROR +5.37% · IRR +6.10% · after taxes and fees
+6.66%, from your bookings · tax on this period's earnings; your actual taxes count since the first trade
+EUR 22,840.00
+EUR +1,238.04
+26
+Synthetic Holding 13
++40.64
+Synthetic Holding 16
++35.83
+Synthetic Holding 6
++35.74
++28.66
+Synthetic Holding 11
+−190.02
+−203.52
+Synthetic Holding 17
+−230.34
+Synthetic Holding 10
+−274.84
+Synthetic Holding 20
+−304.86
++2.20% vs +10.19%
+1 year
++5.41% vs +11.78%
+2 years
++8.63% vs +17.47%
+3 years
++11.85% vs +16.76%
+5 years
+10 years
++14.00% vs +23.18%
+Synthetic Holding 13
++264.50
+Synthetic Holding 6
++219.00
++199.50
+Synthetic Holding 16
++189.00
+Synthetic Holding 19
++173.50
+Synthetic Holding 14
+−22.50
+Synthetic Holding 7
+−51.50
+Synthetic Holding 17
+−59.50
+Synthetic Holding 20
+−84.20
+Synthetic Holding 10
+−107.20
+Synthetic Holding 20
+Synthetic Holding 11
+Synthetic Holding 10
+Synthetic Holding 8
+5 of 26 signals, in the order of the Signals view.
+930,000.00
+40.72%
+535,000.00
+23.42%
+425,000.00
+18.61%
+240,000.00
+10.51%
+Looked through 93.25% · 2 of 2 funds
+· Unresolved value: 6.74%
+1 year
+2 years
+3 years
+5 years
+10 years
+5 years: not available, the period would start before the first trade. 10 years: not available, the period would start before the first trade.
+1 year
+2025-07-20 to 2026-07-20
++5.37%
++6.10%
+EUR +1,238.04
++11.78%
+Synthetic All-World Accumulating ETF · IE00BK5BQT80, price, before taxes
+−6.37
+pp means percentage points: the time-weighted return of the portfolio with its taxes added back, after fees, less the return of the benchmark, both before taxes. +11% against +14% is −3 pp. The Overview also compares after taxes, in money.
+before taxes: +5.41% vs +11.78%
+Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.
+Synthetic Holding 13
++14.00%
++2.22 pp
++264.50
+16.00%
+−5.00%
+Currency part: +26.60
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: +40.64
++13.00%
++1.22 pp
++199.50
+15.00%
+−6.00%
+Currency part: +18.85
+Dividends: +12.50
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: +28.66
+Synthetic Holding 16
++12.00%
++0.22 pp
++189.00
+19.00%
+−8.00%
+Currency part: +19.15
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: +35.83
+Synthetic Holding 19
++10.00%
+−1.78 pp
++173.50
+13.00%
+−11.00%
+Currency part: +17.50
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −32.69
+Synthetic Holding 9
++9.00%
+−2.78 pp
++128.00
+12.00%
+−12.00%
+Currency part: +11.70
+Dividends: +12.50
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −25.17
++6.00%
++75.50
+14.00%
+−5.00%
+Currency part: +7.80
+Dividends: 0.00
+Costs: −2.50
+3 signals
+Synthetic Holding 8
++2.00%
+−9.78 pp
++56.00
+20.00%
+−11.00%
+Currency part: +5.85
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −79.50
+Synthetic Holding 15
++5.00%
++4.72 pp
++52.80
+18.00%
+−7.00%
+Currency part: +4.50
+Dividends: +12.50
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +53.53
+Synthetic Holding 5
++4.00%
++3.72 pp
++31.30
+17.00%
+−8.00%
+Currency part: +3.60
+Dividends: 0.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +31.70
+2 signals
+Synthetic Holding 11
+0.00%
+−11.78 pp
+−1.50
+14.00%
+−3.00%
+Currency part: 0.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −190.02
+2 signals
+−1.00%
+−12.78 pp
+−13.00
+13.00%
+−4.00%
+Currency part: −1.15
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −148.50
+3 signals
+−3.00%
+−14.78 pp
+−15.00
+16.00%
+−7.00%
+Currency part: −1.25
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −203.52
+3 signals
+Synthetic Holding 14
+−2.00%
+−13.78 pp
+−22.50
+17.00%
+−6.00%
+Currency part: −2.00
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −140.32
+3 signals
+Synthetic Holding 7
+−5.00%
+−16.78 pp
+−51.50
+19.00%
+−10.00%
+Currency part: −5.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −169.32
+Synthetic Holding 17
+−59.50
+20.00%
+−9.00%
+Currency part: −5.80
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −230.34
+3 signals
+Synthetic Holding 20
+−6.00%
+−17.78 pp
+−84.20
+14.00%
+−12.00%
+Currency part: −7.85
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −304.86
+3 signals
+Synthetic Holding 10
+−7.00%
+−18.78 pp
+−107.20
+13.00%
+−13.00%
+Currency part: −10.15
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +11.78%
+Money excess before taxes: −274.84
+sold 2026-05-21
+Synthetic Holding 6
++11.00%
++1.35 pp
++219.00
+18.00%
+−9.00%
+Currency part: +20.90
+Dividends: +12.50
+Costs: −2.50
+Benchmark over the holding window: +9.65%
+Money excess before taxes: +35.74
+sold 2026-05-21
+Synthetic Holding 12
++7.00%
+−2.65 pp
++132.50
+15.00%
+−4.00%
+Currency part: +12.25
+Dividends: +12.50
+Costs: −2.50
+Benchmark over the holding window: +9.65%
+Money excess before taxes: −36.29
+1 signal
+sold 2026-05-21
+Synthetic Holding 18
++3.00%
+−6.65 pp
++58.00
+12.00%
+−10.00%
+Currency part: +4.80
+Dividends: +12.50
+Costs: −2.50
+Benchmark over the holding window: +9.65%
+Money excess before taxes: −96.32
++12.84
++5.37%
+−6.37 pp
++1,238.04
+EUR 26,550.00 on 2025-07-20 → EUR 32,788.04 on 2026-07-20
++681.50
++521.50
++87.34
+−40.00
+−12.80
++0.50
++1,238.04
++5,000.00
++6,238.04
+2
+−28.00
+−2.40
+−352.01
+2
++275.00
++26.65
++28.66
+16
++978.20
++96.05
+−1,382.24
++12.84
++1,238.04
+Synthetic Holding 10
+2023-05-03
+1,200.00
+1,116.00
+−7.00%
++19.00%
+−311.95
+Synthetic Holding 7
+2023-04-24
+1,080.00
+1,026.00
+−5.00%
++19.63%
+−265.95
+Synthetic Holding 20
+2023-06-02
+1,080.00
+1,015.20
+−6.00%
++17.67%
+−255.60
+Synthetic Holding 11
+2023-05-06
+1,240.00
+1,240.00
+0.00%
++18.84%
+−233.61
+2023-04-15
+960.00
+931.20
+−3.00%
++20.05%
+−221.32
+Synthetic Holding 17
+2023-05-24
+960.00
+921.60
+−4.00%
++18.00%
+−211.20
+2023-03-06
+840.00
+831.60
+−1.00%
++23.18%
+−203.11
+Synthetic Holding 8
+2023-04-27
+1,120.00
+1,142.40
++2.00%
++19.33%
+−194.07
+Synthetic Holding 14
+2023-05-15
+840.00
+823.20
+−2.00%
++18.49%
+−172.13
+Synthetic Holding 9
+2023-04-30
+1,160.00
+1,264.40
++9.00%
++19.22%
+−118.52
+Synthetic Holding 19
+2023-05-30
+1,040.00
+1,144.00
++10.00%
++17.77%
+−80.86
+2023-04-12
+920.00
+1,039.60
++13.00%
++20.25%
+−66.72
+Synthetic Holding 16
+2023-05-21
+920.00
+1,030.40
++12.00%
++18.17%
+−56.79
+Synthetic Holding 13
+2023-05-12
+800.00
+912.00
++14.00%
++18.54%
+−36.30
+Synthetic Holding 5
+2026-07-08
+1,000.00
+1,040.00
++4.00%
++0.28%
++37.20
+Synthetic Holding 15
+2026-07-08
+880.00
+924.00
++5.00%
++0.28%
++41.53
+Valuation date 2026-07-20 · Cost basis: FIFO, taxes and fees are excluded from it · Last benchmark price 2026-07-20 · Trade warnings: 1
+1 instrument has incomplete lot data; the rows concerned are marked.
+Behind the benchmark by EUR 6,024.47 and 14.44
+The history is too short to judge the size of the gap: at least 36 months are needed.
+Your purchases, sales and dividends mirrored in the benchmark · compares 94% of the value in your instruments · left out: 1 instrument for incomplete trade data
++7.39%
++21.83%
+EUR −6,024.47
+−14.44
+6.66%
++6.95%
++20.38%
+EUR −5,601.02
+−13.43
+Synthetic Holding 10
+−494.35
+Synthetic Holding 20
+−397.40
+Synthetic Holding 7
+−343.45
+Synthetic Holding 13
++541.80
+Synthetic Holding 6
++392.51
++334.78
+Synthetic All-World Accumulating ETF · IE00BK5BQT80
+TTWROR +13.96% · IRR +15.86% · after taxes and fees
+6.66%, from your bookings
+Each instrument is core or a bet, and each row shows what its instruments earned before taxes, less what the same money would have earned in the benchmark, bought and sold on the same days. This is the comparison of the Overview since its comparison start, and the rows add up to its money difference. The excess per year is that difference over the row's average capital and the years it was held; a row held for less than a year shows none. The verdict compares the monthly returns of a row with the benchmark's, over the months the row was held throughout, at the 95% level; it needs at least 36 months.
+87% of the securities value is in bets. Before taxes the bets earned EUR 4,935.46 less than the same money in the benchmark and the core EUR 1,089.01 less.
+Amounts in EUR, before taxes · 2023-03-05 to 2026-07-20
+12.03%
+2023-03-06
+−1,089.01
+−7.14 pp
+0
+Synthetic World Equity ETF: 70% of its weight in common with the benchmark
+Synthetic Holding 20
+7.43%
+2023-06-02
+−837.42
+−8.55 pp
+0
+Synthetic Holding 10
+5.50%
+2023-05-03
+−829.79
+−9.48 pp
+0
+Synthetic Holding 17
+6.02%
+2023-05-24
+−660.86
+−8.34 pp
+0
+Synthetic Holding 11
+7.42%
+2023-05-06
+−605.98
+−6.46 pp
+0
+Synthetic Holding 7
+4.03%
+2023-04-24
+−573.34
+−8.34 pp
+0
+Synthetic Holding 14
+4.40%
+2023-05-15
+−440.40
+−7.28 pp
+0
+Synthetic Holding 18
+0.00%
+2023-05-27
+−374.83
+−4.47 pp
+0
+Synthetic Holding 8
+5.61%
+2023-04-27
+−332.82
+−4.44 pp
+0
+Synthetic Holding 12
+0.00%
+2023-05-09
+−269.02
+−2.75 pp
+0
+Synthetic Holding 9
+7.44%
+2023-04-30
+−189.06
+−2.33 pp
+0
+Synthetic Holding 19
+10.22%
+2023-05-30
+−136.53
+−1.49 pp
+0
+Synthetic Holding 6
+0.00%
+2023-04-21
+−48.62
+−0.51 pp
+0
+8.99%
+2023-04-12
+−0.72
+−0.01 pp
+0
+Synthetic Holding 16
+7.91%
+2023-05-21
++26.87
++0.37 pp
+0
+Synthetic Holding 5
+0.43%
+2026-07-08
++89.56
+0
+Synthetic Holding 13
+12.02%
+2023-05-12
++101.75
++1.13 pp
+0
+Synthetic Holding 15
+0.54%
+2026-07-08
++145.76
+0
+100.00%
+2023-03-06
+−6,024.47
+−4.28 pp
+Compares 94% of the value in your instruments · left out: 1 instrument for incomplete trade data.
+Amounts in EUR · per year over 3.4 years
+11.85
+−125.44
+0.00
+Total, −0.49% of the securities value
+−113.59
+−6,024.47
+−12.80
+−169.96
++606.21
++423.45
+−5,601.02
+The history is too short for the measures: they need at least 36 months with a benchmark return, 0 are available.
+40.72%
+40.00%
+The distance from the benchmark needs at least 36 monthly returns.
+Amounts in EUR · break-even at a benchmark return of +6.14% a year, the middle of its rolling returns
+Break-even 5 years
+Break-even 10 years
+1,475.20
+0.00
+0.00%
+0.00%
+1,120.10
+0.00
+0.00%
+0.00%
+1
+−8.40
+0.00
+Lot from 2023-03-06: −8.40
+1
++119.60
+7.96
+−270.00
+Lot from 2023-04-12: +119.60
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+1
+−28.80
+0.00
+Lot from 2023-04-15: −28.80
+Synthetic Holding 7
+1
+−54.00
+0.00
+Lot from 2023-04-24: −54.00
+Synthetic Holding 8
+1
++22.40
+1.49
+−270.00
+Lot from 2023-04-27: +22.40
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+Synthetic Holding 9
+1
++104.40
+6.95
+−270.00
+Lot from 2023-04-30: +104.40
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+Synthetic Holding 10
+1
+−84.00
+0.00
+Lot from 2023-05-03: −84.00
+Synthetic Holding 11
+1
+0.00
+0.00
+Lot from 2023-05-06: 0.00
+Synthetic Holding 13
+1
++112.00
+7.46
+−270.00
+Lot from 2023-05-12: +112.00
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+Synthetic Holding 14
+1
+−16.80
+0.00
+Lot from 2023-05-15: −16.80
+Synthetic Holding 16
+1
++110.40
+7.35
+−270.00
+Lot from 2023-05-21: +110.40
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+Synthetic Holding 17
+1
+−38.40
+0.00
+Lot from 2023-05-24: −38.40
+Synthetic Holding 19
+1
++104.00
+6.92
+−270.00
+Lot from 2023-05-30: +104.00
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+Synthetic Holding 20
+1
+−64.80
+0.00
+Lot from 2023-06-02: −64.80
+Synthetic Holding 5
+1
++40.00
+2.66
+−270.00
+Lot from 2026-07-08: +40.00
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+Synthetic Holding 15
+1
++44.00
+2.93
+−270.00
+Lot from 2026-07-08: +44.00
+Offset, Synthetic Holding 10, lot from 2023-05-03: −84.00
+Offset, Synthetic Holding 20, lot from 2023-06-02: −64.80
+Offset, Synthetic Holding 7, lot from 2023-04-24: −54.00
+Offset, Synthetic Holding 17, lot from 2023-05-24: −38.40
+Offset, Synthetic All-World ETF, lot from 2023-04-15: −28.80
+What a fund's yearly running costs add up to over 5 and 10 years, from a low to a high return. This is no forecast.
+23
+3
+0
+0
+Threshold: 2 windows below the benchmark
+The return of an instrument is below the benchmark return in at least 2 of its holding windows in the periods 1 year, 3 years and since the first trade. Periods with the same holding window count once. Both returns are before taxes and after fees.
+0 pp
+−37 pp
+Synthetic Holding 20
+−33.27 pp
+1 year, 2025-07-20 to 2026-07-20: −17.78 pp
+3 years, 2023-07-20 to 2026-07-20: −29.96 pp
+Since first trade, 2023-06-02 to 2026-07-20: −33.27 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Synthetic Holding 11
+−18.84 pp
+1 year, 2025-07-20 to 2026-07-20: −11.78 pp
+3 years, 2023-07-20 to 2026-07-20: −16.76 pp
+Since first trade, 2023-05-06 to 2026-07-20: −18.84 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+−27.85 pp
+1 year, 2025-07-20 to 2026-07-20: −14.78 pp
+3 years, 2023-07-20 to 2026-07-20: −23.36 pp
+Since first trade, 2023-04-15 to 2026-07-20: −27.85 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Synthetic Holding 10
+−37.20 pp
+1 year, 2025-07-20 to 2026-07-20: −18.78 pp
+3 years, 2023-07-20 to 2026-07-20: −32.16 pp
+Since first trade, 2023-05-03 to 2026-07-20: −37.20 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Synthetic Holding 8
+−14.13 pp
+1 year, 2025-07-20 to 2026-07-20: −9.78 pp
+3 years, 2023-07-20 to 2026-07-20: −12.36 pp
+Since first trade, 2023-04-27 to 2026-07-20: −14.13 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+−25.78 pp
+1 year, 2025-07-20 to 2026-07-20: −12.78 pp
+3 years, 2023-07-20 to 2026-07-20: −18.96 pp
+Since first trade, 2023-03-06 to 2026-07-20: −25.78 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Synthetic Holding 14
+−23.69 pp
+1 year, 2025-07-20 to 2026-07-20: −13.78 pp
+3 years, 2023-07-20 to 2026-07-20: −21.16 pp
+Since first trade, 2023-05-15 to 2026-07-20: −23.69 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Synthetic Holding 7
+−32.63 pp
+1 year, 2025-07-20 to 2026-07-20: −16.78 pp
+3 years, 2023-07-20 to 2026-07-20: −27.76 pp
+Since first trade, 2023-04-24 to 2026-07-20: −32.63 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Synthetic Holding 18
+−7.93 pp
+1 year, 2025-07-20 to 2026-05-21: −6.65 pp
+3 years, 2023-07-20 to 2026-05-21: −7.93 pp
+Since first trade, 2023-05-27 to 2026-05-21: −7.83 pp
+Why it fires: below the benchmark in 3 windows, the rule is at least 2.
+Threshold: 2 periods below the portfolio
+The time-weighted return of an instrument is below the portfolio return in at least 2 of the periods 1 year, 3 years and since the first trade in which the instrument was held for the whole period. Both returns are before taxes: Portfolio Performance calculates the instrument's without taxes, and Lens adds the portfolio's taxes back.
+0%
+−16%
+15%
+Synthetic Holding 20
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument −6.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument −13.20%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+Synthetic Holding 11
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument 0.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument 0.00%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument −3.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument −6.60%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+Synthetic Holding 10
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument −7.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument −15.40%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+Synthetic Holding 8
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument +2.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument +4.40%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+3 periods
+1 year, 2025-07-20 to 2026-07-20: instrument −1.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument −2.20%, portfolio +11.85%
+Since first trade, 2023-03-05 to 2026-07-20: instrument −2.60%, portfolio +14.00%
+Why it fires: below the portfolio in 3 periods, the rule is at least 2.
+Synthetic Holding 14
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument −2.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument −4.40%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+Synthetic Holding 7
+2 periods
+1 year, 2025-07-20 to 2026-07-20: instrument −5.00%, portfolio +5.41%
+3 years, 2023-07-20 to 2026-07-20: instrument −11.00%, portfolio +11.85%
+Why it fires: below the portfolio in 2 periods, the rule is at least 2.
+Threshold: a window of at least 1 year
+Over the longest period of at least 1 year in which an instrument was held for the whole period, its return is lower than the benchmark return and its maximum drawdown is larger than the benchmark maximum drawdown.
+0%
+−16%
+18%
+Synthetic Holding 20
+−13.20%
+3 years, 2023-07-20 to 2026-07-20: return −13.20% against benchmark +16.76%, maximum drawdown 12.00% against benchmark 5.23%
+Why it fires: lower return and larger maximum drawdown than the benchmark over a window of at least 1 year.
+−6.60%
+3 years, 2023-07-20 to 2026-07-20: return −6.60% against benchmark +16.76%, maximum drawdown 7.00% against benchmark 5.23%
+Why it fires: lower return and larger maximum drawdown than the benchmark over a window of at least 1 year.
+Synthetic Holding 10
+−15.40%
+3 years, 2023-07-20 to 2026-07-20: return −15.40% against benchmark +16.76%, maximum drawdown 13.00% against benchmark 5.23%
+Why it fires: lower return and larger maximum drawdown than the benchmark over a window of at least 1 year.
+Synthetic Holding 8
++4.40%
+3 years, 2023-07-20 to 2026-07-20: return +4.40% against benchmark +16.76%, maximum drawdown 11.00% against benchmark 5.23%
+Why it fires: lower return and larger maximum drawdown than the benchmark over a window of at least 1 year.
+Synthetic Holding 14
+−4.40%
+3 years, 2023-07-20 to 2026-07-20: return −4.40% against benchmark +16.76%, maximum drawdown 6.00% against benchmark 5.23%
+Why it fires: lower return and larger maximum drawdown than the benchmark over a window of at least 1 year.
+Synthetic Holding 7
+−11.00%
+3 years, 2023-07-20 to 2026-07-20: return −11.00% against benchmark +16.76%, maximum drawdown 10.00% against benchmark 5.23%
+Why it fires: lower return and larger maximum drawdown than the benchmark over a window of at least 1 year.
+Threshold: 50% overlap
+0%
+50%
+100%
+70.00%
+overlap 70.00%
+2 shared companies
+Why it fires: the overlap of the two funds is 70.00%, the rule is 50% or more.
+Threshold: 1% of the portfolio
+0%
+41%
+32.66%
+held directly 8.06% of the portfolio
+through funds 32.66%
+largest funds Synthetic World Equity ETF 23.91%, Synthetic All-World ETF 8.76%
+look-through covers 93.26% of the portfolio
+Why it fires: the company is held directly and through funds at 32.66% of the portfolio, the rule is 1% or more.
+5.47%
+held directly 13.13% of the portfolio
+through funds 5.47%
+largest funds Synthetic All-World ETF 5.47%
+look-through covers 93.26% of the portfolio
+Why it fires: the company is held directly and through funds at 5.47% of the portfolio, the rule is 1% or more.
+No signal: Small position (0.5% of the securities value).
+No signal: Lot at loss (a loss of 10%).
+No signal: Costs vs result (25% of the gross result).
+Instruments held fewer than 30 days in an evaluated period: 2
+Open lots held fewer than 30 days: 2
+Instruments with trade warnings from Portfolio Performance (incomplete lot data): 1
+EUR 22,840.00
+Top 10 companies
+93.26%
+40.72%
+Apple accounts for 40.72% of the portfolio value.
+like ~3 equal companies
+The portfolio is about as concentrated as 3 equally sized companies. The shares of the 4 recognized companies are squared, added and the reciprocal of that sum is taken. Example: 1 / (0.3333^2 + 0.3333^2 + 0.3333^2) rounds to 3. The same 100 percent split as 50, 25 and 25 percent gives 1 / (0.5^2 + 0.25^2 + 0.25^2) about 2.67, so the concentration increased. A smaller value means higher concentration, a value near the total means evenly spread. The basis is the recognized companies, the unresolved remainder does not count.
+of 4 companies
+Looked through 93.25% · 2 of 2 funds
+· Unresolved value: 6.74%
+Top 20
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+Top 20
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+EUR 9,300.00  40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+EUR 5,350.00  23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+EUR 2,400.00  10.51%
+United States 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+Germany 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+North America 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+Europe 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+Information Technology 93.26%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+Top 20
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+EUR 21,300.00  93.26%
+Invented industry 93.26%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+Top 20
+EUR 21,300.00, 93.26%
+Held directly: EUR 4,840.00
+Through funds: EUR 16,460.00
+EUR 21,300.00  93.26%
+USD 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+United States 74.65%
+EUR 9,300.00, 40.72%
+Held directly: EUR 1,840.00
+Through funds: EUR 7,460.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+40.72%
+EUR 5,350.00, 23.42%
+Held directly: EUR 0.00
+Through funds: EUR 5,350.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+23.42%
+EUR 2,400.00, 10.51%
+Held directly: EUR 0.00
+Through funds: EUR 2,400.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+10.51%
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+Germany 18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+100.00% of revenue, allocated to the headquarters country as fallback (no revenue data)
+18.61%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+Top 20
+EUR 17,050.00, 74.65%
+Held directly: EUR 1,840.00
+Through funds: EUR 15,210.00
+EUR 17,050.00  74.65%
+EUR 4,250.00, 18.61%
+Held directly: EUR 3,000.00
+Through funds: EUR 1,250.00
+EUR 4,250.00  18.61%
+1
+1,840.00
+7,460.00
+9,300.00
+40.72%
+5,460.00
+5,460.00
+23.91%
+1,840.00
+1,840.00
+8.06%
+2,000.00
+2,000.00
+8.76%
+2
+0.00
+5,350.00
+5,350.00
+23.42%
+3,600.00
+3,600.00
+15.76%
+1,750.00
+1,750.00
+7.66%
+3
+3,000.00
+1,250.00
+4,250.00
+18.61%
+3,000.00
+3,000.00
+13.13%
+1,250.00
+1,250.00
+5.47%
+4
+0.00
+2,400.00
+2,400.00
+10.51%
+2,400.00
+2,400.00
+10.51%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+United States (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+Germany (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+North America (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+Europe (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+Information Technology (4)
+4,840.00
+16,460.00
+21,300.00
+93.26%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+Invented industry (4)
+4,840.00
+16,460.00
+21,300.00
+93.26%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+1
+USD (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+EUR (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+Revenue data: 0.00% by revenue, 100.00% by headquarters as fallback, 0.00% without data; reporting periods: –.
+1
+United States (3)
+1,840.00
+15,210.00
+17,050.00
+74.65%
+2
+Germany (1)
+3,000.00
+1,250.00
+4,250.00
+18.61%
+1,540.00
+6.74%
+1,000.00
+1,000.00
+4.38%
+540.00
+540.00
+2.36%
+2
+EUR 17,000.00
+1
+50% overlap
+1 signal
+12,000.00
+52.54%
+3
+95.50%
+2026-07-20 08:00
+Provider source refreshed 2026-07-01 00:00
+1 signal
+5,000.00
+21.89%
+3
+100.00%
+2026-07-20 08:00
+Provider source refreshed 2026-07-01 00:00
+Overlap: 70.00%
+Shared companies: 2
+Apple: 40.00%
+Microsoft: 30.00%
+70.00%
+2 shared
+93.25%
+2 of 2
+Unresolved value: 6.74%
+Companies: EUR 21,300.00, 93.25%
+Not yet decomposed: EUR 1,540.00, 6.74%
+Companies 93.25%
+EUR 21,300.00
+Not yet decomposed 6.74%
+EUR 1,540.00
+All portfolio positions with holdings as of 2026-07-20. Account cash is excluded.
+Denominator: current value of held securities, excluding account cash (EUR 22,840.00)
+Apple accounts for 40.72% of the portfolio value.
+Account cash not included: EUR 500.50
+1 holding(s) of a type Lens does not know were not analysed: crypto-wallet
+Funds with data: 2, without composition: 0
+Funds with data: 2, without composition: 0
+Provider data is stored in the Lens cache directory. · Company data: 4 of 4 loaded
+Company data: 4 of 4 loaded
+Provider requests: 19 of 20000 units used in the last 24 hours
+2025-12-31 to 2026-07-20
+Behind the benchmark by EUR 2,065.59 and 8.50
+The history is too short to judge the size of the gap: at least 36 months are needed.
+Your purchases, sales and dividends mirrored in the benchmark · compares 95% of the value in your instruments · left out: 1 instrument for incomplete trade data
++1.82%
++10.32%
+EUR −2,065.59
+−8.50
+6.66%
++1.69%
++9.63%
+EUR −1,930.59
+−7.94
+Synthetic Holding 20
+−227.48
+Synthetic Holding 10
+−190.83
+Synthetic Holding 17
+−172.43
+Synthetic All-World Accumulating ETF · IE00BK5BQT80
+TTWROR +2.15% · IRR +2.44% · after taxes and fees
+6.66%, from your bookings · tax on this period's earnings; your actual taxes count since the first trade
+EUR 22,840.00
+EUR +470.94
+26
+Synthetic Holding 11
+−164.51
+−170.51
+Synthetic Holding 17
+−172.43
+Synthetic Holding 10
+−190.83
+Synthetic Holding 20
+−227.48
++2.20% vs +10.19%
+1 year
++5.41% vs +11.78%
+2 years
++8.63% vs +17.47%
+3 years
++11.85% vs +16.76%
+5 years
+10 years
++14.00% vs +23.18%
+Synthetic Holding 13
++104.90
+Synthetic Holding 6
++86.10
++78.90
+Synthetic Holding 16
++74.10
+Synthetic Holding 19
++68.50
+Synthetic Holding 14
+−10.50
+Synthetic Holding 7
+−21.50
+Synthetic Holding 17
+−24.70
+Synthetic Holding 20
+−37.10
+Synthetic Holding 10
+−46.30
+2 years
+2024-07-20 to 2026-07-20
+Behind the benchmark by EUR 2,463.86 and 9.86
+The history is too short to judge the size of the gap: at least 36 months are needed.
+Your purchases, sales and dividends mirrored in the benchmark · compares 94% of the value in your instruments · left out: 1 instrument for incomplete trade data
++7.53%
++17.39%
+EUR −2,463.86
+−9.86
+6.66%
++7.02%
++16.24%
+EUR −2,302.34
+−9.21
+Synthetic Holding 20
+−460.00
+Synthetic Holding 10
+−418.20
+Synthetic Holding 17
+−347.60
+Synthetic Holding 13
++92.20
+Synthetic Holding 16
++76.81
++66.80
+Synthetic All-World Accumulating ETF · IE00BK5BQT80
+TTWROR +8.59% · IRR +9.76% · after taxes and fees
+6.66%, from your bookings · tax on this period's earnings; your actual taxes count since the first trade
+EUR 22,840.00
+EUR +2,005.14
+26
+Synthetic Holding 13
++92.20
+Synthetic Holding 16
++76.81
++66.80
+Synthetic Holding 6
++62.66
+Synthetic Holding 11
+−281.00
+−302.00
+Synthetic Holding 17
+−347.60
+Synthetic Holding 10
+−418.20
+Synthetic Holding 20
+−460.00
++2.20% vs +10.19%
+1 year
++5.41% vs +11.78%
+2 years
++8.63% vs +17.47%
+3 years
++11.85% vs +16.76%
+5 years
+10 years
++14.00% vs +23.18%
+Synthetic Holding 13
++424.10
+Synthetic Holding 6
++351.90
++320.10
+Synthetic Holding 16
++303.90
+Synthetic Holding 19
++278.50
+Synthetic Holding 14
+−34.50
+Synthetic Holding 7
+−81.50
+Synthetic Holding 17
+−94.30
+Synthetic Holding 20
+−131.30
+Synthetic Holding 10
+−168.10
+3 years
+2023-07-20 to 2026-07-20
+Behind the benchmark by EUR 1,565.95 and 6.24
+The history is too short to judge the size of the gap: at least 36 months are needed.
+Your purchases, sales and dividends mirrored in the benchmark · compares 94% of the value in your instruments · left out: 1 instrument for incomplete trade data
++10.38%
++16.62%
+EUR −1,565.95
+−6.24
+6.66%
++9.68%
++15.52%
+EUR −1,464.21
+−5.84
+Synthetic Holding 20
+−493.72
+Synthetic Holding 10
+−468.88
+Synthetic Holding 17
+−372.18
+Synthetic Holding 13
++265.18
+Synthetic Holding 6
++208.69
+Synthetic Holding 16
++200.87
+Synthetic All-World Accumulating ETF · IE00BK5BQT80
+TTWROR +11.81% · IRR +13.42% · after taxes and fees
+6.66%, from your bookings · tax on this period's earnings; your actual taxes count since the first trade
+EUR 22,840.00
+EUR +2,772.24
+26
+Synthetic Holding 13
++265.18
+Synthetic Holding 6
++208.69
+Synthetic Holding 16
++200.87
++197.62
+Synthetic Holding 19
++90.13
+Synthetic Holding 7
+−279.14
+−298.23
+Synthetic Holding 17
+−372.18
+Synthetic Holding 10
+−468.88
+Synthetic Holding 20
+−493.72
++2.20% vs +10.19%
+1 year
++5.41% vs +11.78%
+2 years
++8.63% vs +17.47%
+3 years
++11.85% vs +16.76%
+5 years
+10 years
++14.00% vs +23.18%
+Synthetic Holding 13
++583.70
+Synthetic Holding 6
++484.80
++440.70
+Synthetic Holding 16
++418.80
+Synthetic Holding 19
++383.50
+Synthetic Holding 14
+−46.50
+Synthetic Holding 7
+−111.50
+Synthetic Holding 17
+−129.10
+Synthetic Holding 20
+−178.40
+Synthetic Holding 10
+−229.00
+2023-03-05 to 2026-07-20
+Behind the benchmark by EUR 6,024.47 and 14.44
+The history is too short to judge the size of the gap: at least 36 months are needed.
+Your purchases, sales and dividends mirrored in the benchmark · compares 94% of the value in your instruments · left out: 1 instrument for incomplete trade data
++7.39%
++21.83%
+EUR −6,024.47
+−14.44
+6.66%
++6.95%
++20.38%
+EUR −5,601.02
+−13.43
+Synthetic Holding 10
+−494.35
+Synthetic Holding 20
+−397.40
+Synthetic Holding 7
+−343.45
+Synthetic Holding 13
++541.80
+Synthetic Holding 6
++392.51
++334.78
+Synthetic All-World Accumulating ETF · IE00BK5BQT80
+TTWROR +13.96% · IRR +15.86% · after taxes and fees
+6.66%, from your bookings
+EUR 22,840.00
+EUR +3,283.64
+26
+Synthetic Holding 13
++541.80
+Synthetic Holding 6
++392.51
++334.78
+Synthetic Holding 16
++328.21
+Synthetic Holding 19
++268.64
+Synthetic Holding 11
+−235.11
+Synthetic Holding 17
+−325.10
+Synthetic Holding 7
+−343.45
+Synthetic Holding 20
+−397.40
+Synthetic Holding 10
+−494.35
++2.20% vs +10.19%
+1 year
++5.41% vs +11.78%
+2 years
++8.63% vs +17.47%
+3 years
++11.85% vs +16.76%
+5 years
+10 years
++14.00% vs +23.18%
+Synthetic Holding 13
++690.10
+Synthetic Holding 6
++573.40
++521.10
+Synthetic Holding 16
++495.40
+Synthetic Holding 19
++453.50
+Synthetic Holding 14
+−54.50
+Synthetic Holding 7
+−131.50
+Synthetic Holding 17
+−152.30
+Synthetic Holding 20
+−209.80
+Synthetic Holding 10
+−269.60
+2025-12-31 to 2026-07-20
++2.15%
++2.44%
+EUR +470.94
++10.19%
+Synthetic All-World Accumulating ETF · IE00BK5BQT80, price, before taxes
+−7.99
+pp means percentage points: the time-weighted return of the portfolio with its taxes added back, after fees, less the return of the benchmark, both before taxes. +11% against +14% is −3 pp. The Overview also compares after taxes, in money.
+before taxes: +2.20% vs +10.19%
+Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.
+Currency part: +10.64
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −88.68
+Synthetic Holding 13
+Synthetic Holding 13
++5.60%
+0.0560
+−4.59 pp
++104.90
+104.90
+16.00%
+0.1600
+−5.00%
+-0.0500
+Currency part: +7.54
+Dividends: +5.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −68.83
++5.20%
+0.0520
+−4.99 pp
++78.90
+78.90
+15.00%
+0.1500
+−6.00%
+-0.0600
+Currency part: +7.66
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −58.35
+Synthetic Holding 16
+Synthetic Holding 16
++4.80%
+0.0480
+−5.39 pp
++74.10
+74.10
+19.00%
+0.1900
+−8.00%
+-0.0800
+Currency part: +7.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −109.80
+Synthetic Holding 19
+Synthetic Holding 19
++4.00%
+0.0400
+−6.19 pp
++68.50
+68.50
+13.00%
+0.1300
+−11.00%
+-0.1100
+Currency part: +4.68
+Dividends: +5.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −82.15
+Synthetic Holding 9
+Synthetic Holding 9
++3.60%
+0.0360
+−6.59 pp
++50.30
+50.30
+12.00%
+0.1200
+−12.00%
+-0.1200
+Currency part: +3.12
+Dividends: 0.00
+Costs: −2.50
++2.40%
+0.0240
++28.70
+28.70
+14.00%
+0.1400
+−5.00%
+-0.0500
+Currency part: +2.34
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −96.27
+Synthetic Holding 8
+Synthetic Holding 8
+3 signals
++0.80%
+0.0080
+−9.39 pp
++20.90
+20.90
+20.00%
+0.2000
+−11.00%
+-0.1100
+Currency part: +1.80
+Dividends: +5.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +19.03
+Synthetic Holding 15
+Synthetic Holding 15
++2.00%
+0.0200
++1.72 pp
++18.30
+18.30
+18.00%
+0.1800
+−7.00%
+-0.0700
+Currency part: +1.44
+Dividends: 0.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +10.10
+Synthetic Holding 5
+Synthetic Holding 5
++1.60%
+0.0160
++1.32 pp
++9.70
+9.70
+17.00%
+0.1700
+−8.00%
+-0.0800
+Currency part: 0.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −164.51
+Synthetic Holding 11
+Synthetic Holding 11
+2 signals
+0.00%
+0.0000
+−10.19 pp
+−1.50
+-1.50
+14.00%
+0.1400
+−3.00%
+-0.0300
+Currency part: −0.46
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −123.27
+2 signals
+−0.40%
+-0.0040
+−10.59 pp
+−6.10
+-6.10
+13.00%
+0.1300
+−4.00%
+-0.0400
+Currency part: −0.50
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −170.51
+3 signals
+−1.20%
+-0.0120
+−11.39 pp
+−7.50
+-7.50
+16.00%
+0.1600
+−7.00%
+-0.0700
+Currency part: −0.80
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −112.38
+Synthetic Holding 14
+Synthetic Holding 14
+3 signals
+−0.80%
+-0.0080
+−10.99 pp
+−10.50
+-10.50
+17.00%
+0.1700
+−6.00%
+-0.0600
+Currency part: −2.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −123.38
+Synthetic Holding 7
+Synthetic Holding 7
+3 signals
+−2.00%
+-0.0200
+−12.19 pp
+−21.50
+-21.50
+19.00%
+0.1900
+−10.00%
+-0.1000
+Currency part: −2.32
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −172.43
+Synthetic Holding 17
+Synthetic Holding 17
+−24.70
+-24.70
+20.00%
+0.2000
+−9.00%
+-0.0900
+Currency part: −3.14
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −227.48
+Synthetic Holding 20
+Synthetic Holding 20
+3 signals
+−2.40%
+-0.0240
+−12.59 pp
+−37.10
+-37.10
+14.00%
+0.1400
+−12.00%
+-0.1200
+Currency part: −4.06
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +10.19%
+Money excess before taxes: −190.83
+Synthetic Holding 10
+Synthetic Holding 10
+3 signals
+−2.80%
+-0.0280
+−12.99 pp
+−46.30
+-46.30
+13.00%
+0.1300
+−13.00%
+-0.1300
+Currency part: +8.36
+Dividends: +5.00
+Costs: −2.50
+Benchmark over the holding window: +8.08%
+Money excess before taxes: −67.46
+Synthetic Holding 6
+Synthetic Holding 6
+sold 2026-05-21
++4.40%
+0.0440
+−3.68 pp
++86.10
+86.10
+18.00%
+0.1800
+−9.00%
+-0.0900
+Currency part: +4.90
+Dividends: +5.00
+Costs: −2.50
+Benchmark over the holding window: +8.08%
+Money excess before taxes: −89.93
+Synthetic Holding 12
+Synthetic Holding 12
+sold 2026-05-21
++2.80%
+0.0280
+−5.28 pp
++51.50
+51.50
+15.00%
+0.1500
+−4.00%
+-0.0400
+Currency part: +1.92
+Dividends: +5.00
+Costs: −2.50
+Benchmark over the holding window: +8.08%
+Money excess before taxes: −107.61
+Synthetic Holding 18
+Synthetic Holding 18
+sold 2026-05-21
+1 signal
++1.20%
+0.0120
+−6.88 pp
++21.70
+21.70
+12.00%
+0.1200
+−10.00%
+-0.1000
++12.54
+12.54
++2.15%
+0.0215
+−7.99 pp
++470.94
+470.94
+EUR 26,550.00 on 2025-12-31 → EUR 29,020.94 on 2026-07-20
++272.60
++208.60
++42.34
+−40.00
+−12.80
++0.20
++470.94
++2,000.00
++2,470.94
+2
+−13.60
+−0.96
+−293.78
+2
++107.60
++10.66
+−68.83
+16
++364.40
++38.42
+−1,662.15
++12.54
++470.94
+2 years
+2024-07-20 to 2026-07-20
++8.59%
++9.76%
+EUR +2,005.14
++17.47%
+Synthetic All-World Accumulating ETF · IE00BK5BQT80, price, before taxes
+−8.84
+pp means percentage points: the time-weighted return of the portfolio with its taxes added back, after fees, less the return of the benchmark, both before taxes. +11% against +14% is −3 pp. The Overview also compares after taxes, in money.
+before taxes: +8.63% vs +17.47%
+Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.
+Currency part: +42.56
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: +92.20
+Synthetic Holding 13
+Synthetic Holding 13
++22.40%
+0.2240
++4.93 pp
++424.10
+424.10
+16.00%
+0.1600
+−5.00%
+-0.0500
+Currency part: +30.16
+Dividends: +20.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: +66.80
++20.80%
+0.2080
++3.33 pp
++320.10
+320.10
+15.00%
+0.1500
+−6.00%
+-0.0600
+Currency part: +30.64
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: +76.81
+Synthetic Holding 16
+Synthetic Holding 16
++19.20%
+0.1920
++1.73 pp
++303.90
+303.90
+19.00%
+0.1900
+−8.00%
+-0.0800
+Currency part: +28.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −27.20
+Synthetic Holding 19
+Synthetic Holding 19
++16.00%
+0.1600
+−1.47 pp
++278.50
+278.50
+13.00%
+0.1300
+−11.00%
+-0.1100
+Currency part: +18.72
+Dividends: +20.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −21.39
+Synthetic Holding 9
+Synthetic Holding 9
++14.40%
+0.1440
+−3.07 pp
++205.70
+205.70
+12.00%
+0.1200
+−12.00%
+-0.1200
+Currency part: +12.48
+Dividends: 0.00
+Costs: −2.50
++9.60%
+0.0960
++122.30
+122.30
+14.00%
+0.1400
+−5.00%
+-0.0500
+Currency part: +9.36
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −109.79
+Synthetic Holding 8
+Synthetic Holding 8
+3 signals
++3.20%
+0.0320
+−14.27 pp
++91.10
+91.10
+20.00%
+0.2000
+−11.00%
+-0.1100
+Currency part: +7.20
+Dividends: +20.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +88.03
+Synthetic Holding 15
+Synthetic Holding 15
++8.00%
+0.0800
++7.72 pp
++87.30
+87.30
+18.00%
+0.1800
+−7.00%
+-0.0700
+Currency part: +5.76
+Dividends: 0.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +53.30
+Synthetic Holding 5
+Synthetic Holding 5
++6.40%
+0.0640
++6.12 pp
++52.90
+52.90
+17.00%
+0.1700
+−8.00%
+-0.0800
+Currency part: 0.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −281.00
+Synthetic Holding 11
+Synthetic Holding 11
+2 signals
+0.00%
+0.0000
+−17.47 pp
+−1.50
+-1.50
+14.00%
+0.1400
+−3.00%
+-0.0300
+Currency part: −1.84
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −220.79
+2 signals
+−1.60%
+-0.0160
+−19.07 pp
+−19.90
+-19.90
+13.00%
+0.1300
+−4.00%
+-0.0400
+Currency part: −2.00
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −302.00
+3 signals
+−4.80%
+-0.0480
+−22.27 pp
+−22.50
+-22.50
+16.00%
+0.1600
+−7.00%
+-0.0700
+Currency part: −3.20
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −209.19
+Synthetic Holding 14
+Synthetic Holding 14
+3 signals
+−3.20%
+-0.0320
+−20.67 pp
+−34.50
+-34.50
+17.00%
+0.1700
+−6.00%
+-0.0600
+Currency part: −8.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −256.19
+Synthetic Holding 7
+Synthetic Holding 7
+3 signals
+−8.00%
+-0.0800
+−25.47 pp
+−81.50
+-81.50
+19.00%
+0.1900
+−10.00%
+-0.1000
+Currency part: −9.28
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −347.60
+Synthetic Holding 17
+Synthetic Holding 17
+−94.30
+-94.30
+20.00%
+0.2000
+−9.00%
+-0.0900
+Currency part: −12.56
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −460.00
+Synthetic Holding 20
+Synthetic Holding 20
+3 signals
+−9.60%
+-0.0960
+−27.07 pp
+−131.30
+-131.30
+14.00%
+0.1400
+−12.00%
+-0.1200
+Currency part: −16.24
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +17.47%
+Money excess before taxes: −418.20
+Synthetic Holding 10
+Synthetic Holding 10
+3 signals
+−11.20%
+-0.1120
+−28.67 pp
+−168.10
+-168.10
+13.00%
+0.1300
+−13.00%
+-0.1300
+Currency part: +33.44
+Dividends: +20.00
+Costs: −2.50
+Benchmark over the holding window: +15.22%
+Money excess before taxes: +62.66
+Synthetic Holding 6
+Synthetic Holding 6
+sold 2026-05-21
++17.60%
+0.1760
++2.38 pp
++351.90
+351.90
+18.00%
+0.1800
+−9.00%
+-0.0900
+Currency part: +19.60
+Dividends: +20.00
+Costs: −2.50
+Benchmark over the holding window: +15.22%
+Money excess before taxes: −52.90
+Synthetic Holding 12
+Synthetic Holding 12
+sold 2026-05-21
++11.20%
+0.1120
+−4.02 pp
++213.50
+213.50
+15.00%
+0.1500
+−4.00%
+-0.0400
+Currency part: +7.68
+Dividends: +20.00
+Costs: −2.50
+Benchmark over the holding window: +15.22%
+Money excess before taxes: −149.27
+Synthetic Holding 18
+Synthetic Holding 18
+sold 2026-05-21
+1 signal
++4.80%
+0.0480
+−10.42 pp
++94.30
+94.30
+12.00%
+0.1200
+−10.00%
+-0.1000
++13.14
+13.14
++8.59%
+0.0859
+−8.84 pp
++2,005.14
+2005.14
+EUR 26,550.00 on 2024-07-20 → EUR 36,555.14 on 2026-07-20
++1,090.40
++834.40
++132.34
+−40.00
+−12.80
++0.80
++2,005.14
++8,000.00
++10,005.14
+2
+−42.40
+−3.84
+−522.79
+2
++442.40
++42.64
++66.80
+16
++1,592.00
++153.68
+−1,959.73
++13.14
++2,005.14
+3 years
+2023-07-20 to 2026-07-20
++11.81%
++13.42%
+EUR +2,772.24
++16.76%
+Synthetic All-World Accumulating ETF · IE00BK5BQT80, price, before taxes
+−4.91
+pp means percentage points: the time-weighted return of the portfolio with its taxes added back, after fees, less the return of the benchmark, both before taxes. +11% against +14% is −3 pp. The Overview also compares after taxes, in money.
+before taxes: +11.85% vs +16.76%
+Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.
+Currency part: +58.52
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: +265.18
+Synthetic Holding 13
+Synthetic Holding 13
++30.80%
+0.3080
++14.04 pp
++583.70
+583.70
+16.00%
+0.1600
+−5.00%
+-0.0500
+Currency part: +41.47
+Dividends: +27.50
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: +197.62
++28.60%
+0.2860
++11.84 pp
++440.70
+440.70
+15.00%
+0.1500
+−6.00%
+-0.0600
+Currency part: +42.13
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: +200.87
+Synthetic Holding 16
+Synthetic Holding 16
++26.40%
+0.2640
++9.64 pp
++418.80
+418.80
+19.00%
+0.1900
+−8.00%
+-0.0800
+Currency part: +38.50
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: +90.13
+Synthetic Holding 19
+Synthetic Holding 19
++22.00%
+0.2200
++5.24 pp
++383.50
+383.50
+13.00%
+0.1300
+−11.00%
+-0.1100
+Currency part: +25.74
+Dividends: +27.50
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: +65.47
+Synthetic Holding 9
+Synthetic Holding 9
++19.80%
+0.1980
++3.04 pp
++283.40
+283.40
+12.00%
+0.1200
+−12.00%
+-0.1200
+Currency part: +17.16
+Dividends: 0.00
+Costs: −2.50
++13.20%
+0.1320
++169.10
+169.10
+14.00%
+0.1400
+−5.00%
+-0.0500
+Currency part: +12.87
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −66.59
+Synthetic Holding 8
+Synthetic Holding 8
+3 signals
++4.40%
+0.0440
+−12.36 pp
++126.20
+126.20
+20.00%
+0.2000
+−11.00%
+-0.1100
+Currency part: +9.90
+Dividends: +27.50
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +122.53
+Synthetic Holding 15
+Synthetic Holding 15
++11.00%
+0.1100
++10.72 pp
++121.80
+121.80
+18.00%
+0.1800
+−7.00%
+-0.0700
+Currency part: +7.92
+Dividends: 0.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +74.90
+Synthetic Holding 5
+Synthetic Holding 5
++8.80%
+0.0880
++8.52 pp
++74.50
+74.50
+17.00%
+0.1700
+−8.00%
+-0.0800
+Currency part: 0.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −269.73
+Synthetic Holding 11
+Synthetic Holding 11
+2 signals
+0.00%
+0.0000
+−16.76 pp
+−1.50
+-1.50
+14.00%
+0.1400
+−3.00%
+-0.0300
+Currency part: −2.53
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −219.59
+2 signals
+−2.20%
+-0.0220
+−18.96 pp
+−26.80
+-26.80
+13.00%
+0.1300
+−4.00%
+-0.0400
+Currency part: −2.75
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −298.23
+3 signals
+−6.60%
+-0.0660
+−23.36 pp
+−30.00
+-30.00
+16.00%
+0.1600
+−7.00%
+-0.0700
+Currency part: −4.40
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −214.14
+Synthetic Holding 14
+Synthetic Holding 14
+3 signals
+−4.40%
+-0.0440
+−21.16 pp
+−46.50
+-46.50
+17.00%
+0.1700
+−6.00%
+-0.0600
+Currency part: −11.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −279.14
+Synthetic Holding 7
+Synthetic Holding 7
+3 signals
+−11.00%
+-0.1100
+−27.76 pp
+−111.50
+-111.50
+19.00%
+0.1900
+−10.00%
+-0.1000
+Currency part: −12.76
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −372.18
+Synthetic Holding 17
+Synthetic Holding 17
+−129.10
+-129.10
+20.00%
+0.2000
+−9.00%
+-0.0900
+Currency part: −17.27
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −493.72
+Synthetic Holding 20
+Synthetic Holding 20
+3 signals
+−13.20%
+-0.1320
+−29.96 pp
+−178.40
+-178.40
+14.00%
+0.1400
+−12.00%
+-0.1200
+Currency part: −22.33
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +16.76%
+Money excess before taxes: −468.88
+Synthetic Holding 10
+Synthetic Holding 10
+3 signals
+−15.40%
+-0.1540
+−32.16 pp
+−229.00
+-229.00
+13.00%
+0.1300
+−13.00%
+-0.1300
+Currency part: +45.98
+Dividends: +27.50
+Costs: −2.50
+Benchmark over the holding window: +14.53%
+Money excess before taxes: +208.69
+Synthetic Holding 6
+Synthetic Holding 6
+sold 2026-05-21
++24.20%
+0.2420
++9.67 pp
++484.80
+484.80
+18.00%
+0.1800
+−9.00%
+-0.0900
+Currency part: +26.95
+Dividends: +27.50
+Costs: −2.50
+Benchmark over the holding window: +14.53%
+Money excess before taxes: +40.19
+Synthetic Holding 12
+Synthetic Holding 12
+sold 2026-05-21
++15.40%
+0.1540
++0.87 pp
++294.50
+294.50
+15.00%
+0.1500
+−4.00%
+-0.0400
+Currency part: +10.56
+Dividends: +27.50
+Costs: −2.50
+Benchmark over the holding window: +14.53%
+Money excess before taxes: −101.91
+Synthetic Holding 18
+Synthetic Holding 18
+sold 2026-05-21
+1 signal
++6.60%
+0.0660
+−7.93 pp
++130.60
+130.60
+12.00%
+0.1200
+−10.00%
+-0.1000
++13.44
+13.44
++11.81%
+0.1181
+−4.91 pp
++2,772.24
+2772.24
+EUR 26,550.00 on 2023-07-20 → EUR 40,322.24 on 2026-07-20
++1,499.30
++1,147.30
++177.34
+−40.00
+−12.80
++1.10
++2,772.24
++11,000.00
++13,772.24
+2
+−56.80
+−5.28
+−517.81
+2
++609.80
++58.63
++197.62
+16
++2,205.80
++211.31
+−1,198.33
++13.44
++2,772.24
+2023-03-05 to 2026-07-20
++13.96%
++15.86%
+EUR +3,283.64
++23.18%
+Synthetic All-World Accumulating ETF · IE00BK5BQT80, price, before taxes
+−9.18
+pp means percentage points: the time-weighted return of the portfolio with its taxes added back, after fees, less the return of the benchmark, both before taxes. +11% against +14% is −3 pp. The Overview also compares after taxes, in money.
+before taxes: +14.00% vs +23.18%
+Short holding: held fewer than 30 days in the period; it is not ranked among the largest contributors.
+Currency part: +69.16
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +18.54%
+Money excess before taxes: +541.80
+Synthetic Holding 13
+Synthetic Holding 13
++36.40%
+0.3640
++17.86 pp
++690.10
+690.10
+16.00%
+0.1600
+−5.00%
+-0.0500
+Currency part: +49.01
+Dividends: +32.50
+Costs: −1.50
+Benchmark over the holding window: +20.25%
+Money excess before taxes: +334.78
++33.80%
+0.3380
++13.55 pp
++521.10
+521.10
+15.00%
+0.1500
+−6.00%
+-0.0600
+Currency part: +49.79
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +18.17%
+Money excess before taxes: +328.21
+Synthetic Holding 16
+Synthetic Holding 16
++31.20%
+0.3120
++13.03 pp
++495.40
+495.40
+19.00%
+0.1900
+−8.00%
+-0.0800
+Currency part: +45.50
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +17.77%
+Money excess before taxes: +268.64
+Synthetic Holding 19
+Synthetic Holding 19
++26.00%
+0.2600
++8.23 pp
++453.50
+453.50
+13.00%
+0.1300
+−11.00%
+-0.1100
+Currency part: +30.42
+Dividends: +32.50
+Costs: −1.50
+Benchmark over the holding window: +19.22%
+Money excess before taxes: +112.28
+Synthetic Holding 9
+Synthetic Holding 9
++23.40%
+0.2340
++4.18 pp
++335.20
+335.20
+12.00%
+0.1200
+−12.00%
+-0.1200
+Currency part: +20.28
+Dividends: 0.00
+Costs: −2.50
++15.60%
+0.1560
++200.30
+200.30
+14.00%
+0.1400
+−5.00%
+-0.0500
+Currency part: +15.21
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +19.33%
+Money excess before taxes: −66.87
+Synthetic Holding 8
+Synthetic Holding 8
+3 signals
++5.20%
+0.0520
+−14.13 pp
++149.60
+149.60
+20.00%
+0.2000
+−11.00%
+-0.1100
+Currency part: +11.70
+Dividends: +32.50
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +145.53
+Synthetic Holding 15
+Synthetic Holding 15
++13.00%
+0.1300
++12.72 pp
++144.80
+144.80
+18.00%
+0.1800
+−7.00%
+-0.0700
+Currency part: +9.36
+Dividends: 0.00
+Costs: −4.70
+Benchmark over the holding window: +0.28%
+Money excess before taxes: +89.30
+Synthetic Holding 5
+Synthetic Holding 5
++10.40%
+0.1040
++10.12 pp
++88.90
+88.90
+17.00%
+0.1700
+−8.00%
+-0.0800
+Currency part: 0.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +18.84%
+Money excess before taxes: −235.11
+Synthetic Holding 11
+Synthetic Holding 11
+2 signals
+0.00%
+0.0000
+−18.84 pp
+−1.50
+-1.50
+14.00%
+0.1400
+−3.00%
+-0.0300
+Currency part: −2.99
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +23.18%
+Money excess before taxes: −226.11
+2 signals
+−2.60%
+-0.0260
+−25.78 pp
+−31.40
+-31.40
+13.00%
+0.1300
+−4.00%
+-0.0400
+Currency part: −3.25
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +20.05%
+Money excess before taxes: −227.52
+3 signals
+−7.80%
+-0.0780
+−27.85 pp
+−35.00
+-35.00
+16.00%
+0.1600
+−7.00%
+-0.0700
+Currency part: −5.20
+Dividends: 0.00
+Costs: −2.50
+Benchmark over the holding window: +18.49%
+Money excess before taxes: −209.83
+Synthetic Holding 14
+Synthetic Holding 14
+3 signals
+−5.20%
+-0.0520
+−23.69 pp
+−54.50
+-54.50
+17.00%
+0.1700
+−6.00%
+-0.0600
+Currency part: −13.00
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +19.63%
+Money excess before taxes: −343.45
+Synthetic Holding 7
+Synthetic Holding 7
+3 signals
+−13.00%
+-0.1300
+−32.63 pp
+−131.50
+-131.50
+19.00%
+0.1900
+−10.00%
+-0.1000
+Currency part: −15.08
+Dividends: 0.00
+Costs: −1.50
+Benchmark over the holding window: +18.00%
+Money excess before taxes: −325.10
+Synthetic Holding 17
+Synthetic Holding 17
+−152.30
+-152.30
+20.00%
+0.2000
+−9.00%
+-0.0900
+Currency part: −20.41
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +17.67%
+Money excess before taxes: −397.40
+Synthetic Holding 20
+Synthetic Holding 20
+3 signals
+−15.60%
+-0.1560
+−33.27 pp
+−209.80
+-209.80
+14.00%
+0.1400
+−12.00%
+-0.1200
+Currency part: −26.39
+Dividends: 0.00
+Costs: −5.70
+Benchmark over the holding window: +19.00%
+Money excess before taxes: −494.35
+Synthetic Holding 10
+Synthetic Holding 10
+3 signals
+−18.20%
+-0.1820
+−37.20 pp
+−269.60
+-269.60
+13.00%
+0.1300
+−13.00%
+-0.1300
+Currency part: +54.34
+Dividends: +32.50
+Costs: −2.50
+Benchmark over the holding window: +17.39%
+Money excess before taxes: +392.51
+Synthetic Holding 6
+Synthetic Holding 6
+sold 2026-05-21
++28.60%
+0.2860
++11.21 pp
++573.40
+573.40
+18.00%
+0.1800
+−9.00%
+-0.0900
+Currency part: +31.85
+Dividends: +32.50
+Costs: −2.50
+Benchmark over the holding window: +16.41%
+Money excess before taxes: +138.39
+Synthetic Holding 12
+Synthetic Holding 12
+sold 2026-05-21
++18.20%
+0.1820
++1.79 pp
++348.50
+348.50
+15.00%
+0.1500
+−4.00%
+-0.0400
+Currency part: +12.48
+Dividends: +32.50
+Costs: −2.50
+Benchmark over the holding window: +15.63%
+Money excess before taxes: −1.49
+Synthetic Holding 18
+Synthetic Holding 18
+sold 2026-05-21
+1 signal
++7.80%
+0.0780
+−7.83 pp
++154.80
+154.80
+12.00%
+0.1200
+−10.00%
+-0.1000
++13.64
+13.64
++13.96%
+0.1396
+−9.18 pp
++3,283.64
+3283.64
+EUR 26,550.00 on 2023-03-05 → EUR 42,833.64 on 2026-07-20
++1,771.90
++1,355.90
++207.34
+−40.00
+−12.80
++1.30
++3,283.64
++13,000.00
++16,283.64
+2
+−66.40
+−6.24
+−453.64
+2
++721.40
++69.29
++334.78
+16
++2,615.00
++249.73
+−56.93
++13.64
++3,283.64

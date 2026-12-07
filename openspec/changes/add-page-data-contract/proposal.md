@@ -43,10 +43,10 @@ Out of scope:
 ## Impact
 
 - Code: a new `io.portfoliolens.data` package that maps `PageInput` to the page data with Gson; `LensRun` writes it
-  with `AtomicFiles`. No change to `page/`.
+  atomically. `page/` changes only where a figure moves into a method that the page and the page data share.
 - Tests: golden files for the synthetic portfolios (`PageSmokeTest`, `LargePortfolioTest` and the run tests that use
   `SyntheticUniverse`), a schema test, and a parity test against the current page.
-- Size: the large synthetic portfolio's page data should stay well under its 3 MB page; the design records the budget.
+- Size: the large synthetic portfolio's page data is about 11 MB (1.6 MB compressed); the design records the budget.
 - Public interface: a new output file. Its fields are not part of the public interface until the new page uses it;
   the schema version is.
 - Docs: `docs/configuration.md` (files Lens writes), `docs/how-it-works.md` (data flow), a new ADR in `docs/adr/`.

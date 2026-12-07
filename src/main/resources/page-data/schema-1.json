@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ulrichlehner/portfolio-lens/page-data/schema-1.json",
+  "title": "Portfolio Lens page data, schema version 1",
+  "description": "Every fact the page is built from. Amounts are in the reporting currency's major units, returns and shares are decimal fractions, dates are ISO 8601. Fields may be added within version 1; a removed or changed field raises the major version.",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "run", "comparisons", "performance", "periods", "lookThrough", "funds",
+    "overlap", "signals", "signalCount", "strategy", "riskLimits", "benchmarkLeader", "dataStatus"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "run": {
+      "type": "object",
+      "required": ["version", "zone", "file", "providerData", "pendingLookups"],
+      "properties": {
+        "version": { "type": "string" },
+        "zone": { "type": "string" },
+        "file": { "type": "string" },
+        "providerData": { "type": "string" },
+        "pendingLookups": { "type": "integer" },
+        "accountCash": {
+          "type": "object",
+          "required": ["currency", "amount"],
+          "properties": { "currency": { "type": "string" }, "amount": { "type": "number" } }
+        }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "isin", "name", "returnKind", "state"],
+        "properties": {
+          "role": { "enum": ["benchmark", "gold"] },
+          "isin": { "type": "string" },
+          "name": { "type": ["string", "null"] },
+          "returnKind": { "enum": ["price", "total"] },
+          "state": { "type": "string" },
+          "lastPriceDate": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "required": ["state", "reportingCurrency", "periods", "results", "benchmarks"],
+      "properties": {
+        "state": { "type": "string" },
+        "reportingCurrency": { "type": "string" },
+        "periods": { "type": "array" },
+        "results": { "type": "array" },
+        "benchmarks": { "type": "array" }
+      }
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "label", "compare"],
+        "properties": {
+          "kind": { "type": "string" },
+          "label": { "type": "string" },
+          "compare": { "type": "object" }
+        }
+      }
+    },
+    "lookThrough": {
+      "type": "object",
+      "required": ["COMPANY"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["valuationDate", "currencyCode", "rows"],
+        "properties": {
+          "valuationDate": { "type": "string" },
+          "currencyCode": { "type": "string" },
+          "rows": { "type": "array" }
+        }
+      }
+    },
+    "funds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "identifiers", "value", "share", "companies", "lookedThrough"],
+        "properties": {
+          "name": { "type": "string" },
+          "identifiers": { "type": "object" },
+          "value": { "type": "number" },
+          "share": { "type": ["number", "null"] },
+          "companies": { "type": ["integer", "null"] },
+          "lookedThrough": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "overlap": {
+      "type": "object",
+      "required": ["funds", "pairs"],
+      "properties": { "funds": { "type": "array" }, "pairs": { "type": "array" } }
+    },
+    "signals": { "type": "object" },
+    "signalCount": { "type": "integer" },
+    "strategy": { "type": ["object", "null"] },
+    "riskLimits": { "type": "object" },
+    "benchmarkLeader": { "type": ["object", "null"] },
+    "dataStatus": { "type": "object" }
+  }
+}

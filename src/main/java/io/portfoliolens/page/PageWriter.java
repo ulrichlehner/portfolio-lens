@@ -153,7 +153,7 @@ public final class PageWriter
         var quality = DataQuality.of(unconfirmed ? List.of() : statusRows, company);
         header(company);
         banner();
-        var performance = new PerformanceSection(input.performance(), input.signals(), cashShare());
+        var performance = new PerformanceSection(input.performance(), input.signals(), cashShare(input));
         var overview = new OverviewSection(performance, input.signals(), company, companies, qualityLine(company, quality));
         // the guide (change add-page-guide): the welcome card above the Overview, a "How to read" note in every view
         add(Guide.afterHeading(overview.html(), Guide.welcome()
@@ -326,7 +326,7 @@ public final class PageWriter
                         input.limits()));
     }
 
-    private Optional<BigDecimal> cashShare()
+    static Optional<BigDecimal> cashShare(PageInput input)
     {
         var cash = input.accountCash();
         if (!cash.getCurrencyCode().equals(input.performance().reportingCurrency()))

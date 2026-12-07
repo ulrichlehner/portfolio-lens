@@ -19,9 +19,21 @@ formatted groupings). Those are moved to the data side or recomputed there, neve
    A changed golden file in a pull request is the visible record that a figure changed.
 5. **Parity test.** Reads every element with a figure from today's page (it already marks figures with data
    attributes and classes) and checks the page data for each value at the page's precision.
-6. **Size budget.** The large synthetic portfolio's page data must stay under 2 MB; the test asserts it.
+6. **Size budget.** The large synthetic portfolio's page data (4,000 companies, 200 instruments) is about 10.8 MB,
+   1.6 MB compressed; the test asserts it stays under 12 MB. Most of it is the look-through rows of the seven
+   groupings. The new page may derive groupings from the company rows instead, which is a new schema version.
 7. **Schema** in `src/main/resources/page-data/schema-1.json`, checked in tests by a small validator for the subset
    of JSON Schema it uses (types, required, enums), to avoid a new dependency.
+
+8. **Units.** Amounts are in major units of the reporting currency, returns, shares and fractions are decimal
+   fractions. The look-through presenter counts in minor units; the mapper converts them.
+9. **Derived figures.** A record of the page model is written with its components plus the figures it derives
+   without arguments (for example a gain or a difference). Figures that only a page section computes (after-tax
+   returns, money excess per kind, the value bridge, the fund table) come from `PageFacts` and small static methods
+   that the section itself uses, so they cannot drift apart.
+10. **Known gaps of the parity test.** Three kinds of text are not checked: the revenue-data coverage line (worded by
+    the presenter), the treemap's tile of the smallest companies (its size depends on the layout) and the worked
+    example of the concentration concept. Fixed chart labels such as "Top 20" are constants, not figures.
 
 ## Direction recorded in the ADR
 

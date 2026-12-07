@@ -49,7 +49,7 @@ public class GuideTest
     @Test
     public void testConceptsAreShortAndUnique()
     {
-        assertEquals(19, Guide.CONCEPTS.size());
+        assertEquals(20, Guide.CONCEPTS.size());
         var ids = new HashSet<String>();
         for (var c : Guide.CONCEPTS)
         {

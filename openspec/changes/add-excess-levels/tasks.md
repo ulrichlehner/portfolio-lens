@@ -15,7 +15,7 @@
 
 ## 3. Docs
 
-- [ ] 3.1 Describe the levels and the usual swing in `docs/calculations.md` and the lead card in `docs/how-it-works.md`; README needs no change because it does not describe the lead card. Verify by reading the rendered Markdown.
+- [x] 3.1 Describe the levels and the usual swing in `docs/calculations.md` and the lead card in `docs/how-it-works.md`; README needs no change because it does not describe the lead card. Verify by reading the rendered Markdown.
 
 ## 4. Verification and delivery
 

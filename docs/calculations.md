@@ -98,6 +98,41 @@ uses the basis of a shorter period, because some of the taxes you paid belong to
 Strategy view then estimates the extra taxes per year on that basis and leaves out the step from
 before to after taxes.
 
+## How large a gap is
+
+A gap of a fraction of a percentage point a year is within what chance alone produces for a
+portfolio that moves like the benchmark. Lens therefore gives the gap between your portfolio and the
+benchmark a level, measured in usual swings.
+
+The usual swing of a period is the tracking error times the square root of the period's length in
+years. With a tracking error of 2.00% it is 2.00 pp over one year and 4.00 pp over four years. The
+tracking error is the one of the monthly returns since the comparison start, so one figure serves
+every period; a tracking error per period would rest on too few months. About two of three such
+periods end within one usual swing of the benchmark by chance alone.
+
+The level comes from the size of the gap before taxes, in percentage points, against the usual swing:
+
+| Gap | Level | Words |
+| :-- | :-- | :-- |
+| Up to 1 usual swing | About level | About level with the benchmark |
+| Up to 1.96 usual swings | Within the usual swings | Behind (or ahead of) the benchmark, within the usual swings |
+| More | Clear | Clearly behind (or ahead of) the benchmark |
+
+A gap of exactly one or 1.96 usual swings belongs to the lower level. The comparison after taxes
+carries the level of the comparison before taxes.
+
+The level is a reading aid, not a test. The gap is the card's difference in percentage points, a
+return on the same average capital, while the tracking error comes from time-weighted returns. The
+two differ little. The Strategy view keeps its separate test against luck (see above).
+
+The Overview card, the excess figure of the Performance view and the verdict of the Strategy view
+show the same level for the same period. The card turns red or green only at the clear level, and a
+small scale under the verdict shows the ranges of one usual swing and of 1.96 usual swings on both
+sides of the benchmark and where your portfolio stands, up to three usual swings. Without a
+tracking error, which needs 36 monthly returns, there is no level and no scale: the card stays plain
+and says that the history is too short to judge the size of the gap. The comparison with gold has
+no level.
+
 ## Risk budget
 
 The risk budget card in the Strategy view covers the period since the first trade, from the
@@ -148,7 +183,8 @@ benchmark price starts at the first date with one. The values are listed below t
 A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an
 excess, a contribution, a gain or the return of a holding, is green when it is up and red when it
 is down; the sign stays in the text. Where your return stands next to the benchmark's, only the
-difference is coloured. Values, shares, costs, fees, taxes, rates and risk measures keep the normal
+difference is coloured. A gap to the benchmark that is about level (see [How large a gap is](#how-large-a-gap-is))
+keeps its sign and the normal text colour. Values, shares, costs, fees, taxes, rates and risk measures keep the normal
 text colour. Tables with more than five rows shade every other row.
 
 ## Look-through

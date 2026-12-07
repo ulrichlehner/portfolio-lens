@@ -20,5 +20,5 @@
 ## 4. Verification and delivery
 
 - [x] 4.1 Run `scripts/dev.sh test` and the script tests; all pass.
-- [ ] 4.2 Make one run against a local PP and check the level of each period against the figures by hand.
-- [ ] 4.3 Scan the diff for personal data (`sh .agents/scripts/secret-scan.sh`), commit on `feat/add-excess-levels` and open the pull request into `main` with the `pr` skill.
+- [x] 4.2 Make one run against a local PP and check the level of each period against the figures by hand.
+- [x] 4.3 Scan the diff for personal data (`sh .agents/scripts/secret-scan.sh`), commit on `feat/add-excess-levels` and open the pull request into `main` with the `pr` skill.

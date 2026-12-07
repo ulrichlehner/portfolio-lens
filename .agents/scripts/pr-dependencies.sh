@@ -26,7 +26,7 @@ while read -r dep num; do
   [ -n "$dep" ] || continue
   if out="$(gh api "repos/$dep/issues/$num" --jq '.state' 2>&1)"; then
     case "$out" in
-      open) echo "::error::Waiting for $dep#$num: it is still open. Merge or close it, then update this branch."; fail=1 ;;
+      open) echo "::error::Waiting for $dep#$num: it is still open. Merge or close it; this check then runs again on its own."; fail=1 ;;
       *) echo "Done: $dep#$num ($out)" ;;
     esac
   elif [ "$dep" != "$repo" ] && printf '%s' "$out" | grep -qE 'HTTP 40[34]'; then

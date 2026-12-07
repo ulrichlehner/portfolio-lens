@@ -19,7 +19,7 @@ A UI stays consistent only when shared values (design tokens) and automated chec
 8. **Every theme, every colour.** Each colour token has a value per theme. Follow the system theme by default, keep the user's choice, and apply it before the first paint.
 9. **Every action answers at once.** A press changes something on screen within 100 ms. Show progress only after about 400 ms. Say the result in words. Never lose input.
 10. **Motion explains.** It shows where something came from or confirms an action. Durations come from tokens. Under reduced motion the page is still complete.
-11. **Follow the UX rules** in [ux.md](ux.md): navigation, motion, layout, input, media, performance budgets, theme, respect. Read [pitfalls.md](pitfalls.md) before you build motion, fonts, themes or overlays.
+11. **Follow the UX rules** in [ux.md](ux.md): navigation, motion, layout, spacing, input, media, performance budgets, theme, respect. Read [pitfalls.md](pitfalls.md) before you build motion, fonts, themes or overlays.
 
 ## Change an existing UI
 
@@ -36,7 +36,7 @@ A visible change to an existing UI is a breaking change for the user. Never make
 Use the `verify` and `testing` skills, plus:
 
 1. Run the project's UI checks: contrast of token pairs, no raw literals (`sh .agents/skills/ui-design/literals.sh`), an accessibility scan such as [axe](https://github.com/dequelabs/axe-core) on one page of every layout (entrance animations finished, transitions off), and an overflow check at 320 px on every built page.
-2. Look in a real browser, on a production build or preview, at 375 px and at desktop width, in every theme, with reduced motion on. Check the console and network for errors, click through the changed interactions, then resize. Take screenshots: the styles in the inspector can be right while the page looks wrong. Read the text too.
+2. Look in a real browser, on a production build or preview, at 375 px and at desktop width, in every theme, with reduced motion on. Check the console and network for errors, click through the changed interactions, then resize. Take screenshots: the styles in the inspector can be right while the page looks wrong. Read the text too. Check spacing in them, plain and with the `spacing-check.js` overlay (ux.md section 5).
 3. For motion and loading: slow the animations down and step through them, and test waits just over each delay (for example a loading indicator's), not only fast and slow ones.
 4. Run the "Check before you report" list in [ux.md](ux.md).
 5. Report what you looked at. Say what you could not check, for example a real phone or a browser you lack.

@@ -90,7 +90,8 @@ Since the first trade, the comparison in money starts on the comparison start: t
 benchmark prices, and with gold the first day with both, when that is after your first trade. A
 position you held on that day counts with its value on that day, as if you had put that amount in
 then, so the comparison covers all of your capital instead of leaving out what you bought earlier.
-This costs one more request to PP. The page says "Compared from" with that date. Your own figures
+This costs one more request to PP. The page says "Compared from" with that date, and the Overview
+titles the period with the range from that date to the comparison date. Your own figures
 since the first trade (the time-weighted and money-weighted return, the value bridge and the
 contributions) still cover the whole history. After taxes, a comparison from the comparison start
 uses the basis of a shorter period, because some of the taxes you paid belong to earlier years; the

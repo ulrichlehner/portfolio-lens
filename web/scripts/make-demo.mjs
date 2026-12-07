@@ -56,6 +56,28 @@ for (const period of data.periods) {
   for (const s of c.stretches ?? []) s.partial = false;
   period.gold = { benchmarkReturn: goldTotal, difference: before.difference * 0.6, portfolioReturn: before.portfolioReturn, points: before.portfolioReturn - goldTotal, coverage: before.coverage, afterTax: null };
 }
+// the approach view: complete calendar years, the fund fees and the verdicts of the bets, invented
+if (data.strategy) {
+  const since = data.periods.find((p) => p.kind === 'SINCE_FIRST_TRADE');
+  const growth = since?.compare.growth ?? [];
+  const yearly = (key, year) => {
+    const at = (y) => growth.filter((g) => g.date <= `${y}-12-31`).at(-1)?.[key];
+    const a = at(year - 1);
+    const b = at(year);
+    return a && b ? b / a - 1 : null;
+  };
+  data.strategy.evidence = {
+    months: 40,
+    risk: { months: 40, meanExcess: -0.012, trackingError: 0.041, informationRatio: -0.29 },
+    years: [2024, 2025].map((year) => ({ year, portfolio: yearly('portfolio', year) ?? 0.08, benchmark: yearly('benchmark', year) ?? 0.1 }))
+  };
+  const securities = data.performance.results.at(-1).instruments.reduce((a, i) => a + (i.performance.valuation?.closingValue ?? 0), 0);
+  data.strategy.cost.funds = { portfolio: Math.round(securities * 0.0029), benchmark: Math.round(securities * 0.002), unknown: [] };
+  data.strategy.bets.leftOut = {};
+  data.strategy.bets.rows.forEach((r, i) => {
+    r.verdict = i % 7 === 3 ? { kind: 'DISTINGUISHABLE', months: 40, yearsNeeded: null } : i % 5 === 4 ? { kind: 'TOO_SHORT', months: 20, yearsNeeded: null } : { kind: 'LUCK', months: 40, yearsNeeded: 6 + (i * 7) % 30 };
+  });
+}
 inventLookThrough(data, random);
 mkdirSync(new URL('../fixtures/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../fixtures/demo.json', import.meta.url), JSON.stringify(data));

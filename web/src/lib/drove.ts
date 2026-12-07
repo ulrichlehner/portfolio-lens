@@ -104,7 +104,7 @@ export function gapTicks(values: number[]): number[] {
   const span = hi0 - lo0 || 1;
   const mag = Math.pow(10, Math.floor(Math.log10(span)));
   const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].map((f) => f * mag).find((st) => span / st <= 5) ?? 10 * mag;
-  const lo = Math.floor(lo0 / step - 1e-9) * step;
+  const lo = Math.floor(lo0 / step + 1e-9) * step;
   const hi = Math.ceil(hi0 / step - 1e-9) * step;
   const out: number[] = [];
   for (let v = lo; v <= hi + step / 2; v += step) out.push(Math.round(v * 100) / 100);

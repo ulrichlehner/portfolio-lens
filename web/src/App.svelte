@@ -5,6 +5,7 @@
   import HowAmIDoing from './views/HowAmIDoing.svelte';
   import WhatDoIOwn from './views/WhatDoIOwn.svelte';
   import WhatDroveIt from './views/WhatDroveIt.svelte';
+  import IsMyApproachWorthIt from './views/IsMyApproachWorthIt.svelte';
   import { shared } from './lib/period.svelte';
   import type { PeriodKind } from './lib/data';
 
@@ -23,13 +24,15 @@
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   });
-  const view = $derived(current.view === 'own' || current.view === 'drove' ? current.view : 'doing');
+  const view = $derived(['own', 'drove', 'approach'].includes(current.view) ? current.view : 'doing');
 </script>
 
 <Masthead {view} />
 {#if data}
   {#if view === 'own'}
     <WhatDoIOwn {data} params={current.params} />
+  {:else if view === 'approach'}
+    <IsMyApproachWorthIt {data} />
   {:else if view === 'drove'}
     {#key current}<WhatDroveIt {data} params={current.params} />{/key}
   {:else}

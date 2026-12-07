@@ -6,7 +6,7 @@ export const VIEWS = [
   { id: 'doing', label: 'How am I doing?', built: true },
   { id: 'drove', label: 'What drove it?', built: true },
   { id: 'own', label: 'What do I own?', built: true },
-  { id: 'approach', label: 'Is my approach worth it?', built: false },
+  { id: 'approach', label: 'Is my approach worth it?', built: true },
   { id: 'try', label: 'Try it', built: false }
 ] as const;
 
@@ -206,4 +206,16 @@ export function droveLine(helped: number, cost: number, compared: number, benchm
   if (cost === 0) return compared === 1 ? `Your 1 holding beat the same money in ${benchmark}.` : `All of ${of} beat the same money in ${benchmark}.`;
   if (helped === 0) return `None of ${of} beat the same money in ${benchmark}.`;
   return `${helped} of ${of} beat the same money in ${benchmark}, ${cost} fell short.`;
+}
+
+/** The headline of "Is my approach worth it?", from the money comparison since the first trade. */
+export function approachHeadline(amount: string, ahead: boolean, benchmark: string): string {
+  return ahead ? `Your mix beat ${benchmark} alone by ${amount}.` : `${benchmark} alone would have left you ${amount} richer.`;
+}
+
+/** How many complete calendar years the mix was ahead. */
+export function yearsLine(ahead: number, years: number[]): string {
+  if (years.length === 0) return 'The year-by-year comparison needs a complete calendar year.';
+  if (years.length === 1) return ahead ? `You were ahead in ${years[0]}, the one complete calendar year so far.` : `You were behind in ${years[0]}, the one complete calendar year so far.`;
+  return `You were ahead in ${ahead} of the ${years.length} complete calendar years, ${years[0]} to ${years[years.length - 1]}.`;
 }

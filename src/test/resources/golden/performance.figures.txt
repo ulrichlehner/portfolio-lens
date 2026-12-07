@@ -88,13 +88,13 @@ Synthetic Holding 11
 Synthetic Holding 10
 Synthetic Holding 8
 5 of 26 signals, in the order of the Signals view.
-930,000.00
+9,300.00
 40.72%
-535,000.00
+5,350.00
 23.42%
-425,000.00
+4,250.00
 18.61%
-240,000.00
+2,400.00
 10.51%
 Looked through 93.25% · 2 of 2 funds
 · Unresolved value: 6.74%

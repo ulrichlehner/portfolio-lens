@@ -580,6 +580,20 @@ final class OverviewSection
         out.append("</div>");
     }
 
+    private static BigDecimal major(BigDecimal minor, String currencyCode)
+    {
+        int digits;
+        try
+        {
+            digits = Math.max(0, java.util.Currency.getInstance(currencyCode).getDefaultFractionDigits());
+        }
+        catch (IllegalArgumentException e)
+        {
+            digits = 2;
+        }
+        return minor.movePointLeft(digits);
+    }
+
     /** The largest companies of the look-through, from the rows of the Company table. */
     private void exposures(StringBuilder out)
     {
@@ -588,10 +602,11 @@ final class OverviewSection
         {
             if (rows.size() == EXPOSURES)
                 break;
-            if (row.total().signum() > 0)
+            // the look-through counts in minor units of the currency, the table shows major units
+            var total = major(row.total(), company.currencyCode());
+            if (total.signum() > 0)
                 rows.add(new Row("", List.of(Cell.text(row.label()),
-                                new Cell(PerformanceSection.amount(row.total(), false), row.total().toPlainString(),
-                                                List.of()),
+                                new Cell(PerformanceSection.amount(total, false), total.toPlainString(), List.of()),
                                 row.shareText().map(Cell::text).orElseGet(Cell::none))));
         }
         var table = new Table("exposures", Texts.OverviewExposuresTitle, "",

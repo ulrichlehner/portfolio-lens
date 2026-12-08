@@ -220,7 +220,7 @@ function lotsOf(period: Period, item: InstrumentPerformance, trades: readonly Tr
       capital = trade.entryValue;
       if (capital == null) exclusion = "NO_ENTRY_VALUE";
     } else if (openingValue != null && sharesAtOpening.gt(0)) {
-      capital = new DECIMAL64(openingValue.mul(trade.shares)).div(sharesAtOpening);
+      capital = new Dec(new DECIMAL64(openingValue.mul(trade.shares)).div(sharesAtOpening));
     } else exclusion = "NO_OPENING_CAPITAL";
     return {
       instrumentUuid: item.uuid,

@@ -1,11 +1,12 @@
-// Port of CountingHttpGetTest. testLogLevelAppliesToLensOnly is not ported: it configures java.util.logging through
-// `Main.configureLogging` and looks at the JDK's own loggers (`javax.net.ssl`, `jdk.internal.httpclient.debug`), which
-// have no counterpart here; the level of the job's own log is a field of `Logger` (see the plain test below), and the
-// command (part 5c) sets it from LENS_LOG_LEVEL.
-import { assertEquals, assertFalse, assertRejects } from "@std/assert";
+// Port of CountingHttpGetTest. testLogLevelAppliesToLensOnly configures java.util.logging through `Main.configureLogging`
+// and looks at the JDK's own loggers (`javax.net.ssl`, `jdk.internal.httpclient.debug`): those two assertions are
+// Java-only (the TypeScript job has no JDK logger that could be turned to FINE), so the test checks the level of the
+// job's own log, which the command sets from LENS_LOG_LEVEL.
+import { assert, assertEquals, assertFalse, assertRejects, assertThrows } from "@std/assert";
 import { CountingHttpGet, isin, outcome, type } from "../../src/job/counting_http_get.ts";
 import { IoError } from "../../src/http/io_error.ts";
-import { Logger } from "../../src/job/logger.ts";
+import { Logger, logger } from "../../src/job/logger.ts";
+import { configureLogging } from "../../src/main.ts";
 import { json, RecordingHttp } from "../support/recording_http.ts";
 
 Deno.test("CountingHttpGetTest.testCountsByTypeAndOutcomeWithoutIdentifiers", async () => {
@@ -142,4 +143,21 @@ Deno.test("a host that only ends in the register's name is no register request",
   assertEquals(type(new URL("https://api.gleif.org/api/v1/lei-records")), "REGISTER");
   assertEquals(type(new URL("https://gleif.org/x")), "REGISTER");
   assertEquals(type(new URL("https://notgleif.org/x")), "OTHER");
+});
+
+Deno.test("CountingHttpGetTest.testLogLevelAppliesToLensOnly", () => {
+  configureLogging(null);
+  // without LENS_LOG_LEVEL: INFO; Java-only: the JDK's TLS logger never gets FINE
+  assertFalse(logger.isLoggable("FINE"));
+  assert(logger.isLoggable("INFO"));
+
+  configureLogging("FINE");
+  try {
+    assert(logger.isLoggable("FINE"));
+  } finally {
+    configureLogging(null);
+  }
+  assertFalse(logger.isLoggable("FINE"));
+  // a name that is no level is refused, as `Level.parse` does
+  assertThrows(() => configureLogging("LOUD"), RangeError);
 });

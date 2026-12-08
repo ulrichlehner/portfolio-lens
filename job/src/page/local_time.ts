@@ -15,7 +15,8 @@ export type LocalDateTime = string;
 /** The local date and time of an instant (ISO text) in a zone. */
 export function localDateTimeOf(instant: string, zone: string): LocalDateTime {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone,
+    // parity: ZoneOffset.UTC prints as "Z", which Intl does not know
+    timeZone: zone === "Z" ? "UTC" : zone,
     hourCycle: "h23",
     year: "numeric",
     month: "2-digit",

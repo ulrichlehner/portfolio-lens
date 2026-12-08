@@ -1,0 +1,69 @@
+{
+  "performance": {
+    "state": "failed",
+    "reason": "Portfolio Performance could not deliver the performance data (not-found)",
+    "periods": [],
+    "tradeWarnings": 0
+  },
+  "benchmark": {
+    "state": "not-configured"
+  },
+  "gold": {
+    "state": "not-configured"
+  },
+  "signals": {
+    "state": "ok",
+    "kinds": {
+      "behind-benchmark": {
+        "evaluated": false,
+        "reason": "no-trades",
+        "count": 0
+      },
+      "behind-portfolio": {
+        "evaluated": false,
+        "reason": "no-trades",
+        "count": 0
+      },
+      "return-for-risk": {
+        "evaluated": false,
+        "reason": "no-trades",
+        "count": 0
+      },
+      "fund-duplication": {
+        "evaluated": true,
+        "count": 1
+      },
+      "held-via-funds": {
+        "evaluated": true,
+        "count": 2
+      },
+      "small-position": {
+        "evaluated": true,
+        "count": 0
+      },
+      "lot-at-loss": {
+        "evaluated": false,
+        "reason": "no-trades",
+        "count": 0
+      },
+      "costs-vs-result": {
+        "evaluated": false,
+        "reason": "no-trades",
+        "count": 0
+      }
+    }
+  },
+  "lastCheckedAt": "2026-07-20T08:00:00Z",
+  "providerData": "enabled",
+  "result": "written",
+  "generatedAt": "2026-07-20T08:00:00Z",
+  "lastSuccessAt": "2026-07-20T08:00:00Z",
+  "pendingLookups": 0,
+  "budget": {
+    "usedUnits": 14,
+    "capacityUnits": 20000,
+    "window": "PT24H",
+    "exhausted": false,
+    "nextUnitsFreeAt": "2026-07-21T08:00:00Z"
+  }
+}

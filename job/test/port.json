@@ -30,8 +30,8 @@
     "io.portfoliolens.core.CompositionValidationResult"
   ],
   "src/core/countries.ts": [],
-  "src/core/dates.ts": [],
   "src/core/data_stream.ts": [],
+  "src/core/dates.ts": [],
   "src/core/decimal.ts": [],
   "src/core/excess_level.ts": ["io.portfoliolens.core.ExcessLevel"],
   "src/core/file_io.ts": [],
@@ -83,11 +83,14 @@
   "src/job/java_hash_map.ts": [],
   "src/job/java_properties.ts": [],
   "src/job/lens_config.ts": ["io.portfoliolens.job.LensConfig"],
+  "src/job/lens_run.ts": ["io.portfoliolens.job.LensRun"],
   "src/job/logger.ts": [],
   "src/job/look_through_analysis.ts": ["io.portfoliolens.job.LookThroughAnalysis"],
   "src/job/look_through_session.ts": ["io.portfoliolens.job.LookThroughSession"],
+  "src/job/page_seam.ts": [],
   "src/job/run_state.ts": ["io.portfoliolens.job.RunState"],
   "src/job/status_file.ts": ["io.portfoliolens.job.StatusFile"],
+  "src/main.ts": ["io.portfoliolens.job.Main"],
   "src/page/classifications.ts": ["io.portfoliolens.page.Classifications"],
   "src/page/fund_rows.ts": ["io.portfoliolens.page.FundRows"],
   "src/page/local_time.ts": [],
@@ -113,5 +116,6 @@
   "src/source/pp_client.ts": ["io.portfoliolens.source.PpClient"],
   "src/source/pp_exception.ts": ["io.portfoliolens.source.PpException"],
   "src/source/pp_model.ts": ["io.portfoliolens.source.PpModel"],
-  "src/source/rest_valuation_adapter.ts": ["io.portfoliolens.source.RestValuationAdapter"]
+  "src/source/rest_valuation_adapter.ts": ["io.portfoliolens.source.RestValuationAdapter"],
+  "src/version.ts": []
 }

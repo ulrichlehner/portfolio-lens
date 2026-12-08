@@ -39,12 +39,12 @@ export function inferTaxRate(history: PeriodResult): TaxRate | null {
     const perf = item.performance;
     const taxes = perf.expenses?.taxes ?? new Dec(0);
     const base = (perf.gains?.realizedCapitalGains ?? new Dec(0)).plus(perf.income?.dividends ?? new Dec(0));
-    if (taxes.gt(0) && base.gt(0)) ratios.push(new DECIMAL64(taxes).div(base));
+    if (taxes.gt(0) && base.gt(0)) ratios.push(new Dec(new DECIMAL64(taxes).div(base)));
   }
   if (ratios.length === 0) return null;
   ratios.sort((a, b) => a.cmp(b));
   const n = ratios.length;
-  const median = n % 2 === 1 ? ratios[n >> 1] : new DECIMAL64(ratios[n / 2 - 1].plus(ratios[n / 2])).div(2);
+  const median = n % 2 === 1 ? ratios[n >> 1] : new Dec(new DECIMAL64(ratios[n / 2 - 1].plus(ratios[n / 2])).div(2));
   // the first of equally near rates wins, like Stream.min
   let nearest = FLAT_RATES[0];
   for (const flat of FLAT_RATES) {

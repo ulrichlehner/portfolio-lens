@@ -10905,5 +10905,182 @@
     "NO_VALUE": "a purchase or sale without a value",
     "NO_OPENING_VALUE": "no value at the start",
     "NO_PRICE": "a day without a benchmark price"
+  },
+  "script": {
+    "layout": { "sha256": "2546d0c13baaebd020cca19cbf1e48bb3f2dd2ad1d5553ec53b8fc65a5c0544b", "length": 11199 },
+    "view": { "sha256": "ddc2f7f4c3dace5d0a75f69bd0379db0a1e64e420cfba27c922c74710c2129c1", "length": 3354 },
+    "performance": { "sha256": "0dd0814fb63d45f52cbbddd666f70275c439e60129693022d04de093e85466d2", "length": 6909 },
+    "guide": { "sha256": "2365aaab9dcbda6d04c8cf6c433b062c8e05c59055804ecc143c63639ca7f62f", "length": 13861 },
+    "whole": { "sha256": "f55a9919c0f566a6daf47c269d4cfd394fece11ceb1429b730176fb5dba4b45f", "length": 52962 },
+    "withoutGuide": { "sha256": "b505e3c4c09c75cfd0ca15e499738f9a477b24cfa1d1c49fb2a6a343ac294849", "length": 39101 }
+  },
+  "sections": {
+    "rich.overview": { "sha256": "03860d2877e4462932bd133d0eff1b150b984ff11f288960a33675e44c5fb1e5", "length": 17429 },
+    "rich.performance": {
+      "sha256": "f3ce22a22663613e98f88c84ba6052001b0ab6e86e5f740fcf6af822fbfdb64c",
+      "length": 23045
+    },
+    "rich.strategy": { "sha256": "02bcc45ddd8e425b6e4726e5c8de0296f3f9ba4ddce4f0035fd0e54c3099ec41", "length": 20999 },
+    "rich.review": { "sha256": "cea4abba823060497a25601a6594aa36abe7a29b915410b06df8b6296c769ed9", "length": 7619 },
+    "multi.overview": { "sha256": "a5496c4f5d06f100f9b3b7cb8595fe676990a40e1f9416ee7388124a24967959", "length": 41559 },
+    "multi.performance": {
+      "sha256": "a279ad9e612a9310a4bd941dd2021a2334100a7cac95f7cc577925b847e73f9c",
+      "length": 43928
+    },
+    "multi.strategy": { "sha256": "ae54062ac8fb530d2d3fdaf967805c1d292243bf7b41e795941543adc875fe8a", "length": 23095 },
+    "multi.review": { "sha256": "cea4abba823060497a25601a6594aa36abe7a29b915410b06df8b6296c769ed9", "length": 7619 },
+    "noBenchmark.overview": {
+      "sha256": "9fa49d3dd0910c84363412ec4ecfcda91e5b7dd2078fd787822fb06aed04d645",
+      "length": 9049
+    },
+    "noBenchmark.performance": {
+      "sha256": "5b732cafd5540c77cf2aabda388b76097c0775965ec0bf12ae95049455d82d21",
+      "length": 18009
+    },
+    "noBenchmark.strategy": {
+      "sha256": "dad671147553fc981aa4a433dadfc6c1f61d888a20ce5a505b6ec237ced49cb8",
+      "length": 4206
+    },
+    "noBenchmark.review": {
+      "sha256": "b6d596d9e2af4429af43379d370e1b14de6c5560cdf11d4c42e2ebb486e1b708",
+      "length": 7638
+    },
+    "stale.overview": { "sha256": "03860d2877e4462932bd133d0eff1b150b984ff11f288960a33675e44c5fb1e5", "length": 17429 },
+    "stale.performance": {
+      "sha256": "f4fe42ed7b9fda141eafda7cfb19d693404a78d482b3e034c06128a759ce1317",
+      "length": 23231
+    },
+    "stale.strategy": { "sha256": "02bcc45ddd8e425b6e4726e5c8de0296f3f9ba4ddce4f0035fd0e54c3099ec41", "length": 20999 },
+    "stale.review": { "sha256": "cea4abba823060497a25601a6594aa36abe7a29b915410b06df8b6296c769ed9", "length": 7619 },
+    "noTax.overview": { "sha256": "ebb2c7952d9f0af8c9ddf6cad1e382df70ea4cf488c43fcd4dda8e4ddff08a0a", "length": 14668 },
+    "noTax.performance": {
+      "sha256": "68c70412fe8264b702dfacc867da7e4dd4f6df8f145803f1c8ec45cbcb5e101a",
+      "length": 22902
+    },
+    "noTax.strategy": { "sha256": "3f131c910a8fbb58eb2e8c3b4ba8013e74fd7746827caaf98db25269ec5fa964", "length": 16896 },
+    "noTax.review": { "sha256": "cea4abba823060497a25601a6594aa36abe7a29b915410b06df8b6296c769ed9", "length": 7619 },
+    "noTrades.overview": {
+      "sha256": "f373996d2abf7531fa2e39836125a2e6dfbb40b1fd303ca2a78e52177c3569e2",
+      "length": 1640
+    },
+    "noTrades.performance": {
+      "sha256": "dba2780be7db7b8f371be52cce80375fd567360a859f72e083cc676e1b124c02",
+      "length": 165
+    },
+    "noTrades.strategy": {
+      "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041",
+      "length": 294
+    },
+    "noTrades.review": { "sha256": "4a4af1604fe8825c51f4d8d9ef22db7ece56aa09871df0b5377b213b01c41153", "length": 1942 },
+    "failed.overview": { "sha256": "6c9fe4cf3667001dccf84f4520a2caa27c10e45641df60e0dad3cf8f90c7a87f", "length": 1625 },
+    "failed.performance": {
+      "sha256": "2fd839c13e8a2a3eeed36b451e3358e54964df7e003644b5675a84b52f93caa6",
+      "length": 172
+    },
+    "failed.strategy": { "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041", "length": 294 },
+    "failed.review": { "sha256": "4a4af1604fe8825c51f4d8d9ef22db7ece56aa09871df0b5377b213b01c41153", "length": 1942 },
+    "wide.overview": { "sha256": "8a6a6db3947fedae7e040b41f56d39b8547bf9ef2c38fb58caaed92e5d03b6cb", "length": 41663 },
+    "wide.performance": {
+      "sha256": "9fc80db34cf1dfd31bd1fbee092183539b28e5e1a38ae4d11432cd2910ed6b30",
+      "length": 45464
+    },
+    "wide.strategy": { "sha256": "ae54062ac8fb530d2d3fdaf967805c1d292243bf7b41e795941543adc875fe8a", "length": 23095 },
+    "wide.review": { "sha256": "cd2818a6305107f6e6c8ad1d3318f3de75fffed7106ad0a65b7799d4cc4c03e3", "length": 18393 },
+    "reasonsNoKey.overview": {
+      "sha256": "4bc2793e2febff14c99020ac8d9c54ab409ce9622ed7ab85c868f30659d5cc08",
+      "length": 8270
+    },
+    "reasonsNoKey.performance": {
+      "sha256": "0088046446184944aa580530899305bd44358d69652c848ec218e92b9b51c257",
+      "length": 17847
+    },
+    "reasonsNoKey.strategy": {
+      "sha256": "940245bdcd932bc957570716f8c3f21185a40a24a76b268d965d9b40f16a3da1",
+      "length": 4125
+    },
+    "reasonsNoKey.review": {
+      "sha256": "e16d6a04f413aa5c2e596dfc750de6bf73e9eb7313909d7ba345903f9fcc82f9",
+      "length": 2908
+    },
+    "reasonsUnconfirmed.overview": {
+      "sha256": "1968512ec4ad3d47e71f5009ef4f8087f66b4685a274eae4b56fbb5372870d59",
+      "length": 8328
+    },
+    "reasonsUnconfirmed.performance": {
+      "sha256": "9e09f664a50cbb2bb5422d4879249ce31789b5bdd43c2e01078e1d13e1688b02",
+      "length": 17905
+    },
+    "reasonsUnconfirmed.strategy": {
+      "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041",
+      "length": 294
+    },
+    "reasonsUnconfirmed.review": {
+      "sha256": "818507d8cd96009f577711e79c1af5a3c648acf53d8c04f8cab31bcc615235f6",
+      "length": 2944
+    },
+    "reasonsCurrency.overview": {
+      "sha256": "c5273882586a68a6b704dcfd8f116b8e591a128ba6fa541bf644130b4f5e0797",
+      "length": 8282
+    },
+    "reasonsCurrency.performance": {
+      "sha256": "c4f003df4f13ee95951b9a3e28c431825e611291b8f8ff15561a17f61bfd3b4f",
+      "length": 17859
+    },
+    "reasonsCurrency.strategy": {
+      "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041",
+      "length": 294
+    },
+    "reasonsCurrency.review": {
+      "sha256": "b51ef99d35cd74663401639ee9a960b5fdd927d5c00925657481bb4b433e436f",
+      "length": 2906
+    },
+    "reasonsUnavailable.overview": {
+      "sha256": "a3af6e6fba28d0b2001954e05cfb028611ea415bca5804aebeb43c32e60a811e",
+      "length": 8262
+    },
+    "reasonsUnavailable.performance": {
+      "sha256": "7362f04491019136655fa2caea72f92b494076aa26d09ed71609f021413330cf",
+      "length": 17839
+    },
+    "reasonsUnavailable.strategy": {
+      "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041",
+      "length": 294
+    },
+    "reasonsUnavailable.review": {
+      "sha256": "f32d5e7db1dc72bfcc3900919f127025b5b5d5997b44ffd5162c57a8144d48d6",
+      "length": 2898
+    },
+    "noPeriods.overview": {
+      "sha256": "4d64f7ff09a3e73ba7823c2066783873a392fd55b25a1c201d237bbc7da74262",
+      "length": 1603
+    },
+    "noPeriods.performance": {
+      "sha256": "f6de9284dc591743fbdb7ffe96df65f7e47a713e80fc2d65b566b72b63fde3d3",
+      "length": 128
+    },
+    "noPeriods.strategy": {
+      "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041",
+      "length": 294
+    },
+    "noPeriods.review": {
+      "sha256": "4a4af1604fe8825c51f4d8d9ef22db7ece56aa09871df0b5377b213b01c41153",
+      "length": 1942
+    },
+    "okNoComparison.overview": {
+      "sha256": "0ca69bd0d226d5e797f440e2f066d1720fa12441ad380cd5473bcd03cd22dc2c",
+      "length": 9149
+    },
+    "okNoComparison.performance": {
+      "sha256": "42c90363b9aabaf756ae2af718d8922c30db7dc7a5f7171855fcdebc1af29232",
+      "length": 17877
+    },
+    "okNoComparison.strategy": {
+      "sha256": "9606c59d6a6cbd49bf5a9f3804bfd5aa9169b25d4e7bb0f1d759e8786fd3f041",
+      "length": 294
+    },
+    "okNoComparison.review": {
+      "sha256": "cea4abba823060497a25601a6594aa36abe7a29b915410b06df8b6296c769ed9",
+      "length": 7619
+    }
   }
 }

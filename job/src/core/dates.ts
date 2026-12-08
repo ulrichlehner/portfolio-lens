@@ -62,3 +62,9 @@ export const isBefore = (a: string, b: string) => a < b;
 export const isAfter = (a: string, b: string) => a > b;
 export const minDate = (a: string, b: string) => (a < b ? a : b);
 export const maxDate = (a: string, b: string) => (a > b ? a : b);
+
+/** Whole years from a to b, like ChronoUnit.YEARS.between for a on or before b. */
+export function yearsBetween(a: string, b: string): number {
+  const years = yearOf(b) - yearOf(a);
+  return b.substring(5) < a.substring(5) ? years - 1 : years;
+}

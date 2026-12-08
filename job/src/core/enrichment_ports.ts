@@ -1,27 +1,10 @@
-// The small contracts the provider clients need from classes that later parts port (4b: CompositionRequestBudget,
-// CompositionRefreshCoordinator; 4c: CompanyEnrichmentCache, CompanyEnrichmentService). Each is the part of the Java
-// type that the providers use; the ported classes implement or replace them and these definitions move there.
+// The small contracts the provider clients need from classes that part 4c ports (CompanyEnrichmentCache,
+// CompanyEnrichmentService). Each is the part of the Java type that the providers use; the ported classes implement or
+// replace them and these definitions move there.
 import { IoError } from "../http/io_error.ts";
 import type { CompanyProfile } from "./company_profile.ts";
-import type { CompositionResult, ProviderAccount } from "./composition.ts";
+import type { ProviderAccount } from "./composition.ts";
 import type { RegisterRecord } from "./register_record.ts";
-
-/** CompositionRefreshCoordinator.EnrichmentFailure: an optional sanitized failure signal from an enrichment transport. */
-export class EnrichmentFailure extends IoError {
-  constructor(readonly result: CompositionResult) {
-    super("enrichment failure");
-    this.name = "EnrichmentFailure";
-    if (result.status === "RECEIVED") throw new RangeError("a failure is no received result");
-  }
-}
-
-/** CompositionRequestBudget: the request allowance of a provider account. */
-export interface RequestBudget {
-  /** Admits the units, or refuses them. */
-  acquirePermit(account: ProviderAccount, units: number): boolean;
-  /** Notes the outcome of a request: a status the budget counts, and when to retry. */
-  record(account: ProviderAccount, result: CompositionResult): void;
-}
 
 /** CompanyEnrichmentCache.Cached: a cached answer; a null value is a stored "not found". */
 export interface Cached<T> {

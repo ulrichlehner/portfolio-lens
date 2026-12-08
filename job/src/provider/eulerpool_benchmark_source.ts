@@ -7,7 +7,7 @@ import { BenchmarkFailure, type BenchmarkSource, type FxRange, type Profile } fr
 import { compositionResult, type CompositionStatus, type ProviderAccount } from "../core/composition.ts";
 import { type Clock, instantText, plusDays } from "../core/dates.ts";
 import { Dec } from "../core/decimal.ts";
-import type { RequestBudget } from "../core/enrichment_ports.ts";
+import type { CompositionRequestBudget } from "../core/composition_request_budget.ts";
 import { isValid } from "./composition_credentials.ts";
 import { type CredentialAccess, retryAfter, type Transport } from "./eulerpool_fund_composition_provider.ts";
 import { field, isObject, Num, parseStrict } from "./provider_json.ts";
@@ -26,7 +26,7 @@ export class EulerpoolBenchmarkSource implements BenchmarkSource {
   readonly #transport: Transport;
   readonly #clock: Clock;
   readonly #localStorageConfirmed: () => boolean;
-  readonly #budget: RequestBudget;
+  readonly #budget: CompositionRequestBudget;
 
   constructor(
     account: ProviderAccount,
@@ -34,7 +34,7 @@ export class EulerpoolBenchmarkSource implements BenchmarkSource {
     transport: Transport,
     clock: Clock,
     localStorageConfirmed: () => boolean,
-    budget: RequestBudget,
+    budget: CompositionRequestBudget,
   ) {
     this.#account = account;
     this.#credentials = credentials;

@@ -31,7 +31,8 @@ import {
 } from "../core/composition_persistence_policy.ts";
 import { type Clock, instantText, parseDate, parseHttpDate, parseInstant, plusSeconds } from "../core/dates.ts";
 import { Dec } from "../core/decimal.ts";
-import { EnrichmentFailure, type ProfileCache } from "../core/enrichment_ports.ts";
+import { EnrichmentFailure } from "../core/composition_refresh_coordinator.ts";
+import type { ProfileCache } from "../core/enrichment_ports.ts";
 import {
   type Identifier,
   identifier,

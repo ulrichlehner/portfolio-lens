@@ -1,7 +1,7 @@
 {
   "tasks": {
     "check": "deno fmt --check && deno lint && deno check src/ test/ scripts/",
-    "test": "rm -rf coverage && deno test --allow-read --allow-run --allow-net=127.0.0.1 --coverage=coverage/raw test/",
+    "test": "rm -rf coverage && deno test --allow-read --allow-write --allow-run --allow-net=127.0.0.1 --coverage=coverage/raw test/",
     "coverage": "deno coverage coverage/raw --lcov --output=coverage/lcov.info && deno run --allow-read scripts/coverage-check.ts coverage/lcov.info",
     "types": "deno run --allow-read --allow-run --allow-write=src/data scripts/schema-types.ts",
     "map": "deno run --allow-read --allow-write=test/MAP.md scripts/test-map.ts",

@@ -1,10 +1,10 @@
 // Port of EulerpoolBenchmarkSourceTest: requests of the benchmark source on a fake transport; prices and keys are
-// invented. The budget is a stand-in that admits units up to its capacity (test/support/fake_budget.ts): the tests of
-// what the real budget does with the outcomes (a pause after a rate limit, a suspension after an authentication
-// failure) are ported with the budget in part 4b; here the outcomes the source records are checked instead.
+// invented. The budget is the real one, like in the Java test; the RecordingBudget only keeps what the source recorded,
+// for the test of the outcomes below.
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { BenchmarkFailure, type BenchmarkFailureReason, FX_RANGES } from "../../src/core/benchmark_source.ts";
-import { providerAccount } from "../../src/core/composition.ts";
+import { type CompositionResult, type ProviderAccount, providerAccount } from "../../src/core/composition.ts";
+import { CompositionRequestBudget } from "../../src/core/composition_request_budget.ts";
 import { IoError } from "../../src/http/io_error.ts";
 import { EulerpoolBenchmarkSource } from "../../src/provider/eulerpool_benchmark_source.ts";
 import {
@@ -13,7 +13,6 @@ import {
   ID,
 } from "../../src/provider/eulerpool_fund_composition_provider.ts";
 import { assertDec } from "../support/decimal.ts";
-import { FakeBudget } from "../support/fake_budget.ts";
 
 const CLOCK = () => new Date("2026-05-20T12:00:00Z");
 const ACCOUNT = providerAccount(ID, "local");
@@ -28,7 +27,7 @@ class Fixture {
   confirmed = true;
   key: string | null = KEY;
   answers: (url: URL) => EulerpoolResponse = () => eulerpoolResponse(404, null);
-  budget = new FakeBudget(10);
+  budget: RecordingBudget = new RecordingBudget(ID, CLOCK, 10, 24 * 3600, 600);
 
   source() {
     return new EulerpoolBenchmarkSource(
@@ -43,6 +42,16 @@ class Fixture {
       () => this.confirmed,
       this.budget,
     );
+  }
+}
+
+/** The real budget that also keeps the results recorded for it. */
+class RecordingBudget extends CompositionRequestBudget {
+  readonly recorded: CompositionResult[] = [];
+
+  override record(account: ProviderAccount, result: CompositionResult): void {
+    this.recorded.push(result);
+    super.record(account, result);
   }
 }
 
@@ -74,7 +83,7 @@ Deno.test("EulerpoolBenchmarkSourceTest.testProfileQuotesAndFxRequestsCarryOnlyI
   ]);
   assertEquals(f.authorizations, [`Bearer ${KEY}`, `Bearer ${KEY}`, `Bearer ${KEY}`]);
   for (const uri of f.uris) assertFalse(uri.toString().includes(KEY));
-  assertEquals(f.budget.used, 3);
+  assertEquals(f.budget.usage().used, 3);
 });
 
 Deno.test("EulerpoolBenchmarkSourceTest.testNoRequestWithoutKey", async () => {
@@ -82,7 +91,7 @@ Deno.test("EulerpoolBenchmarkSourceTest.testNoRequestWithoutKey", async () => {
   f.key = null;
   assertEquals(await reason(f.source().priceCurrency(ISIN)), "NO_KEY");
   assertEquals(f.uris, []);
-  assertEquals(f.budget.used, 0);
+  assertEquals(f.budget.usage().used, 0);
 });
 
 Deno.test("EulerpoolBenchmarkSourceTest.testNoRequestWithoutConfirmation", async () => {
@@ -94,7 +103,7 @@ Deno.test("EulerpoolBenchmarkSourceTest.testNoRequestWithoutConfirmation", async
 
 Deno.test("EulerpoolBenchmarkSourceTest.testBudgetRefusalMakesNoRequest", async () => {
   const f = new Fixture();
-  f.budget = new FakeBudget(0);
+  f.budget = new RecordingBudget(ID, CLOCK, 0, 24 * 3600, 600);
   assertEquals(await reason(f.source().priceCurrency(ISIN)), "BUDGET");
   assertEquals(f.uris, []);
 });
@@ -115,6 +124,23 @@ Deno.test("EulerpoolBenchmarkSourceTest.testMalformedSeries", async () => {
     f.answers = () => ok(body);
     assertEquals(await reason(f.source().quotes(ISIN, "2026-01-01", "2026-01-31")), "MALFORMED", body);
   }
+});
+
+Deno.test("EulerpoolBenchmarkSourceTest.testHttpFailuresAreReasonsNotExceptionsWithPayload", async () => {
+  const f = new Fixture();
+  f.answers = () => eulerpoolResponse(500, null);
+  assertEquals(await reason(f.source().priceCurrency(ISIN)), "HTTP");
+  f.answers = () => eulerpoolResponse(429, null, "120");
+  assertEquals(await reason(f.source().priceCurrency(ISIN)), "RATE_LIMITED");
+  // the rate limit pauses further requests
+  assertEquals(await reason(f.source().priceCurrency(ISIN)), "BUDGET");
+});
+
+Deno.test("EulerpoolBenchmarkSourceTest.testAuthenticationFailureSuspendsTheAccount", async () => {
+  const f = new Fixture();
+  f.answers = () => eulerpoolResponse(401, null);
+  assertEquals(await reason(f.source().priceCurrency(ISIN)), "AUTHENTICATION");
+  assert(f.budget.isSuspended(ACCOUNT));
 });
 
 Deno.test("EulerpoolBenchmarkSourceTest.testTransportFailureAndInvalidKey", async () => {
@@ -155,9 +181,11 @@ Deno.test("benchmark source: the outcome of every status is recorded for the bud
     [404, "HTTP", "UNAVAILABLE", null],
   ];
   for (const [status, expected, recorded, retryAfter] of cases) {
-    f.answers = () => eulerpoolResponse(status, null, "120");
-    assertEquals(await reason(f.source().priceCurrency(ISIN)), expected, String(status));
-    const last = f.budget.recorded.at(-1)!;
+    // a fixture of its own: the real budget pauses after a rate limit and stops after an authentication failure
+    const each = new Fixture();
+    each.answers = () => eulerpoolResponse(status, null, "120");
+    assertEquals(await reason(each.source().priceCurrency(ISIN)), expected, String(status));
+    const last = each.budget.recorded.at(-1)!;
     assertEquals([last.status, last.retryAfter], [recorded, retryAfter], String(status));
     assertEquals(last.composition, null);
   }

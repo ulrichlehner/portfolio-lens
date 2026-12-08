@@ -22,7 +22,7 @@ Java tests go with the Java code.
   providers, and the answers), exported by the Java tests; a parity harness that runs a TypeScript module and its Java
   counterpart on the same fixtures and fails on any difference; page data types generated from `schema-1.json` and
   shared with `web/`; coverage reports for Java (JaCoCo) and TypeScript (`deno coverage`) in CI, with today's Java
-  coverage per package as the baseline; the test map. ADR 0002 records runtime, distribution, tests and the cutover
+  coverage per class as the baseline; the test map. ADR 0002 records runtime, distribution, tests and the cutover
   rule.
 - **Phase 1, reading:** the PP REST client and model (`source/`), the HTTP layer with its request budget.
 - **Phase 2, performance:** returns, benchmark and gold comparison, stretches, tax rate, strategy check and bets

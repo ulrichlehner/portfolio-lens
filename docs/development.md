@@ -6,11 +6,12 @@ Requirements on the host: git and Docker. No Java or Maven: everything runs in a
 scripts/dev.sh            # list of commands
 scripts/dev.sh test       # unit and integration tests
 scripts/dev.sh web test   # the new page: check, test, build or demo
+scripts/dev.sh job test   # the TypeScript port of the job
 scripts/openspec list     # OpenSpec changes
 ```
 
 Or open the folder in VS Code and choose "Dev Containers: Reopen in Container" (needs Docker or
-Podman). The dev image starts from the agent-playbook image and adds Java 21, Maven and socat
+Podman). The dev image starts from the agent-playbook image and adds Java 21, Maven, Deno and socat
 ([`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile)); put every new dev tool there. The rules for
 contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are planned with
 [OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written: tell the
@@ -23,6 +24,29 @@ jar writes the classic page as `index.html`.
 dark, axe-core) run in CI.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
 works only in the dev container or on the host.
+
+## TypeScript port of the job
+
+The job is moving from Java to TypeScript on Deno, one module at a time
+([ADR 0002](adr/0002-port-job-to-deno-module-by-module.md)). Releases stay Java until the TypeScript job writes the
+same page data for every golden file. The port lives in [`job/`](../job/):
+
+```bash
+scripts/dev.sh job check        # format, lint, type check
+scripts/dev.sh job test         # tests on recorded fixtures
+scripts/dev.sh job coverage     # line coverage against the Java baseline
+scripts/dev.sh job up-to-date   # generated page data types and test map are current
+```
+
+- `src/` mirrors the Java packages. A ported file is listed in `test/port.json` with the Java classes it replaces.
+- A ported test keeps its Java name, `Deno.test("<JavaTestClass>.<method>", ...)`. `scripts/dev.sh job map`
+  updates [`job/test/MAP.md`](../job/test/MAP.md), the list of every Java test and its port.
+- The page data types in `src/data/page_data.ts` are generated from the schema (`scripts/dev.sh job types`); the
+  new page checks its own types against them.
+- The Java golden tests record their HTTP exchanges in `src/test/resources/recorded/` (rewritten with
+  `-Dlens.golden.update=true`); `test/harness/` replays them and compares the output with the golden files.
+- `scripts/dev.sh test` writes the Java coverage (JaCoCo) to `target/site/jacoco/`; `scripts/dev.sh job baseline`
+  turns it into `test/coverage-baseline.json`, the bar each ported file must reach.
 
 ## Running against Portfolio Performance on this machine
 

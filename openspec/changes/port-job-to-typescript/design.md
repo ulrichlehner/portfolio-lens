@@ -50,8 +50,8 @@ classic page goes with the Java code.
 
 ### D8. Layout
 `job/` holds `deno.json`, `src/` mirroring the Java packages (`source`, `http`, `provider`, `core`, `job`, `data`),
-and `test/`. The page data types are generated from `src/main/resources/schema-1.json` into a module both `job/`
-and `web/` import.
+and `test/`. The page data types are generated from `src/main/resources/page-data/schema-1.json` into
+`job/src/data/page_data.ts`; `job/` uses them and `web/` checks its own, narrower types against them at compile time.
 
 ## Risks
 

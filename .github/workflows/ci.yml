@@ -120,6 +120,25 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
 
+  # The TypeScript port of the job (change port-job-to-typescript): format, lint, types, generated files up to
+  # date, tests on recorded fixtures, and line coverage of each ported module against the Java baseline.
+  job:
+    name: TypeScript job
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: job
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.8
+      - run: deno task check
+      - run: deno task up-to-date
+      - run: deno task test
+      - run: deno task coverage
+
   # The required check: passes only when the build passed on every Java version of the matrix.
   build-result:
     name: Maven build

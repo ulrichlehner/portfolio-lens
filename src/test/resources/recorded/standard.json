@@ -1,0 +1,205 @@
+{
+  "recording": "standard",
+  "exchanges": [
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/profile/DE0007164600",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"isin\":\"DE0007164600\",\"ticker\":\"T\",\"name\":\"SAP\",\"logo\":null,\"country\":\"Germany\",\"currency\":\"EUR\",\"employees\":1,\"sector\":\"Technology\",\"industry\":\"Invented industry\",\"ipo\":null,\"mcap\":1000.0,\"shares\":1.0,\"website\":null,\"wkn\":null,\"description\":\"Invented\"}"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/profile/US0378331005",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"isin\":\"US0378331005\",\"ticker\":\"T\",\"name\":\"Apple\",\"logo\":null,\"country\":\"United States\",\"currency\":\"USD\",\"employees\":1,\"sector\":\"Technology\",\"industry\":\"Invented industry\",\"ipo\":null,\"mcap\":1000.0,\"shares\":1.0,\"website\":null,\"wkn\":null,\"description\":\"Invented\"}"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/profile/US5949181045",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"isin\":\"US5949181045\",\"ticker\":\"T\",\"name\":\"Microsoft\",\"logo\":null,\"country\":\"United States\",\"currency\":\"USD\",\"employees\":1,\"sector\":\"Technology\",\"industry\":\"Invented industry\",\"ipo\":null,\"mcap\":1000.0,\"shares\":1.0,\"website\":null,\"wkn\":null,\"description\":\"Invented\"}"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/profile/US67066G1040",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"isin\":\"US67066G1040\",\"ticker\":\"T\",\"name\":\"NVIDIA\",\"logo\":null,\"country\":\"United States\",\"currency\":\"USD\",\"employees\":1,\"sector\":\"Technology\",\"industry\":\"Invented industry\",\"ipo\":null,\"mcap\":1000.0,\"shares\":1.0,\"website\":null,\"wkn\":null,\"description\":\"Invented\"}"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/regions/DE0007164600",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[]"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/regions/US0378331005",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[]"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/regions/US5949181045",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[]"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/regions/US67066G1040",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[]"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/search?q=IE00B4L5Y983",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"count\":1,\"results\":[{\"isin\":\"IE00B4L5Y983\",\"name\":\"Synthetic ETF\",\"ticker\":\"ETF.T\",\"type\":\"etf\",\"currency\":null}]}"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/equity/search?q=IE00BK5BQT80",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"count\":1,\"results\":[{\"isin\":\"IE00BK5BQT80\",\"name\":\"Synthetic ETF\",\"ticker\":\"ETF.T\",\"type\":\"etf\",\"currency\":null}]}"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/etf/holdings/DE0007164600",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/etf/holdings/IE00B4L5Y983",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[{\"etf_symbol\":\"IE00B4L5Y983\",\"symbol\":\"APPLE\",\"name\":\"Apple\",\"isin\":\"US0378331005\",\"cusip\":null,\"percent\":45.5,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"},{\"etf_symbol\":\"IE00B4L5Y983\",\"symbol\":\"MICROSOFT\",\"name\":\"Microsoft\",\"isin\":\"US5949181045\",\"cusip\":null,\"percent\":30,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"},{\"etf_symbol\":\"IE00B4L5Y983\",\"symbol\":\"NVIDIA\",\"name\":\"NVIDIA\",\"isin\":\"US67066G1040\",\"cusip\":null,\"percent\":20,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"},{\"etf_symbol\":\"IE00B4L5Y983\",\"symbol\":null,\"name\":\"Cash\",\"isin\":null,\"cusip\":null,\"percent\":4.5,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"}]"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/etf/holdings/IE00BK5BQT80",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[{\"etf_symbol\":\"IE00BK5BQT80\",\"symbol\":\"APPLE\",\"name\":\"Apple\",\"isin\":\"US0378331005\",\"cusip\":null,\"percent\":40,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"},{\"etf_symbol\":\"IE00BK5BQT80\",\"symbol\":\"MICROSOFT\",\"name\":\"Microsoft\",\"isin\":\"US5949181045\",\"cusip\":null,\"percent\":35,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"},{\"etf_symbol\":\"IE00BK5BQT80\",\"symbol\":\"SAP\",\"name\":\"SAP\",\"isin\":\"DE0007164600\",\"cusip\":null,\"percent\":25,\"share\":1,\"value\":1,\"assetType\":null,\"logo\":null,\"updated_at\":\"2026-07-01T00:00:00Z\"}]"
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/etf/holdings/US0378331005",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/etf/profile/DE000A0S9GB0",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    },
+    {
+      "url": "https://api.eulerpool.com/api/1/etf/profile/IE00BK5BQT80",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    },
+    {
+      "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bisin%5D=DE0007164600&page%5Bsize%5D=200",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"meta\":{\"pagination\":{\"total\":0}},\"data\":[]}"
+    },
+    {
+      "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bisin%5D=US0378331005&page%5Bsize%5D=200",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"meta\":{\"pagination\":{\"total\":0}},\"data\":[]}"
+    },
+    {
+      "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bisin%5D=US5949181045&page%5Bsize%5D=200",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"meta\":{\"pagination\":{\"total\":0}},\"data\":[]}"
+    },
+    {
+      "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bisin%5D=US67066G1040&page%5Bsize%5D=200",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"meta\":{\"pagination\":{\"total\":0}},\"data\":[]}"
+    },
+    {
+      "url": "pp:/v1/files",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"items\": [\n  {\"id\": \"5f3c1e2a-0b7d-4a1e-9c2f-000000000001\", \"alias\": \"main\", \"label\": \"synthetic.xml\",\n   \"path\": \"/synthetic/path/synthetic.xml\", \"lastSaved\": \"unknown field\"}\n]}\n"
+    },
+    {
+      "url": "pp:/v1/files/5f3c1e2a-0b7d-4a1e-9c2f-000000000001/holdings",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\n  \"date\": \"2026-07-20\",\n  \"reportingCurrency\": \"EUR\",\n  \"totalAssets\": {\"value\": 23340.50, \"currency\": \"EUR\"},\n  \"valuationNote\": \"field unknown to Lens\",\n  \"items\": [\n    {\"type\": \"instrument\", \"uuid\": \"00000000-0000-4000-8000-000000000001\", \"name\": \"Synthetic World Equity ETF\",\n     \"shares\": 120, \"price\": {\"value\": 100.00, \"currency\": \"EUR\", \"date\": \"2026-07-17\"},\n     \"valuation\": {\"value\": 12000.00, \"currency\": \"EUR\"}, \"weight\": 0.5141},\n    {\"type\": \"instrument\", \"uuid\": \"00000000-0000-4000-8000-000000000002\", \"name\": \"Synthetic US Share\",\n     \"shares\": 10, \"price\": {\"value\": 200.00, \"currency\": \"USD\", \"date\": \"2026-07-17\"},\n     \"valuation\": {\"value\": 1840.00, \"currency\": \"EUR\"}, \"localValuation\": {\"value\": 2000.00, \"currency\": \"USD\"},\n     \"weight\": 0.0788},\n    {\"type\": \"instrument\", \"uuid\": \"00000000-0000-4000-8000-000000000003\", \"name\": \"Synthetic German Share\",\n     \"shares\": 20, \"price\": {\"value\": 150.00, \"currency\": \"EUR\", \"date\": \"2026-07-17\"},\n     \"valuation\": {\"value\": 3000.00, \"currency\": \"EUR\"}, \"weight\": 0.1285},\n    {\"type\": \"instrument\", \"uuid\": \"00000000-0000-4000-8000-000000000004\", \"name\": \"Synthetic All-World ETF\",\n     \"shares\": 50.5, \"price\": {\"value\": 99.01, \"currency\": \"EUR\", \"date\": \"2026-07-17\"},\n     \"valuation\": {\"value\": 5000.00, \"currency\": \"EUR\"}, \"weight\": 0.2142},\n    {\"type\": \"instrument\", \"uuid\": \"00000000-0000-4000-8000-000000000005\", \"name\": \"Synthetic Unlisted Note\",\n     \"shares\": 1, \"price\": {\"value\": 1000.00, \"currency\": \"EUR\", \"date\": \"2026-07-01\"},\n     \"valuation\": {\"value\": 1000.00, \"currency\": \"EUR\"}, \"weight\": 0.0428},\n    {\"type\": \"cash-account\", \"uuid\": \"00000000-0000-4000-8000-0000000000c1\", \"name\": \"Synthetic Cash\",\n     \"valuation\": {\"value\": 500.50, \"currency\": \"EUR\"}, \"weight\": 0.0214},\n    {\"type\": \"crypto-wallet\", \"uuid\": \"00000000-0000-4000-8000-0000000000d1\", \"name\": \"Synthetic Wallet\",\n     \"valuation\": {\"value\": 0.00, \"currency\": \"EUR\"}, \"weight\": 0.0}\n  ]\n}\n"
+    },
+    {
+      "url": "pp:/v1/files/5f3c1e2a-0b7d-4a1e-9c2f-000000000001/instruments",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"items\": [\n  {\"uuid\": \"00000000-0000-4000-8000-000000000001\", \"name\": \"Synthetic World Equity ETF\", \"currencyCode\": \"EUR\",\n   \"isin\": \"IE00B4L5Y983\", \"tickerSymbol\": \"EUNL.DE\", \"attributes\": {\"ter\": 0.2}, \"logo\": \"unknown field\"},\n  {\"uuid\": \"00000000-0000-4000-8000-000000000002\", \"name\": \"Synthetic US Share\", \"currencyCode\": \"USD\",\n   \"isin\": \"US0378331005\", \"wkn\": \"865985\", \"tickerSymbol\": \"AAPL\"},\n  {\"uuid\": \"00000000-0000-4000-8000-000000000003\", \"name\": \"Synthetic German Share\", \"currencyCode\": \"EUR\",\n   \"isin\": \"DE0007164600\"},\n  {\"uuid\": \"00000000-0000-4000-8000-000000000004\", \"name\": \"Synthetic All-World ETF\", \"currencyCode\": \"EUR\",\n   \"isin\": \"IE00BK5BQT80\"},\n  {\"uuid\": \"00000000-0000-4000-8000-000000000005\", \"name\": \"Synthetic Unlisted Note\", \"currencyCode\": \"EUR\",\n   \"note\": \"no identifier on purpose\"},\n  {\"uuid\": \"00000000-0000-4000-8000-0000000000f1\", \"name\": \"Synthetic Index\", \"currencyCode\": null}\n]}\n"
+    },
+    {
+      "url": "pp:/v1/files/5f3c1e2a-0b7d-4a1e-9c2f-000000000001/trades?grouping=per-lot&costMethod=fifo&taxesAndFees=excluded&reportingCurrency=EUR",
+      "status": 404,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": "{\"type\": \"https://portfolio-performance.info/rest/problems/not-found\", \"title\": \"not-found\", \"status\": 404}"
+    },
+    {
+      "url": "pp:/v1/version",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"apiVersion\": \"1.2.0\", \"applicationVersion\": \"0.89.0\", \"buildChannel\": \"field unknown to Lens\"}\n"
+    }
+  ]
+}

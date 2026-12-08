@@ -75,12 +75,39 @@
                 </configuration>
             </plugin>
             <plugin>
+                <!-- line coverage per class, the baseline the TypeScript port must reach (change port-job-to-typescript) -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <id>agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <formats>
+                                <format>CSV</format>
+                                <format>HTML</format>
+                            </formats>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.6.1</version>
                 <configuration>
                     <!-- tests must not depend on the developer's locale or time zone -->
-                    <argLine>-Duser.language=en -Duser.country=US -Duser.timezone=UTC</argLine>
+                    <argLine>@{argLine} -Duser.language=en -Duser.country=US -Duser.timezone=UTC</argLine>
                     <!-- one JVM per CPU core; each runs its test classes one after another, so tests that add
                          log handlers or have run time limits stay correct -->
                     <forkCount>1C</forkCount>

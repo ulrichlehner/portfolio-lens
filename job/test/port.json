@@ -1,0 +1,4 @@
+{
+  "src/core/isin.ts": ["io.portfoliolens.core.Isin"],
+  "src/data/page_data.ts": []
+}

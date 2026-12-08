@@ -8,7 +8,7 @@ import { assertEquals } from "@std/assert";
 import { Dec, isDecimal, type Json, parseJson } from "../../src/core/decimal.ts";
 import { removeElements } from "./html_text.ts";
 
-const SCRIPT = /<script\b(?![^>]*application\/json)[^>]*>.*?<\/script\s*>|<style\b[^>]*>.*?<\/style\s*>/gs;
+const SCRIPT = /<script\b(?![^>]*application\/json)[^>]*>.*?<\/script[^>]*>|<style\b[^>]*>.*?<\/style[^>]*>/gis;
 const VARIANTS = /<script type="application\/json" id="(ov-data|perf-data)"[^>]*>(.*?)<\/script>/gs;
 const OTHER_JSON = /<script type="application\/json"[^>]*>.*?<\/script>/gs;
 /** The guide's texts: concepts, "How to read" notes and the tour, which explain and hold no figures of the portfolio. */

@@ -25,7 +25,7 @@ export function removeElements(html: string, element: RegExp): string {
 }
 
 /** The page without its scripts. */
-export const withoutScripts = (html: string): string => removeElements(html, /<script\b[\s\S]*?<\/script\s*>/g);
+export const withoutScripts = (html: string): string => removeElements(html, /<script\b[\s\S]*?<\/script[^>]*>/gi);
 
 /** The page without its styles. */
-export const withoutStyles = (html: string): string => removeElements(html, /<style\b[\s\S]*?<\/style\s*>/g);
+export const withoutStyles = (html: string): string => removeElements(html, /<style\b[\s\S]*?<\/style[^>]*>/gi);

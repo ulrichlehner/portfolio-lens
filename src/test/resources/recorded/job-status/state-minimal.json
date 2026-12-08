@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "salt": "000102030405060708090a0b0c0d0e0f",
+  "budget": {
+    "charges": [],
+    "providerRetryAt": "MIN"
+  },
+  "attempts": [],
+  "lookupBackoff": [],
+  "validationRules": 1,
+  "failedLookups": []
+}

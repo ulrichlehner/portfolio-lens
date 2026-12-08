@@ -1,0 +1,77 @@
+{
+  "lastCheckedAt": "2026-07-20T09:00:00Z",
+  "providerData": "enabled",
+  "result": "skipped",
+  "generatedAt": "2026-07-20T08:00:41.250Z",
+  "lastSuccessAt": "2026-07-20T08:00:41.250Z",
+  "pendingLookups": 3,
+  "nextAttemptAt": "2026-07-21T08:00:00Z",
+  "budget": {
+    "usedUnits": 120,
+    "capacityUnits": 20000,
+    "window": "PT24H",
+    "exhausted": false,
+    "nextUnitsFreeAt": "2026-07-21T08:00:00Z"
+  },
+  "performance": {
+    "state": "ok",
+    "periods": [
+      "ytd",
+      "1y",
+      "max"
+    ],
+    "tradeWarnings": 2
+  },
+  "benchmark": {
+    "state": "ok",
+    "firstPriceDate": "2020-01-02",
+    "lastPriceDate": "2026-07-17"
+  },
+  "gold": {
+    "state": "unavailable",
+    "reason": "prices unavailable"
+  },
+  "signals": {
+    "state": "ok",
+    "kinds": {
+      "behind-benchmark": {
+        "evaluated": true,
+        "count": 2
+      },
+      "behind-portfolio": {
+        "evaluated": true,
+        "count": 0
+      },
+      "return-for-risk": {
+        "evaluated": false,
+        "reason": "no-benchmark",
+        "count": 0
+      },
+      "fund-duplication": {
+        "evaluated": false,
+        "reason": "fewer-than-two-decomposed-funds",
+        "count": 0
+      },
+      "held-via-funds": {
+        "evaluated": false,
+        "reason": "no-look-through",
+        "count": 0
+      },
+      "small-position": {
+        "evaluated": false,
+        "reason": "no-trades",
+        "count": 0
+      },
+      "lot-at-loss": {
+        "evaluated": false,
+        "reason": "no-period",
+        "count": 0
+      },
+      "costs-vs-result": {
+        "evaluated": false,
+        "reason": "no-securities-value",
+        "count": 0
+      }
+    }
+  }
+}

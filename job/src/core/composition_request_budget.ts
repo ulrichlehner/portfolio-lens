@@ -5,7 +5,8 @@
 // `release`, so the budget reflects real usage. This cannot account for external clients. No timers, waiting, network
 // calls or disk writes are performed.
 //
-// Instants are ISO text at the interface and milliseconds inside; durations are seconds. Java guards every method with
+// Instants are ISO text at the interface and milliseconds inside; durations are seconds; the configuration revision is a
+// bigint, as it is a Java long (the job's key revision uses all 64 bits). Java guards every method with
 // a monitor; the single thread of the job needs none.
 import { type Clock, instantMillis, instantOfMillis } from "./dates.ts";
 import type { CompositionResult, ProviderAccount } from "./composition.ts";
@@ -23,7 +24,7 @@ export interface Charge {
  */
 export interface AccountSnapshot {
   readonly account: ProviderAccount;
-  readonly configuration: number;
+  readonly configuration: bigint;
   readonly suspended: boolean;
   readonly retryAt: string;
 }
@@ -52,7 +53,7 @@ export interface Usage {
 export const exhausted = (usage: Usage) => usage.used >= usage.capacity;
 
 interface AccountState {
-  configuration: number;
+  configuration: bigint;
   suspended: boolean;
   retryAt: number;
   /** Failures in a row; a single failure concerns one instrument, not the account. */
@@ -157,7 +158,7 @@ export class CompositionRequestBudget {
     const key = accountKey(account);
     let entry = this.#accounts.get(key);
     if (entry == null) {
-      entry = { account, state: { configuration: 0, suspended: false, retryAt: -Infinity, consecutiveFailures: 0 } };
+      entry = { account, state: { configuration: 0n, suspended: false, retryAt: -Infinity, consecutiveFailures: 0 } };
       this.#accounts.set(key, entry);
     }
     return entry.state;
@@ -285,7 +286,7 @@ export class CompositionRequestBudget {
    * An opaque, non-secret configuration revision, changed only by configuration events. Repeating the same revision
    * does not unlock authentication retries. Configuration never restores spent quota or removes provider backoff.
    */
-  configurationChanged(account: ProviderAccount, revision: number): boolean {
+  configurationChanged(account: ProviderAccount, revision: bigint): boolean {
     const state = this.#account(account);
     if (state.configuration === revision) return false;
     state.configuration = revision;

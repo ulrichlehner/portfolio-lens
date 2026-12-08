@@ -1,0 +1,21 @@
+http://127.0.0.1:5712|||false|false|true|20000|IE00BK5BQT80|DE000A0S9GB0|Limits[drawdown=Optional.empty, trackingError=Optional.empty, company=Optional.empty]|core=;bets=
+Settings[ppUrl=http://127.0.0.1:5712, ppFile=, key=unset, localStorageConfirmed=false]
+/home/synthetic/.cache/portfolio-lens PT2M Optional.empty
+http://127.0.0.1:5712|||false|false|true|20000|IE00BK5BQT80|DE000A0S9GB0|Limits[drawdown=Optional[0.25], trackingError=Optional[0.055], company=Optional[1.00]]|core=;bets=
+Settings[ppUrl=http://127.0.0.1:5712, ppFile=, key=unset, localStorageConfirmed=false]
+/home/synthetic/.cache/portfolio-lens PT2M Optional.empty
+http://127.0.0.1:5712|||false|false|true|20000|IE00BK5BQT80|DE000A0S9GB0|Limits[drawdown=Optional[1], trackingError=Optional[1E-9], company=Optional[0.12500]]|core=;bets=
+Settings[ppUrl=http://127.0.0.1:5712, ppFile=, key=unset, localStorageConfirmed=false]
+/home/synthetic/.cache/portfolio-lens PT2M Optional.empty
+http://127.0.0.1:5712|||false|false|true|20000|IE00BK5BQT80|DE000A0S9GB0|Limits[drawdown=Optional[1], trackingError=Optional[0.000005], company=Optional[1.0000]]|core=;bets=
+Settings[ppUrl=http://127.0.0.1:5712, ppFile=, key=unset, localStorageConfirmed=false]
+/home/synthetic/.cache/portfolio-lens PT2M Optional.empty
+http://localhost:5712|synthetic.portfolio|EUR|true|true|false|500||IE00B579F325|Limits[drawdown=Optional.empty, trackingError=Optional.empty, company=Optional.empty]|core=;bets=
+Settings[ppUrl=http://localhost:5712, ppFile=synthetic.portfolio, key=set, localStorageConfirmed=true]
+/home/synthetic/.cache/portfolio-lens PT2M Optional.empty
+http://127.0.0.1:5712|||false|false|true|20000|IE00BK5BQT80|DE000A0S9GB0|Limits[drawdown=Optional.empty, trackingError=Optional.empty, company=Optional.empty]|core=XX0000000002,XX0000000010,;bets=Emerging markets=XX0000000028+XX0000000036+;Energy=XX0000000044+;
+Settings[ppUrl=http://127.0.0.1:5712, ppFile=, key=unset, localStorageConfirmed=false]
+/home/synthetic/.cache/portfolio-lens PT2M Optional.empty
+http://127.0.0.1:5712|||true|false|true|20000|IE00BK5BQT80|DE000A0S9GB0|Limits[drawdown=Optional.empty, trackingError=Optional.empty, company=Optional.empty]|core=;bets=
+Settings[ppUrl=http://127.0.0.1:5712, ppFile=, key=set, localStorageConfirmed=false]
+/var/cache/lens PT2M Optional.empty

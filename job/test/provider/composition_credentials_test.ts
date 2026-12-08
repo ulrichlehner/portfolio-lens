@@ -34,14 +34,15 @@ Deno.test("CompositionCredentialsTest.testUnreadableStoreIsUnavailableWithoutLea
   assertEquals(await credentials.getBearerToken(ACCOUNT), null);
   const state = await credentials.state(ACCOUNT);
   assertEquals(state.mode, "UNAVAILABLE");
-  assertFalse(JSON.stringify(state).includes(KEY));
+  // the revision is a bigint (a Java long), which JSON.stringify does not take without a replacer
+  assertFalse(JSON.stringify(state, (_name, value) => typeof value === "bigint" ? String(value) : value).includes(KEY));
   assertFalse(JSON.stringify(credentials).includes(KEY));
   assertFalse(String(credentials).includes(KEY));
 });
 
 Deno.test("composition credentials: the revision comes from its own function and a missing key is not valid", async () => {
-  const credentials = new CompositionCredentials(() => Promise.resolve(KEY), () => 42);
-  assertEquals(await credentials.state(ACCOUNT), { mode: "CONFIGURED", revision: 42 });
-  assertEquals((await new CompositionCredentials(() => Promise.resolve(null)).state(ACCOUNT)).revision, 0);
+  const credentials = new CompositionCredentials(() => Promise.resolve(KEY), () => 42n);
+  assertEquals(await credentials.state(ACCOUNT), { mode: "CONFIGURED", revision: 42n });
+  assertEquals((await new CompositionCredentials(() => Promise.resolve(null)).state(ACCOUNT)).revision, 0n);
   assertFalse(isValid(null));
 });

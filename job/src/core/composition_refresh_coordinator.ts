@@ -534,7 +534,7 @@ export class CompositionRefreshCoordinator {
     pending.end();
   }
 
-  configurationChanged(account: ProviderAccount, revision: number): void {
+  configurationChanged(account: ProviderAccount, revision: bigint): void {
     if (this.#closed || !this.#budget.configurationChanged(account, revision)) return;
     for (const entry of this.#entries.values()) {
       if (!sameAccount(entry.account, account)) continue;

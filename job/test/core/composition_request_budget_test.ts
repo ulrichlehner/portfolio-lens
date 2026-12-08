@@ -52,7 +52,7 @@ Deno.test("CompositionRequestBudgetTest.testRetryAfterProtectsAllAccountsAndCann
   budget.record(second, result("RATE_LIMITED", f.clock.plusSeconds(1)));
   assertFalse(budget.acquirePermit(second, 1));
   assertEquals(budget.nextAvailable(second, 1), deadline);
-  budget.configurationChanged(first, 1);
+  budget.configurationChanged(first, 1n);
   assertFalse(budget.acquirePermit(first, 1));
   f.clock.advanceSeconds(2 * HOUR);
   assert(budget.acquirePermit(second, 1));
@@ -68,9 +68,9 @@ Deno.test("CompositionRequestBudgetTest.testAuthenticationAndEntitlementSuspensi
     assert(budget.isSuspended(first));
     assertFalse(budget.acquirePermit(first, 1));
     assert(budget.acquirePermit(second, 1));
-    assertFalse(budget.configurationChanged(first, 0));
+    assertFalse(budget.configurationChanged(first, 0n));
     assertFalse(budget.acquirePermit(first, 1));
-    assert(budget.configurationChanged(first, 1));
+    assert(budget.configurationChanged(first, 1n));
     assert(budget.acquirePermit(first, 1));
     assertFalse(budget.acquirePermit(first, 1));
   }
@@ -165,13 +165,13 @@ Deno.test("budget: the snapshot carries the state to a new budget, which restore
   budget.acquirePermit(second, 2);
   budget.record(second, result("AUTHENTICATION_FAILED", null));
   budget.record(first, result("RATE_LIMITED", f.clock.plusSeconds(3600)));
-  budget.configurationChanged(first, 7);
+  budget.configurationChanged(first, 7n);
   const snapshot = budget.snapshot();
   assertEquals(snapshot.charges.map((c) => c.units), [3, 2]);
   assertEquals(snapshot.providerRetryAt, f.clock.plusSeconds(3600));
   assertEquals(snapshot.accounts.map((a) => [a.account.accountId, a.configuration, a.suspended, a.retryAt]), [
-    ["first", 7, false, INSTANT_MIN],
-    ["second", 0, true, INSTANT_MIN],
+    ["first", 7n, false, INSTANT_MIN],
+    ["second", 0n, true, INSTANT_MIN],
   ]);
 
   const restored = f.budget(10);

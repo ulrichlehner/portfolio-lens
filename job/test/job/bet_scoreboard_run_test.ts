@@ -19,6 +19,7 @@ import {
   WORLD_ETF,
 } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
+import { stripTags } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -108,14 +109,14 @@ function cardRows(card: string): string[][] {
   for (const tr of card.matchAll(/<tr( class="([a-z ]+)")?>([\s\S]*?)<\/tr>/g)) {
     const cells = [tr[2] === undefined ? "" : tr[2]];
     for (const td of tr[3].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)) {
-      cells.push(td[1].replace(/<details><summary>|<\/summary><\/details>/g, "").replace(/<[^>]*>/g, "").trim());
+      cells.push(stripTags(td[1].replace(/<details><summary>|<\/summary><\/details>/g, "")).trim());
     }
     if (cells.length > 1) out.push(cells);
   }
   return out;
 }
 
-const cardText = (card: string): string => card.replace(/<[^>]*>/g, " ").replaceAll("&#39;", "'").replace(/\s+/g, " ");
+const cardText = (card: string): string => stripTags(card, " ").replaceAll("&#39;", "'").replace(/\s+/g, " ");
 
 const rowNamed = (rows: string[][], name: string): string[] => {
   const found = rows.find((r) => r.length > 1 && r[1].includes(name));

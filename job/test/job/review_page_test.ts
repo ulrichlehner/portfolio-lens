@@ -6,6 +6,7 @@ import { runPage } from "../support/page_run.ts";
 import * as Performance from "../support/synthetic_performance.ts";
 import { ALL_WORLD_ETF, SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
+import { stripTags } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -205,7 +206,7 @@ Deno.test("ReviewPageTest.testNoRecommendationWords", async () => {
   assert(Texts.ReviewStatement.includes("not recommendations"));
   assertFalse(Texts.ReviewStatement.includes("—"));
 
-  const text = review(await page(temp, 40, true)).replaceAll(Texts.ReviewStatement, "").replace(/<[^>]*>/g, " ")
+  const text = stripTags(review(await page(temp, 40, true)).replaceAll(Texts.ReviewStatement, ""), " ")
     .replace(/Synthetic [A-Za-z0-9 -]*/g, " ");
   const found = words.exec(text);
   assertEquals(found == null ? null : found[0], null);

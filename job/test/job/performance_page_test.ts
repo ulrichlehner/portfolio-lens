@@ -16,6 +16,7 @@ import { lensRun } from "../support/run_support.ts";
 import * as Performance from "../support/synthetic_performance.ts";
 import { ALL_WORLD_ETF, SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
+import { stripTags } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -107,8 +108,6 @@ function table(section: string, id: string): string {
 }
 
 const tableOf = (text: string, id: string) => between(text, `<table class="perf" data-id="${id}"`, "</table>");
-
-const stripTags = (text: string) => text.replace(/<[^>]*>/g, "");
 
 /** The rows of the value bridge: class, label and amount. */
 function bridgeRows(bridge: string): string[][] {
@@ -403,7 +402,7 @@ Deno.test("PerformancePageTest.testInstrumentTableIsSortedByContributionWithTota
   const section = performance(await page(temp, 40, true));
   const instruments = table(section, "instruments");
   // the guide marks some names as links to their concept (change add-page-guide)
-  const heads = [...instruments.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+  const heads = [...instruments.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) => stripTags(m[1]));
   // the figures a reader scans; the others are in the opened row (design D6)
   assertEquals(heads, ["Instrument", "Return", "vs benchmark", "Contribution", "Volatility", "Max drawdown"]);
   assert(
@@ -976,7 +975,7 @@ Deno.test("PerformancePageTest.testNoRecommendationWords", async () => {
   assert(caveat.includes("price only") && caveat.includes("accumulating ETF"));
 
   const section = performance(await page(temp, 40, true)).replaceAll(caveat, "");
-  const text = section.replace(/<[^>]*>/g, " ").replace(/Synthetic [A-Za-z0-9 -]*/g, " ");
+  const text = stripTags(section, " ").replace(/Synthetic [A-Za-z0-9 -]*/g, " ");
   assertEquals(words.exec(text)?.[0] ?? null, null);
 });
 
@@ -1057,7 +1056,7 @@ Deno.test("PerformancePageTest.testStrategyHasNoRecommendationWords", async () =
 
   const section = strategy(await page(temp, 40, true));
   assert(section.includes(Texts.StrategyCostTitle), section);
-  const text = section.replaceAll(Texts.StrategyNotice, "").replace(/<[^>]*>/g, " ")
+  const text = stripTags(section.replaceAll(Texts.StrategyNotice, ""), " ")
     .replace(/Synthetic [A-Za-z0-9 -]*/g, " ");
   assertEquals(words.exec(text)?.[0] ?? null, null);
 });

@@ -10,6 +10,7 @@ import { json } from "../support/recording_http.ts";
 import { SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
 import { assertWellFormed } from "../support/xml_check.ts";
+import { stripTags } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -105,7 +106,7 @@ function assertStructure(page: string): void {
     const sequence = [...head[1].matchAll(/<th class="([^"]*)"/g)].map((m) => m[1]).join("|");
     if (first == null) first = sequence;
     assertEquals(sequence, first);
-    const text = head[1].replace(/<[^>]*>/g, "|").replace(/\|+/g, "|");
+    const text = stripTags(head[1], "|").replace(/\|+/g, "|");
     assert(text.includes("|Held directly|Through funds|Total|Share|"), text);
   }
   assertEquals(tables, GROUPINGS.length);

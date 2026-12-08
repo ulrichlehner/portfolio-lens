@@ -9,7 +9,7 @@ import { compact, sorted } from "../../src/data/page_data_writer.ts";
 import { Num, parseStrict } from "../../src/provider/provider_json.ts";
 import { quote } from "../../src/job/gson.ts";
 
-const GOLDEN = new URL("../../../src/test/resources/golden/", import.meta.url);
+const GOLDEN = new URL("../data/golden/", import.meta.url);
 
 /** `new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls()` of a tree. */
 export function prettyWithNulls(value: Out, indent = ""): string {

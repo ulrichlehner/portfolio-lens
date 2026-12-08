@@ -1,4 +1,4 @@
-// Generates the page data types from the JSON schema (src/main/resources/page-data/schema-1.json) into
+// Generates the page data types from the JSON schema (job/schema/page-data/schema-1.json) into
 // job/src/data/page_data.ts, which job/ and web/ both use. With --check it fails when the file is out of date.
 
 type Schema = {
@@ -12,7 +12,7 @@ type Schema = {
   title?: string;
 };
 
-const SCHEMA = new URL("../../src/main/resources/page-data/schema-1.json", import.meta.url);
+const SCHEMA = new URL("../schema/page-data/schema-1.json", import.meta.url);
 const OUTPUT = new URL("../src/data/page_data.ts", import.meta.url);
 
 /** The TypeScript type for one schema node. */
@@ -66,7 +66,7 @@ function object(node: Schema, indent: string): string {
 /** The whole generated module. */
 export function generate(schema: Schema): string {
   return [
-    "// Generated from src/main/resources/page-data/schema-1.json by job/scripts/schema-types.ts. Do not edit.",
+    "// Generated from job/schema/page-data/schema-1.json by job/scripts/schema-types.ts. Do not edit.",
     "// Regenerate: deno task types",
     "",
     `/** ${schema.title ?? "Page data"} */`,

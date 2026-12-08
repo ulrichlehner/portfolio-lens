@@ -1,6 +1,6 @@
 // status.json and state.json are public interface: the output directory is read by monitoring and by the next run, the
 // cache directory by the next run of either job. The Java test StatusFixtureTest records what the Java classes write for
-// synthetic data in src/test/resources/recorded/job-status/. The tests here write the same data with the TypeScript
+// synthetic data in job/test/data/recorded/job-status/. The tests here write the same data with the TypeScript
 // classes, byte for byte, and read the recorded files.
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import type { AccountSnapshot } from "../../src/core/composition_request_budget.ts";
@@ -20,7 +20,7 @@ import { FILE as STATUS_FILE, type PerformanceStatus, StatusFile } from "../../s
 import { TempFolder } from "../support/temp_folder.ts";
 
 const RECORDED = decodeURIComponent(
-  new URL("../../../src/test/resources/recorded/job-status/", import.meta.url).pathname,
+  new URL("../data/recorded/job-status/", import.meta.url).pathname,
 );
 const START = "2026-07-20T08:00:00Z";
 const GENERATED = "2026-07-20T08:00:41.250Z";

@@ -4,7 +4,7 @@ import { owned, topShare, treeGroups, COUNTRY_GROUPS } from '../../src/lib/own';
 import { benchmarkSentence, concentrationHeadline, groupName, shareWords } from '../../src/lib/words';
 import type { PageData } from '../../src/lib/data';
 
-const golden = (name: string) => JSON.parse(readFileSync(new URL(`../../../src/test/resources/golden/${name}.json`, import.meta.url), 'utf8')) as PageData;
+const golden = (name: string) => JSON.parse(readFileSync(new URL(`../../../job/test/data/golden/${name}.json`, import.meta.url), 'utf8')) as PageData;
 
 describe('what you own', () => {
   it('reads the companies, their groups and the benchmark weights of the synthetic run', () => {

@@ -1,6 +1,6 @@
 // Port of FixturePrivacyTest: test data stays synthetic (AGENTS.md, Rule 1): every ISIN-shaped string in the test sources
 // and fixtures is either a well-known public instrument or an obviously invented code. The scan covers the sources of the
-// job and its tests, and the Java sources and fixtures that the tests share (`src/test`, `src/main`).
+// job, its tests and fixtures, and its schema.
 import { assertEquals } from "@std/assert";
 
 /** Widely published instruments, used only as identifiers with invented amounts. */
@@ -17,7 +17,7 @@ const PUBLIC_ISINS = new Set([
 
 const ISIN = /\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b/g;
 const INVENTED = /^(?:[A-Z]{2}0{5,}[0-9]+|SYNTHETIC[0-9]+)$/;
-const ROOTS = ["../../../src/test/", "../../../src/main/", "../../src/", "../../test/"];
+const ROOTS = ["../../src/", "../../test/", "../../schema/"];
 const SKIPPED = new Set(["node_modules", "coverage", ".git"]);
 
 function* files(dir: URL): Generator<URL> {

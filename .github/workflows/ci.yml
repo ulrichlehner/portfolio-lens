@@ -4,9 +4,7 @@
 #   the pull request already tested the merged commit, and a release builds and tests on its own.
 # - A pull request that changes only planning files (openspec/) or Markdown outside release/ skips
 #   the build steps (scripts/needs-build.sh). The job still runs and passes, because main requires
-#   the check "Maven build".
-# - Build and tests run on Java 21, the minimum and the release build, and on Java 25. The job
-#   "Maven build" passes only when both pass; main requires it under that name.
+#   the check "TypeScript job".
 name: CI
 
 on:
@@ -20,79 +18,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Maven build (Java ${{ matrix.java }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        java: ['21', '25']
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Decide whether the change needs a build
-        id: changes
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          files="$(git diff --name-only "origin/${BASE_REF}...${HEAD_SHA}")"
-          build="$(printf '%s\n' "${files}" | bash scripts/needs-build.sh)"
-          echo "build=${build}" >> "$GITHUB_OUTPUT"
-          if [ "${build}" = true ]; then
-            echo "Changed files need a build." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Only planning files and Markdown changed: build and tests skipped." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - uses: actions/setup-java@v6
-        if: steps.changes.outputs.build == 'true'
-        with:
-          distribution: temurin
-          java-version: ${{ matrix.java }}
-          cache: maven
-
-      # TreemapParityTest and PageSmokeTest run the page script in Node.js; without it they are skipped.
-      - uses: actions/setup-node@v6
-        if: steps.changes.outputs.build == 'true'
-        with:
-          node-version: '22'
-
-      - name: Test the build decision
-        run: bash scripts/needs-build.test.sh
-
-      - name: Test the version rule of the release workflow
-        if: steps.changes.outputs.build == 'true'
-        run: bash scripts/next-version.test.sh
-
-      - name: Test the release preview
-        if: steps.changes.outputs.build == 'true'
-        run: bash scripts/release-preview.test.sh
-
-      - name: Test the third-party check
-        if: steps.changes.outputs.build == 'true'
-        run: bash scripts/third-party-check.test.sh
-
-      # the new page goes into the jar, so it is built before Maven packs it
-      - name: Build the new page
-        if: steps.changes.outputs.build == 'true'
-        run: npm ci --prefix web && npm run build --prefix web
-
-      - name: Build and test
-        if: steps.changes.outputs.build == 'true'
-        run: mvn -B verify
-
-      - name: Fail if the Node.js tests were skipped
-        if: steps.changes.outputs.build == 'true'
-        run: |
-          if grep -l '<skipped' target/surefire-reports/TEST-*TreemapParityTest.xml target/surefire-reports/TEST-*PageSmokeTest.xml; then
-            echo "Node.js tests were skipped" >&2
-            exit 1
-          fi
-
   # The new page: type check, unit tests, and browser tests on synthetic page data (layout shifts, accessibility).
   web:
     name: New page
@@ -115,50 +40,81 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
 
-  # The TypeScript port of the job (change port-job-to-typescript): format, lint, types, generated files up to
-  # date, tests on recorded fixtures, and line coverage of each ported module against the Java baseline.
+  # The job (TypeScript on Deno): format, lint, types, generated files up to date, tests on recorded fixtures,
+  # line coverage of each module against the frozen Java baseline, the third-party list, and the tests of the
+  # repository scripts (build decision, version rule, release preview).
   job:
     name: TypeScript job
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: job
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      # The run tests write the new page from the web build, as the Maven build does.
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether the change needs a build
+        id: changes
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          files="$(git diff --name-only "origin/${BASE_REF}...${HEAD_SHA}")"
+          build="$(printf '%s\n' "${files}" | bash scripts/needs-build.sh)"
+          echo "build=${build}" >> "$GITHUB_OUTPUT"
+          if [ "${build}" = true ]; then
+            echo "Changed files need a build." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Only planning files and Markdown changed: build and tests skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Test the build decision
+        run: bash scripts/needs-build.test.sh
+
+      - name: Test the version rule of the release workflow
+        if: steps.changes.outputs.build == 'true'
+        run: bash scripts/next-version.test.sh
+
+      - name: Test the release preview
+        if: steps.changes.outputs.build == 'true'
+        run: bash scripts/release-preview.test.sh
+
+      # The run tests write the new page from the web build.
       - uses: actions/setup-node@v6
+        if: steps.changes.outputs.build == 'true'
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Build the new page
-        run: npm ci --prefix ../web && npm run build --prefix ../web
+        if: steps.changes.outputs.build == 'true'
+        run: npm ci --prefix web && npm run build --prefix web
       - uses: denoland/setup-deno@v2
+        if: steps.changes.outputs.build == 'true'
         with:
           deno-version: 2.9.8
-      - run: deno task check
-      - run: deno task up-to-date
-      - run: deno task test
-      - run: deno task coverage
+      - name: Check
+        if: steps.changes.outputs.build == 'true'
+        working-directory: job
+        run: deno task check
+      - name: Generated files up to date
+        if: steps.changes.outputs.build == 'true'
+        working-directory: job
+        run: deno task up-to-date
+      - name: Test
+        if: steps.changes.outputs.build == 'true'
+        working-directory: job
+        run: deno task test
+      - name: Coverage
+        if: steps.changes.outputs.build == 'true'
+        working-directory: job
+        run: deno task coverage
       # The release workflow runs the same check; here it fails the pull request that changes a dependency.
       - name: Check the third-party list
-        run: bash ../scripts/third-party-check.sh
-
-  # The required check: passes only when the build passed on every Java version of the matrix.
-  build-result:
-    name: Maven build
-    if: always()
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check the build on every Java version
-        env:
-          RESULT: ${{ needs.build.result }}
-        run: |
-          echo "Build on Java 21 and 25: ${RESULT}"
-          [ "${RESULT}" = success ]
+        if: steps.changes.outputs.build == 'true'
+        run: bash scripts/third-party-check.sh
+      - name: Test the third-party check
+        if: steps.changes.outputs.build == 'true'
+        run: bash scripts/third-party-check.test.sh
 
   # Shows in the pull request what the merge releases, and warns when it changes shipped code
   # without a feat, fix, perf or breaking commit. A warning does not fail the check.

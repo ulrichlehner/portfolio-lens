@@ -4,7 +4,7 @@ import type { PageData, Stretch } from '../../src/lib/data';
 import { addsUp, balance, gapTicks, holdings, sorted, stretchLabel, stretchName, whole } from '../../src/lib/drove';
 import { droveLine } from '../../src/lib/words';
 
-const data = JSON.parse(readFileSync(new URL('../../../src/test/resources/golden/performance.json', import.meta.url), 'utf8')) as PageData;
+const data = JSON.parse(readFileSync(new URL('../../../job/test/data/golden/performance.json', import.meta.url), 'utf8')) as PageData;
 const s = (kind: Stretch['kind'], opening: string, closing: string, difference = 0): Stretch => ({ kind, opening, closing, difference, partial: false });
 
 describe('holdings', () => {

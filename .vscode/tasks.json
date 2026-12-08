@@ -1,6 +1,6 @@
 {
   // Commands of this project. Keep the same labels in .zed/tasks.json (editor-check.sh compares them).
-  // The Lens tasks run scripts/dev.sh, so they work in a host window without Java as well as in the
+  // The Lens tasks run scripts/dev.sh, so they work in a host window without Deno as well as in the
   // dev container. "Lens check" and "Lens run" talk to Portfolio Performance on this machine with the
   // settings from scratch/lens.env (gitignored, see docs/lens.env.example); the page is written to
   // scratch/out/index.html and the cache stays in the Docker volume portfolio-lens-cache.

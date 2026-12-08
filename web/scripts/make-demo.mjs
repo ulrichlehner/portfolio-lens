@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { inventLookThrough } from './demo-own.mjs';
 
-const source = new URL('../../src/test/resources/golden/performance.json', import.meta.url);
+const source = new URL('../../job/test/data/golden/performance.json', import.meta.url);
 const data = JSON.parse(readFileSync(source, 'utf8'));
 let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;

@@ -1,6 +1,6 @@
 // Gate of task 19.2: a run of the TypeScript job reads the cache and the status that the Java job wrote. The Java job ran
 // the standard synthetic portfolio twice (`LensRun` against its fake PP server and the synthetic provider answers at
-// 2026-07-20T08:00:00Z, no benchmark): src/test/resources/recorded/run/ holds the `cache/` and `out/status.json` and
+// 2026-07-20T08:00:00Z, no benchmark): job/test/data/recorded/run/ holds the `cache/` and `out/status.json` and
 // `out/lens-data.json` of the first run (the binary files of the cache as hex text), the `lens-data.json` of a second run
 // on that cache that recalculates (`out/lens-data-rerun.json`) and the port of its fake PP server (`port.txt`), as the
 // address of PP is part of the fingerprint of the inputs. The tests here put that cache in place and run the TypeScript
@@ -16,7 +16,7 @@ import { environment, LogCapture, plusMinutes, settingsOf } from "../support/run
 import { SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
 
-const RECORDED = new URL("../../../src/test/resources/recorded/run/", import.meta.url);
+const RECORDED = new URL("../data/recorded/run/", import.meta.url);
 const TOKEN = "synthetic-pp-token";
 const JAVA_RUN = "2026-07-20T08:00:00Z";
 /** The port of the fake PP server of the Java run: the PP address is part of the fingerprint of the inputs. */

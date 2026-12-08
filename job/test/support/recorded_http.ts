@@ -1,8 +1,8 @@
 // Port of io.portfoliolens.testing.RecordedHttp, for comparing: records the HTTP exchanges of a full run (every URL with
 // its status, response headers and body; request headers never) and compares them with the file that the Java tests
-// record in `src/test/resources/recorded/<name>.json`. A run that differs from its file fails, so the inputs of the
-// TypeScript run are those of the Java run. The local PP's address becomes `pp:`. The Java class writes the file with
-// -Dlens.golden.update=true; the TypeScript class never writes.
+// record in `job/test/data/recorded/<name>.json`. A run that differs from its file fails, so the inputs of the
+// TypeScript run are those of the Java run. The local PP's address becomes `pp:`. The Java class wrote the file and is gone; the
+// TypeScript class never writes, the files are fixed test data.
 import { assertEquals } from "@std/assert";
 import type { HttpGet, HttpResponse } from "../../src/http/http_get.ts";
 
@@ -47,7 +47,7 @@ export class RecordedHttp {
 
   /** Fails unless the recorded exchanges are those of `<name>.json`. */
   assertRecorded(name: string): void {
-    const text = Deno.readTextFileSync(new URL(`../../../src/test/resources/recorded/${name}.json`, import.meta.url));
+    const text = Deno.readTextFileSync(new URL(`../data/recorded/${name}.json`, import.meta.url));
     const expected = JSON.parse(text) as { exchanges: ({ url: string } & Exchange)[] };
     for (const secret of this.secrets) if (text.includes(secret)) throw new Error(`recording ${name} holds a secret`);
     const actual = [...this.#exchanges].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([url, e]) => ({

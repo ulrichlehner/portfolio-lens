@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Portfolio Lens is a standalone, open-source (Apache-2.0) companion to Portfolio Performance (PP).
   It reads the open portfolio only through PP's local REST API v1 with GET requests and never writes to it.
-  Stack: Java 21 and Maven, kept as simple as possible; prefer the JDK over libraries.
+  Stack: TypeScript on Deno (job/) and Svelte (web/), kept as simple as possible; prefer the standard library over packages.
   All builds and tests run in Docker via scripts/dev.sh. Never plan steps that install tools on the host.
   Everything is public: artifacts must not contain personal or financial data (names, account numbers,
   amounts, holdings, ISINs from real portfolios, keys). Use synthetic examples only.
@@ -40,7 +40,7 @@ operations:
   apply:
     guidance:
       - Follow the section "Delegating to subagents" in AGENTS.md. Name a small model for every subagent and keep design work in the main session.
-      - Run builds and tests one at a time, because they share target/.
+      - Run builds and tests one at a time, because they share job/coverage/ and web/build/.
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.

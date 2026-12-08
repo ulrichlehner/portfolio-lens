@@ -1,6 +1,6 @@
 // Gate of task 22.2: the classic page the TypeScript job writes on the two golden portfolios is byte for byte the page
-// the Java job writes. `test/data/java_page_vectors.json` holds the SHA-256 and the length of the Java pages (written by
-// `JavaVectorsTest` with `-Dlens.golden.update=true`); the runs are those of `PageDataTest` (standard and performance).
+// the Java job writes. `test/data/java_page_vectors.json` holds the SHA-256 and the length of the Java pages (written by the
+// Java `JavaVectorsTest`, which is gone: the file is fixed test data); the runs are those of `PageDataTest` (standard and performance).
 // The figures of these pages equal the golden files `*.figures.txt` in `PageDataTest.testStandardPortfolio` and
 // `PageDataTest.testPortfolioWithPerformance`, and those of the large portfolio in `LargePortfolioTest`.
 import { assertEquals } from "@std/assert";

@@ -4,7 +4,7 @@
 #
 # Usage: scripts/release-preview.sh <base-ref> <head-ref>
 #   Looks at the commits in <base-ref>..<head-ref> and the files they change. Prints a Markdown
-#   report on standard output and, when the branch changes code that ships (src/main, pom.xml,
+#   report on standard output and, when the branch changes code that ships (job/src, web/src,
 #   release/) but no commit is feat, fix, perf or breaking, a "::warning::" line for GitHub
 #   Actions. Always exits 0, a warning does not fail the check. Exit status 2 for wrong usage.
 set -euo pipefail
@@ -20,7 +20,7 @@ range="${base}..${head}"
 
 # the version only matters for the report; the level decides, so any base version will do
 changes="$(git log -z --no-merges --format=%B "${range}" | "${dir}/next-version.sh" --changes)"
-shipped="$(git diff --name-only "${base}...${head}" -- src/main pom.xml release | head -n 5)"
+shipped="$(git diff --name-only "${base}...${head}" -- job/src web/src release | head -n 5)"
 
 echo "### Release preview"
 echo

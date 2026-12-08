@@ -10,6 +10,8 @@ Updated: 2026-12-07 18:40
 - In Codex, run /hooks once and trust the playbook hooks, so session start and after-push run.
 - Run the playbook installer once by hand to update the skipped workflow files.
 
+- Change the required checks of the branch ruleset: require "TypeScript job" instead of "Maven build", "Maven build (Java 21)" and "Maven build (Java 25)" (the Java jobs are gone from CI).
+
 ## Workstreams
 
 | Workstream | State | Next step | Blocker |
@@ -26,8 +28,6 @@ Updated: 2026-12-07 18:40
 
 ## FYI
 
-- GitHub settings follow the playbook standard (applied 2026-12-05): squash only, ruleset, required checks automerge, dependencies, Maven build, playbook-files, Release preview, secrets.
-- CI got slower because the tests grew: `PerformancePageTest` alone takes about 150 s of the 270 s test run. Surefire now runs one JVM per CPU core; a full local run drops from 4:42 to 2:50.
-- In-JVM parallel JUnit fails: some tests add log handlers to shared loggers, and some have run time limits. Do not enable `junit.jupiter.execution.parallel` without fixing those tests first.
+- GitHub settings follow the playbook standard (applied 2026-12-05): squash only, ruleset, required checks automerge, dependencies, TypeScript job (the ruleset still names "Maven build" until the user changes it), playbook-files, Release preview, secrets.
 - `ci-time.sh` still lists "CI (push)" as slow: these are old runs. CI no longer runs on pushes to main.
 - `add-page-guide` (#94) and `add-whats-new` (#96) are merged and archived; their spec is `openspec/specs/page-guide/spec.md`. Archived changes are in `openspec/changes/archive/`.

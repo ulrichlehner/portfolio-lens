@@ -6,9 +6,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Tagged with the hash of the Dockerfile: a changed Dockerfile builds a new image.
 IMAGE="portfolio-lens-dev:$( (sha256sum "$ROOT/.devcontainer/Dockerfile" 2>/dev/null || shasum -a 256 "$ROOT/.devcontainer/Dockerfile") | cut -c1-12)"
 # The image runs as the user "node"; these containers run as root, as before, so the volumes
-# (/root/.m2 and /cache, created by root) stay writable.
+# (/deno-dir and /cache, created by root) stay writable.
 AS_ROOT=(-u root -e HOME=/root)
-VOLUME=portfolio-lens-m2
+# Deno's downloads (DENO_DIR).
+VOLUME=portfolio-lens-deno
 CACHE_VOLUME=portfolio-lens-cache
 # The new page's packages live in a volume, so the host keeps no Linux-only binaries in web/node_modules.
 WEB_VOLUME=portfolio-lens-web-modules
@@ -17,15 +18,16 @@ usage() {
     cat <<EOF
 Usage: scripts/dev.sh <command>
 
-  test [TestClass]   build the new page, then the unit tests, optionally only one test class
-  package            build the new page and the application
+  test [filter]      build the new page, then the job's tests (deno task test), optionally
+                     only the tests whose name contains the filter, e.g. PageDataTest
+  package            build the new page and compile the executable to dist/portfolio-lens
   web <task>         the new page in web/: check, test, build or demo (npm run <task>);
                      the browser tests (e2e) run in CI
-  job <task>         the TypeScript port in job/: check, test, coverage, types, map,
-                     baseline or up-to-date (deno task <task>)
-  check [options]    build, then check the configuration against Portfolio
+  job <task>         the job in job/: check, test, coverage, types, map, compile or
+                     up-to-date (deno task <task>)
+  check [options]    build the new page, then check the configuration against Portfolio
                      Performance on this machine (lens check)
-  run [options]      build, then make one Lens run (lens run): writes the page
+  run [options]      build the new page, then make one Lens run (lens run): writes the page
                      to scratch/out/index.html
                      Both read scratch/lens.env and keep the cache in the Docker
                      volume $CACHE_VOLUME; options go to Lens, e.g. --config <file>
@@ -43,20 +45,10 @@ image() {
     docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$ROOT/.devcontainer"
 }
 
-require_pom() {
-    [ -f "$ROOT/pom.xml" ] || { echo "No pom.xml yet: the build is added by the first implementation change" >&2; exit 1; }
-}
-
-mvn_in_docker() {
-    require_pom
-    image
-    docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" mvn -B "$@"
-}
-
-# Runs a Deno task in job/; Deno keeps its downloads in the Maven volume (DENO_DIR).
+# Runs a Deno task in job/; Deno keeps its downloads in a volume (DENO_DIR).
 job_in_docker() {
     image
-    docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/root/.m2 -e DENO_DIR=/root/.m2/deno -v "$ROOT":/src -w /src/job \
+    docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/deno-dir -e DENO_DIR=/deno-dir -v "$ROOT":/src -w /src/job \
         "$IMAGE" deno task "$@"
 }
 
@@ -74,14 +66,19 @@ case "$cmd" in
     test)
         web_in_docker build
         if [ $# -gt 0 ]; then
-            mvn_in_docker test -Dtest="$1" -Dsurefire.failIfNoSpecifiedTests=false
+            job_in_docker test --filter "$1"
         else
-            mvn_in_docker verify
+            job_in_docker test
         fi
         ;;
     package)
         web_in_docker build
-        mvn_in_docker package -DskipTests
+        # the executable of this machine's Linux architecture, as a container builds it
+        image
+        mkdir -p "$ROOT/dist"
+        docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/deno-dir -e DENO_DIR=/deno-dir -v "$ROOT":/src -w /src/job \
+            "$IMAGE" sh -c 'case "$(uname -m)" in aarch64|arm64) t=aarch64-unknown-linux-gnu;; *) t=x86_64-unknown-linux-gnu;; esac
+                exec deno task compile --target "$t" --version dev --output ../dist/portfolio-lens'
         ;;
     job)
         [ $# -gt 0 ] || { echo "Name a task: check, test, coverage, types, map, baseline or up-to-date" >&2; exit 1; }
@@ -93,7 +90,7 @@ case "$cmd" in
         ;;
     check|run)
         web_in_docker build >/dev/null
-        mvn_in_docker -q package -DskipTests
+        image
         env_file=()
         [ -f "$ROOT/scratch/lens.env" ] && env_file=(--env-file "$ROOT/scratch/lens.env")
         mkdir -p "$ROOT/scratch/out"
@@ -102,9 +99,9 @@ case "$cmd" in
         # PP only answers loopback requests: pp-forward.sh listens on the container's
         # 127.0.0.1:5712 and forwards to the host, so Lens keeps a loopback Host header.
         docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} ${env_file[@]+"${env_file[@]}"} \
-            -v "$CACHE_VOLUME":/cache -v "$ROOT":/src -w /src \
+            -v "$CACHE_VOLUME":/cache -v "$VOLUME":/deno-dir -e DENO_DIR=/deno-dir -v "$ROOT":/src -w /src \
             -e LENS_CACHE_DIR=/cache -e LENS_OUTPUT_DIR=/src/scratch/out \
-            "$IMAGE" sh -c '.devcontainer/pp-forward.sh & sleep 0.3; exec java -jar target/portfolio-lens.jar "$@"' lens "$cmd" "$@"
+            "$IMAGE" sh -c '.devcontainer/pp-forward.sh & sleep 0.3; exec deno run --config job/deno.json --allow-env=LENS_*,HOME,USERPROFILE,XDG_CACHE_HOME --allow-net --allow-read --allow-write job/src/main.ts "$@"' lens "$cmd" "$@"
         ;;
     page)
         page="$ROOT/scratch/out/index.html"
@@ -118,7 +115,7 @@ case "$cmd" in
             port="${LENS_PAGE_PORT:-8765}"
             url="http://127.0.0.1:$port/index.html"
             if ! curl -fs -o /dev/null "$url"; then
-                nohup jwebserver -b 127.0.0.1 -p "$port" -d "$ROOT/scratch/out" >/tmp/lens-page.log 2>&1 &
+                nohup deno run --allow-net --allow-read "$ROOT/scripts/serve-page.ts" "$ROOT/scratch/out" "$port" 127.0.0.1 >/tmp/lens-page.log 2>&1 &
                 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -fs -o /dev/null "$url" && break; sleep 0.5; done
                 curl -fs -o /dev/null "$url" || { echo "Could not serve the page, see /tmp/lens-page.log" >&2; exit 1; }
             fi
@@ -134,19 +131,19 @@ case "$cmd" in
         port="${PORT:-8765}"
         docker rm -f lens-page >/dev/null 2>&1 || true
         exec docker run --rm --name lens-page -p "127.0.0.1:$port:8765" -v "$ROOT/scratch/out":/page:ro \
-            "$IMAGE" jwebserver -b 0.0.0.0 -p 8765 -d /page
+            -v "$ROOT/scripts":/scripts:ro "$IMAGE" deno run --allow-net --allow-read /scripts/serve-page.ts /page 8765 0.0.0.0
         ;;
     shell)
         image
         tty=()
         [ -t 0 ] && [ -t 1 ] && tty=(-it)
-        docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" bash
+        docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} -v "$VOLUME":/deno-dir -e DENO_DIR=/deno-dir -v "$ROOT":/src -w /src "$IMAGE" bash
         ;;
     clean)
-        rm -rf "$ROOT/target" "$ROOT/web/build"
+        rm -rf "$ROOT/dist" "$ROOT/job/coverage" "$ROOT/web/build"
         ;;
     purge)
-        rm -rf "$ROOT/target" "$ROOT/web/build"
+        rm -rf "$ROOT/dist" "$ROOT/job/coverage" "$ROOT/web/build"
         for id in $(docker image ls -q portfolio-lens-dev | sort -u); do docker image rm -f "$id" >/dev/null || true; done
         docker volume rm "$VOLUME" 2>/dev/null || true
         docker volume rm "$CACHE_VOLUME" 2>/dev/null || true

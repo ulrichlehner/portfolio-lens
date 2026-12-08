@@ -1,4 +1,4 @@
-// Mirror of src/test/java/io/portfoliolens/page/SectionFixtures.java: the synthetic inputs of the four sections of the
+// Port of the former Java SectionFixtures: the synthetic inputs of the four sections of the
 // classic page that the vectors of java_page_vectors.json were produced on. The data is literal and the same in both
 // languages; every case renders the four sections.
 import type {

@@ -6,14 +6,7 @@ FROM ghcr.io/ulrichlehner/agent-playbook/devcontainer:0.47.0
 
 USER root
 
-# Java 21 and Maven from their official images.
-COPY --from=maven:3.9-eclipse-temurin-21 /opt/java/openjdk /opt/java/openjdk
-COPY --from=maven:3.9-eclipse-temurin-21 /usr/share/maven /usr/share/maven
-ENV JAVA_HOME=/opt/java/openjdk \
-    MAVEN_HOME=/usr/share/maven \
-    PATH=/opt/java/openjdk/bin:/usr/share/maven/bin:$PATH
-
-# Deno for the TypeScript port of the job in job/ (change port-job-to-typescript).
+# Deno for the job in job/.
 COPY --from=denoland/deno:bin-2.9.8 /deno /usr/local/bin/deno
 
 # socat forwards the container's 127.0.0.1:5712 to Portfolio Performance on the host

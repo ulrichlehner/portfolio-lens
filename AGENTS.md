@@ -7,35 +7,36 @@ only through PP's local REST API (v1). It is not part of PP and not supported by
 
 ## Where things are
 
-- Code: `src/main/java/io/portfoliolens/`, tests: `src/test/`, release files: `release/`.
+- Code: `job/src/` (TypeScript on Deno), tests and test data: `job/test/`, the new page: `web/`, release files: `release/`.
 - User docs: `README.md` and `docs/`. Specs: `openspec/specs/`. Page design: `openspec/specs/page-design/spec.md`.
-- Dev image: `.devcontainer/` (Java 21, Maven, Node.js, OpenSpec). Private files: `scratch/` (gitignored).
+- Dev image: `.devcontainer/` (Deno, Node.js, OpenSpec). Private files: `scratch/` (gitignored).
 
 ## Commands
 
 Everything runs in Docker through `scripts/dev.sh` (image `portfolio-lens-dev`, volumes
-`portfolio-lens-m2` and `portfolio-lens-cache`). Never run `mvn`, `java`, `node`, `npm` or `npx` on the host.
+`portfolio-lens-deno`, `portfolio-lens-cache` and `portfolio-lens-web-modules`). Never run `deno`, `node`, `npm` or `npx` on the host.
 
 | Task | Command |
 | :--- | :--- |
-| Unit tests (one class: add its name) | `scripts/dev.sh test` |
-| Build | `scripts/dev.sh package` |
+| Tests (a filter on the test name: add it) | `scripts/dev.sh test` |
+| Format, lint, types / coverage / generated files and test map / the new page | `scripts/dev.sh job check` / `job coverage` / `job up-to-date` / `web <task>` |
+| Build the executable | `scripts/dev.sh package` |
 | Check the configuration / one run against the local PP | `scripts/dev.sh check` / `scripts/dev.sh run` |
 | Open the page (Mac) / in the Claude app's browser pane | `scripts/dev.sh page` / `lens-page` in `.claude/launch.json` |
 | Shell, OpenSpec | `scripts/dev.sh shell`, `scripts/openspec list` |
 | Clean up (output / also image and volumes) | `scripts/dev.sh clean` / `scripts/dev.sh purge` |
 
-Builds and tests share `target/`: never run two at once. Never remove Docker resources of other projects.
+Builds and tests share `job/coverage/` and `web/build/`: never run two at once. Never remove Docker resources of other projects.
 The OpenSpec CLI runs only in Docker: on the host, skills that say `openspec <args>` use `scripts/openspec <args>`.
-Java autobuild stays off (`.vscode/settings.json`). No format on save without a checked-in formatter.
+`deno fmt` formats the job (`scripts/dev.sh job check` checks it). No format on save without a checked-in formatter.
 
 ## Project rules
 
 1. Public repo. Never commit personal data: names, account numbers, amounts, holdings, ISINs or files
    from real portfolios, provider keys, PP tokens. Real data goes only into `scratch/`. Fixtures are synthetic.
 2. License Apache-2.0. Copy no code written by others, in particular nothing from PP (EPL-1.0); the
-   user's own code from the PP development fork may be ported. Prefer the JDK; new dependencies need a
-   compatible license. Data such as country names comes from the JDK or a source that allows it.
+   user's own code from the PP development fork may be ported. Prefer the Deno and JavaScript standard library; new dependencies need a
+   compatible license. Data such as country names comes from a source that allows it (`job/src/core/countries.ts` is a frozen copy of the JDK's list).
 3. PP access: REST API v1 only (`http://127.0.0.1:5712/v1`, bearer token), GET only, never writes.
    Tolerate unknown fields and enum values; the reference is PP's `openapi.yaml` at tag `rest-api-v1.0.0`.
    PP answers only loopback requests without `Origin` and checks `Host`, so a container needs
@@ -51,34 +52,35 @@ Java autobuild stays off (`.vscode/settings.json`). No format on save without a 
    the release workflow copies the notice and links the other two.
 8. Page changes follow the page design spec. The page (`index.html`) is built from `web/`: tokens in
    `web/src/lib/tokens.css`; the classic page (`lens-classic.html`): tokens in
-   `src/main/java/io/portfoliolens/page/Style.java`. No colour, radius, control height or shadow outside the
+   `job/src/page/style.ts`. No colour, radius, control height or shadow outside the
    tokens. A new token goes into the spec first and has a light and a dark value. Chart colours are for data only;
    the accent is never data.
 9. Code, comments, commits, docs and specs in English.
 10. The guide belongs to the classic page. A classic page change that adds, moves or renames an element the guide points at updates the guide in the same PR:
-    tour steps, concepts, term marks and "How to read" notes (`Guide`, `GuideTexts`; `GuidePageTest` checks them).
-    A `feat` PR that users can see on the page adds a what's new entry at the top of `GuideTexts.WhatsNew`
+    tour steps, concepts, term marks and "How to read" notes (`job/src/page/guide.ts`, `guide_texts.ts`; the `GuidePageTest.*` Deno tests check them).
+    A `feat` PR that users can see on the page adds a what's new entry at the top of `WhatsNew` in `job/src/page/guide_texts.ts`
     (new id, today's date, its element, at most three sentences).
 
 ## Tests
 
 Every command runs in the dev image: `scripts/dev.sh` on the host or in the VS Code dev container. In
-the agent sandbox (`./agent`, no Docker) run Maven directly: `./agent sh -c 'mvn -B verify'`.
+the agent sandbox (`./agent`, no Docker) run Deno directly: build the page first (`npm ci --prefix web && npm run build --prefix web`),
+then `./agent sh -c 'cd job && deno task check && deno task test'`.
 
-- Unit: `scripts/dev.sh test` (JUnit; one class: `scripts/dev.sh test <Class>`). One suite holds the
-  unit and integration tests.
-- Integration: in the same suite: a fake PP server (`FakePpServer`), full Lens runs (`LensRunTest`), and
-  the page script in Node.js (`PageSmokeTest`, `TreemapParityTest`).
-- End-to-end: none - no browser tests yet; a run against a local PP (`scripts/dev.sh run`) is checked by hand.
+- Job: `scripts/dev.sh test` (Deno tests; filter by name: `scripts/dev.sh test <name>`). One suite holds the
+  unit and integration tests; `scripts/dev.sh job check` runs format, lint and types.
+- Integration: in the same suite: a fake PP server (`FakePpServer`), full Lens runs (`LensRunTest`), the page
+  script run in Deno (`PageSmokeTest`, `TreemapParityTest`), and the recorded exchanges and golden files in `job/test/data/`.
+- New page: `scripts/dev.sh web test` (unit tests); the browser tests (Playwright, axe) run in CI.
+- Coverage and map: `scripts/dev.sh job coverage` (each module reaches the frozen Java coverage) and
+  `scripts/dev.sh job up-to-date` (generated types, test map).
 - Scripts: `for t in scripts/*.test.sh; do bash "$t"; done`
-- All: `scripts/dev.sh test` and the script tests. CI ("Maven build") runs both on every PR.
+- All: `scripts/dev.sh test` and the script tests. CI ("TypeScript job", "New page") runs both on every PR.
 
 ## Stack
 
-- eclipse-temurin 21: `pom.xml` (`maven.compiler.release`), `.devcontainer/Dockerfile`, `.github/workflows/ci.yml` (also tests 25); the Java job is the reference until it is removed; guide https://adoptium.net/temurin/release-notes/; OpenRewrite recipes for Java upgrades
 - deno 2.9: `.devcontainer/Dockerfile`, `.github/workflows/ci.yml`, `.github/workflows/release.yml` (job tests and `deno compile` of the release executables); guide https://github.com/denoland/deno/releases
-- apache-maven 3.9: `.devcontainer/Dockerfile` (CI uses the runner's Maven); guide https://maven.apache.org/docs/history.html
-- nodejs 22: `.github/workflows/ci.yml`, `.github/workflows/release.yml` (page script tests); the dev image takes Node.js from the agent-playbook image
+- nodejs 22: `.github/workflows/ci.yml`, `.github/workflows/release.yml` (the new page build and tests); the dev image takes Node.js from the agent-playbook image
 - openspec 1.14: `.devcontainer/Dockerfile` (`OPENSPEC_VERSION`, kept with the generated skills); upgrade with `openspec update`
 
 <!-- agent-playbook:start (managed by agent-playbook; edit outside this block) -->

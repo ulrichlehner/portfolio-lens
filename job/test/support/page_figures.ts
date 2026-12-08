@@ -6,8 +6,9 @@
 // percentage, or a count of a list, or a sum of one field over a list.
 import { assertEquals } from "@std/assert";
 import { Dec, isDecimal, type Json, parseJson } from "../../src/core/decimal.ts";
+import { removeElements } from "./html_text.ts";
 
-const SCRIPT = /<script(?![^>]*application\/json)[^>]*>.*?<\/script>|<style[^>]*>.*?<\/style>/gs;
+const SCRIPT = /<script\b(?![^>]*application\/json)[^>]*>.*?<\/script\s*>|<style\b[^>]*>.*?<\/style\s*>/gs;
 const VARIANTS = /<script type="application\/json" id="(ov-data|perf-data)"[^>]*>(.*?)<\/script>/gs;
 const OTHER_JSON = /<script type="application\/json"[^>]*>.*?<\/script>/gs;
 /** The guide's texts: concepts, "How to read" notes and the tour, which explain and hold no figures of the portfolio. */
@@ -67,7 +68,7 @@ function unescape(text: string): string {
 /** The texts of the page that hold a figure, one line each, in page order. */
 export function texts(html: string): string[] {
   let parts = "";
-  let body = html.replace(SCRIPT, "");
+  let body = removeElements(html, SCRIPT);
   for (const variants of body.matchAll(VARIANTS)) {
     const out: string[] = [];
     strings(parseJson(variants[2].replaceAll("<\\/", "</")), out);

@@ -6,7 +6,7 @@ import { runPage } from "../support/page_run.ts";
 import * as Performance from "../support/synthetic_performance.ts";
 import { ALL_WORLD_ETF, SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
-import { stripTags } from "../support/html_text.ts";
+import { stripTags, withoutScripts } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -94,7 +94,7 @@ function tiles(reviewText: string): Tile[] {
 
 Deno.test("ReviewPageTest.testSectionListsEveryKindWithRuleAndThresholdWithoutScripts", async () => {
   using temp = new TempFolder();
-  const html = (await page(temp, 40, true)).replace(/<script[\s\S]*?<\/script>/g, "");
+  const html = withoutScripts(await page(temp, 40, true));
   const text = review(html);
   assert(text.includes("<h2>Signals</h2>"));
   assert(text.includes(Texts.ReviewStatement));

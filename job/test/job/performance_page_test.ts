@@ -16,7 +16,7 @@ import { lensRun } from "../support/run_support.ts";
 import * as Performance from "../support/synthetic_performance.ts";
 import { ALL_WORLD_ETF, SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
-import { stripTags } from "../support/html_text.ts";
+import { stripTags, withoutScripts, withoutStyles } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -341,7 +341,7 @@ Deno.test("PerformancePageTest.testWithBenchmarkShowsTheOneYearViewWithoutScript
   assert(section.includes('role="tablist"'));
 
   // the page without scripts: remove every script, the 1 year figures stay
-  const noScript = html.replace(/<script[\s\S]*?<\/script>/g, "");
+  const noScript = withoutScripts(html);
   const visible = performance(noScript);
   assert(
     visible.includes('<h3 class="perf-period">1 year<span class="perf-range">2025-07-20 to 2026-07-20'),
@@ -759,8 +759,7 @@ Deno.test("PerformancePageTest.testSubTabsAreNotInTheAddressWithoutScriptsAndOnl
 Deno.test("PerformancePageTest.testEveryIdOfThePageIsUnique", async () => {
   // benchmark, every period, built ones included, and signals: the variants of a period must not repeat ids
   using temp = new TempFolder();
-  const html = expanded(await page(temp, 40, true)).replace(/<script[\s\S]*?<\/script>/g, "")
-    .replace(/<style[\s\S]*?<\/style>/g, "");
+  const html = withoutStyles(withoutScripts(expanded(await page(temp, 40, true))));
   const seen = new Set<string>();
   const duplicates: string[] = [];
   let count = 0;

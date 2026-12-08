@@ -10,7 +10,7 @@ import { json } from "../support/recording_http.ts";
 import { SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
 import { assertWellFormed } from "../support/xml_check.ts";
-import { stripTags } from "../support/html_text.ts";
+import { stripTags, withoutScripts } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -302,7 +302,7 @@ Deno.test("PageSmokeTest.testPageWithoutScriptsShowsEveryView", async () => {
   const page = await render(temp);
   // the root element gets its view and the js class from the script only
   assert(page.startsWith('<!doctype html>\n<html lang="en">'));
-  const noScript = page.replace(/<script[\s\S]*?<\/script>/g, "");
+  const noScript = withoutScripts(page);
   assertFalse(noScript.includes('data-view="overview"></html') || noScript.includes('<html lang="en" '));
   for (const id of ["overview", "performance", "strategy", "review", "exposure", "funds", "quality"]) {
     assert(noScript.includes(`<section id="${id}" class="page-section">`), id);

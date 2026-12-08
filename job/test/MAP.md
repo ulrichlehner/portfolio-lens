@@ -524,7 +524,7 @@ Ported: 321 of 946 Java tests.
 | testFullPeriodToleranceIsSevenDays | test/core/review_signals_test.ts |
 | testBehindThePortfolioComparesBeforeTaxes | test/core/review_signals_test.ts |
 | testBehindThePortfolioUsesTheMonthlyReturnWithABenchmark | test/core/review_signals_test.ts |
-| testBenchmarkMaxDrawdownOfAKnownSeries | test/core/review_signals_test.ts |
+| testBenchmarkMaxDrawdownOfAKnownSeries | test/core/benchmark_prices_test.ts |
 | testLowerReturnAndDeeperDrawdownFires | test/core/review_signals_test.ts |
 | testLowerReturnAndSmallerDrawdownDoesNotFire | test/core/review_signals_test.ts |
 | testTwoFundsOverlappingBySeventyPercent | test/core/review_signals_test.ts |

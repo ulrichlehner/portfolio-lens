@@ -466,20 +466,7 @@ Deno.test("ReviewSignalsTest.testBehindThePortfolioUsesTheMonthlyReturnWithABenc
 
 // --- 2.5 return-for-risk ---
 
-Deno.test("ReviewSignalsTest.testBenchmarkMaxDrawdownOfAKnownSeries", () => {
-  // peak 120 falls to 90 (25 %), recovers to 130, falls to 117 (10 %)
-  const series = prices({
-    "2026-01-02": "100",
-    "2026-01-05": "120",
-    "2026-01-06": "90",
-    "2026-01-07": "130",
-    "2026-01-08": "117",
-  });
-  assertDec(series.maxDrawdown("2026-01-02", "2026-01-08"), "0.25");
-  // from the peak on only the later fall counts
-  assertDec(series.maxDrawdown("2026-01-07", "2026-01-08"), "0.1");
-  assertEquals(series.maxDrawdown("2025-06-01", "2026-01-08"), null);
-});
+// ReviewSignalsTest.testBenchmarkMaxDrawdownOfAKnownSeries is ported in benchmark_prices_test.ts.
 
 /** A series over the three-year window with a return of 25 % and a drawdown of 20 %. */
 const threeYearSeries = () =>

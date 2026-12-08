@@ -1,6 +1,6 @@
 # Blocks a PR while a PR it depends on is still open (ADR 0023, ADR 0056, agent-playbook).
 # Write "Depends on #12" in the PR description. Make the "dependencies" check required (./agent github-setup).
-# After the dependency merges, press "Update branch" on this PR to run the check again.
+# After the dependency merges, the pr-conflicts workflow runs this check again.
 name: pr-dependencies
 on:
   pull_request:

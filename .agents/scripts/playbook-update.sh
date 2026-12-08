@@ -33,8 +33,10 @@ openspec=""
 if [ -d openspec ] && [ -f .agents/skills/.openspec-target ] && [ "$os_old" != "$os_new" ]; then openspec="$os_old -> $os_new"; fi
 replaced="$(sed -n '/^Replaced hand edits/,/^[^ ]/p' "$report" | grep '^  - ' || true)"
 skipped="$(sed -n '/^Skipped workflow files/,/^---/p' "$report" | grep '^  - ' || true)"
-pending="$(sh .agents/skills/migrate/migrate.sh | sed 's|^\.agents/migrations/||; s|\.md$||')"
-guides="$(sh .agents/scripts/guides.sh --open 2>/dev/null | sed 's/^- \([^:]*\):.*/\1/' | paste -sd, - | sed 's/,/, /g' || true)"
+# Steps for project content: the sections of .agents/UPDATING.md for versions newer than the old one.
+steps="$(awk -v old="${current#v}" '
+  function newer(a, b,   x, y, i) { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i] + 0 > y[i] + 0) return 1; if (x[i] + 0 < y[i] + 0) return 0 } return 0 }
+  /^## / { on = newer($2, old); next } on && /^- /' .agents/UPDATING.md 2>/dev/null || true)"
 notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed 's/^#/###/' || true)"
 
 {
@@ -62,18 +64,11 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
   if [ -n "$openspec" ]; then
     echo "OpenSpec:  the sandbox moves OpenSpec $openspec. Your agent refreshes its skills at the next session start (it runs \`./agent update\` on this branch and pushes), or run it yourself."
   fi
-  if [ -n "$pending" ]; then
-    echo "Migrations: the new standards need changes to project content. After the merge, your agent offers them at the start of the next session; you approve them:"
-    printf '%s\n' "$pending" | sed 's/^/           - /'
+  if [ -n "$steps" ]; then
+    echo "After updating: steps for the project's own content. Your agent does them in its next session, in their own PR:"
+    printf '%s\n' "$steps" | sed 's/^/           /'
   fi
-  if [ -n "$guides" ]; then
-    echo "Guides:    optional standards not chosen yet ($guides). After the merge, your agent offers them; you pick."
-  fi
-  if [ -n "$pending" ]; then
-    echo "Next:      you merge this PR, then start your agent and approve the migrations."
-  else
-    echo "Next:      you merge this PR. Nothing else to do."
-  fi
+  echo "Next:      you merge this PR. Nothing else to do."
 } > "$body"
 
 { echo "update=true"; echo "version=$latest"; } >> "$out"

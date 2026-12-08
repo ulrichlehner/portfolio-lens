@@ -9,8 +9,8 @@
 #   ./agent rebuild         rebuild the sandbox image
 #   ./agent github-setup    apply the GitHub repo standard (squash merge, ruleset, Actions)
 #   ./agent tidy            switch to an up-to-date main and delete merged branches
-#   ./agent version         show the installed playbook version, the latest release and pending migrations
-#   ./agent update          update the playbook to the latest release and apply pending migrations
+#   ./agent version         show the installed playbook version and the latest release
+#   ./agent update          update the playbook to the latest release
 #   ./agent guides          choose the optional guides (testing, UI design ...) that fit this project
 #   ./agent uninstall       remove the sandbox image and the login volume (the only things outside the project)
 #   ./agent help            pick a command from a menu
@@ -241,7 +241,7 @@ if [ "$cmd" = guides ]; then
 fi
 
 # Update the playbook: the installer of the latest release, run in this project. Needs only curl and tar.
-# Prints one summary line, then offers to start the agent to apply pending migrations.
+# Prints one summary line.
 if [ "$cmd" = update ]; then
   repo="ulrichlehner/agent-playbook"
   cd "$PROJECT"
@@ -261,19 +261,8 @@ if [ "$cmd" = update ]; then
   AGENT_PLAYBOOK_REF="$tag" sh "$tmp/install.sh" "$@" </dev/null >"$tmp/log" 2>&1 \
     || { cat "$tmp/log"; rm -rf "$tmp"; die "update failed"; }
   needs="$(sed -n 's/^Needs you: //p' "$tmp/log")"; rm -rf "$tmp"
-  pending="$(sh .agents/skills/migrate/migrate.sh 2>/dev/null | grep -c . || true)"
-  printf 'agent-playbook %s -> %s. Pending migrations: %s.\n' "${old:-none}" "${tag#v}" "$pending"
+  printf 'agent-playbook %s -> %s. Steps for your content, if any: .agents/UPDATING.md (your agent does them).\n' "${old:-none}" "${tag#v}"
   [ -n "$needs" ] && [ "$needs" != nothing. ] && printf 'Needs you: %s\n' "$needs"
-  # New or still open guides: choose now, so they are never missed.
-  if sh .agents/scripts/guides.sh --open | grep -q . && ask_tty; then
-    sh .agents/scripts/guides.sh --pick || true
-  fi
-  if [ "$pending" -gt 0 ]; then
-    harness="$(awk '$1=="harness" {print $2}' .agents/playbook.lock)"
-    ask="Apply the pending playbook migrations with the migrate skill, in their own branch and PR."
-    if ask_tty && ask_yes "Start ${harness:-claude} to apply them now?" y; then exec "$0" "${harness:-claude}" "$ask"; fi
-    echo "Later: run ./agent and say: $ask"
-  fi
   exit 0
 fi
 

@@ -1,5 +1,6 @@
 # Flags open PRs that a merge into the default branch left in conflict, so their agent fixes them
-# (pr skill "Ready means green"). Clears the flag when the PR is pushed and clean again.
+# (pr skill "Ready means green"). Clears the flag when the PR is pushed and clean again, and re-runs a
+# dependencies check that failed while a PR it depends on was still open.
 name: pr-conflicts
 on:
   push:
@@ -21,10 +22,11 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: write
       issues: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .agents/scripts
       - env:

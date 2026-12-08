@@ -33,3 +33,16 @@
 - [x] 7.1 `PpClientTest`, `PpPerformanceClientTest`, `RestValuationAdapterTest` ported under their Java names, with a fake PP server and a recording HttpGet in `job/test/support/`.
 - [x] 7.2 Parity on the recorded runs: the client builds every URL the Java job asked for and the valuation gives the golden account cash.
 - [x] 7.3 Every ported file at or above its Java line coverage; test map updated.
+
+# Tasks (phase 2: performance)
+
+## 8. Part 2a: periods, returns and analysis
+- [x] 8.1 `job/src/core/`: dates, performance periods, comparison start and date, stretches, benchmark prices and source, monthly and instrument returns, instrument kind, performance analysis, tax rate, excess level.
+- [x] 8.2 `PerformancePeriodsTest`, `StretchesTest`, `ComparisonDateTest`, `ComparisonStartTest`, `BenchmarkPricesTest`, `ExcessLevelTest`, `MonthlyReturnsTest`, `PerformanceAnalysisTest` ported under their Java names.
+- [x] 8.3 Every ported file at or above its Java line coverage; test map updated.
+
+## 9. Part 2b: benchmark account and comparison
+- [ ] 9.1 `BenchmarkAccount`, `TradeMirror`, `BenchmarkComparison` with their tests.
+
+## 10. Part 2c: risk and bets
+- [ ] 10.1 `RiskBudget`, `BetSettings`, `BetSplit`, `BetScoreboard`, `StrategyCheck` with their tests; parity with the golden performance figures.

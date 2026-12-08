@@ -137,7 +137,7 @@ public final class Main
         catch (PpException e)
         {
             log.severe(e.getMessage());
-            status = ExitStatus.UNAVAILABLE;
+            status = ExitStatus.of(e);
         }
         out.println("Eulerpool API key: " + (settings.eulerpoolKey().isPresent() ? "set" : "not set"));
         out.println(LensConfig.LOCAL_STORAGE_CONFIRMED + ": " + settings.localStorageConfirmed());

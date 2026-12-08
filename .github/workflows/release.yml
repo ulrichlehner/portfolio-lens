@@ -174,8 +174,11 @@ jobs:
           env -i HOME="${PWD}" ./portfolio-lens check > ../check.log 2>&1 || status=$?
           cat ../check.log
           [ "${status}" -eq 64 ]
-          # the executable carries the version that Lens shows in its log and sends as its user agent
-          grep -aqF "PortfolioLens/${VERSION}" portfolio-lens
+
+      # a run against the fake PP server: both pages written (the new page is compiled in) and the release's version logged
+      - name: Run the Linux x64 executable
+        working-directory: job
+        run: deno run -A scripts/smoke-executable.ts "../check/portfolio-lens-${VERSION}-x86_64-unknown-linux-gnu/portfolio-lens" "${VERSION}"
 
       - uses: actions/upload-artifact@v7
         with:

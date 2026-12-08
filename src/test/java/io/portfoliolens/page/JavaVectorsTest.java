@@ -449,7 +449,36 @@ public class JavaVectorsTest
         for (var e : io.portfoliolens.core.TradeMirror.Exclusion.values()) exc.put(e.name(), Texts.leftOutReason(e));
         v.put("leftOut", exc);
 
+        // the script of the classic page (change port-job-to-typescript, phase 6b): the whole text and its parts
+        var script = new LinkedHashMap<String, Object>();
+        script.put("layout", digest(Script.LAYOUT));
+        script.put("view", digest(ViewScript.JS));
+        script.put("performance", digest(PerformanceScript.JS));
+        script.put("guide", digest(GuideScript.JS));
+        script.put("whole", digest(Script.JS));
+        script.put("withoutGuide", digest(Script.JS.substring(0, Script.JS.length() - GuideScript.JS.length())));
+        v.put("script", script);
+
+        // the four sections on several synthetic inputs: the digest and the length of each HTML text, the text itself
+        // in target/section-vectors for the diagnosis of a difference
+        var sections = new LinkedHashMap<String, Object>();
+        var diagnosis = Path.of("target", "section-vectors");
+        Files.createDirectories(diagnosis);
+        for (var c : SectionFixtures.CASES)
+            for (var part : SectionFixtures.render(c).entrySet())
+            {
+                var key = c.name() + "." + part.getKey();
+                sections.put(key, digest(part.getValue()));
+                Files.writeString(diagnosis.resolve(key + ".html"), part.getValue());
+            }
+        v.put("sections", sections);
+
         return v;
+    }
+
+    private static Map<String, Object> digest(String text) throws Exception
+    {
+        return m("sha256", sha(text), "length", text.length());
     }
 
     static double sum(List<Double> g) { double t = 0; for (var x : g) t += x; return t; }

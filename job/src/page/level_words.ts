@@ -7,6 +7,7 @@ import { MIN_MONTHS } from "../core/monthly_returns.ts";
 import { escape } from "./html.ts";
 import { formatFixed } from "./java_format.ts";
 import { format } from "./message_format.ts";
+import { points } from "./performance_format.ts";
 import * as Texts from "./texts.ts";
 
 /** Where the marker of the scale stops, in usual swings from the benchmark. */
@@ -65,15 +66,9 @@ export function verdict(reading: Reading, by: string, basis: string): string {
   return escape(format(template, "@@", basis)).replaceAll("@@", () => by);
 }
 
-/**
- * The size of a usual swing or a gap in percentage points, without a sign: `5.00 pp`. This is
- * `PerformanceSection.points(fraction.abs())` without its plus sign: the hundredths of the absolute value, rounded
- * half up, with the thousands grouped.
- */
+/** The size of a usual swing or a gap in percentage points, without a sign: `5.00 pp`. */
 export function plainPoints(fraction: Dec): string {
-  const rounded = fraction.abs().mul(100).toDecimalPlaces(2, Dec.ROUND_HALF_UP);
-  const [whole, hundredths] = rounded.toFixed(2).split(".");
-  return `${whole.replace(/\B(?=(\d{3})+$)/g, ",")}.${hundredths} pp`;
+  return points(new Dec(fraction.abs())).replaceAll("+", "");
 }
 
 /** The explanation of the usual swing, as plain text. */

@@ -1,7 +1,8 @@
 // Port of StyleTest: the data colour tokens and the rules of the style sheet. The digest of the whole style sheet is
-// checked in style_vectors_test.ts. `testTouchScreens` also asserts two strings of `Script.JS`: that part moves with the
-// script (part 6b).
+// checked in java_page_vectors_test.ts. `testTouchScreens` also asserts two strings of `Script.JS`, which are in the part
+// of the script before the guide's (`JS_WITHOUT_GUIDE`).
 import { assert, assertEquals, assertFalse } from "@std/assert";
+import { JS_WITHOUT_GUIDE } from "../../src/page/script.ts";
 import { CSS } from "../../src/page/style.ts";
 
 const DARK_START = "@media (prefers-color-scheme:dark){:root{";
@@ -359,7 +360,7 @@ Deno.test("StyleTest.testSpaceAboveHeadings", () => {
 });
 
 Deno.test("StyleTest.testTouchScreens", () => {
-  // (the first assertion of the Java test, on `Script.JS`, moves with the script, part 6b)
+  assert(JS_WITHOUT_GUIDE.includes("matches('details.hint')") && JS_WITHOUT_GUIDE.includes("p.style.translate="));
   // rows that scroll sideways do not pan vertically or pass the swipe to the page
   assert(CSS.includes(".sections,.perf-scroll,.sigs{overflow-y:hidden;overscroll-behavior-x:contain}"));
   // touch targets of 40px for tabs and controls and room for them in the top bar; inputs at 17px, so iOS does not

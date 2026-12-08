@@ -55,10 +55,15 @@ final class PageFixture
 
     CompositionInstrument instrument(String id, AssetType type, String company)
     {
+        return instrument(id, type, company, "Synthetic " + id);
+    }
+
+    CompositionInstrument instrument(String id, AssetType type, String company, String label)
+    {
         var existing = instruments.get(id);
         if (existing != null)
             return existing;
-        var instrument = new CompositionInstrument("Synthetic " + id, Map.of("synthetic:instrument", id));
+        var instrument = new CompositionInstrument(label, Map.of("synthetic:instrument", id));
         var provenance = new Provenance(SOURCE, "record-" + id, RETRIEVED);
         var evidence = new InstrumentEvidence(instrument.identifiers(),
                         new Assertion<>(new Identifier("synthetic:instrument", id), provenance),

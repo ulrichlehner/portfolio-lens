@@ -80,7 +80,7 @@
     "total": 304
   },
   "io.portfoliolens.core.CompositionRequestBudget": {
-    "covered": 137,
+    "covered": 138,
     "total": 139
   },
   "io.portfoliolens.core.CompositionResult": {
@@ -251,6 +251,10 @@
     "covered": 61,
     "total": 62
   },
+  "io.portfoliolens.job.ExitStatus": {
+    "covered": 1,
+    "total": 1
+  },
   "io.portfoliolens.job.FundCostCache": {
     "covered": 42,
     "total": 43
@@ -260,8 +264,8 @@
     "total": 190
   },
   "io.portfoliolens.job.LensRun": {
-    "covered": 651,
-    "total": 744
+    "covered": 665,
+    "total": 745
   },
   "io.portfoliolens.job.LookThroughAnalysis": {
     "covered": 83,
@@ -272,7 +276,7 @@
     "total": 347
   },
   "io.portfoliolens.job.Main": {
-    "covered": 80,
+    "covered": 86,
     "total": 108
   },
   "io.portfoliolens.job.RunState": {
@@ -412,7 +416,7 @@
     "total": 107
   },
   "io.portfoliolens.provider.EulerpoolFundCompositionProvider": {
-    "covered": 363,
+    "covered": 365,
     "total": 390
   },
   "io.portfoliolens.provider.GleifCompanyRegister": {

@@ -42,7 +42,11 @@ EOF
 }
 
 image() {
-    docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$ROOT/.devcontainer"
+    docker image inspect "$IMAGE" >/dev/null 2>&1 && return
+    docker build -t "$IMAGE" "$ROOT/.devcontainer"
+    # drop the images of older Dockerfiles: their tags are never used again (an image a container still uses stays)
+    docker image ls portfolio-lens-dev --format '{{.Repository}}:{{.Tag}}' | grep -vx "$IMAGE" \
+        | xargs -r docker image rm >/dev/null 2>&1 || true
 }
 
 # Runs a Deno task in job/; Deno keeps its downloads in a volume (DENO_DIR).
@@ -140,14 +144,16 @@ case "$cmd" in
         docker run --rm "${AS_ROOT[@]}" ${tty[@]+"${tty[@]}"} -v "$VOLUME":/deno-dir -e DENO_DIR=/deno-dir -v "$ROOT":/src -w /src "$IMAGE" bash
         ;;
     clean)
-        rm -rf "$ROOT/dist" "$ROOT/job/coverage" "$ROOT/web/build"
+        # target/ is the output of the former Maven build
+        rm -rf "$ROOT/dist" "$ROOT/job/coverage" "$ROOT/web/build" "$ROOT/target"
         ;;
     purge)
-        rm -rf "$ROOT/dist" "$ROOT/job/coverage" "$ROOT/web/build"
+        rm -rf "$ROOT/dist" "$ROOT/job/coverage" "$ROOT/web/build" "$ROOT/target"
         for id in $(docker image ls -q portfolio-lens-dev | sort -u); do docker image rm -f "$id" >/dev/null || true; done
         docker volume rm "$VOLUME" 2>/dev/null || true
         docker volume rm "$CACHE_VOLUME" 2>/dev/null || true
         docker volume rm "$WEB_VOLUME" 2>/dev/null || true
+        docker volume rm portfolio-lens-m2 2>/dev/null || true # the Maven cache of the former Java build
         ;;
     ""|-h|--help|help)
         usage

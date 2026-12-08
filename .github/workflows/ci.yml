@@ -125,12 +125,20 @@ jobs:
   job:
     name: TypeScript job
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: job
     steps:
       - uses: actions/checkout@v7
+      # The run tests write the new page from the web build, as the Maven build does.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the new page
+        run: npm ci --prefix ../web && npm run build --prefix ../web
       - uses: denoland/setup-deno@v2
         with:
           deno-version: 2.9.8

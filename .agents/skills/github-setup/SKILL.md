@@ -15,7 +15,7 @@ One standard for every repo, so Conventional Commits, releases and agents work t
 | Squash commit | title = PR title, body = PR body | The PR description is kept in history. |
 | Branches | delete after merge, auto-merge on, no "update branch" prompt | Less manual work. Branches need not be up to date: squash merge and the PR checks are enough. |
 | Default branch ruleset | PR required, no force-push, no deletion, linear history, conversations resolved | Every change is reviewed and checked. |
-| Required checks | every CI job that ran on the last 5 PRs (any language or build tool), plus `dependencies` and `secrets` | Red or running CI cannot merge. A PR cannot merge before the PRs it depends on (ADR 0023). Session start asks when one is missing. |
+| Required checks | every CI job that ran on the last 5 PRs (any language or build tool), plus `dependencies`, `secrets` and `review-replies` | Red or running CI cannot merge. A PR cannot merge before the PRs it depends on (ADR 0023). Session start asks when one is missing. |
 | Approvals | 0 for a solo repo, 1+ for a team | A solo developer cannot approve their own PR. |
 | Bypass | repository admins, through a PR only | PRs opened by GitHub Actions (release-please) do not trigger CI, so their checks never report. An admin can still merge them. |
 | Security | Dependabot alerts and security updates, secret scanning with push protection, CodeQL default setup | Known vulnerabilities and leaked keys are caught without extra tools. Free on public repos; skipped where a private repo lacks GitHub Advanced Security. |

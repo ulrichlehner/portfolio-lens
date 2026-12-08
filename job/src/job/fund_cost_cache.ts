@@ -12,7 +12,7 @@ import { bigDecimalString, type Dec } from "../core/decimal.ts";
 import { isFile } from "../core/file_io.ts";
 import * as AtomicFiles from "./atomic_files.ts";
 import { asBigDecimal, asDate, asInt, asObject, get, parseObject, quote } from "./gson.ts";
-import { hashMapOrder } from "./java_hash_map.ts";
+import { hashMapOrder } from "../core/java_hash_map.ts";
 
 export const FILE = "fund-costs.json";
 const VERSION = 1;

@@ -29,6 +29,12 @@ import {
   provenance,
 } from "../../src/core/instrument_evidence.ts";
 import type { FundCompositionProvider } from "../../src/provider/fund_composition_provider.ts";
+import {
+  hashMapOrderOfHashes,
+  recordHashCode,
+  stringHashCode,
+  stringMapHashCode,
+} from "../../src/core/java_hash_map.ts";
 import { DAY, HOUR, MutableClock } from "../support/mutable_clock.ts";
 
 const account = providerAccount("synthetic", "first");
@@ -911,6 +917,28 @@ Deno.test("coordinator: a classification that the executor rejects is released a
     assertEquals(resolutions.map((r) => r.lookupStatus), ["BUDGET_EXHAUSTED", "BUDGET_EXHAUSTED", "BUDGET_EXHAUSTED"]);
     // the reservations of the rejected commands are given back: only the composition is charged
     assertEquals(limited.usage().used, 2);
+  } finally {
+    coordinator.close();
+  }
+});
+
+Deno.test("coordinator: attempts come in the order of Java's HashMap of entries, so the run state's file is Java's", async () => {
+  const f = new Fixture();
+  const coordinator = f.coordinator();
+  try {
+    const ids = Array.from({ length: 14 }, (_, i) => `fund-${i}`);
+    for (const id of ids) {
+      f.clock.advanceMillis(DAY);
+      coordinator.refresh(account, instrument(id), true);
+      await f.executor.runAll();
+    }
+    const accountHash = recordHashCode(stringHashCode(account.providerId), stringHashCode(account.accountId));
+    const order = hashMapOrderOfHashes(
+      ids.map((id) => recordHashCode(accountHash, stringMapHashCode({ "synthetic:id": id }))),
+    );
+    const attempted = coordinator.attempts(account).map((a) => a.identifiers["synthetic:id"]);
+    assert(attempted.length >= 10, `only ${attempted.length} attempts`);
+    assertEquals(attempted, order.map((i) => ids[i]).filter((id) => attempted.includes(id)));
   } finally {
     coordinator.close();
   }

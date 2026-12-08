@@ -35,7 +35,8 @@ function decodedPath(url: URL): string {
 
 export function type(url: URL): Type {
   const path = decodedPath(url);
-  if (url.hostname.endsWith("gleif.org")) return "REGISTER";
+  const host = url.hostname;
+  if (host === "gleif.org" || host.endsWith(".gleif.org")) return "REGISTER";
   if (path.includes("/etf/holdings/")) return "COMPOSITION";
   if (path.includes("/equity/profile/")) return "PROFILE";
   if (path.includes("/equity/search") || path.includes("/bonds/list")) return "SEARCH";

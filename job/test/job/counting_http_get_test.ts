@@ -137,3 +137,9 @@ Deno.test("logger: a message goes to the handlers at the level FINE only", () =>
   logger.fine("logged");
   assertEquals(lines, ["logged"]);
 });
+
+Deno.test("a host that only ends in the register's name is no register request", () => {
+  assertEquals(type(new URL("https://api.gleif.org/api/v1/lei-records")), "REGISTER");
+  assertEquals(type(new URL("https://gleif.org/x")), "REGISTER");
+  assertEquals(type(new URL("https://notgleif.org/x")), "OTHER");
+});

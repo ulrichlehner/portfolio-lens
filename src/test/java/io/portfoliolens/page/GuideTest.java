@@ -227,7 +227,10 @@ public class GuideTest
     public void testTheUsualSwingHasAConceptATourNoteAndTheNewestEntry()
     {
         // change add-excess-levels: the lead card words its verdict by level, so the guide explains the usual swing
-        var news = Guide.NEWS.get(0);
+        // the entry of the switch to the new page came after it (change switch-to-new-page)
+        assertEquals("new-page", Guide.NEWS.get(0).id());
+        assertEquals("#newpage", Guide.NEWS.get(0).target());
+        var news = Guide.NEWS.get(1);
         assertEquals("excess-levels", news.id());
         assertEquals(java.time.LocalDate.of(2026, 12, 7), news.added());
         assertEquals("[data-guide=\"lead\"]", news.target());

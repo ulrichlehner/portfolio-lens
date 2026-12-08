@@ -65,7 +65,7 @@ public class PerformancePageTest
         new LensRun(settings, new LensRun.Environment(http,
                         Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                         })).run();
-        return Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+        return Files.readString(PageWriter.classic(temp.resolve("out")));
     }
 
     /**
@@ -94,7 +94,7 @@ public class PerformancePageTest
         new LensRun(settings, new LensRun.Environment(http,
                         Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                         })).run();
-        return Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+        return Files.readString(PageWriter.classic(temp.resolve("out")));
     }
 
     private static long holdingsOf(List<String> requests, String isin)
@@ -363,7 +363,7 @@ public class PerformancePageTest
                 assertFalse(java.time.LocalDate.parse(w[1]).isAfter(friday), w[0] + " " + w[1]);
             assertTrue(windows.stream().anyMatch(w -> w[1].equals("2026-07-17")));
 
-            var page = Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+            var page = Files.readString(PageWriter.classic(temp.resolve("out")));
             var section = performance(page);
             assertTrue(section.contains("Valuation date 2026-07-20 · Compared up to 2026-07-17, the last day with"
                             + " benchmark prices · Cost basis"), section);
@@ -401,7 +401,7 @@ public class PerformancePageTest
             assertEquals(1, pp.requests().stream().filter(r -> r.path().contains("/performance/instruments?openingDate="
                             + start + "&closingDate=2026-07-20")).count());
 
-            var page = Files.readString(temp.resolve("out").resolve(PageWriter.PAGE));
+            var page = Files.readString(PageWriter.classic(temp.resolve("out")));
             var overview = between(expanded(page), "<section id=\"overview\"", "<section id=\"performance\"");
             var named = "<dt>Compared from</dt><dd>2024-01-02, the first day with benchmark prices; positions held then"
                             + " count at their value on that day</dd>";
@@ -1198,7 +1198,7 @@ public class PerformancePageTest
             new LensRun(settings, new LensRun.Environment(failing,
                             Clock.fixed(Instant.parse("2026-07-21T08:00:00Z"), ZoneOffset.UTC), () -> {
                             })).run();
-            var section = performance(Files.readString(temp.resolve("out").resolve(PageWriter.PAGE)));
+            var section = performance(Files.readString(PageWriter.classic(temp.resolve("out"))));
             var last = SyntheticPerformance.VALUATION.toString();
             assertTrue(section.contains(java.text.MessageFormat.format(Texts.PerformanceStatusLastPrice, last))
                             || section.contains(java.text.MessageFormat.format(Texts.PerformanceBenchmarkPrices, last))

@@ -65,7 +65,7 @@ public class PageSmokeTest
                             Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                             })).run();
         }
-        var page = temp.resolve("out").resolve(PageWriter.PAGE);
+        var page = PageWriter.classic(temp.resolve("out"));
         // -Dlens.demo=<directory> keeps the synthetic page for a look in a browser
         var demo = System.getProperty("lens.demo");
         if (demo != null)
@@ -160,7 +160,7 @@ public class PageSmokeTest
     {
         var page = render();
         var header = page.substring(page.indexOf("<header"), page.indexOf("</header>"));
-        assertTrue(Pattern.compile("<h1 id=\"heading\">[^<]*</h1><nav class=\"sections\"[^>]*>(<a [^>]*>[^<]*(<span[^>]*>[^<]*</span>)?</a>)+</nav><div class=\"guide needs-js\">")
+        assertTrue(Pattern.compile("<h1 id=\"heading\">[^<]*</h1><nav class=\"sections\"[^>]*>(<a [^>]*>[^<]*(<span[^>]*>[^<]*</span>)?</a>)+</nav>(<a id=\"newpage\" class=\"newpage\" href=\"index.html\">New page</a>)?<div class=\"guide needs-js\">")
                         .matcher(header).find(), "the view tabs follow the heading and end the bar line");
         // controls of one view are in its toolbar (design D9), not in the bar
         assertFalse(header.contains("<select") || header.contains("type=\"search\"") || header.contains("perf-tabs"),

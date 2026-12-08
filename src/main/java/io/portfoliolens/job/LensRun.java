@@ -411,9 +411,15 @@ public final class LensRun
                             benchmarkLookThrough(session, scope, benchmarkFund, attributes));
             try
             {
-                if (!PageData.write(settings.outputDir().orElseThrow(), input))
-                    LOG.info("this build has no new page, so " + PageData.NEXT_PAGE + " is not written");
-                PageWriter.write(settings.outputDir().orElseThrow(), input);
+                // the new page as index.html and today's page beside it; without the web build today's page alone
+                var dir = settings.outputDir().orElseThrow();
+                var besideNewPage = PageData.write(dir, input);
+                if (!besideNewPage)
+                {
+                    LOG.info("this build has no new page, so " + PageWriter.PAGE + " is the classic page");
+                    Files.deleteIfExists(dir.resolve(PageWriter.CLASSIC));
+                }
+                PageWriter.write(dir, input, besideNewPage);
             }
             catch (IOException e)
             {

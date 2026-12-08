@@ -132,7 +132,8 @@ export function outcome(data: PageData, owned: Owned | null, t: Trade): Outcome 
   const strategy = strategyOf(data);
   let fees: Outcome['fees'] = null;
   const ters = strategy?.cost?.ters;
-  if (ters) {
+  // no known running cost at all: unknown, not zero
+  if (ters && ters.length > 0) {
     const holdings = tryHoldings(data);
     const value = new Map(holdings.map((h) => [h.uuid, h.value]));
     let now = 0;

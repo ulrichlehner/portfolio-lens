@@ -522,24 +522,29 @@ public final class PageData
     /** The new page, built from {@code web/}, packed into the jar; absent from a build without it. */
     static final String NEXT_TEMPLATE = "/web/index.html";
 
-    /** The new page Lens writes next to the page (change add-new-page-first-view). */
-    public static final String NEXT_PAGE = "lens-next.html";
+    /** The new page: the page Lens opens with (change switch-to-new-page, D1). */
+    public static final String MAIN_PAGE = "index.html";
+
+    /** The preview name of the new page before the switch; a run removes a leftover one. */
+    public static final String PREVIEW_PAGE = "lens-next.html";
 
     private static final String SLOT = "<script type=\"application/json\" id=\"lens-data\"></script>";
 
     /**
-     * Writes the page data and, when this build has the new page, the new page with the page data inside, each
-     * replaced atomically. Returns whether the new page was written.
+     * Writes the page data and, when this build has the new page, the new page with the page data inside as
+     * {@link #MAIN_PAGE}, each replaced atomically, and removes a leftover {@link #PREVIEW_PAGE}. Returns whether the
+     * new page was written; without it the caller writes the classic page as {@link #MAIN_PAGE}.
      */
     public static boolean write(Path outputDir, PageInput input) throws IOException
     {
         var json = json(input);
         Files.createDirectories(outputDir);
         replace(outputDir.resolve(FILE), json.getBytes(StandardCharsets.UTF_8));
+        Files.deleteIfExists(outputDir.resolve(PREVIEW_PAGE));
         var page = nextPage(json);
         if (page.isEmpty())
             return false;
-        replace(outputDir.resolve(NEXT_PAGE), page.get().getBytes(StandardCharsets.UTF_8));
+        replace(outputDir.resolve(MAIN_PAGE), page.get().getBytes(StandardCharsets.UTF_8));
         return true;
     }
 

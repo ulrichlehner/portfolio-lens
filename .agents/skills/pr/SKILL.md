@@ -33,7 +33,7 @@ The required `pr-text` check enforces the title, the context paragraph, the summ
 
 ## Ready means green
 
-Never call a PR ready, done or ready to merge while a check is pending or red, or it has a merge conflict (merge the base branch and resolve it). After every push and every edit of the PR text, wait for the checks: `sh .agents/scripts/before-stop.sh --check` exits 1 while one fails or runs, or the PR conflicts (REST only, works where `gh pr` does not), fix what fails, and only then report. If a check is still running when you must answer, say so and name it. Your PR stays yours until it merges: when another merge leaves it in conflict (label `conflict`, session start), merge the base and resolve it unasked.
+Never call a PR ready, done or ready to merge while a check is pending or red, or it has a merge conflict (merge the base branch and resolve it). After every push and every edit of the PR text, wait for the checks: `sh .agents/scripts/before-stop.sh --check [<number>...]` exits 1 while one fails or runs, or a PR conflicts (REST only, works where `gh pr` does not). Run it for every PR your reply names, fix what fails, and only then report. "Ready once CI finishes" is calling it ready: while a check runs, write "not ready yet" and name the check. Your PR stays yours until it merges: when another merge leaves it in conflict (label `conflict`, session start), merge the base and resolve it unasked.
 
 ## Order
 

@@ -10,7 +10,6 @@ Updated: 2026-12-07 18:40
 - In Codex, run /hooks once and trust the playbook hooks, so session start and after-push run.
 - Run the playbook installer once by hand to update the skipped workflow files.
 
-- Change the required checks of the branch ruleset: require "TypeScript job" instead of "Maven build", "Maven build (Java 21)" and "Maven build (Java 25)" (the Java jobs are gone from CI).
 
 ## Workstreams
 
@@ -28,6 +27,6 @@ Updated: 2026-12-07 18:40
 
 ## FYI
 
-- GitHub settings follow the playbook standard (applied 2026-12-05): squash only, ruleset, required checks automerge, dependencies, TypeScript job (the ruleset still names "Maven build" until the user changes it), playbook-files, Release preview, secrets.
+- GitHub settings follow the playbook standard (applied 2026-12-05): squash only, ruleset, required checks automerge, dependencies, TypeScript job, playbook-files, Release preview, secrets.
 - `ci-time.sh` still lists "CI (push)" as slow: these are old runs. CI no longer runs on pushes to main.
 - `add-page-guide` (#94) and `add-whats-new` (#96) are merged and archived; their spec is `openspec/specs/page-guide/spec.md`. Archived changes are in `openspec/changes/archive/`.

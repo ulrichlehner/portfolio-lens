@@ -8,12 +8,27 @@
   "src/core/bet_split.ts": ["io.portfoliolens.core.BetSplit"],
   "src/core/comparison_date.ts": ["io.portfoliolens.core.ComparisonDate"],
   "src/core/comparison_start.ts": ["io.portfoliolens.core.ComparisonStart"],
+  "src/core/composition.ts": [
+    "io.portfoliolens.core.ProviderAccount",
+    "io.portfoliolens.core.CompositionProvenance",
+    "io.portfoliolens.core.FundComposition",
+    "io.portfoliolens.core.CompositionResult"
+  ],
   "src/core/composition_instrument.ts": [],
+  "src/core/composition_validator.ts": [
+    "io.portfoliolens.core.CompositionValidator",
+    "io.portfoliolens.core.CompositionValidationResult"
+  ],
   "src/core/dates.ts": [],
   "src/core/decimal.ts": [],
   "src/core/excess_level.ts": ["io.portfoliolens.core.ExcessLevel"],
   "src/core/held_instrument.ts": ["io.portfoliolens.core.HeldInstrument"],
+  "src/core/instrument_evidence.ts": [
+    "io.portfoliolens.core.InstrumentEvidence",
+    "io.portfoliolens.core.InstrumentResolution"
+  ],
   "src/core/instrument_kind.ts": ["io.portfoliolens.core.InstrumentKind"],
+  "src/core/instrument_resolver.ts": ["io.portfoliolens.core.InstrumentResolver"],
   "src/core/instrument_returns.ts": ["io.portfoliolens.core.InstrumentReturns"],
   "src/core/isin.ts": ["io.portfoliolens.core.Isin"],
   "src/core/money.ts": ["io.portfoliolens.core.Money"],
@@ -28,6 +43,7 @@
   "src/core/trade_mirror.ts": ["io.portfoliolens.core.TradeMirror"],
   "src/data/page_data.ts": [],
   "src/http/http_get.ts": ["io.portfoliolens.http.HttpGet", "io.portfoliolens.http.JdkHttpGet"],
+  "src/http/io_error.ts": [],
   "src/source/pp_client.ts": ["io.portfoliolens.source.PpClient"],
   "src/source/pp_exception.ts": ["io.portfoliolens.source.PpException"],
   "src/source/pp_model.ts": ["io.portfoliolens.source.PpModel"],

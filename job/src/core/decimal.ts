@@ -22,3 +22,14 @@ export function parseJson(text: string): Json {
 export function isDecimal(value: unknown): value is Decimal {
   return Decimal.isDecimal(value);
 }
+
+/** BigDecimal's grammar: an optional sign, digits with at most one point, an optional exponent; no spaces. */
+const BIG_DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
+/** The decimal of a text as `new BigDecimal(text)` reads it; null where that throws NumberFormatException. */
+export function parseBigDecimal(text: string): Decimal | null {
+  return BIG_DECIMAL.test(text) ? new Dec(text) : null;
+}
+
+/** MathContext.DECIMAL128: 34 significant digits, half-even. */
+export const DECIMAL128 = Decimal.clone({ precision: 34, rounding: Decimal.ROUND_HALF_EVEN });

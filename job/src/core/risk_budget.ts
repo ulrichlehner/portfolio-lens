@@ -2,7 +2,7 @@
 // drop, the tracking error and the largest single company, each for the portfolio and the benchmark, against the
 // limits the user set. Fractions, 0.15 is 15%. Pure calculation, no I/O.
 import type { CompositionInstrument } from "./composition_instrument.ts";
-import { Dec } from "./decimal.ts";
+import { Dec, parseBigDecimal } from "./decimal.ts";
 import type { GrowthPoint, Risk } from "./monthly_returns.ts";
 
 /** The user's limits as fractions; null when not set. There are no defaults (design D5). */
@@ -111,15 +111,8 @@ export function largest(composition: { readonly constituents: readonly Constitue
   let best: Company | null = null;
   for (const c of composition.constituents) {
     if (c.weight == null) continue;
-    const w = parseWeight(c.weight.trim());
+    const w = parseBigDecimal(c.weight.trim());
     if (w != null && w.gt(0) && (best == null || w.gt(best.share))) best = { name: c.instrument.label, share: w };
   }
   return best;
-}
-
-/** BigDecimal's grammar: an optional sign, digits with at most one point, an optional exponent. */
-const BIG_DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
-
-function parseWeight(text: string): Dec | null {
-  return BIG_DECIMAL.test(text) ? new Dec(text) : null;
 }

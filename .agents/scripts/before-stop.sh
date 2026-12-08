@@ -10,7 +10,8 @@
 #
 #   before-stop.sh          hook mode: reads the hook payload on stdin
 #   before-stop.sh --list   one line per open PR with a failed check or a merge conflict (session start)
-#   before-stop.sh --check  before you call a PR ready, in any harness: exit 1 while its checks fail or run, or it conflicts.
+#   before-stop.sh --check [<number>...]  before you call a PR ready, in any harness: exit 1 while a check of the
+#                           given PRs (default: the branch's PR) fails or runs, or one conflicts. One line per PR.
 #                           Hooks may not run at all, for example when the session starts above the repo.
 
 command -v gh >/dev/null 2>&1 || exit 0
@@ -43,6 +44,17 @@ if [ "${1:-}" = --list ]; then
     case "$(pr_state "$num" "$sha")" in failed* | conflict*) echo "- #$num $title" ;; esac
   done | head -n 5
   exit 0
+fi
+
+# Named PRs: a reply that calls several PRs ready checks each one, on any branch.
+if [ "${1:-}" = --check ] && [ $# -gt 1 ]; then
+  shift; rc=0
+  for n in "$@"; do
+    sha="$(gh api "repos/{owner}/{repo}/pulls/$n" --jq .head.sha 2>/dev/null)"
+    st="$([ -n "$sha" ] && pr_state "$n" "$sha")"
+    echo "PR #$n: ${st:-unknown}"; [ "$st" = green ] || rc=1
+  done
+  exit "$rc"
 fi
 
 input=""; [ "${1:-}" = --check ] || input="$(cat)"

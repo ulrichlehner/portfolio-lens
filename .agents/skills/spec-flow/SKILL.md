@@ -45,6 +45,7 @@ Write no product code, open no code PR, until the user agrees to the plan: they 
 ## Rules
 
 - One change per conversation topic. If the user starts a new topic, finish or park the current change first (one line).
+- A plan that ports, rewrites or migrates code moves the tests with each step, keeps coverage at least as high, and keeps the old code until every old test has a passing twin. Its tasks list this without the user asking.
 - In Apply, where the `testing` guide is adopted, write a test for each scenario of the change.
 - Keep the OpenSpec files current as you go; they are the record, not the chat.
 - End every phase message with the closing block, once (`communicate` skill). Do not link every OpenSpec file or name the branch; link the plan once if the user should read it.

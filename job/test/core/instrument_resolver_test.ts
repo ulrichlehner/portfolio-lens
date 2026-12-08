@@ -20,7 +20,7 @@ import {
   provenance as provenanceOf,
 } from "../../src/core/instrument_evidence.ts";
 import type { AssetType } from "../../src/core/instrument_kind.ts";
-import { indicatesNonCompany, resolve as resolveWith } from "../../src/core/instrument_resolver.ts";
+import { indicatesNonCompany, resolve as resolveWith, resolveKnown } from "../../src/core/instrument_resolver.ts";
 import { IoError } from "../../src/http/io_error.ts";
 
 const provenance: Provenance = {
@@ -440,4 +440,26 @@ Deno.test("InstrumentResolverTest.testEvidenceAndResultsAreImmutableAndRejectEmp
   assertThrows(() => provenanceOf(initial.identity.provenance.source, " ", "2026-01-02T12:00:00Z"), RangeError);
   // Java also rejects a null assertion provenance; TypeScript's types rule out null.
   assertThrows(() => instrumentEvidence({}, initial.identity, null, null), RangeError);
+});
+
+Deno.test("resolveKnown answers like resolve for a lookup that answers at once", async () => {
+  const source = listed("Synthetic Holdings");
+  const answer = [evidence(source, "known", "EQUITY", "known-company")];
+  const known = resolveKnown(source, [], () => answer, () => true);
+  assertEquals(known, await resolveWith(source, [], () => Promise.resolve(answer), () => true));
+  assertEquals(resolveKnown(source, [], () => answer, () => false).lookupStatus, "BUDGET_EXHAUSTED");
+
+  const failed = resolveKnown(source, [], () => {
+    throw new IoError("Synthetic failure");
+  }, () => true);
+  assertEquals(failed.state, "UNRESOLVED");
+  assertEquals(failed.lookupStatus, "FAILED");
+  assertThrows(
+    () =>
+      resolveKnown(source, [], () => {
+        throw new Error("Synthetic runtime failure");
+      }, () => true),
+    Error,
+    "Synthetic runtime failure",
+  );
 });

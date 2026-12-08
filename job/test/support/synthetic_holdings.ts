@@ -35,6 +35,11 @@ export class SyntheticHoldings {
     return instrument;
   }
 
+  setPrice(instrument: HeldInstrument, price: number): void {
+    const line = this.#lines.get(instrument.uuid)!;
+    this.#lines.set(instrument.uuid, { instrument, shares: line.shares, price: new Dec(price) });
+  }
+
   deposit(amount: number): void {
     this.#cash.push({
       type: "cash-account",

@@ -21,6 +21,8 @@ Usage: scripts/dev.sh <command>
   package            build the new page and the application
   web <task>         the new page in web/: check, test, build or demo (npm run <task>);
                      the browser tests (e2e) run in CI
+  job <task>         the TypeScript port in job/: check, test, coverage, types, map,
+                     baseline or up-to-date (deno task <task>)
   check [options]    build, then check the configuration against Portfolio
                      Performance on this machine (lens check)
   run [options]      build, then make one Lens run (lens run): writes the page
@@ -51,6 +53,13 @@ mvn_in_docker() {
     docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/root/.m2 -v "$ROOT":/src -w /src "$IMAGE" mvn -B "$@"
 }
 
+# Runs a Deno task in job/; Deno keeps its downloads in the Maven volume (DENO_DIR).
+job_in_docker() {
+    image
+    docker run --rm "${AS_ROOT[@]}" -v "$VOLUME":/root/.m2 -e DENO_DIR=/root/.m2/deno -v "$ROOT":/src -w /src/job \
+        "$IMAGE" deno task "$@"
+}
+
 # Runs npm in web/: installs the locked packages when the lock file changed, then the given task.
 web_in_docker() {
     image
@@ -73,6 +82,10 @@ case "$cmd" in
     package)
         web_in_docker build
         mvn_in_docker package -DskipTests
+        ;;
+    job)
+        [ $# -gt 0 ] || { echo "Name a task: check, test, coverage, types, map, baseline or up-to-date" >&2; exit 1; }
+        job_in_docker "$@"
         ;;
     web)
         [ $# -gt 0 ] || { echo "Name a task: check, test, build or demo" >&2; exit 1; }

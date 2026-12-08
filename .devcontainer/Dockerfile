@@ -13,6 +13,9 @@ ENV JAVA_HOME=/opt/java/openjdk \
     MAVEN_HOME=/usr/share/maven \
     PATH=/opt/java/openjdk/bin:/usr/share/maven/bin:$PATH
 
+# Deno for the TypeScript port of the job in job/ (change port-job-to-typescript).
+COPY --from=denoland/deno:bin-2.9.8 /deno /usr/local/bin/deno
+
 # socat forwards the container's 127.0.0.1:5712 to Portfolio Performance on the host
 # (.devcontainer/pp-forward.sh).
 RUN apt-get update \

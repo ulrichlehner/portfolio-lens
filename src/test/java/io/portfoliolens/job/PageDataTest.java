@@ -30,6 +30,7 @@ import io.portfoliolens.testing.GoldenFiles;
 import io.portfoliolens.testing.PageFigures;
 import io.portfoliolens.testing.SchemaCheck;
 import io.portfoliolens.testing.SyntheticPerformance;
+import io.portfoliolens.testing.RecordedHttp;
 import io.portfoliolens.testing.SyntheticProviders;
 
 /**
@@ -87,20 +88,41 @@ public class PageDataTest
 
     private Run standard() throws Exception
     {
+        return standard(null);
+    }
+
+    /** The standard run; with a recorder, its HTTP exchanges are recorded for the TypeScript port. */
+    private Run standard(String recording) throws Exception
+    {
         try (var pp = new FakePpServer(TOKEN).serveStandard())
         {
-            return run(pp, new SyntheticProviders(), Map.of());
+            return recorded(recording, pp, new SyntheticProviders(), Map.of());
         }
     }
 
     private Run withPerformance() throws Exception
     {
+        return withPerformance(null);
+    }
+
+    private Run withPerformance(String recording) throws Exception
+    {
         try (var pp = new FakePpServer(TOKEN).serveStandard())
         {
             SyntheticPerformance.serve(pp, 20);
-            return run(pp, SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK),
+            return recorded(recording, pp, SyntheticPerformance.withBenchmark(new SyntheticProviders(), BENCHMARK),
                             Map.of(LensConfig.BENCHMARK, BENCHMARK));
         }
+    }
+
+    private Run recorded(String recording, FakePpServer pp, HttpGet http, Map<String, String> extra) throws Exception
+    {
+        if (recording == null)
+            return run(pp, http, extra);
+        var recorder = new RecordedHttp(http, List.of(TOKEN, KEY)).pp(pp.baseUrl());
+        var result = run(pp, recorder, extra);
+        recorder.assertRecorded(recording);
+        return result;
     }
 
     static JsonObject schema() throws Exception
@@ -348,7 +370,7 @@ public class PageDataTest
     @Test
     public void testStandardPortfolio() throws Exception
     {
-        var run = standard();
+        var run = standard("standard");
         assertEquals(List.of(), SchemaCheck.problems(schema(), run.json()));
         GoldenFiles.assertData("standard", run.json());
         GoldenFiles.assertText("standard.figures.txt", PageFigures.snapshot(run.page()));
@@ -359,7 +381,7 @@ public class PageDataTest
     @Test
     public void testPortfolioWithPerformance() throws Exception
     {
-        var run = withPerformance();
+        var run = withPerformance("performance");
         assertEquals(List.of(), SchemaCheck.problems(schema(), run.json()));
         GoldenFiles.assertData("performance", run.json());
         GoldenFiles.assertText("performance.figures.txt", PageFigures.snapshot(run.page()));

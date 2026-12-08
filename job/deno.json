@@ -1,0 +1,18 @@
+{
+  "tasks": {
+    "check": "deno fmt --check && deno lint && deno check src/ test/ scripts/",
+    "test": "rm -rf coverage && deno test --allow-read --allow-run --allow-net=127.0.0.1 --coverage=coverage/raw test/",
+    "coverage": "deno coverage coverage/raw --lcov --output=coverage/lcov.info && deno run --allow-read scripts/coverage-check.ts coverage/lcov.info",
+    "types": "deno run --allow-read --allow-run --allow-write=src/data scripts/schema-types.ts",
+    "map": "deno run --allow-read --allow-write=test/MAP.md scripts/test-map.ts",
+    "baseline": "deno run --allow-read --allow-write=test/coverage-baseline.json scripts/coverage-baseline.ts",
+    "up-to-date": "deno run --allow-read --allow-run scripts/schema-types.ts --check && deno run --allow-read scripts/test-map.ts --check"
+  },
+  "imports": {
+    "@std/assert": "jsr:@std/assert@1",
+    "decimal.js": "npm:decimal.js@10.6.0"
+  },
+  "fmt": { "lineWidth": 120, "exclude": ["coverage/", "test/MAP.md"] },
+  "lint": { "exclude": ["coverage/"] },
+  "exclude": ["coverage/"]
+}

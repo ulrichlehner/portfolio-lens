@@ -5,3 +5,6 @@ target/
 /scratch/
 
 .DS_Store
+
+# coverage of the TypeScript port (deno task test)
+/job/coverage/

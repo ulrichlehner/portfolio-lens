@@ -1,0 +1,446 @@
+{
+  "io.portfoliolens.core.BenchmarkAccount": {
+    "covered": 37,
+    "total": 37
+  },
+  "io.portfoliolens.core.BenchmarkComparison": {
+    "covered": 140,
+    "total": 141
+  },
+  "io.portfoliolens.core.BenchmarkPrices": {
+    "covered": 34,
+    "total": 35
+  },
+  "io.portfoliolens.core.BenchmarkSource": {
+    "covered": 20,
+    "total": 22
+  },
+  "io.portfoliolens.core.BenchmarkState": {
+    "covered": 8,
+    "total": 8
+  },
+  "io.portfoliolens.core.BetScoreboard": {
+    "covered": 111,
+    "total": 114
+  },
+  "io.portfoliolens.core.BetSettings": {
+    "covered": 22,
+    "total": 22
+  },
+  "io.portfoliolens.core.BetSplit": {
+    "covered": 52,
+    "total": 54
+  },
+  "io.portfoliolens.core.CompanyAttributes": {
+    "covered": 84,
+    "total": 84
+  },
+  "io.portfoliolens.core.CompanyEnrichmentCache": {
+    "covered": 327,
+    "total": 360
+  },
+  "io.portfoliolens.core.CompanyEnrichmentService": {
+    "covered": 388,
+    "total": 411
+  },
+  "io.portfoliolens.core.CompanyProfile": {
+    "covered": 15,
+    "total": 15
+  },
+  "io.portfoliolens.core.ComparisonDate": {
+    "covered": 6,
+    "total": 6
+  },
+  "io.portfoliolens.core.ComparisonStart": {
+    "covered": 7,
+    "total": 7
+  },
+  "io.portfoliolens.core.CompositionCacheCodec": {
+    "covered": 190,
+    "total": 214
+  },
+  "io.portfoliolens.core.CompositionInstrument": {
+    "covered": 5,
+    "total": 5
+  },
+  "io.portfoliolens.core.CompositionPersistencePolicy": {
+    "covered": 24,
+    "total": 24
+  },
+  "io.portfoliolens.core.CompositionPersistencePreferences": {
+    "covered": 36,
+    "total": 39
+  },
+  "io.portfoliolens.core.CompositionProvenance": {
+    "covered": 8,
+    "total": 8
+  },
+  "io.portfoliolens.core.CompositionRefreshCoordinator": {
+    "covered": 289,
+    "total": 304
+  },
+  "io.portfoliolens.core.CompositionRequestBudget": {
+    "covered": 138,
+    "total": 139
+  },
+  "io.portfoliolens.core.CompositionResult": {
+    "covered": 13,
+    "total": 13
+  },
+  "io.portfoliolens.core.CompositionStore": {
+    "covered": 5,
+    "total": 5
+  },
+  "io.portfoliolens.core.CompositionValidationResult": {
+    "covered": 29,
+    "total": 29
+  },
+  "io.portfoliolens.core.CompositionValidator": {
+    "covered": 100,
+    "total": 101
+  },
+  "io.portfoliolens.core.ExcessLevel": {
+    "covered": 30,
+    "total": 30
+  },
+  "io.portfoliolens.core.FundComposition": {
+    "covered": 19,
+    "total": 19
+  },
+  "io.portfoliolens.core.FundOverlap": {
+    "covered": 92,
+    "total": 95
+  },
+  "io.portfoliolens.core.HeldInstrument": {
+    "covered": 12,
+    "total": 12
+  },
+  "io.portfoliolens.core.InstrumentEvidence": {
+    "covered": 42,
+    "total": 45
+  },
+  "io.portfoliolens.core.InstrumentKind": {
+    "covered": 8,
+    "total": 8
+  },
+  "io.portfoliolens.core.InstrumentResolution": {
+    "covered": 23,
+    "total": 23
+  },
+  "io.portfoliolens.core.InstrumentResolver": {
+    "covered": 69,
+    "total": 69
+  },
+  "io.portfoliolens.core.InstrumentReturns": {
+    "covered": 43,
+    "total": 54
+  },
+  "io.portfoliolens.core.Isin": {
+    "covered": 16,
+    "total": 16
+  },
+  "io.portfoliolens.core.LookThroughContribution": {
+    "covered": 16,
+    "total": 16
+  },
+  "io.portfoliolens.core.LookThroughEngine": {
+    "covered": 92,
+    "total": 93
+  },
+  "io.portfoliolens.core.LookThroughResult": {
+    "covered": 72,
+    "total": 74
+  },
+  "io.portfoliolens.core.Money": {
+    "covered": 9,
+    "total": 9
+  },
+  "io.portfoliolens.core.MonthlyReturns": {
+    "covered": 162,
+    "total": 170
+  },
+  "io.portfoliolens.core.PerformanceAnalysis": {
+    "covered": 109,
+    "total": 113
+  },
+  "io.portfoliolens.core.PerformancePeriods": {
+    "covered": 23,
+    "total": 23
+  },
+  "io.portfoliolens.core.ProviderAccount": {
+    "covered": 6,
+    "total": 7
+  },
+  "io.portfoliolens.core.RegisterRecord": {
+    "covered": 12,
+    "total": 12
+  },
+  "io.portfoliolens.core.RevenueSplit": {
+    "covered": 136,
+    "total": 141
+  },
+  "io.portfoliolens.core.ReviewSignals": {
+    "covered": 390,
+    "total": 395
+  },
+  "io.portfoliolens.core.RiskBudget": {
+    "covered": 37,
+    "total": 37
+  },
+  "io.portfoliolens.core.SecuritiesValuation": {
+    "covered": 17,
+    "total": 17
+  },
+  "io.portfoliolens.core.SessionCompositionStore": {
+    "covered": 156,
+    "total": 178
+  },
+  "io.portfoliolens.core.SignalKind": {
+    "covered": 20,
+    "total": 20
+  },
+  "io.portfoliolens.core.StrategyCheck": {
+    "covered": 197,
+    "total": 204
+  },
+  "io.portfoliolens.core.Stretches": {
+    "covered": 31,
+    "total": 31
+  },
+  "io.portfoliolens.core.TaxRate": {
+    "covered": 34,
+    "total": 34
+  },
+  "io.portfoliolens.core.TradeMirror": {
+    "covered": 87,
+    "total": 87
+  },
+  "io.portfoliolens.core.VersionedCompositionStore": {
+    "covered": 172,
+    "total": 192
+  },
+  "io.portfoliolens.data.PageData": {
+    "covered": 295,
+    "total": 312
+  },
+  "io.portfoliolens.http.HttpGet": {
+    "covered": 7,
+    "total": 8
+  },
+  "io.portfoliolens.http.JdkHttpGet": {
+    "covered": 12,
+    "total": 15
+  },
+  "io.portfoliolens.job.AtomicFiles": {
+    "covered": 8,
+    "total": 10
+  },
+  "io.portfoliolens.job.BenchmarkCache": {
+    "covered": 71,
+    "total": 73
+  },
+  "io.portfoliolens.job.BenchmarkLeaderCache": {
+    "covered": 37,
+    "total": 38
+  },
+  "io.portfoliolens.job.BenchmarkRefresher": {
+    "covered": 77,
+    "total": 84
+  },
+  "io.portfoliolens.job.CountingHttpGet": {
+    "covered": 61,
+    "total": 62
+  },
+  "io.portfoliolens.job.ExitStatus": {
+    "covered": 1,
+    "total": 1
+  },
+  "io.portfoliolens.job.FundCostCache": {
+    "covered": 42,
+    "total": 43
+  },
+  "io.portfoliolens.job.LensConfig": {
+    "covered": 185,
+    "total": 190
+  },
+  "io.portfoliolens.job.LensRun": {
+    "covered": 665,
+    "total": 745
+  },
+  "io.portfoliolens.job.LookThroughAnalysis": {
+    "covered": 83,
+    "total": 83
+  },
+  "io.portfoliolens.job.LookThroughSession": {
+    "covered": 321,
+    "total": 347
+  },
+  "io.portfoliolens.job.Main": {
+    "covered": 86,
+    "total": 108
+  },
+  "io.portfoliolens.job.RunState": {
+    "covered": 161,
+    "total": 165
+  },
+  "io.portfoliolens.job.StatusFile": {
+    "covered": 98,
+    "total": 104
+  },
+  "io.portfoliolens.page.ChartColors": {
+    "covered": 2,
+    "total": 2
+  },
+  "io.portfoliolens.page.Charts": {
+    "covered": 66,
+    "total": 66
+  },
+  "io.portfoliolens.page.Classifications": {
+    "covered": 33,
+    "total": 34
+  },
+  "io.portfoliolens.page.DataQuality": {
+    "covered": 34,
+    "total": 34
+  },
+  "io.portfoliolens.page.FundRows": {
+    "covered": 39,
+    "total": 39
+  },
+  "io.portfoliolens.page.GrowthChart": {
+    "covered": 68,
+    "total": 70
+  },
+  "io.portfoliolens.page.Guide": {
+    "covered": 111,
+    "total": 114
+  },
+  "io.portfoliolens.page.GuideTexts": {
+    "covered": 3,
+    "total": 3
+  },
+  "io.portfoliolens.page.Html": {
+    "covered": 15,
+    "total": 16
+  },
+  "io.portfoliolens.page.LevelWords": {
+    "covered": 46,
+    "total": 47
+  },
+  "io.portfoliolens.page.LookThroughBanner": {
+    "covered": 15,
+    "total": 15
+  },
+  "io.portfoliolens.page.LookThroughDataStatus": {
+    "covered": 406,
+    "total": 424
+  },
+  "io.portfoliolens.page.LookThroughGrouping": {
+    "covered": 35,
+    "total": 43
+  },
+  "io.portfoliolens.page.LookThroughInputs": {
+    "covered": 0,
+    "total": 9
+  },
+  "io.portfoliolens.page.LookThroughOverlapModel": {
+    "covered": 46,
+    "total": 48
+  },
+  "io.portfoliolens.page.LookThroughRefreshController": {
+    "covered": 5,
+    "total": 90
+  },
+  "io.portfoliolens.page.LookThroughViewPresenter": {
+    "covered": 581,
+    "total": 607
+  },
+  "io.portfoliolens.page.OverviewSection": {
+    "covered": 337,
+    "total": 359
+  },
+  "io.portfoliolens.page.PageFacts": {
+    "covered": 25,
+    "total": 25
+  },
+  "io.portfoliolens.page.PageInput": {
+    "covered": 24,
+    "total": 33
+  },
+  "io.portfoliolens.page.PageWriter": {
+    "covered": 772,
+    "total": 801
+  },
+  "io.portfoliolens.page.PerformanceInput": {
+    "covered": 69,
+    "total": 72
+  },
+  "io.portfoliolens.page.PerformanceSection": {
+    "covered": 712,
+    "total": 731
+  },
+  "io.portfoliolens.page.ReviewSection": {
+    "covered": 471,
+    "total": 484
+  },
+  "io.portfoliolens.page.Script": {
+    "covered": 2,
+    "total": 2
+  },
+  "io.portfoliolens.page.StrategySection": {
+    "covered": 244,
+    "total": 259
+  },
+  "io.portfoliolens.page.Texts": {
+    "covered": 3,
+    "total": 7
+  },
+  "io.portfoliolens.page.TreemapLayout": {
+    "covered": 84,
+    "total": 85
+  },
+  "io.portfoliolens.page.Values": {
+    "covered": 18,
+    "total": 18
+  },
+  "io.portfoliolens.page.Views": {
+    "covered": 4,
+    "total": 4
+  },
+  "io.portfoliolens.provider.CompositionCredentials": {
+    "covered": 27,
+    "total": 27
+  },
+  "io.portfoliolens.provider.EulerpoolBenchmarkSource": {
+    "covered": 94,
+    "total": 107
+  },
+  "io.portfoliolens.provider.EulerpoolFundCompositionProvider": {
+    "covered": 365,
+    "total": 390
+  },
+  "io.portfoliolens.provider.GleifCompanyRegister": {
+    "covered": 96,
+    "total": 123
+  },
+  "io.portfoliolens.source.PpClient": {
+    "covered": 202,
+    "total": 232
+  },
+  "io.portfoliolens.source.PpException": {
+    "covered": 15,
+    "total": 15
+  },
+  "io.portfoliolens.source.PpModel": {
+    "covered": 40,
+    "total": 42
+  },
+  "io.portfoliolens.source.RestValuationAdapter": {
+    "covered": 57,
+    "total": 60
+  },
+  "io.portfoliolens.Version": {
+    "covered": 3,
+    "total": 3
+  }
+}

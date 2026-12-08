@@ -42,7 +42,7 @@
 - [x] 8.3 Every ported file at or above its Java line coverage; test map updated.
 
 ## 9. Part 2b: benchmark account and comparison
-- [ ] 9.1 `BenchmarkAccount`, `TradeMirror`, `BenchmarkComparison` with their tests.
+- [x] 9.1 `BenchmarkAccount`, `TradeMirror`, `BenchmarkComparison` with their tests ported under their Java names; coverage at the Java baseline.
 
 ## 10. Part 2c: risk and bets
 - [ ] 10.1 `RiskBudget`, `BetSettings`, `BetSplit`, `BetScoreboard`, `StrategyCheck` with their tests; parity with the golden performance figures.

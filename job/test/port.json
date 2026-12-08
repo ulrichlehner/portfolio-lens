@@ -1,4 +1,6 @@
 {
+  "src/core/benchmark_account.ts": ["io.portfoliolens.core.BenchmarkAccount"],
+  "src/core/benchmark_comparison.ts": ["io.portfoliolens.core.BenchmarkComparison"],
   "src/core/benchmark_prices.ts": ["io.portfoliolens.core.BenchmarkPrices"],
   "src/core/benchmark_source.ts": ["io.portfoliolens.core.BenchmarkSource", "io.portfoliolens.core.BenchmarkState"],
   "src/core/comparison_date.ts": ["io.portfoliolens.core.ComparisonDate"],
@@ -18,6 +20,7 @@
   "src/core/securities_valuation.ts": ["io.portfoliolens.core.SecuritiesValuation"],
   "src/core/stretches.ts": ["io.portfoliolens.core.Stretches"],
   "src/core/tax_rate.ts": ["io.portfoliolens.core.TaxRate"],
+  "src/core/trade_mirror.ts": ["io.portfoliolens.core.TradeMirror"],
   "src/data/page_data.ts": [],
   "src/http/http_get.ts": ["io.portfoliolens.http.HttpGet", "io.portfoliolens.http.JdkHttpGet"],
   "src/source/pp_client.ts": ["io.portfoliolens.source.PpClient"],

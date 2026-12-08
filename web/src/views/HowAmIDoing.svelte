@@ -89,7 +89,7 @@
         label="Gap after taxes"
         value={money(b.afterTax.difference, currency, { signed: true })}
         tone={b.afterTax.difference < 0 ? 'bad' : 'good'}
-        note={`${b.afterTax.difference < 0 ? 'Still behind' : 'Still ahead'}${rate != null ? ` after ${percent(rate, { decimals: rate * 1000 % 10 === 0 ? 0 : 1 })} tax on gains` : ' after taxes'}`}
+        note={`Estimate if both were sold today${rate != null ? `, at ${percent(rate, { decimals: rate * 1000 % 10 === 0 ? 0 : 1 })} tax` : ''}`}
         icon={ICON.tax}
       />
     {:else}
@@ -100,7 +100,7 @@
     <p class="s12 foot">
       {#if cover != null && cover < COVERAGE_WARNING}<strong class="warn">Lens could look inside only {percent(cover, { decimals: 0 })} of what you own,</strong> so company figures are incomplete.
       {:else if cover != null}Lens could look inside the funds that make up {percent(cover, { decimals: 0 })} of what you own.{/if}
-      Before taxes unless stated. Lens shows consequences, never advice.
+      Compared before taxes unless stated: taxes depend on when you sell and on your own situation, not on how good the investments are. Lens shows consequences, never advice.
     </p>
   </div>
 {/if}

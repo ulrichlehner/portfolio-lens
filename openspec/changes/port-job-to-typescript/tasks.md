@@ -1,7 +1,7 @@
 # Tasks (phase 0)
 
 ## 1. Decision
-- [x] 1.1 ADR 0002: Deno runtime, compiled executables, tests and coverage move with the code, parity gate, no mixed runtime, classic page not ported.
+- [x] 1.1 ADR 0002: Deno runtime, compiled executables, tests and coverage move with the code, parity gate, no mixed runtime, classic page ported (amended 2026-12-08).
 
 ## 2. Ground
 - [x] 2.1 Deno pinned in the dev image and CI; `scripts/dev.sh job <task>` for fmt, lint, check, test.
@@ -21,3 +21,15 @@
 ## 5. Docs and checks
 - [x] 5.1 `docs/development.md`: the port, the phases, how to run the TypeScript tests.
 - [x] 5.2 CI job for `job/`; full Java and web tests; PR.
+
+# Tasks (phase 1: reading)
+
+## 6. HTTP layer and PP client
+- [x] 6.1 `job/src/http/http_get.ts`: one GET on fetch, no redirects, bounded time, case-insensitive headers.
+- [x] 6.2 `job/src/source/`: PP client, model, exception kinds (409 file-not-open as `FILE_NOT_OPEN` for exit status 75) and the valuation adapter, with the core types they need (`Money`, `HeldInstrument`, `SecuritiesValuation`).
+- [x] 6.3 Numbers from PP stay exact decimals (`job/src/core/decimal.ts`); dates stay ISO text.
+
+## 7. Tests and parity
+- [x] 7.1 `PpClientTest`, `PpPerformanceClientTest`, `RestValuationAdapterTest` ported under their Java names, with a fake PP server and a recording HttpGet in `job/test/support/`.
+- [x] 7.2 Parity on the recorded runs: the client builds every URL the Java job asked for and the valuation gives the golden account cash.
+- [x] 7.3 Every ported file at or above its Java line coverage; test map updated.

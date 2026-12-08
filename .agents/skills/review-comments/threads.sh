@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2016 # GraphQL variables ($owner, $id) must not expand.
-# Review threads of a pull request (review-comments skill, ADR 0021).
+# Review threads of a pull request (review-comments skill, ADR 0021, 0060).
 #
 #   threads.sh list [pr-number]          unresolved threads: thread id, comment id, path:line, author, first line
 #   threads.sh reply <comment-id> <text> reply on the thread of that comment

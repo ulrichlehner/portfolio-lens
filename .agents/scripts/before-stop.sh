@@ -2,19 +2,21 @@
 # Stop hook, wired in .claude/settings.json and .codex/hooks.json.
 #
 # When the agent is about to end its turn and the branch's open PR has a failed or
-# running check or a merge conflict, it keeps the agent working: "Ready means green" (pr skill) as a
+# running check, a merge conflict or a review thread with no reply, it keeps the agent working: "Ready means green" (pr skill) as a
 # sentence lost to the harness's "done" default. It blocks once per head commit
 # and check state, so an agent that cannot fix a check is not held in a loop.
 # Silent when green, with no PR, or without gh. REST only: some cloud sessions refuse
 # GraphQL, so `gh pr view` and `gh pr checks` fail there.
 #
 #   before-stop.sh          hook mode: reads the hook payload on stdin
-#   before-stop.sh --list   one line per open PR with a failed check or a merge conflict (session start)
+#   before-stop.sh --list   one line per open PR with a failed check, a merge conflict or an unanswered thread
 #   before-stop.sh --check [<number>...]  before you call a PR ready, in any harness: exit 1 while a check of the
-#                           given PRs (default: the branch's PR) fails or runs, or one conflicts. One line per PR.
+#                           given PRs (default: the branch's PR) fails or runs, one conflicts, or a review
+#                           thread has no reply (review-replies.sh). One line per PR.
 #                           Hooks may not run at all, for example when the session starts above the repo.
 
 command -v gh >/dev/null 2>&1 || exit 0
+here="$(cd "$(dirname "$0")" && pwd)"
 
 # "failed <names>", "pending <names>" or "green" for a commit. Per check name only the
 # newest run counts: a cancelled older run that failed does not.
@@ -28,10 +30,15 @@ state_of() {
     | if ($f | length) > 0 then "failed " + ($f | join(", "))
       elif ($p | length) > 0 then "pending " + ($p | join(", ")) else "green" end' 2>/dev/null
 }
-# "conflict" when the PR cannot merge into its base (GitHub: mergeable_state dirty), else its check state.
+# "conflict" when the PR cannot merge into its base (GitHub: mergeable_state dirty), then failed checks,
+# then "unanswered" review threads (resolved or not, review-replies.sh), else its check state.
 pr_state() {
   [ "$(gh api "repos/{owner}/{repo}/pulls/$1" --jq .mergeable_state 2>/dev/null)" = dirty ] && { echo "conflict with the base branch"; return; }
-  state_of "$2"
+  st="$(state_of "$2")"
+  case "$st" in failed*) echo "$st"; return ;; esac
+  n="$(sh "$here/review-replies.sh" "$1" 2>/dev/null | wc -l | tr -d ' ')"
+  [ "${n:-0}" -gt 0 ] && { echo "unanswered review threads: $n"; return; }
+  echo "$st"
 }
 # "<number> <head sha> <head branch> <title...>" per open PR.
 open_prs() {
@@ -41,7 +48,7 @@ open_prs() {
 
 if [ "${1:-}" = --list ]; then
   open_prs | head -n 10 | while read -r num sha _ title; do
-    case "$(pr_state "$num" "$sha")" in failed* | conflict*) echo "- #$num $title" ;; esac
+    case "$(pr_state "$num" "$sha")" in failed* | conflict* | unanswered*) echo "- #$num $title" ;; esac
   done | head -n 5
   exit 0
 fi
@@ -72,7 +79,7 @@ kind="${checks%% *}"; names="$(printf '%s' "${checks#* }" | sed 's/["\\]//g')"
 if [ "${1:-}" = --check ]; then
   echo "PR #$pr: $checks"; [ "$kind" = green ]; exit
 fi
-case "$kind" in failed | pending | conflict) ;; *) exit 0 ;; esac
+case "$kind" in failed | pending | conflict | unanswered) ;; *) exit 0 ;; esac
 
 # Once per state: a new push or a pending check that turns red blocks again.
 memo="$(git rev-parse --git-dir 2>/dev/null)/agent-playbook-stop"
@@ -81,6 +88,8 @@ printf '%s\n' "$pr $sha $checks" > "$memo" 2>/dev/null || exit 0
 
 if [ "$kind" = conflict ]; then
   reason="PR #$pr has a merge conflict with its base branch. Do not call it ready. Merge the base into the branch, resolve the conflict (regenerate generated files), run the checks and push."
+elif [ "$kind" = unanswered ]; then
+  reason="PR #$pr has review threads with no reply (sh .agents/scripts/review-replies.sh $pr), some maybe resolved by GitHub after a push. Do not call it ready. Reply on each with what changed and the commit, or why not (review-comments skill)."
 elif [ "$kind" = failed ]; then
   reason="PR #$pr has failed checks: $names. Do not call it ready. Find the cause in the log (gh api repos/{owner}/{repo}/commits/$sha/check-runs, then gh api repos/{owner}/{repo}/actions/jobs/<id>/logs), fix it and push. If your change did not cause it or it needs the user, say so in your reply."
 else

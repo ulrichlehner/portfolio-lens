@@ -21,3 +21,39 @@ Deno.test("dates: days, parts and order", () => {
   assertEquals(D.maxDate("2026-01-02", "2026-01-01"), "2026-01-02");
   assertThrows(() => D.yearOf("2026-1-1"), RangeError);
 });
+
+Deno.test("dates: instants are written and read like java.time.Instant", () => {
+  assertEquals(D.instantText(new Date("2026-01-03T12:00:00Z")), "2026-01-03T12:00:00Z");
+  assertEquals(D.instantText(new Date("2026-01-03T12:00:00.120Z")), "2026-01-03T12:00:00.120Z");
+  assertEquals(D.parseInstant("2026-01-02T01:00:00Z"), "2026-01-02T01:00:00Z");
+  assertEquals(D.parseInstant("2026-01-02T01:00:00.500000000Z"), "2026-01-02T01:00:00.500Z");
+  assertEquals(D.parseInstant("2026-01-02T01:00:00.123456Z"), "2026-01-02T01:00:00.123456Z");
+  for (const bad of ["not a date", "2026-01-02T01:00:00", "2026-02-30T01:00:00Z", "2026-01-02T24:00:00Z", ""]) {
+    assertEquals(D.parseInstant(bad), null, bad);
+  }
+  assertEquals(D.parseDate("2024-02-29"), "2024-02-29");
+  assertEquals(D.parseDate("2026-02-29"), null);
+  assertEquals(D.parseDate("soon"), null);
+  assertEquals(D.parseDate("2026-13-01"), null);
+  assertEquals(D.plusSeconds(new Date("2026-01-03T12:00:00Z"), 75)?.toISOString(), "2026-01-03T12:01:15.000Z");
+  assertEquals(D.plusSeconds(new Date("2026-01-03T12:00:00Z"), 1e15), null);
+});
+
+Deno.test("dates: HTTP dates follow RFC 1123", () => {
+  const at = (text: string) => D.parseHttpDate(text)?.toISOString() ?? null;
+  assertEquals(at("Sat, 3 Jan 2026 12:02:00 GMT"), "2026-01-03T12:02:00.000Z");
+  assertEquals(at("3 Jan 2026 12:02 GMT"), "2026-01-03T12:02:00.000Z");
+  assertEquals(at("Sat, 3 Jan 2026 14:02:00 +0200"), "2026-01-03T12:02:00.000Z");
+  assertEquals(at("Sat, 3 Jan 2026 10:02:00 -0200"), "2026-01-03T12:02:00.000Z");
+  for (
+    const bad of [
+      "Sun, 3 Jan 2026 12:02:00 GMT",
+      "31 Feb 2026 12:00:00 GMT",
+      "soon",
+      "3 Jan 2026 25:00:00 GMT",
+      "0 Jan 2026 12:00 GMT",
+    ]
+  ) {
+    assertEquals(at(bad), null, bad);
+  }
+});

@@ -58,4 +58,4 @@
 - [x] 12.1 `LookThroughEngine`, `LookThroughResult`, `LookThroughContribution`, `FundOverlap` and `BetSplit.overlaps` with their tests ported under their Java names; coverage at the Java baseline.
 
 ## 13. Part 3c: company data and signals
-- [ ] 13.1 `CompanyAttributes` (country codes from the JDK list), `CompanyProfile`, `RegisterRecord`, `RevenueSplit`, `SignalKind`, `ReviewSignals` with their tests.
+- [x] 13.1 `CompanyAttributes` (country codes from the JDK list), `CompanyProfile`, `RegisterRecord`, `RevenueSplit`, `SignalKind`, `ReviewSignals` with their tests.

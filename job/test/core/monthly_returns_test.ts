@@ -2,7 +2,8 @@
 import { assert, assertAlmostEquals, assertEquals, assertFalse } from "@std/assert";
 import { BenchmarkPrices } from "../../src/core/benchmark_prices.ts";
 import { plusMonths } from "../../src/core/dates.ts";
-import { Dec } from "../../src/core/decimal.ts";
+import { toPlainString } from "../../src/core/big_scale.ts";
+import { Dec, decOfText } from "../../src/core/decimal.ts";
 import {
   alphaDistinguishable,
   appraisalRatio,
@@ -60,6 +61,21 @@ Deno.test("MonthlyReturnsTest.testLinkedPeriod", () => {
   assertEquals(m.beforeTax("2026-01-20", "2026-03-20")!.toFixed(4, Dec.ROUND_HALF_UP), "0.0099");
   // a period that needs a missing interval has no return
   assertEquals(m.beforeTax("2026-01-10", "2026-03-20"), null);
+});
+
+Deno.test("monthly returns: a linked period has the digits of Java's DECIMAL64 product, not the sum of the scales", () => {
+  // PP's returns come with many digits; Java's growth.multiply(1 + r, DECIMAL64) keeps 16 of them, and the page writes
+  // the excess with toPlainString: BigDecimal gives 0.002347203059110 for these two months (found on a real portfolio,
+  // where the port wrote the same value with the scale of the exact product)
+  const month = (from: string, to: string, ttwror: string): Interval => ({
+    ...interval(from, to, "0", "10000", "0"),
+    ttwror: decOfText(ttwror),
+  });
+  const m = new MonthlyReturns("2026-01-20", "2026-03-20", [
+    month("2026-01-20", "2026-02-20", "0.0123456789012345678"),
+    month("2026-02-20", "2026-03-20", "-0.00987654321098765432"),
+  ]);
+  assertEquals(toPlainString(m.beforeTax("2026-01-20", "2026-03-20")!), "0.002347203059110");
 });
 
 Deno.test("MonthlyReturnsTest.testBoundariesCoverMonthsYearEndsAndOpenings", () => {

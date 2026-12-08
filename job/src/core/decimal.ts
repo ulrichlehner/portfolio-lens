@@ -41,6 +41,22 @@ function quotientScale(dividend: Decimal, divisor: Decimal, quotient: Decimal): 
   return Math.max(preferred, digits.replace(/0+$/, "").length - digits.length);
 }
 
+/**
+ * The scale that `BigDecimal.multiply(multiplicand, MathContext)` gives: the sum of the scales, unless the exact product
+ * has more digits than the precision; then it is rounded to the precision and keeps all its digits, trailing zeros
+ * included (`1.000 × 1.0500000000000000000` in DECIMAL64 is `1.050000000000000`). Without a MathContext (the precision of
+ * `Dec` is never reached) it is the sum of the scales.
+ */
+function productScale(a: Decimal, b: Decimal, product: Decimal): number {
+  const scale = scaleOfValue(a) + scaleOfValue(b);
+  const precision = (product.constructor as Decimal.Constructor).precision;
+  if (product.isZero() || precision >= WIDE.precision) return scale;
+  const exact = new WIDE(a).mul(new WIDE(b));
+  // the digits of the unscaled value of the exact product
+  if (exact.e + 1 + scale <= precision) return scale;
+  return precision - 1 - product.e;
+}
+
 type Operation = (this: Decimal, ...args: never[]) => Decimal;
 
 /**
@@ -66,7 +82,7 @@ function keepScales(): void {
     }
   };
   wrap(["plus", "add", "minus", "sub"], (a, b) => Math.max(scaleOfValue(a), scaleOfValue(b)));
-  wrap(["times", "mul"], (a, b) => scaleOfValue(a) + scaleOfValue(b));
+  wrap(["times", "mul"], (a, b, r) => productScale(a, b, r));
   wrap(["dividedBy", "div"], (a, b, r) => quotientScale(a, b, r));
   for (const name of ["negated", "neg", "absoluteValue", "abs"]) {
     const original = proto[name];

@@ -1634,6 +1634,8 @@ class PageWriterImpl {
     // companies in rank order: [id, label, direct, indirect, detail, [[source, value, direct], ...]]
     const rows: Out[] = [];
     for (const c of this.#companies) {
+      // the detail enters the string table before the sources of the contributions, as in Java
+      const detail = c.detail == null ? -1 : this.#string(c.detail);
       const contributions: Out[] = [];
       for (const contribution of c.contributions) {
         contributions.push([
@@ -1647,7 +1649,7 @@ class PageWriterImpl {
         c.label,
         amountOf(c.direct),
         amountOf(c.indirect),
-        c.detail == null ? -1 : this.#string(c.detail),
+        detail,
         contributions,
       ]);
     }

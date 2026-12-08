@@ -358,6 +358,46 @@ public class LensRunTest
     }
 
     @Test
+    public void testConfiguredFileNotOpenExitsWithTempfail() throws Exception
+    {
+        var env = env(false, false);
+        env.put(LensConfig.PP_FILE, "not-open");
+        assertEquals(ExitStatus.TEMPFAIL, main(env, new ByteArrayOutputStream(), "check"));
+        assertEquals(ExitStatus.TEMPFAIL, main(env, new ByteArrayOutputStream(), "run"));
+        // the failure is recorded as before; the host decides to wait
+        assertEquals(Optional.of("failed"), status().get("result"));
+    }
+
+    @Test
+    public void testNoFileOpenExitsWithTempfail() throws Exception
+    {
+        pp.serve("/v1/files", "pp/files-none.json");
+        assertEquals(ExitStatus.TEMPFAIL, main(env(false, false), new ByteArrayOutputStream(), "check"));
+        assertEquals(ExitStatus.TEMPFAIL, main(env(false, false), new ByteArrayOutputStream(), "run"));
+    }
+
+    @Test
+    public void testFileClosedDuringTheRunExitsWithTempfail() throws Exception
+    {
+        pp.answer("/v1/files/" + FakePpServer.FILE_ID + "/holdings", 409,
+                        Fixtures.read("pp/problem-409-file-not-open.json"));
+        pp.answer("/v1/files/main/holdings", 409, Fixtures.read("pp/problem-409-file-not-open.json"));
+        var failure = assertThrows(LensRun.Failure.class, () -> run(env(false, false)).run());
+        assertEquals(ExitStatus.TEMPFAIL, failure.exitStatus());
+    }
+
+    @Test
+    public void testRejectedTokenAndSeveralFilesKeepStatus69() throws Exception
+    {
+        var env = env(false, false);
+        env.put(LensConfig.PP_TOKEN, "wrong-synthetic-token");
+        assertEquals(ExitStatus.UNAVAILABLE, main(env, new ByteArrayOutputStream(), "check"));
+        assertEquals(ExitStatus.UNAVAILABLE, main(env, new ByteArrayOutputStream(), "run"));
+        pp.serve("/v1/files", "pp/files-two.json");
+        assertEquals(ExitStatus.UNAVAILABLE, main(env(false, false), new ByteArrayOutputStream(), "check"));
+    }
+
+    @Test
     public void testMainRunExitStatus()
     {
         assertEquals(ExitStatus.OK, main(env(true, true), new ByteArrayOutputStream(), "run"));

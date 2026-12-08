@@ -194,7 +194,7 @@ public final class LensRun
         {
             status.failed(started, e.getMessage(), providerState());
             writeStatus(status);
-            throw new Failure(ExitStatus.UNAVAILABLE, e.getMessage());
+            throw new Failure(ExitStatus.of(e), e.getMessage());
         }
         var scope = new RestValuationAdapter().value(model.holdings(), model.instruments());
 
@@ -380,10 +380,10 @@ public final class LensRun
             }
             catch (PpException e)
             {
-                // authentication and compatibility errors keep their exit status (design D8)
+                // authentication and compatibility errors keep their exit status (design D8); a file closed meanwhile is 75
                 status.failed(started, e.getMessage(), providerState());
                 writeStatus(status);
-                throw new Failure(ExitStatus.UNAVAILABLE, e.getMessage());
+                throw new Failure(ExitStatus.of(e), e.getMessage());
             }
             var performance = performanceRead.input();
             status.performance(performance);
@@ -1260,15 +1260,16 @@ public final class LensRun
             if (matches.size() > 1)
                 throw new PpException(PpException.Kind.AMBIGUOUS_ALIAS,
                                 "The configured alias matches several files. Configure the file id instead.");
-            throw new PpException(PpException.Kind.NOT_FOUND, "The file configured in " + LensConfig.PP_FILE
+            throw new PpException(PpException.Kind.FILE_NOT_OPEN, "The file configured in " + LensConfig.PP_FILE
                             + " is not open and enabled in PP. Enabled files: " + describe(files));
         }
         if (files.size() == 1)
             return files.get(0);
-        throw new PpException(PpException.Kind.FILE_SELECTION, (files.isEmpty()
-                        ? "No file is open and enabled for the REST API in PP."
-                        : "Several files are enabled in PP; set " + LensConfig.PP_FILE + " to one of: "
-                                        + describe(files)));
+        if (files.isEmpty())
+            throw new PpException(PpException.Kind.FILE_NOT_OPEN,
+                            "No file is open and enabled for the REST API in PP.");
+        throw new PpException(PpException.Kind.FILE_SELECTION,
+                        "Several files are enabled in PP; set " + LensConfig.PP_FILE + " to one of: " + describe(files));
     }
 
     private static String describe(List<PpFile> files)

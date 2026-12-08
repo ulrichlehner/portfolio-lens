@@ -17,6 +17,21 @@ job SHALL replace the Java job only when it writes byte-identical `lens-data.jso
 - **WHEN** a ported module's result differs from Java's on one fixture
 - **THEN** the parity test fails and names the fixture and the first differing path.
 
+### Requirement: Tests move with the code
+Each ported module SHALL bring its tests: every JUnit test of the module SHALL have a Deno test with the same scenario
+and expected values, listed in a test map, and the module's line and branch coverage SHALL not fall below its Java
+coverage. At the cutover every Java test of the job SHALL have its counterpart and CI SHALL run the TypeScript suite
+only.
+
+#### Scenario: A module is ported
+- **WHEN** a pull request ports a module
+- **THEN** it adds the module's tests, updates the test map, and CI fails if the module's coverage is below its Java
+  baseline.
+
+#### Scenario: A test is missing
+- **WHEN** the test map lists a Java test without a TypeScript counterpart
+- **THEN** the cutover gate fails and names it.
+
 ### Requirement: One runtime per release
 A release SHALL ship either the Java job or the TypeScript job, never both at run time.
 

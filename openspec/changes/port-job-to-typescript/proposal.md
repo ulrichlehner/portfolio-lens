@@ -35,8 +35,10 @@ Java tests go with the Java code.
   commands and exit statuses, and the full-run tests (`LensRunTest` and its kin). Gate: every Java test of the job
   has a TypeScript counterpart in the test map, and the TypeScript job writes byte-identical `lens-data.json` on every golden file
   and the large portfolio's fingerprint, and reads a cache written by the Java job.
-- **Phase 6, cutover:** releases ship the TypeScript job as self-contained executables; the Java code and its tests
-  are removed, and CI runs the TypeScript suite only.
+- **Phase 6, classic page:** `page/` with its guide, its tests and its golden figure files, so the TypeScript job
+  writes `lens-classic.html` with the same figures, guide and what's new entries as the Java job.
+- **Phase 7, cutover:** releases ship the TypeScript job as self-contained executables that write both pages; the Java
+  code and its tests are removed, and CI runs the TypeScript suite only.
 
 Until the cutover, releases ship the Java job unchanged; the TypeScript code ships nothing.
 
@@ -51,5 +53,5 @@ Until the cutover, releases ship the Java job unchanged; the TypeScript code shi
   job, Deno in the dev image.
 - Java: tests gain a recorder that writes the fixtures; no change to what the job does.
 - Public interface (commands, `LENS_*` settings, exit statuses, `status.json`, the cache): unchanged by every phase.
-- Decision needed before phase 6: the classic page (`lens-classic.html`, about 12,000 lines of Java in `page/`) is not
-  ported. Its remaining details either move into the new page before the cutover or are dropped with it.
+- The classic page (`lens-classic.html`, about 12,000 lines of Java in `page/`) stays supported and is ported in
+  phase 6; the cutover keeps it. Discarding it later is a separate change the user decides.

@@ -37,6 +37,15 @@ only.
 - **WHEN** the test map lists a Java test without a TypeScript counterpart
 - **THEN** the cutover gate fails and names it.
 
+### Requirement: Classic page kept
+The TypeScript job SHALL write the classic page (`lens-classic.html`) beside the new page, with the same figures,
+guide and what's new entries as the Java job, until a separate change discards it.
+
+#### Scenario: Cutover release
+- **WHEN** the first TypeScript release runs on the synthetic golden portfolios
+- **THEN** it writes `index.html` and `lens-classic.html`, and the classic page's figures equal the Java golden
+  figure files.
+
 ### Requirement: One runtime per release
 A release SHALL ship either the Java job or the TypeScript job, never both at run time.
 

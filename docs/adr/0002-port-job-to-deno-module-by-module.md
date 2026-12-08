@@ -31,7 +31,8 @@ users run Lens without installing Java or Node.js.
 - `decimal.js` (MIT) stands in for `BigDecimal`, with the same precision and rounding modes.
 - No release mixes runtimes: releases stay Java until the TypeScript job writes byte-identical page data for every
   golden file; then one release switches and Java is removed.
-- The classic page is not ported. Which of its details move into the new page is decided before the switch.
+- The classic page is ported too and the switch keeps it, because it stays supported until it is discarded on purpose
+  (amended 2026-12-08; first decided as not ported).
 
 ### Consequences
 

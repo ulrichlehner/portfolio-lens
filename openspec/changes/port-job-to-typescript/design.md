@@ -2,7 +2,7 @@
 
 ## Context
 
-The job is about 18,000 lines of Java outside the classic page: `source/` (PP client, 950), `http/` (90),
+The job is about 30,000 lines of Java, the classic page included: `source/` (PP client, 950), `http/` (90),
 `provider/` (1,500), `core/` (10,700), `job/` (4,500), `data/` (600). `page/` (12,400) renders the classic page.
 942 JUnit tests pin it, among them the golden page data of two synthetic portfolios, a fingerprint of the large one,
 and full runs against a fake PP server and fake providers. One dependency: Gson.
@@ -43,13 +43,14 @@ Java uses it, never with `number`; `double` code stays `number`. Rounding modes 
 Java and TypeScript never call each other at run time. Until the cutover the shipped job is pure Java; the TypeScript
 job grows beside it, tested in CI. One cutover release switches, so no user runs a half-ported job.
 
-### D7. The classic page is not ported
-`page/` renders HTML from Java; porting it would cost as much as the rest of the job for a page that is now second.
-Before the cutover a separate change decides, view by view, which classic details move into the new page; the
-classic page goes with the Java code.
+### D7. The classic page is ported too
+The classic page (`lens-classic.html`) stays supported and maintained until the user decides to discard it, so
+`page/` is ported like the rest: its own phase before the cutover, with its tests (`PageSmokeTest`, `GuidePageTest`,
+`TreemapParityTest` and their kin) and its golden files (`*.figures.txt`, `large.figures.sha256`). The cutover
+release writes both pages, as the Java job does. Dropping the classic page later is its own change.
 
 ### D8. Layout
-`job/` holds `deno.json`, `src/` mirroring the Java packages (`source`, `http`, `provider`, `core`, `job`, `data`),
+`job/` holds `deno.json`, `src/` mirroring the Java packages (`source`, `http`, `provider`, `core`, `job`, `data`, `page`),
 and `test/`. The page data types are generated from `src/main/resources/page-data/schema-1.json` into
 `job/src/data/page_data.ts`; `job/` uses them and `web/` checks its own, narrower types against them at compile time.
 

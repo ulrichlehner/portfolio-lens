@@ -166,7 +166,7 @@
         {#if leftOut > 0}<p class="left">{leftOut === 1 ? '1 holding is' : `${leftOut} holdings are`} left out because Portfolio Performance has incomplete trades for {leftOut === 1 ? 'it' : 'them'}.</p>{/if}
       </section>
     {/if}
-    <p class="s12 foot">Before taxes. Your mix is compared with the same money, bought and sold on the same days, in {benchName}. Past results say little about future ones. Lens shows consequences, never advice.</p>
+    <p class="s12 foot">Before taxes, because taxes depend on when you sell and on your own situation. Your mix is compared with the same money, bought and sold on the same days, in {benchName}. Past results say little about future ones. Lens shows consequences, never advice.</p>
   </div>
 {/if}
 </main>

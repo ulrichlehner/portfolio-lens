@@ -48,6 +48,28 @@ Both sides use the same basis, following the practice of the investment industry
   Lens adds the taxes of each interval back and links the intervals. The intervals end on the
   comparison date's day of each month (see below), on every 31 December and at every period's
   start.
+
+Why before taxes leads: taxes depend on when you sell and on your own tax situation, not on how good
+the investments are. Compared after taxes paid so far, whoever sold looks worse and whoever sits on
+untaxed gains looks better. The comparison after taxes is therefore an estimate that settles both
+sides on the same day, and in a period shorter than the whole history neither side's tax is one
+anybody paid.
+
+How this fits Austrian and German fund taxes:
+
+- The yearly tax on an accumulating fund's deemed income (Austria: ausschüttungsgleiche Erträge,
+  Germany: Vorabpauschale) is a tax you paid, so Lens adds it back before taxes like any other.
+  Funds and shares are treated alike.
+- In Austria that tax raises the fund's purchase cost, so over the whole holding the tax still comes
+  to about the rate times the gain, only earlier. After taxes, Lens counts it against the tax of a
+  sale today, and taxes the benchmark fund at your rate on all it earned.
+- Losses offset gains within a period on both sides. Austria has no loss carry-forward for private
+  investors; a loss lost that way shows only in the taxes you actually paid, since the first trade.
+- Funds that do not report to the OeKB (Nichtmeldefonds) are taxed at a flat amount in Austria. Lens
+  does not model that for the benchmark.
+- One side is slightly favoured before taxes: withholding tax on the dividends of shares you hold
+  directly is added back, while the benchmark fund's price has already lost the withholding tax on
+  the dividends inside the fund. This is small, and it favours direct shares.
 - From at least 36 monthly returns Lens reports tracking error, information ratio, beta and alpha,
   with a risk-free rate of zero. Beta shows how much of the difference comes from more or less
   market exposure, including cash the benchmark does not hold.
@@ -241,7 +263,8 @@ holding, sell part or all of it or buy more, and an amount.
 - The tax of a sale is an estimate. The sale closes your oldest purchases first, the last one in part, at their
   value today. The gain is that value less what you paid; the tax is the gain at your tax rate, never below zero.
   The page says whether the rate is set (`LENS_TAX_RATE`) or inferred, and names the losses in other holdings
-  that could offset the gain. Church tax, allowances and loss pots are not modelled.
+  that could offset the gain. Personal circumstances are not modelled: church tax, allowances and loss pots in Germany, the option for the
+  income tax rate in Austria.
 - For a fund, one line adds what switching all of it to the benchmark fund would cost in tax now, the
   difference in fees, and the break-even over 10 years of the Strategy view.
 

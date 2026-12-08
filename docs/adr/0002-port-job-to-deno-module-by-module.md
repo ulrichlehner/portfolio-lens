@@ -43,5 +43,8 @@ users run Lens without installing Java or Node.js.
 
 ## More information
 
+- Cutover done: the Java code, `pom.xml` and the Maven CI jobs are removed (change `port-job-to-typescript`, part 7b). The
+  schema, recorded exchanges, golden files and fixtures moved to `job/`; the text above describes the decision as made.
+
 - OpenSpec change `port-job-to-typescript` (`openspec/changes/port-job-to-typescript/`).
 - ADR 0001: build the page from a page data file.

@@ -1,17 +1,17 @@
 # Development
 
-Requirements on the host: git and Docker. No Java or Maven: everything runs in a container.
+Requirements on the host: git and Docker. No Deno or Node.js: everything runs in a container.
 
 ```bash
 scripts/dev.sh            # list of commands
-scripts/dev.sh test       # unit and integration tests
+scripts/dev.sh test       # the job's tests (builds the new page first)
 scripts/dev.sh web test   # the new page: check, test, build or demo
-scripts/dev.sh job test   # the TypeScript port of the job
+scripts/dev.sh job check  # the job: format, lint, types (see below)
 scripts/openspec list     # OpenSpec changes
 ```
 
 Or open the folder in VS Code and choose "Dev Containers: Reopen in Container" (needs Docker or
-Podman). The dev image starts from the agent-playbook image and adds Java 21, Maven, Deno and socat
+Podman). The dev image starts from the agent-playbook image and adds Deno and socat
 ([`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile)); put every new dev tool there. The rules for
 contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are planned with
 [OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written: tell the
@@ -25,33 +25,38 @@ dark, axe-core) run in CI.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
 works only in the dev container or on the host.
 
-## TypeScript port of the job
+## The job
 
-The job is moving from Java to TypeScript on Deno, one module at a time
-([ADR 0002](adr/0002-port-job-to-deno-module-by-module.md)). Releases ship the TypeScript job as one
-`deno compile` executable per platform. The Java code stays in the repository only as the reference, until it is
-removed. The port lives in [`job/`](../job/):
+The job is TypeScript on Deno, in [`job/`](../job/) ([ADR 0002](adr/0002-port-job-to-deno-module-by-module.md)).
+It was ported from Java, one module at a time; the Java code is removed. Releases ship it as one `deno compile`
+executable per platform.
 
 ```bash
 scripts/dev.sh job check        # format, lint, type check
-scripts/dev.sh job test         # tests on recorded fixtures
-scripts/dev.sh job coverage     # line coverage against the Java baseline
-scripts/dev.sh job up-to-date   # generated page data types and test map are current
+scripts/dev.sh test             # the new page build, then the tests on recorded fixtures (job test)
+scripts/dev.sh test <filter>    # only the tests whose name contains the filter, e.g. PageDataTest
+scripts/dev.sh job coverage     # line coverage against the frozen Java baseline (after a test run)
+scripts/dev.sh job up-to-date   # generated page data types and the test map are current
+scripts/dev.sh package          # compile the executable of this machine to dist/portfolio-lens
 ```
 
 The release workflow builds the executables with `deno task compile --target <triple> --version <version> --output
 <path>` in `job/`, after `npm run build --prefix web`. The executable carries the new page and the version, and has
-the permissions of `deno task lens`.
+the permissions of `deno task lens`. CI ("TypeScript job") runs check, up-to-date, test and coverage, the third-party
+check and the tests of the scripts in `scripts/*.test.sh`.
 
-- `src/` mirrors the Java packages. A ported file is listed in `test/port.json` with the Java classes it replaces.
-- A ported test keeps its Java name, `Deno.test("<JavaTestClass>.<method>", ...)`. `scripts/dev.sh job map`
-  updates [`job/test/MAP.md`](../job/test/MAP.md), the list of every Java test and its port.
-- The page data types in `src/data/page_data.ts` are generated from the schema (`scripts/dev.sh job types`); the
-  new page checks its own types against them.
-- The Java golden tests record their HTTP exchanges in `src/test/resources/recorded/` (rewritten with
-  `-Dlens.golden.update=true`); `test/harness/` replays them and compares the output with the golden files.
-- `scripts/dev.sh test` writes the Java coverage (JaCoCo) to `target/site/jacoco/`; `scripts/dev.sh job baseline`
-  turns it into `test/coverage-baseline.json`, the bar each ported file must reach.
+- `src/` mirrors the former Java packages. A ported file is listed in `test/port.json` with the Java classes it replaces.
+- A ported test keeps its Java name, `Deno.test("<JavaTestClass>.<method>", ...)`. [`job/test/MAP.md`](../job/test/MAP.md)
+  is the frozen list of every former Java test and its port; `scripts/dev.sh job map` checks that each one still
+  has its test. The classic page's guide is checked by the `GuidePageTest.*` tests.
+- The page data types in `src/data/page_data.ts` are generated from the schema `job/schema/page-data/schema-1.json`
+  (`scripts/dev.sh job types`); the new page checks its own types against them.
+- Test data under `job/test/data/` is fixed: the recorded HTTP exchanges and caches of synthetic runs (`recorded/`),
+  the golden page data of three synthetic portfolios (`golden/`, also read by the new page's tests), fixtures
+  (`fixtures/`), and the vectors that the Java code wrote (`java_*_vectors.json`). Nothing regenerates them, since the
+  Java code is gone. `job/src/core/countries.ts` is a frozen copy of the JDK's country names.
+- `job/test/coverage-baseline.json` holds the Java line coverage per class (JaCoCo, frozen); each ported file must
+  reach it (`scripts/dev.sh job coverage`).
 
 ## Running against Portfolio Performance on this machine
 
@@ -85,9 +90,9 @@ for example `scripts/dev.sh run --config <file>`.
 VS Code (*Run Task*) and Zed (*task: spawn*) have the same commands as tasks: "Test: unit", "Test: all" (also the script tests), "Build",
 "Lens check", "Lens run", "Lens run and open the page" and "Open the page" work in a window on the
 Mac and in the dev container. "Lens run (debug)" and "Lens check (debug)" (VS Code *Run and Debug*,
-Zed F4) start Lens in the Java debugger and work only in the dev container; they keep their cache in
-`scratch/cache`. "Tests (debug)" attaches to the tests: first run `mvn -B -Dmaven.surefire.debug test`
-in a dev container terminal.
+Zed F4) start Lens in the Deno debugger and work only in the dev container; they keep their cache in
+`scratch/cache`. "Tests (debug)" attaches to the tests: first run `deno test --inspect-wait --allow-all test/`
+in `job/` in a dev container terminal.
 
 A fresh PP workspace has no exchange rates until its first ECB download; until then PP converts
 foreign currencies 1:1, and Lens marks those holdings as missing conversion instead of using the

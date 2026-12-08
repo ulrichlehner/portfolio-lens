@@ -7,10 +7,9 @@ description: How Portfolio Lens versions and releases - SemVer from commit types
 
 Portfolio Lens follows [Semantic Versioning 2.0.0](https://semver.org/).
 
-- The version is not stored in `pom.xml`. It holds `<version>${revision}</version>` with the default
-  `0.0.0-SNAPSHOT`, and the release workflow passes the version as `-Drevision`. The latest release
-  tag is the version. A build without the parameter, such as `scripts/dev.sh`, reports
-  `0.0.0-SNAPSHOT` in the log and in the page footer.
+- The version is not stored in the repository. `job/src/version.ts` holds the default `dev`, and the release
+  workflow sets the version when it compiles the executables (`deno task compile --version`). The latest
+  release tag is the version.
 - A push to `main`, which is a merged pull request, publishes `vMAJOR.MINOR.PATCH` when the commits
   since the last final release tag contain a `feat`, a `fix`, a `perf` or a breaking change. The
   workflow creates the tag on the merged commit together with the GitHub release. A breaking change
@@ -24,7 +23,7 @@ Portfolio Lens follows [Semantic Versioning 2.0.0](https://semver.org/).
   never breaking). `style` is for code formatting that changes no behaviour. `refactor` changes no
   behaviour either. When a change is user-visible, do not type it `style` or `refactor`: the merge
   would release nothing. The CI job "Release preview" shows the outcome in every pull request and
-  warns when shipped code (`src/main`, `pom.xml`, `release/`) changes without a releasable commit.
+  warns when shipped code (`job/src`, `web/src`, `release/`) changes without a releasable commit.
   A commit already on `main` cannot be retyped. Fix it with an empty `feat` or `fix` commit that
   names the commit it releases.
 - A release candidate is a tag `vMAJOR.MINOR.PATCH-rc.N`, for example `v1.1.0-rc.1`, pushed by hand
@@ -35,9 +34,9 @@ Portfolio Lens follows [Semantic Versioning 2.0.0](https://semver.org/).
   of the version a merge would release, or of the next patch version, with the suffix `-SNAPSHOT`,
   and creates no tag and no release.
 - There are no version commits: no `chore(release)` commits and no `-SNAPSHOT` commits.
-- A release runs the tests and publishes `portfolio-lens-<version>.tar.gz` with a `.sha256` file.
-  Every jar in `target/lib/` must be listed in `release/THIRD-PARTY.md`, and the README section
-  "Notice" is copied into the archive and the release notes, so keep both.
+- A release runs the tests and publishes the executables with a `.sha256` file. Every npm and JSR package in the
+  module graph of `job/src/main.ts` must be listed in `release/THIRD-PARTY.md` (`scripts/third-party-check.sh`), and
+  the README section "Notice" is copied into the release notes, so keep both.
 - The public interface that the version describes: the `lens` commands and options, the `LENS_*`
   settings and their meaning, the exit statuses, the fields of `status.json`, and the cache and
   state in `LENS_CACHE_DIR` (a release must read the data of the previous release or rebuild it by

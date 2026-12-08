@@ -1,5 +1,5 @@
-# build output
-target/
+# build output (scripts/dev.sh package)
+/dist/
 
 # private temporary files (real portfolios, provider keys, debug output)
 /scratch/

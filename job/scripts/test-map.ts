@@ -1,77 +1,74 @@
-// Writes test/MAP.md: every Java test method and the TypeScript test that ports it. A TypeScript test that ports
-// a Java test is named "<JavaTestClass>.<method>". With --check it fails when MAP.md is out of date.
+// Checks test/MAP.md, the frozen record of the Java tests that the TypeScript tests port (change port-job-to-typescript).
+// The Java code is gone; MAP.md lists every Java test method and the file of the TypeScript test that ports it, named
+// "<JavaTestClass>.<method>". The check fails when a listed test has no counterpart of that name in the file given, and
+// when a test without one is not one of the two generators of the Java vectors.
 
-const ROOT = new URL("../../", import.meta.url);
-const JAVA_TESTS = new URL("src/test/java/", ROOT);
-const TS_TESTS = new URL("job/test/", ROOT);
-const OUTPUT = new URL("job/test/MAP.md", ROOT);
+const TS_TESTS = new URL("../test/", import.meta.url);
+const MAP = new URL("../test/MAP.md", import.meta.url);
 
-/** Java test methods per class, from the sources: methods after @Test, @ParameterizedTest or @RepeatedTest. */
-export function javaTests(source: string): string[] {
-  const out: string[] = [];
-  const pattern = /@(?:Test|ParameterizedTest|RepeatedTest)\b[\s\S]*?\bvoid\s+(\w+)\s*\(/g;
-  for (const match of source.matchAll(pattern)) out.push(match[1]);
+/** Java tests that have no counterpart: they regenerate the Java vectors and need the Java code. */
+export const GENERATORS = new Set([
+  "JavaVectorsTest.textVectorsAreCurrent",
+  "JavaVectorsTest.pageVectorsAreCurrent",
+]);
+
+export interface Row {
+  /** "<JavaTestClass>.<method>" */
+  name: string;
+  /** The file of the TypeScript test, relative to job/, or null for a generator. */
+  file: string | null;
+}
+
+/** The rows of MAP.md: a section per Java class ("## io.x.FooTest"), a table row per method. */
+export function rows(map: string): Row[] {
+  const out: Row[] = [];
+  let cls = "";
+  for (const line of map.split("\n")) {
+    const heading = /^## (?:[\w]+\.)*(\w+)$/.exec(line);
+    if (heading) cls = heading[1];
+    const row = /^\| (\w+) \| (.+) \|$/.exec(line);
+    if (row && cls && row[1] !== "Java") {
+      out.push({ name: `${cls}.${row[1]}`, file: row[2].startsWith("test/") ? row[2] : null });
+    }
+  }
   return out;
 }
 
-/** Ported test names ("Class.method") with the file that holds them. */
+/** Ported test names ("Class.method") in a test file. */
 export function tsTests(source: string): string[] {
   return [...source.matchAll(/Deno\.test\(\s*"([A-Z]\w*Test\.\w+)"/g)].map((m) => m[1]);
 }
 
-async function files(dir: URL, suffix: string, prefix = ""): Promise<string[]> {
+/** The problems found: tests of the map without a counterpart, and counterparts that moved. */
+export function problems(listed: Row[], ported: Map<string, string[]>): string[] {
   const out: string[] = [];
-  for await (const entry of Deno.readDir(dir)) {
-    if (entry.isDirectory) out.push(...await files(new URL(`${entry.name}/`, dir), suffix, `${prefix}${entry.name}/`));
-    else if (entry.name.endsWith(suffix)) out.push(`${prefix}${entry.name}`);
+  for (const { name, file } of listed) {
+    if (file === null) {
+      if (!GENERATORS.has(name)) out.push(`${name}: no TypeScript test and not a generator`);
+    } else if (!(ported.get(file) ?? []).includes(name)) {
+      out.push(`${name}: not found in ${file}`);
+    }
   }
-  return out.sort();
+  return out;
 }
 
-export async function render(): Promise<string> {
-  const ported = new Map<string, string>();
-  for (const file of await files(TS_TESTS, "_test.ts")) {
-    for (const name of tsTests(await Deno.readTextFile(new URL(file, TS_TESTS)))) ported.set(name, `test/${file}`);
+async function portedTests(dir: URL, prefix: string, into = new Map<string, string[]>()) {
+  for await (const entry of Deno.readDir(dir)) {
+    if (entry.isDirectory) await portedTests(new URL(`${entry.name}/`, dir), `${prefix}${entry.name}/`, into);
+    else if (entry.name.endsWith("_test.ts")) {
+      into.set(`${prefix}${entry.name}`, tsTests(await Deno.readTextFile(new URL(entry.name, dir))));
+    }
   }
-  const sections: string[] = [];
-  let total = 0;
-  let done = 0;
-  for (const file of await files(JAVA_TESTS, "Test.java")) {
-    const methods = javaTests(await Deno.readTextFile(new URL(file, JAVA_TESTS)));
-    if (methods.length === 0) continue;
-    const name = file.substring(file.lastIndexOf("/") + 1, file.length - ".java".length);
-    const rows = methods.map((method) => {
-      total++;
-      const where = ported.get(`${name}.${method}`);
-      if (where) done++;
-      return `| ${method} | ${where ?? "not yet"} |`;
-    });
-    sections.push(
-      `## ${file.replace(/\.java$/, "").replaceAll("/", ".")}\n\n| Java test | TypeScript |\n| --- | --- |\n${
-        rows.join("\n")
-      }\n`,
-    );
-  }
-  return [
-    "# Test map",
-    "",
-    "Every Java test and the TypeScript test that ports it (change port-job-to-typescript). Generated by",
-    "`deno task map` from the test sources: do not edit. A ported test is named `<JavaTestClass>.<method>`.",
-    "",
-    `Ported: ${done} of ${total} Java tests.`,
-    "",
-    ...sections,
-  ].join("\n");
+  return into;
 }
 
 if (import.meta.main) {
-  const text = await render();
-  if (Deno.args.includes("--check")) {
-    if ((await Deno.readTextFile(OUTPUT).catch(() => "")) !== text) {
-      console.error("job/test/MAP.md is out of date: run deno task map");
-      Deno.exit(1);
-    }
-  } else {
-    await Deno.writeTextFile(OUTPUT, text);
+  const listed = rows(await Deno.readTextFile(MAP));
+  const found = problems(listed, await portedTests(TS_TESTS, "test/"));
+  if (found.length > 0) {
+    console.error(`test/MAP.md: ${found.length} Java tests without their TypeScript test:\n  ${found.join("\n  ")}`);
+    Deno.exit(1);
   }
+  const ported = listed.filter((row) => row.file !== null).length;
+  console.log(`test map: ${ported} of ${listed.length} Java tests ported, the rest are the two vector generators`);
 }

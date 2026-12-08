@@ -2,7 +2,7 @@
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
-const GOLDEN = new URL("../../../src/test/resources/golden/", import.meta.url);
+const GOLDEN = new URL("../data/golden/", import.meta.url);
 
 /** Reads a Java golden page data file by name, e.g. "standard". */
 export async function loadGolden(name: string): Promise<Json> {

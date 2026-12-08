@@ -64,9 +64,9 @@ function typeMatches(type: JsonValue, value: JsonValue): boolean {
   }
 }
 
-/** The page data schema, `src/main/resources/page-data/schema-1.json`. */
+/** The page data schema, `job/schema/page-data/schema-1.json`. */
 export function pageDataSchema(): Schema {
   return JSON.parse(
-    Deno.readTextFileSync(new URL("../../../src/main/resources/page-data/schema-1.json", import.meta.url)),
+    Deno.readTextFileSync(new URL("../../schema/page-data/schema-1.json", import.meta.url)),
   );
 }

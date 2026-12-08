@@ -1,6 +1,6 @@
 // The cache directory is public interface: the Java store and the TypeScript store read each other's files. The Java
 // test CompositionCacheFixtureTest records what the Java store writes for synthetic data in
-// src/test/resources/recorded/cache/ (as hex text). The tests here read those files with the TypeScript store and write the same
+// job/test/data/recorded/cache/ (as hex text). The tests here read those files with the TypeScript store and write the same
 // data with it, byte for byte.
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { type FundComposition, providerAccount } from "../../src/core/composition.ts";
@@ -12,7 +12,7 @@ import { VersionedCompositionStore } from "../../src/core/versioned_composition_
 import { HOUR, MutableClock } from "../support/mutable_clock.ts";
 import { TempFolder } from "../support/temp_folder.ts";
 
-const RECORDED = new URL("../../../src/test/resources/recorded/cache/", import.meta.url);
+const RECORDED = new URL("../data/recorded/cache/", import.meta.url);
 const START = "2026-01-01T12:00:00Z";
 const ACCOUNT = providerAccount("synthetic", "local-test");
 const FUND: CompositionInstrument = {

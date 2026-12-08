@@ -1,8 +1,12 @@
 // Checks that every ported module's line coverage (deno coverage, lcov) reaches the Java coverage of the classes
-// it ports (test/coverage-baseline.json). The mapping from TypeScript file to Java classes is test/port.json; a file
-// mapped to no class (generated types) is exempt, a file under src/ that is not mapped fails.
+// it ports. The Java coverage is frozen in test/coverage-baseline.json (JaCoCo's line counts per class, written on the
+// day the Java code was removed; nothing rewrites it). The mapping from TypeScript file to Java classes is
+// test/port.json; a file mapped to no class (generated types) is exempt, a file under src/ that is not mapped fails.
 
-import type { Lines } from "./coverage-baseline.ts";
+export interface Lines {
+  covered: number;
+  total: number;
+}
 
 const ROOT = new URL("../", import.meta.url);
 

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // The built page with each synthetic fixture inside, as Lens writes it.
 export const PAGES = fileURLToPath(new URL('../../test-results/pages/', import.meta.url));
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const golden = fileURLToPath(new URL('../../../src/test/resources/golden/', import.meta.url));
+const golden = fileURLToPath(new URL('../../../job/test/data/golden/', import.meta.url));
 
 export default function setup() {
   if (!existsSync(root + 'build/index.html')) throw new Error('build the page first: npm run build');

@@ -1,5 +1,5 @@
 // The cache directory is public interface: the Java job and the TypeScript job read each other's files. The Java test
-// CacheFixtureTest records what the Java classes write for synthetic data in src/test/resources/recorded/job-cache/
+// CacheFixtureTest records what the Java classes write for synthetic data in job/test/data/recorded/job-cache/
 // (the binary files of the enrichment cache as hex text, the JSON files as they are): the company enrichment cache, the
 // benchmark cache, the benchmark leader cache and the fund cost cache. The tests here write the same data with the
 // TypeScript classes, byte for byte, and read the recorded files.
@@ -20,7 +20,7 @@ import { DAY, HOUR, MutableClock } from "../support/mutable_clock.ts";
 import { TempFolder } from "../support/temp_folder.ts";
 
 const RECORDED = decodeURIComponent(
-  new URL("../../../src/test/resources/recorded/job-cache/", import.meta.url).pathname,
+  new URL("../data/recorded/job-cache/", import.meta.url).pathname,
 );
 const START = "2026-01-01T12:00:00Z";
 const HALF = "2026-01-01T12:00:00.500Z";

@@ -14,14 +14,14 @@ project rule 8 in [AGENTS.md](../AGENTS.md). This file does not repeat them.
   state colours only for ahead and behind. No brand assets.
 - **Avoid.** Colour as the only carrier of meaning, chart colours on controls, the accent as data.
 - **Tokens.** CSS custom properties on `:root` in
-  [`Style.java`](../src/main/java/io/portfoliolens/page/Style.java), one light block and one dark block.
+  [`style.ts`](../job/src/page/style.ts), one light block and one dark block.
   Groups today: surfaces, text levels, accent, state colours, data colours (`--c-*`, `--tm-*`, `--cov-*`,
   `--mx-*`), type sizes `--fs-*`, spacing `--sp-*`, radii, control height, shadow, column widths `--w-*`,
-  bar heights. `StyleTest` checks the light/dark pairs, hex literals outside the blocks, and some contrast pairs.
+  bar heights. `StyleTest.*` (Deno tests) check the light/dark pairs, hex literals outside the blocks, and some contrast pairs.
 - **Themes.** Light and dark follow the system (`prefers-color-scheme`, `color-scheme: light dark`).
   There is no switch on the page, so nothing to store and no flash before first paint.
-- **UI kit.** None. Hand-written CSS in `Style.java`, scripts in `Script.java`, `ViewScript.java` and
-  `PerformanceScript.java`, SVG charts written in Java and in the page script.
+- **UI kit.** None. Hand-written CSS in `style.ts`, scripts in `script.ts`, `view_script.ts` and
+  `performance_script.ts`, SVG charts written in TypeScript and in the page script.
 
 ## Audit
 

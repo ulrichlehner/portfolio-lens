@@ -6,9 +6,9 @@
 //
 // - The repository is mounted at the same absolute path as on the host, and the
 //   host's Docker socket is shared (docker-outside-of-docker). So scripts/dev.sh
-//   works inside the container exactly as on the host. mvn and openspec also run
+//   works inside the container exactly as on the host. deno and openspec also run
 //   directly in the terminal.
-// - The Maven cache is the same volume scripts/dev.sh uses (portfolio-lens-m2).
+// - Deno's download cache is the same volume scripts/dev.sh uses (portfolio-lens-deno).
 // - Git: VS Code forwards the host's SSH agent and credential helper and copies
 //   ~/.gitconfig. The image trusts the checkout; post-create.sh adds GitHub's host keys.
 // - The image starts FROM the agent-playbook image (gh, Claude Code, Codex, gitleaks, zsh,
@@ -25,7 +25,7 @@
   "workspaceFolder": "${localWorkspaceFolder}",
 
   "mounts": [
-    "source=portfolio-lens-m2,target=/root/.m2,type=volume",
+    "source=portfolio-lens-deno,target=/root/.cache/deno,type=volume",
     "source=devcontainer-gh-config,target=/root/.config/gh,type=volume",
     "source=devcontainer-claude-config,target=/root/.claude,type=volume",
     "source=devcontainer-codex-config,target=/root/.codex,type=volume"
@@ -55,9 +55,8 @@
       // The whole extension set, installed in the container. .vscode/extensions.json
       // only recommends Dev Containers, so the host window does not offer these too.
       "extensions": [
-        // Java and Maven
-        "vscjava.vscode-java-pack",
-        "redhat.vscode-xml",
+        // Deno (the job) and the new page
+        "denoland.vscode-deno",
         // OpenSpec and docs
         "redhat.vscode-yaml",
         "davidanson.vscode-markdownlint",

@@ -14,8 +14,8 @@ git init -q -b main .
 git config user.email t@example.invalid
 git config user.name t
 git config commit.gpgsign false
-mkdir -p src/main docs
-echo a >src/main/a.txt && git add -A && git commit -q -m "chore: start"
+mkdir -p job/src docs
+echo a >job/src/a.txt && git add -A && git commit -q -m "chore: start"
 
 # branch name, commit subject, file to change; prints the report
 run() {
@@ -46,11 +46,11 @@ expect_not() { # name pattern output
   fi
 }
 
-out="$(run b1 'style(page): show sums' src/main/a.txt)"
+out="$(run b1 'style(page): show sums' job/src/a.txt)"
 expect "style on shipped code warns" '^::warning' "${out}"
-expect "style on shipped code lists the file" 'src/main/a.txt' "${out}"
+expect "style on shipped code lists the file" 'job/src/a.txt' "${out}"
 
-out="$(run b2 'feat(page): show sums' src/main/a.txt)"
+out="$(run b2 'feat(page): show sums' job/src/a.txt)"
 expect "feat releases" 'releases a new version' "${out}"
 expect_not "feat does not warn" '^::warning' "${out}"
 

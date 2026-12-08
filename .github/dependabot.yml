@@ -19,13 +19,15 @@ updates:
       actions-major: { patterns: ["*"], update-types: [major] }
     commit-message: { prefix: ci }
 
-  # Runtime dependencies are "fix" (a release), test and build plugins "chore" (no release).
-  - package-ecosystem: maven
-    directory: /
+  # The new page's packages in web/: they are built into the executable, so a fix is "fix" (a release) and
+  # tooling "chore" (no release). The Deno job in job/ pins its modules in deno.json and deno.lock; Dependabot
+  # has no Deno ecosystem here, so they are updated by hand (maintain skill).
+  - package-ecosystem: npm
+    directory: /web
     schedule: { interval: weekly }
     groups:
-      maven: { patterns: ["*"], update-types: [minor, patch] }
-      maven-major: { patterns: ["*"], update-types: [major] }
+      npm: { patterns: ["*"], update-types: [minor, patch] }
+      npm-major: { patterns: ["*"], update-types: [major] }
     commit-message: { prefix: fix, prefix-development: chore, include: scope }
 
   # Tools in .devcontainer/Dockerfile. The playbook image line is set by playbook updates.

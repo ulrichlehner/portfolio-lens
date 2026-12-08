@@ -1,4 +1,4 @@
-// Generated from src/main/resources/page-data/schema-1.json by job/scripts/schema-types.ts. Do not edit.
+// Generated from job/schema/page-data/schema-1.json by job/scripts/schema-types.ts. Do not edit.
 // Regenerate: deno task types
 
 /** Portfolio Lens page data, schema version 1 */

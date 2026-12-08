@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { levelWords, signalWords } from '../../src/lib/words';
 import { signalsInOrder, shownPeriods, type PageData } from '../../src/lib/data';
 
-const data = JSON.parse(readFileSync(new URL('../../../src/test/resources/golden/performance.json', import.meta.url), 'utf8')) as PageData;
+const data = JSON.parse(readFileSync(new URL('../../../job/test/data/golden/performance.json', import.meta.url), 'utf8')) as PageData;
 
 describe('wording', () => {
   it('reads a gap within the usual swing as luck and a larger one as clear', () => {

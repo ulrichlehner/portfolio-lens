@@ -2,23 +2,25 @@
 // (editor-check.sh compares them). Commands without a debugger (tests, Lens check and run
 // through scripts/dev.sh, open the page) are tasks in .vscode/tasks.json.
 //
-// Both start Lens in the Java debugger and work only in the dev container (Dev Containers:
-// Reopen in Container). They keep their cache in scratch/cache, separate from the Docker
+// Both start Lens (Deno, job/src/main.ts) in the debugger and work only in the dev container (Dev
+// Containers: Reopen in Container). They keep their cache in scratch/cache, separate from the Docker
 // volume. The forwarder started by the dev container (.devcontainer/pp-forward.sh) makes PP
 // on the host reachable at http://127.0.0.1:5712.
 //
-// "Tests (debug)" attaches to the test JVM: first run `mvn -B -Dmaven.surefire.debug test` in a dev
-// container terminal (add `-Dtest=<Class>` for one class); it waits on port 5005.
+// "Tests (debug)" attaches to a Deno test run: first run `deno test --inspect-wait --allow-all test/` in
+// a dev container terminal in job/ (add a file to run one); it waits on port 9229.
 {
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "java",
+      "type": "node",
       "name": "Lens run (debug)",
       "request": "launch",
-      "mainClass": "io.portfoliolens.job.Main",
-      "projectName": "portfolio-lens",
-      "args": "run",
+      "cwd": "${workspaceFolder}/job",
+      "runtimeExecutable": "deno",
+      "runtimeArgs": ["run", "--inspect-wait", "--allow-all", "src/main.ts"],
+      "args": ["run"],
+      "attachSimplePort": 9229,
       "envFile": "${workspaceFolder}/scratch/lens.env",
       "env": {
         "LENS_OUTPUT_DIR": "${workspaceFolder}/scratch/out",
@@ -26,12 +28,14 @@
       }
     },
     {
-      "type": "java",
+      "type": "node",
       "name": "Lens check (debug)",
       "request": "launch",
-      "mainClass": "io.portfoliolens.job.Main",
-      "projectName": "portfolio-lens",
-      "args": "check",
+      "cwd": "${workspaceFolder}/job",
+      "runtimeExecutable": "deno",
+      "runtimeArgs": ["run", "--inspect-wait", "--allow-all", "src/main.ts"],
+      "args": ["check"],
+      "attachSimplePort": 9229,
       "envFile": "${workspaceFolder}/scratch/lens.env",
       "env": {
         "LENS_OUTPUT_DIR": "${workspaceFolder}/scratch/out",
@@ -39,11 +43,11 @@
       }
     },
     {
-      "type": "java",
+      "type": "node",
       "name": "Tests (debug)",
       "request": "attach",
-      "hostName": "localhost",
-      "port": 5005
+      "address": "localhost",
+      "port": 9229
     }
   ]
 }

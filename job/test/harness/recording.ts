@@ -1,4 +1,4 @@
-// Replays the HTTP exchanges that the Java tests record in src/test/resources/recorded/ (RecordedHttp).
+// Replays the HTTP exchanges that the Java tests record in job/test/data/recorded/ (RecordedHttp).
 
 export interface Exchange {
   url: string;
@@ -12,7 +12,7 @@ export interface Recording {
   exchanges: Exchange[];
 }
 
-const RECORDED = new URL("../../../src/test/resources/recorded/", import.meta.url);
+const RECORDED = new URL("../data/recorded/", import.meta.url);
 
 /** Reads a recording by name, e.g. "standard". */
 export async function loadRecording(name: string): Promise<Recording> {

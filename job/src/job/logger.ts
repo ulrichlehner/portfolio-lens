@@ -22,6 +22,11 @@ export class Logger {
     return this.level === "FINE";
   }
 
+  /** Logger.warning: the message always goes to the handlers. */
+  warning(message: string): void {
+    for (const handler of this.#handlers) handler(message);
+  }
+
   /** Logger.fine: the message goes to the handlers where the level is FINE. */
   fine(message: string): void {
     if (this.isFine()) { for (const handler of this.#handlers) handler(message); }

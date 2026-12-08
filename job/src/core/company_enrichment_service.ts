@@ -235,7 +235,7 @@ export interface ServiceOptions {
   /** The revenue source, requested under the same conditions as profiles, or null for none. */
   readonly revenue?: RevenueSource | null;
   /** Whether profile requests may run, for example only with a configured key; consulted on the background only. */
-  readonly profilesEnabled: () => boolean;
+  readonly profilesEnabled: () => boolean | Promise<boolean>;
   readonly register: Register;
   /** The user's register switch; when off, no register request is made and stored register data is not used. */
   readonly registerEnabled: () => boolean;
@@ -268,7 +268,7 @@ export class CompanyEnrichmentService {
   readonly #account: ProviderAccount;
   readonly #profiles: ProfileSource;
   readonly #revenue: RevenueSource | null;
-  readonly #profilesEnabled: () => boolean;
+  readonly #profilesEnabled: () => boolean | Promise<boolean>;
   readonly #register: Register;
   readonly #registerEnabled: () => boolean;
   readonly #cache: CompanyEnrichmentCache;
@@ -471,7 +471,7 @@ export class CompanyEnrichmentService {
   async #providerPass(current: readonly Identifier[], started: number, signal: AbortSignal): Promise<void> {
     const lane = this.#providerLane;
     if (!this.#retryDue(lane)) return;
-    const enabled = this.#profilesEnabled();
+    const enabled = await this.#profilesEnabled();
     this.#profilesPossible = enabled;
     if (!enabled) {
       this.#settle(lane, "NO_KEY", -Infinity);

@@ -30,19 +30,11 @@ import {
   parseObject,
   prettyPrint,
 } from "./gson.ts";
+import type { LookupBackoff } from "./look_through_session.ts";
 import { hashMapOrderOfHashes, stringHashCode } from "./java_hash_map.ts";
 
 export const FILE = "state.json";
 const VERSION = 1;
-
-/**
- * The retry state of one classification lookup that failed, kept between runs. Java: `LookThroughSession.LookupBackoff`
- * (part 5b); the state needs only its two values. `nextAttempt` is an ISO instant.
- */
-export interface LookupBackoff {
-  readonly failures: number;
-  readonly nextAttempt: string;
-}
 
 /** A lookup on hold with the identifiers that it is on hold for. */
 export interface BackoffEntry {

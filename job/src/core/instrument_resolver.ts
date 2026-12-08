@@ -94,6 +94,33 @@ export async function resolve(
   }
 }
 
+/**
+ * The same as {@link resolve} for a lookup that answers at once, such as a classification answer already known: the
+ * Java resolver is synchronous, the port's is a promise only because a lookup may take a request.
+ */
+export function resolveKnown(
+  source: CompositionInstrument,
+  available: readonly InstrumentEvidence[],
+  lookup: EvidenceLookupSync,
+  acquirePermit: () => boolean,
+): InstrumentResolution {
+  const evidence = [...available];
+  const initial = evaluate(source, evidence, "NOT_NEEDED");
+  if (initial.reason === "MISSING_IDENTIFIERS") return evaluate(source, evidence, "NO_IDENTIFIERS");
+  if (!["MISSING_IDENTITY", "UNKNOWN_CLASSIFICATION", "MISSING_COMPANY"].includes(initial.reason)) return initial;
+  if (!acquirePermit()) return evaluate(source, evidence, "BUDGET_EXHAUSTED");
+  try {
+    evidence.push(...lookup(source));
+    return assumeCompany(evaluate(source, evidence, "ATTEMPTED"));
+  } catch (e) {
+    if (e instanceof IoError) return evaluate(source, evidence, "FAILED");
+    throw e;
+  }
+}
+
+/** A lookup that answers at once. */
+export type EvidenceLookupSync = (instrument: CompositionInstrument) => readonly InstrumentEvidence[];
+
 const usable = ([k, v]: [string, string]) => k.trim() !== "" && v.trim() !== "";
 
 /** Distinct values in the order first seen. */

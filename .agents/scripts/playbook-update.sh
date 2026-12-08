@@ -47,7 +47,7 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
   echo "## Checks"
   echo
   echo "- Installer run with \`--no-openspec --skip-workflows\` -> pass"
-  echo "- Other checks: GitHub holds them on PRs opened by GitHub Actions until someone approves them (\"Approve workflows to run\" on this PR). A push by your agent starts them too."
+  echo "- Other checks: GitHub holds them on PRs opened by GitHub Actions. Your agent approves them at its next session start."
   echo
   echo "---"
   echo "Result:    the playbook files match $latest."

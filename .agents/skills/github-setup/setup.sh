@@ -81,6 +81,10 @@ if [ -z "$CHECKS" ]; then
   if [ -f .github/workflows/pr-text.yml ]; then
     case ",$CHECKS," in *,pr-text,*) ;; *) CHECKS="${CHECKS:+$CHECKS,}pr-text" ;; esac
   fi
+  # Review replies (ADR 0060): always required when its workflow exists.
+  if [ -f .github/workflows/review-replies.yml ]; then
+    case ",$CHECKS," in *,review-replies,*) ;; *) CHECKS="${CHECKS:+$CHECKS,}review-replies" ;; esac
+  fi
   # Secret scan (ADR 0034): always required when its workflow exists.
   if [ -f .github/workflows/secret-scan.yml ]; then
     case ",$CHECKS," in *,secrets,*) ;; *) CHECKS="${CHECKS:+$CHECKS,}secrets" ;; esac

@@ -40,12 +40,11 @@ if command -v gh >/dev/null 2>&1; then
   # Open PRs with a failed check or a merge conflict, any author: a session that ended red, or CI that turned red later.
   redprs="$(sh .agents/scripts/before-stop.sh --list 2>/dev/null || true)"
   if [ -n "$redprs" ]; then
-    echo "Open PRs with a failed check or a conflict. Fix them first (read the log or merge the base), push, tell the user in one line:"
+    echo "Open PRs with a failed check, a conflict or an unanswered review. Fix them first, push, tell the user in one line:"
     printf '%s\n' "$redprs"
   fi
 
-  # Bot PRs that wait for the user: the playbook update and release PRs. GitHub holds their checks until someone
-  # with write access approves them; a push by the agent starts them too.
+  # Bot PRs that wait for the user: the playbook update and release PRs.
   update="$(gh pr list --state open --head agent-playbook/update --json url --jq '.[0].url // empty' 2>/dev/null || true)"
   # Only the bot's own commit: nobody finished it yet.
   if [ -n "$update" ] && gh pr view "$update" --json body --jq .body 2>/dev/null | grep -qE '^(Workflows|OpenSpec):' \
@@ -53,9 +52,15 @@ if command -v gh >/dev/null 2>&1; then
     echo "Finish the playbook update PR (it cannot change workflows or refresh OpenSpec itself): on its branch,"
     echo "run ./agent update, commit (chore(deps): ...) and push; that also starts its checks: $update"
   fi
+  # GitHub holds their checks until someone with write access approves them: approve them with the user's login.
+  held="$(sh .agents/scripts/approve-bot-checks.sh 2>/dev/null || true)"
+  if [ -n "$held" ]; then
+    echo "Held checks you could not approve. Tell the user: open the PR, click \"Approve workflows to run\":"
+    printf '%s\n' "$held"
+  fi
   prs="$(gh pr list --state open --author app/github-actions --json title,url --jq '.[] | "- \(.title): \(.url)"' 2>/dev/null | head -n 5 || true)"
   if [ -n "$prs" ]; then
-    echo "PRs that wait for the user to merge. Remind once, one line each; if checks wait, say: open the PR and click \"Approve workflows to run\":"
+    echo "PRs that wait for the user to merge. Remind once, one line each:"
     printf '%s\n' "$prs"
   fi
   # The playbook's own repo: reports from projects (retro skill, ADR 0058) wait for triage.

@@ -22,6 +22,7 @@
   "src/core/dates.ts": [],
   "src/core/decimal.ts": [],
   "src/core/excess_level.ts": ["io.portfoliolens.core.ExcessLevel"],
+  "src/core/fund_overlap.ts": ["io.portfoliolens.core.FundOverlap"],
   "src/core/held_instrument.ts": ["io.portfoliolens.core.HeldInstrument"],
   "src/core/instrument_evidence.ts": [
     "io.portfoliolens.core.InstrumentEvidence",
@@ -31,6 +32,11 @@
   "src/core/instrument_resolver.ts": ["io.portfoliolens.core.InstrumentResolver"],
   "src/core/instrument_returns.ts": ["io.portfoliolens.core.InstrumentReturns"],
   "src/core/isin.ts": ["io.portfoliolens.core.Isin"],
+  "src/core/look_through_engine.ts": ["io.portfoliolens.core.LookThroughEngine"],
+  "src/core/look_through_result.ts": [
+    "io.portfoliolens.core.LookThroughContribution",
+    "io.portfoliolens.core.LookThroughResult"
+  ],
   "src/core/money.ts": ["io.portfoliolens.core.Money"],
   "src/core/monthly_returns.ts": ["io.portfoliolens.core.MonthlyReturns"],
   "src/core/performance_analysis.ts": ["io.portfoliolens.core.PerformanceAnalysis"],

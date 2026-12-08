@@ -2,8 +2,26 @@
 // setting, Bet groups). The overlap tests move with the look-through in phase 3.
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { BetSettings } from "../../src/core/bet_settings.ts";
-import { betSplit, type Candidate, CORE_KEY, uncomparedCount } from "../../src/core/bet_split.ts";
+import {
+  betSplit,
+  type Candidate,
+  CORE_KEY,
+  overlaps as overlapsWith,
+  uncomparedCount,
+} from "../../src/core/bet_split.ts";
+import { providerAccount } from "../../src/core/composition.ts";
+import type { CompositionInstrument } from "../../src/core/composition_instrument.ts";
 import { Dec } from "../../src/core/decimal.ts";
+import { FundOverlap } from "../../src/core/fund_overlap.ts";
+import type { HeldInstrument } from "../../src/core/held_instrument.ts";
+import { identifier, instrumentEvidence, provenance as provenanceOf } from "../../src/core/instrument_evidence.ts";
+import type { AssetType } from "../../src/core/instrument_kind.ts";
+import { resolve } from "../../src/core/instrument_resolver.ts";
+import { calculate } from "../../src/core/look_through_engine.ts";
+import { identifierKey, instrumentKey } from "../../src/core/look_through_result.ts";
+import { money } from "../../src/core/money.ts";
+import { type Position, SecuritiesValuation } from "../../src/core/securities_valuation.ts";
+import { assertDec } from "../support/decimal.ts";
 
 const BENCHMARK = "XX0000000002";
 const WORLD = "XX0000000010";
@@ -137,4 +155,81 @@ Deno.test("bet settings: the group of an ISIN and the fingerprint", () => {
     `core=${WORLD},${SMALL},;bets=Asia=${EMERGING}+${SHARE}+;Tech=${SHARE}+;`,
   );
   assertEquals(BetSettings.NONE.fingerprintPart(), "core=;bets=");
+});
+
+Deno.test("bet split overlaps: the shared weight of each fund with the benchmark fund by ISIN", async () => {
+  const source = providerAccount("synthetic", "test");
+  const provenance = provenanceOf(source, "record", "2026-02-01T12:00:00Z");
+  const resolutions = new Map();
+  const owned = new Map();
+  const compositions = new Map();
+  const positions: Position[] = [];
+  const instrument = async (id: string, type: AssetType, company: string | null): Promise<CompositionInstrument> => {
+    const found: CompositionInstrument = { label: "Synthetic " + id, identifiers: { "synthetic:instrument": id } };
+    const evidence = instrumentEvidence(
+      found.identifiers,
+      { value: identifier("synthetic:instrument", id), provenance },
+      { value: type, provenance },
+      company == null ? null : { value: identifier("synthetic:company", company), provenance },
+    );
+    resolutions.set(instrumentKey(found), await resolve(found, [evidence], () => Promise.resolve([]), () => false));
+    return found;
+  };
+  const hold = (uuid: string, isin: string | null, fund: CompositionInstrument, amount: number): HeldInstrument => {
+    const security: HeldInstrument = {
+      uuid,
+      name: uuid,
+      currencyCode: "EUR",
+      identifiers: isin == null ? {} : { ISIN: isin },
+    };
+    positions.push({ security, shares: new Dec(1), value: money("EUR", amount) });
+    owned.set(uuid, resolutions.get(instrumentKey(fund)));
+    return security;
+  };
+  const compose = (fund: CompositionInstrument, ...rows: [CompositionInstrument, string][]) =>
+    compositions.set(identifierKey(resolutions.get(instrumentKey(fund)).instrument), {
+      provenance: {
+        source,
+        fund,
+        retrievedAt: provenance.retrievedAt,
+        providerRefreshedAt: null,
+        holdingsEffectiveDate: null,
+      },
+      denominator: "TOTAL_FUND_NAV",
+      exposureBasis: "PHYSICAL_HOLDINGS",
+      completeness: "UNKNOWN",
+      constituents: rows.map(([row, weight]) => ({ instrument: row, weight })),
+    });
+  const x = await instrument("x", "EQUITY", "company-x");
+  const y = await instrument("y", "EQUITY", "company-y");
+  const bench = await instrument("bench", "FUND", null);
+  const world = await instrument("world", "FUND", null);
+  const same = await instrument("same", "FUND", null);
+  const empty = await instrument("empty", "FUND", null);
+  const noIsin = await instrument("no-isin", "FUND", null);
+  hold("bench", BENCHMARK, bench, 40000);
+  hold("world", WORLD, world, 30000);
+  hold("same", WORLD, same, 20000);
+  hold("empty", EMERGING, empty, 10000);
+  hold("no-isin", null, noIsin, 5000);
+  compose(bench, [x, "0.5"], [y, "0.5"]);
+  compose(world, [x, "0.4"], [y, "0.1"]);
+  compose(same, [x, "0.1"]);
+  compose(empty, [await instrument("cash", "CASH", null), "1"]);
+  compose(noIsin, [x, "0.5"]);
+  const total = positions.reduce((sum, position) => sum + position.value.amount, 0);
+  const overlap = FundOverlap.of(
+    calculate(
+      new SecuritiesValuation("2026-01-31", positions, [], money("EUR", total)),
+      owned,
+      resolutions,
+      compositions,
+    ),
+  );
+
+  const found = overlapsWith(overlap, "bench")!;
+  assertEquals([...found.keys()], [WORLD]);
+  // the larger of the two funds with the same ISIN; the fund without companies and the one without ISIN are left out
+  assertDec(found.get(WORLD), "0.5");
+  assertEquals(overlapsWith(overlap, "not-held"), null);
 });

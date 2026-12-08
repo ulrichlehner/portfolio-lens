@@ -1,10 +1,11 @@
 // Port of io.portfoliolens.core.BetSplit: the split of the instruments of a period into the core and the bets (change
 // add-bet-scoreboard, design D1, D2). A fund is core when it shares at least half of its weight with the benchmark's
 // composition; the benchmark fund itself is core; every other instrument is a bet. LENS_CORE replaces the measure by a
-// list, LENS_BETS only groups bets. Pure calculation, no I/O. The overlaps from the look-through (BetSplit.overlaps)
-// move with the look-through in phase 3.
+// list, LENS_BETS only groups bets. Pure calculation, no I/O.
 import type { BetSettings } from "./bet_settings.ts";
 import { Dec } from "./decimal.ts";
+import type { FundOverlap } from "./fund_overlap.ts";
+import { ISIN } from "./instrument_evidence.ts";
 
 /** The share of its weight a fund must have in common with the benchmark to be core. */
 export const CORE_OVERLAP = new Dec("0.5");
@@ -90,4 +91,28 @@ export function betSplit(
     }
   }
   return { byUuid: out, benchmarkMissing: settings.core == null && overlaps == null, coreNamed: settings.core != null };
+}
+
+/**
+ * The shared weight of each decomposed fund with the benchmark fund, by ISIN. The benchmark fund is one of the funds of
+ * the overlap, held by an extra position that carries `benchmarkUuid`; null when it is not among them, which means its
+ * composition was not usable.
+ */
+export function overlaps(overlap: FundOverlap, benchmarkUuid: string): ReadonlyMap<string, Dec> | null {
+  const funds = overlap.funds;
+  let at = -1;
+  for (let i = 0; i < funds.length; i++) if (funds[i].security.uuid === benchmarkUuid) at = i;
+  if (at < 0) return null;
+  const out = new Map<string, Dec>();
+  for (let i = 0; i < funds.length; i++) {
+    // a fund whose companies could not be identified has no overlap to show: it counts as not compared
+    if (i === at || overlap.withoutCompanies(funds[i].security)) continue;
+    const isin = funds[i].security.identifiers[ISIN];
+    if (isin != null) {
+      const known = out.get(isin);
+      const value = overlap.pair(at, i).overlap;
+      out.set(isin, known == null ? value : Dec.max(known, value));
+    }
+  }
+  return out;
 }

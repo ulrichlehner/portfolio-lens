@@ -14,8 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -34,7 +34,7 @@ import io.portfoliolens.core.ProviderAccount;
  * What one run hands to the next (design D7): provider budget charges, backoff, suspension,
  * per-fund attempt times, lookups on hold after failures and the input fingerprint. It holds
  * instrument identifiers of held funds and of companies whose lookup failed, but no provider
- * payload, no amounts and no credentials; the key revision is a salted HMAC of the key with a
+ * payload, no amounts and no credentials; the key revision is derived from the key with PBKDF2 and a
  * random salt kept in this file, so it changes when the key changes.
  */
 public final class RunState
@@ -290,20 +290,34 @@ public final class RunState
         this.nextDueAt = nextDueAt;
     }
 
-    /** A revision of the key that changes with the key and reveals nothing about it. */
-    public long keyRevision(Optional<String> key)
+    /** Iterations of the key derivation (OWASP's figure for PBKDF2 with HMAC-SHA-256). */
+    static final int KEY_ITERATIONS = 600_000;
+
+    private String revisedKey;
+    private long revision;
+
+    /**
+     * A revision of the key that changes with the key and reveals nothing about it: the first 64 bits of a
+     * PBKDF2-HMAC-SHA-256 derivation under the salt of this file. The result for the last key is kept, as the
+     * derivation is slow on purpose.
+     */
+    public synchronized long keyRevision(Optional<String> key)
     {
         if (key.isEmpty())
             return 0;
+        if (key.get().equals(revisedKey))
+            return revision;
         try
         {
-            var mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(salt, "HmacSHA256"));
-            var digest = mac.doFinal(key.get().getBytes(StandardCharsets.UTF_8));
+            var spec = new PBEKeySpec(key.get().toCharArray(), salt, KEY_ITERATIONS, 64);
+            var digest = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+            spec.clearPassword();
             long value = 0;
             for (int i = 0; i < 8; i++)
                 value = (value << 8) | (digest[i] & 0xff);
-            return value == 0 ? 1 : value;
+            revisedKey = key.get();
+            revision = value == 0 ? 1 : value;
+            return revision;
         }
         catch (java.security.GeneralSecurityException e)
         {

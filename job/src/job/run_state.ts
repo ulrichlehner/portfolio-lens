@@ -1,13 +1,13 @@
 // Port of io.portfoliolens.job.RunState: what one run hands to the next (design D7): provider budget charges, backoff,
 // suspension, per-fund attempt times, lookups on hold after failures and the input fingerprint. It holds instrument
 // identifiers of held funds and of companies whose lookup failed, but no provider payload, no amounts and no
-// credentials; the key revision is a salted HMAC of the key with a random salt kept in this file, so it changes when the
+// credentials; the key revision is derived from the key with PBKDF2 and a random salt kept in this file, so it changes when the
 // key changes.
 //
 // The file is the Java file, `state.json`, written like Gson's pretty printer writes it. Instants are ISO text; an
 // Instant.MIN is the text "MIN" in the file. Parity: the lookups on hold are written in the order of the Java HashMap
 // that holds them, keyed by their identifiers (`hashMapOrderOfHashes`); the key revision is a bigint (a Java long).
-import { createHmac } from "node:crypto";
+import { pbkdf2Sync } from "node:crypto";
 import { join } from "node:path";
 import { INSTANT_MIN, parseInstant } from "../core/dates.ts";
 import type { ProviderAccount } from "../core/composition.ts";
@@ -34,6 +34,9 @@ import type { LookupBackoff } from "./look_through_session.ts";
 import { hashMapOrderOfHashes, stringHashCode } from "./java_hash_map.ts";
 
 export const FILE = "state.json";
+
+/** Iterations of the key derivation (OWASP's figure for PBKDF2 with HMAC-SHA-256), as in Java. */
+export const KEY_ITERATIONS = 600_000;
 const VERSION = 1;
 
 /** A lookup on hold with the identifiers that it is on hold for. */
@@ -266,13 +269,23 @@ export class RunState {
     this.#failedLookups = [...lookups];
   }
 
-  /** A revision of the key that changes with the key and reveals nothing about it; 0 without a key. */
+  #revisedKey: string | null = null;
+  #revision = 0n;
+
+  /**
+   * A revision of the key that changes with the key and reveals nothing about it; 0 without a key: the first 64
+   * bits of a PBKDF2-HMAC-SHA-256 derivation under the salt of this file. The result for the last key is kept, as
+   * the derivation is slow on purpose.
+   */
   keyRevision(key: string | null): bigint {
     if (key == null) return 0n;
-    const digest = createHmac("sha256", this.#salt).update(key, "utf8").digest();
+    if (key === this.#revisedKey) return this.#revision;
+    const digest = pbkdf2Sync(key, this.#salt, KEY_ITERATIONS, 8, "sha256");
     let value = 0n;
     for (let i = 0; i < 8; i++) value = (value << 8n) | BigInt(digest[i]);
     value = BigInt.asIntN(64, value);
-    return value === 0n ? 1n : value;
+    this.#revisedKey = key;
+    this.#revision = value === 0n ? 1n : value;
+    return this.#revision;
   }
 }

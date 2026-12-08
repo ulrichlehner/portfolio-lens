@@ -1,0 +1,33 @@
+## ADDED Requirements
+
+### Requirement: Same public interface
+The TypeScript job SHALL keep the `lens` commands and options, the `LENS_*` settings and their meaning, the exit
+statuses, the fields of `status.json` and the cache in `LENS_CACHE_DIR` exactly as the Java job has them.
+
+#### Scenario: Swap the executable
+- **WHEN** a user replaces the Java release with the TypeScript release and runs it with the same settings and cache
+- **THEN** the run reads the existing cache, sends no extra provider requests for data it holds, and writes the same
+  files.
+
+### Requirement: Parity gate
+A module SHALL count as ported only when its output equals the Java module's on every recorded fixture. The TypeScript
+job SHALL replace the Java job only when it writes byte-identical `lens-data.json` for every golden file.
+
+#### Scenario: A figure differs
+- **WHEN** a ported module's result differs from Java's on one fixture
+- **THEN** the parity test fails and names the fixture and the first differing path.
+
+### Requirement: One runtime per release
+A release SHALL ship either the Java job or the TypeScript job, never both at run time.
+
+#### Scenario: Before the cutover
+- **WHEN** a release is published before the cutover
+- **THEN** it holds the Java job only, and the TypeScript code is not in the archive.
+
+### Requirement: Recorded fixtures
+The synthetic runs of the Java tests SHALL be recorded as requests and answers that both jobs replay, and SHALL hold
+synthetic data only.
+
+#### Scenario: New test case
+- **WHEN** a Java test adds a synthetic run
+- **THEN** its recording is available to the TypeScript tests without writing the portfolio again.

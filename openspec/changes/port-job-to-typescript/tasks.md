@@ -68,3 +68,13 @@
 
 ## 16. Part 4c: company enrichment and job caches
 - [x] 16.1 `CompanyEnrichmentCache`, `CompanyEnrichmentService`, `AtomicFiles`, `BenchmarkCache`, `BenchmarkLeaderCache`, `FundCostCache` and `BenchmarkRefresher` with their tests; Java-written cache files read back unchanged. Replace `job/test/support/memory_profile_cache.ts` with the real cache in the three `EulerpoolFundCompositionProviderTest` tests that share profiles, and move `ProfileCache`, `Register`, `REGISTER_BATCH` and `RegisterRateLimited` out of `job/src/core/enrichment_ports.ts`.
+
+## 17. Part 5a: configuration and run state
+- [x] 17.1 `LensConfig`, `ExitStatus`, `CountingHttpGet`, `RunState` and `StatusFile` with their tests (`LensConfigTest`, `CountingHttpGetTest`, `RunStateAttemptsTest`, `PersistedAdmissionStateTest`); `status.json` and `state.json` written byte-identically to the Java-written `StatusFixtureTest` files. `CountingHttpGetTest.testLogLevelAppliesToLensOnly` tests `Main.configureLogging` and the JDK's own loggers: it is ported with `Main` (19.1).
+
+## 18. Part 5b: page data and look-through session
+- [ ] 18.1 `PageData`, `LookThroughAnalysis` and `LookThroughSession` with their tests (`PageDataTest`, `NextPageTest`, `LookThroughAnalysisTest`, `LookThroughSessionTest`).
+
+## 19. Part 5c: the run, the commands and the gate
+- [ ] 19.1 `LensRun` and `Main` (the `lens` commands and exit statuses) with the full-run tests (`LensRunTest`, `PerformanceRunTest`, `BetScoreboardRunTest`, `UnchangedRunsTest`, `NetCashRunTest`, `RunsKeepResolutionsTest`, `GoldStoreTest`, `ExcessLevelRunTest`, `LargePortfolioTest`); the run writes `lens-data.json` and the new page (the classic page follows in phase 6).
+- [ ] 19.2 Gate: the TypeScript job writes byte-identical `lens-data.json` on every golden file and the large portfolio, reads a cache the Java job wrote, and every Java test of the job outside `page/` has a TypeScript counterpart in the test map.

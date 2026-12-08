@@ -53,7 +53,7 @@ final class CountingHttpGet implements HttpGet
     {
         var host = uri.getHost() == null ? "" : uri.getHost();
         var path = uri.getPath() == null ? "" : uri.getPath();
-        if (host.endsWith("gleif.org"))
+        if (host.equals("gleif.org") || host.endsWith(".gleif.org"))
             return Type.REGISTER;
         if (path.contains("/etf/holdings/"))
             return Type.COMPOSITION;

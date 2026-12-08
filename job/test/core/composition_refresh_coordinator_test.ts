@@ -392,9 +392,9 @@ Deno.test("CompositionRefreshCoordinatorTest.testAuthAndEntitlementRequireActual
       await f.executor.runAll();
       f.clock.advanceSeconds(2 * DAY);
       assertEquals(await dispositionOf(coordinator.refresh(tested, FUND, true)), "SUSPENDED");
-      coordinator.configurationChanged(tested, 0);
+      coordinator.configurationChanged(tested, 0n);
       assertEquals(await dispositionOf(coordinator.refresh(tested, FUND, true)), "SUSPENDED");
-      coordinator.configurationChanged(tested, ordinal);
+      coordinator.configurationChanged(tested, BigInt(ordinal));
       f.response = (a, fund) => f.received(a, fund);
       const request = coordinator.refresh(tested, FUND, true);
       await f.executor.runAll();
@@ -777,12 +777,12 @@ Deno.test("CompositionRefreshCoordinatorTest.testConfigurationChangeInvalidatesQ
   const coordinator = f.coordinator();
   try {
     const queued = coordinator.refresh(account, FUND, true);
-    coordinator.configurationChanged(account, 1);
+    coordinator.configurationChanged(account, 1n);
     await f.executor.runAll();
     assertEquals((await queued).disposition, "CONFIGURATION_CHANGED");
     assertEquals(f.calls, 0);
     f.response = () => {
-      coordinator.configurationChanged(account, 2);
+      coordinator.configurationChanged(account, 2n);
       return failed("AUTHENTICATION_FAILED");
     };
     const late = coordinator.refresh(account, FUND, true);

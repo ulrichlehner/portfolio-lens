@@ -11,14 +11,14 @@ export type Mode = "UNCONFIGURED" | "CONFIGURED" | "UNAVAILABLE";
 /** Safe status for the job and the page; the revision is not derived from the secret. */
 export interface State {
   readonly mode: Mode;
-  readonly revision: number;
+  readonly revision: bigint;
 }
 
 /**
  * A non-secret revision of the configured key, for example a salted digest. A changed revision lifts a suspension that
  * an authentication failure caused (see the budget).
  */
-export type Revision = (account: ProviderAccount) => number;
+export type Revision = (account: ProviderAccount) => bigint;
 
 const KEY = /^[A-Za-z0-9._~+/-]+=*$/;
 
@@ -32,7 +32,7 @@ export class CompositionCredentials {
   readonly #revision: Revision;
   readonly #modes = new Map<string, Mode>();
 
-  constructor(store: KeyStore, revision: Revision = () => 0) {
+  constructor(store: KeyStore, revision: Revision = () => 0n) {
     this.#store = store;
     this.#revision = revision;
   }

@@ -9,8 +9,20 @@ import { isObject, type Json, type JsonObject, Num, parseStrict } from "../provi
 
 export type { Json, JsonObject };
 
-/** A JSON text of a string, as Gson's JsonWriter writes it. */
-export function quote(value: string): string {
+/** The characters that a Gson writer with HTML safety (the default of `GsonBuilder.create()`) writes as escapes. */
+const HTML_SAFE: Readonly<Record<string, string>> = {
+  "<": "\\u003c",
+  ">": "\\u003e",
+  "&": "\\u0026",
+  "=": "\\u003d",
+  "'": "\\u0027",
+};
+
+/**
+ * A JSON text of a string, as Gson's JsonWriter writes it. `htmlSafe` is the writer of `Gson.toJson` (the default of
+ * `new GsonBuilder().create()`), which also escapes `<`, `>`, `&`, `=` and `'`; `JsonElement.toString()` does not.
+ */
+export function quote(value: string, htmlSafe = false): string {
   let out = '"';
   for (const c of value) {
     const code = c.charCodeAt(0);
@@ -22,8 +34,9 @@ export function quote(value: string): string {
     else if (c === "\r") out += "\\r";
     else if (c === "\f") out += "\\f";
     else if (code < 0x20) out += "\\u" + code.toString(16).padStart(4, "0");
-    else if (c === " ") out += "\\u2028";
-    else if (c === " ") out += "\\u2029";
+    else if (c === "\u2028") out += "\\u2028";
+    else if (c === "\u2029") out += "\\u2029";
+    else if (htmlSafe && Object.hasOwn(HTML_SAFE, c)) out += HTML_SAFE[c];
     else out += c;
   }
   return out + '"';
@@ -81,4 +94,61 @@ export function asObject(value: Json | undefined): JsonObject {
 export function asArray(value: Json | undefined): readonly Json[] {
   if (!Array.isArray(value)) throw new TypeError("not an array");
   return value;
+}
+
+/** `JsonElement.getAsLong`: a number is cut to a long (a text that is no integer goes through BigDecimal), a string must be one. */
+export function asLong(value: Json | undefined): bigint {
+  const text = asString(value);
+  if (typeof value === "boolean") throw new TypeError("not an integer");
+  const integer = /^[+-]?\d+$/.test(text) ? BigInt(text) : null;
+  if (integer != null && integer === BigInt.asIntN(64, integer)) return integer;
+  if (!(value instanceof Num)) throw new TypeError("not an integer");
+  return BigInt.asIntN(64, BigInt(asBigDecimal(value).trunc().toFixed()));
+}
+
+/** `JsonElement.getAsBoolean`: a boolean, or a text that is "true" in any letter case. */
+export function asBoolean(value: Json | undefined): boolean {
+  if (typeof value === "boolean") return value;
+  return asString(value).toLowerCase() === "true";
+}
+
+/** A value to write: texts, booleans, whole numbers, numbers with their own text, arrays and objects in order. */
+export type Out = string | boolean | number | bigint | Num | null | readonly Out[] | Map<string, Out>;
+
+/** The value of a parsed tree as a value to write, objects as ordered maps. */
+export function toOut(value: Json): Out {
+  if (Array.isArray(value)) return value.map(toOut);
+  if (isObject(value)) return new Map(Object.entries(value).map(([name, member]) => [name, toOut(member)]));
+  return value as Out;
+}
+
+/** The text of a whole number; a number beyond 2^53 is written with all its digits. */
+function integerText(value: number | bigint): string {
+  if (typeof value === "number" && !Number.isInteger(value)) throw new RangeError("not a whole number");
+  return BigInt(value).toString();
+}
+
+function write(value: Out, indent: string): string {
+  if (value === null) return "null";
+  if (typeof value === "string") return quote(value, true);
+  if (typeof value === "boolean") return String(value);
+  if (typeof value === "number" || typeof value === "bigint") return integerText(value);
+  if (value instanceof Num) return value.text;
+  const inner = indent + "  ";
+  if (value instanceof Map) {
+    // a member that is null is left out, as a writer that does not serialize nulls does
+    const members = [...value].filter(([, member]) => member !== null)
+      .map(([name, member]) => `${inner}${quote(name, true)}: ${write(member, inner)}`);
+    return members.length === 0 ? "{}" : `{\n${members.join(",\n")}\n${indent}}`;
+  }
+  const items = value.map((item) => inner + write(item, inner));
+  return items.length === 0 ? "[]" : `[\n${items.join(",\n")}\n${indent}]`;
+}
+
+/**
+ * `new GsonBuilder().setPrettyPrinting().create().toJson(element)`: two spaces a level, `"name": value`, an empty array
+ * or object as `[]` or `{}`, no line break at the end, HTML-safe escapes, no member that is null.
+ */
+export function prettyPrint(value: Out): string {
+  return write(value, "");
 }

@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "salt": "000102030405060708090a0b0c0d0e0f",
+  "budget": {
+    "charges": [
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 40
+      },
+      {
+        "at": "2026-07-20T09:00:00Z",
+        "units": 80
+      },
+      {
+        "at": "2026-07-21T09:30:15.123456789Z",
+        "units": 1
+      }
+    ],
+    "providerRetryAt": "2026-07-21T08:00:00Z",
+    "account": {
+      "configuration": -4686426052016059306,
+      "suspended": true,
+      "retryAt": "2026-07-20T09:00:00Z"
+    }
+  },
+  "attempts": [
+    {
+      "identifiers": {
+        "ISIN": "XF0000000001",
+        "WKN": "SYN001"
+      },
+      "attemptedAt": "2026-07-20T08:00:00Z",
+      "retryAt": "MIN",
+      "noComposition": false,
+      "composition": true
+    },
+    {
+      "identifiers": {
+        "ISIN": "XS0000000002"
+      },
+      "attemptedAt": "2026-07-20T09:00:00Z",
+      "retryAt": "2026-07-21T08:00:00Z",
+      "noComposition": true,
+      "composition": false
+    }
+  ],
+  "fingerprint": "0123456789abcdef",
+  "nextDueAt": "2026-07-21T08:00:00Z",
+  "lookupBackoff": [
+    {
+      "identifiers": {
+        "ISIN": "XX0000000010",
+        "kind": "profile10"
+      },
+      "failures": 3,
+      "nextAttempt": "2026-07-20T18:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000011",
+        "kind": "profile11"
+      },
+      "failures": 4,
+      "nextAttempt": "2026-07-20T19:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000012",
+        "kind": "profile12"
+      },
+      "failures": 1,
+      "nextAttempt": "2026-07-20T20:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000013",
+        "kind": "profile13"
+      },
+      "failures": 2,
+      "nextAttempt": "2026-07-20T21:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000014",
+        "kind": "profile14"
+      },
+      "failures": 3,
+      "nextAttempt": "2026-07-20T22:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000001",
+        "kind": "profile1"
+      },
+      "failures": 2,
+      "nextAttempt": "2026-07-20T09:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000002",
+        "kind": "profile2"
+      },
+      "failures": 3,
+      "nextAttempt": "2026-07-20T10:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000003",
+        "kind": "profile3"
+      },
+      "failures": 4,
+      "nextAttempt": "2026-07-20T11:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000004",
+        "kind": "profile4"
+      },
+      "failures": 1,
+      "nextAttempt": "2026-07-20T12:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000009",
+        "kind": "profile9"
+      },
+      "failures": 2,
+      "nextAttempt": "2026-07-20T17:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000005",
+        "kind": "profile5"
+      },
+      "failures": 2,
+      "nextAttempt": "2026-07-20T13:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000006",
+        "kind": "profile6"
+      },
+      "failures": 3,
+      "nextAttempt": "2026-07-20T14:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000007",
+        "kind": "profile7"
+      },
+      "failures": 4,
+      "nextAttempt": "2026-07-20T15:00:00Z"
+    },
+    {
+      "identifiers": {
+        "ISIN": "XX0000000008",
+        "kind": "profile8"
+      },
+      "failures": 1,
+      "nextAttempt": "2026-07-20T16:00:00Z"
+    }
+  ],
+  "validationRules": 2,
+  "failedLookups": [
+    {
+      "kind": "PROFILE",
+      "isin": "XX0000000010",
+      "failures": 2,
+      "retryAt": "2026-07-21T08:00:00Z"
+    },
+    {
+      "kind": "REGISTER",
+      "isin": "XX0000000028",
+      "failures": 1,
+      "retryAt": "2026-07-20T09:00:00Z"
+    }
+  ]
+}

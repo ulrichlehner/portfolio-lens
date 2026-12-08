@@ -8,21 +8,21 @@ container can install an exact, verified version.
 ## Requirements
 
 ### Requirement: Tested build
-The release workflow SHALL run the same build and tests as CI (`mvn -B verify` with Java 21 and Node.js 22) and SHALL fail when the tests that need Node.js were skipped.
+The release workflow SHALL run the same build and tests as CI (`deno task check`, `deno task test`, `deno task coverage` and `deno task up-to-date` for the TypeScript job, and the build of the new page with Node.js 22) and SHALL fail when any of them fails.
 
 #### Scenario: Failing test
 - **WHEN** a test fails on the tagged commit
 - **THEN** no archive is published.
 
 ### Requirement: Release archive
-A release SHALL attach `portfolio-lens-<version>.tar.gz` with one top-level directory `portfolio-lens-<version>/` containing `portfolio-lens.jar`, `lib/` with the runtime dependencies, `LICENSE` and a `NOTICE` with the README notice and the third-party licenses, and SHALL attach `portfolio-lens-<version>.tar.gz.sha256` in `sha256sum` format.
+A release SHALL attach one archive `portfolio-lens-<version>-<target>.tar.gz` and its `.sha256` (in `sha256sum` format) for each target: Linux x64 and arm64, macOS x64 and arm64, Windows x64. An archive holds one directory `portfolio-lens-<version>-<target>/` with the executable `portfolio-lens` (`.exe` on Windows), `LICENSE` and `NOTICE` (the README notice and the third-party licenses).
 
 #### Scenario: Verify and run
 - **WHEN** a consumer downloads both files, runs `sha256sum -c` and unpacks the archive
-- **THEN** the checksum matches, and `java -jar portfolio-lens.jar check` runs with Java 21 and reports the release version.
+- **THEN** the checksum matches, and `portfolio-lens check` runs without a Java or other runtime and reports the release version.
 
 ### Requirement: Release notes and prereleases
-The release notes SHALL contain the version, the notice from the README, the checksum, the Java 21 requirement and, for a release on merge, the subjects of the releasable commits since the previous final release. A release for a `-rc.N` tag SHALL be marked as a prerelease; a release for `vX.Y.Z` SHALL NOT.
+The release notes SHALL contain the version, the notice from the README, the checksums of the archives, a statement that no runtime is needed and, for a release on merge, the subjects of the releasable commits since the previous final release. A release for a `-rc.N` tag SHALL be marked as a prerelease; a release for `vX.Y.Z` SHALL NOT.
 
 #### Scenario: Release candidate
 - **WHEN** the tag `v1.0.0-rc.1` is released
@@ -44,13 +44,13 @@ The workflow SHALL support a manual run on any branch that builds and tests, cre
 
 #### Scenario: Manual run on a branch
 - **WHEN** the workflow is started manually on a branch that adds a `feat` commit to `main`, whose last final release is `v1.1.0`
-- **THEN** a workflow artifact with `portfolio-lens-1.2.0-SNAPSHOT.tar.gz` and its checksum exists, and the repository has no new tag or release.
+- **THEN** a workflow artifact with the archives `portfolio-lens-1.2.0-SNAPSHOT-<target>.tar.gz` for all five targets and their checksums exist, and the repository has no new tag or release.
 
 ### Requirement: Consumer contract
-The README, or a page in `docs/` that the README links, SHALL document what a consumer of a release archive relies on: checksum verification, a Java 21 runtime with `lib/` next to the jar, the `check` and `run` commands, exit statuses, `status.json` in the output directory, configuration through `LENS_*` settings only, `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` for provider data, loopback access to Portfolio Performance on `127.0.0.1:5712`, and persistent cache and output directories.
+The README, or a page in `docs/` that the README links, SHALL document what a consumer of a release archive relies on: checksum verification, an executable without a runtime (glibc on Linux), the `check` and `run` commands, exit statuses, `status.json`, `LENS_*` settings only, `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` for provider data, Portfolio Performance on `127.0.0.1:5712`, and persistent cache and output directories.
 
 #### Scenario: Container on the server
-- **WHEN** an infrastructure repository runs a release in a Java 21 container that shares Portfolio Performance's network namespace
+- **WHEN** an infrastructure repository runs a release in a container with a glibc Linux image that shares Portfolio Performance's network namespace
 - **THEN** the README and the docs it links state every setting, path, exit status and file it needs, without reference to the Lens source code.
 
 ### Requirement: Release on merge
@@ -107,15 +107,15 @@ A pushed tag `vX.Y.Z-rc.N` or `vX.Y.Z` whose commit is on `main` SHALL publish a
 - **THEN** the workflow fails and creates no release.
 
 ### Requirement: Version as build input
-The version SHALL be passed to the build by the workflow and SHALL NOT be stored in `pom.xml`. The archive name, its top-level directory and the version that Lens reports SHALL equal the released version. A build without a given version SHALL have the version `0.0.0-SNAPSHOT`.
+The version SHALL be passed to the build by the workflow and SHALL NOT be stored in a file of the repository: the workflow passes it to `deno task compile`, which sets it in `job/src/version.ts` for the compile only. The archive name, its top-level directory and the version that Lens reports SHALL equal the released version. A build without a given version SHALL have the version `dev`.
 
 #### Scenario: Released archive
 - **WHEN** the release `v1.1.0` is published
-- **THEN** the archive is `portfolio-lens-1.1.0.tar.gz` and `java -jar portfolio-lens.jar check` reports the version `1.1.0`.
+- **THEN** the archives are `portfolio-lens-1.1.0-<target>.tar.gz` and `portfolio-lens check` reports the version `1.1.0`.
 
 #### Scenario: Local build
 - **WHEN** a developer builds without giving a version
-- **THEN** Lens reports the version `0.0.0-SNAPSHOT` in its log and in the page footer.
+- **THEN** Lens reports the version `dev` in its log and in the page footer.
 
 ### Requirement: Release authorization
 Merging a pull request into `main` SHALL count as the authorization to release it. Pull requests SHALL be merged, and release candidate tags SHALL be pushed, only with the user's authorization.

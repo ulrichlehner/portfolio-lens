@@ -6,3 +6,11 @@ export class IoError extends Error {
     this.name = "IoError";
   }
 }
+
+/** java.io.InterruptedIOException: a call that was waiting was stopped from outside, for example by `stop` of a service. */
+export class InterruptedIoError extends IoError {
+  constructor() {
+    super("interrupted");
+    this.name = "InterruptedIoError";
+  }
+}

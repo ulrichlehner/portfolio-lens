@@ -17,6 +17,7 @@
 // the other. The store is synchronous like the Java one; the Deno file calls are its synchronous variants.
 import { basename, dirname, isAbsolute, join, normalize, parse, resolve } from "node:path";
 import { IoError } from "../http/io_error.ts";
+import { io, NoSuchFile } from "./file_io.ts";
 import type { FundComposition, ProviderAccount } from "./composition.ts";
 import type { CompositionInstrument } from "./composition_instrument.ts";
 import type { CompositionPersistencePolicy } from "./composition_persistence_policy.ts";
@@ -46,31 +47,12 @@ const EXTENSION = ".composition";
 const EVIDENCE_EXTENSION = ".evidence";
 const ABSENCE_EXTENSION = ".absent";
 
-/** java.nio.file.NoSuchFileException: the file or a part of its path is not there. */
-export class NoSuchFile extends IoError {
-  constructor() {
-    super("no such file");
-    this.name = "NoSuchFile";
-  }
-}
-
 /** Small seam for filesystem capability/failure tests; the defaults are the real operations. */
 export interface FileOperations {
   /** The paths of the entries of the directory. */
   list(directory: string): string[];
   supportsPosix(directory: string): boolean;
   atomicReplace(staging: string, destination: string): void;
-}
-
-/** Runs a file call; every failure is an IoError, a missing file a NoSuchFile (Java's checked and security exceptions). */
-function io<T>(call: () => T): T {
-  try {
-    return call();
-  } catch (e) {
-    if (e instanceof IoError) throw e;
-    if (e instanceof Deno.errors.NotFound) throw new NoSuchFile();
-    throw new IoError("file operation failed");
-  }
 }
 
 export const defaultFileOperations: FileOperations = {

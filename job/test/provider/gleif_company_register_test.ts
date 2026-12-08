@@ -1,6 +1,6 @@
 // Port of GleifCompanyRegisterTest. All payloads, ISINs and LEIs here are invented, not copied register data.
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { RegisterRateLimited } from "../../src/core/enrichment_ports.ts";
+import { RegisterRateLimited } from "../../src/core/company_enrichment_service.ts";
 import { registerRecord } from "../../src/core/register_record.ts";
 import { IoError } from "../../src/http/io_error.ts";
 import { GleifCompanyRegister, type GleifResponse } from "../../src/provider/gleif_company_register.ts";

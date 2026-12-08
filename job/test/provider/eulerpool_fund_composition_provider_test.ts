@@ -9,7 +9,8 @@ import {
 import type { CompositionInstrument } from "../../src/core/composition_instrument.ts";
 import { validate } from "../../src/core/composition_validator.ts";
 import { isUsable } from "../../src/core/composition_validator.ts";
-import { effectiveMode } from "../../src/core/composition_persistence_policy.ts";
+import { CompanyEnrichmentCache } from "../../src/core/company_enrichment_cache.ts";
+import { compositionPersistencePolicy, effectiveMode } from "../../src/core/composition_persistence_policy.ts";
 import { EnrichmentFailure } from "../../src/core/composition_refresh_coordinator.ts";
 import type { InstrumentEvidence } from "../../src/core/instrument_evidence.ts";
 import { resolve } from "../../src/core/instrument_resolver.ts";
@@ -25,7 +26,6 @@ import {
   type Transport,
 } from "../../src/provider/eulerpool_fund_composition_provider.ts";
 import { assertDec } from "../support/decimal.ts";
-import { MemoryProfileCache } from "../support/memory_profile_cache.ts";
 
 const NOW = "2026-01-03T12:00:00Z";
 const REFRESH = "2026-01-02T01:00:00Z";
@@ -455,10 +455,16 @@ Deno.test("EulerpoolFundCompositionProviderTest.testClassificationRequestCostBou
   assertEquals(requests, CLASSIFICATION_REQUEST_COST);
 });
 
-// The three tests that share profiles use an in-memory stand-in for the company enrichment cache (see
-// test/support/memory_profile_cache.ts); the cache itself is ported in part 4c.
+// The three tests that share profiles use the real company enrichment cache, in memory: the session keeps the profiles
+// of an account whose policy does not verify retention (as the Java test's profileCache()).
+function profileCache(): CompanyEnrichmentCache {
+  const cache = new CompanyEnrichmentCache(null, CLOCK);
+  cache.configure(compositionPersistencePolicy(ACCOUNT, "UNVERIFIED", null), null);
+  return cache;
+}
+
 Deno.test("EulerpoolFundCompositionProviderTest.testConstituentIsClassifiedFromItsProfileInOneRequestAndSharesIt", async () => {
-  const cache = new MemoryProfileCache();
+  const cache = profileCache();
   const paths: string[] = [];
   const provider = withToken((url) => {
     paths.push(url.pathname);
@@ -491,7 +497,7 @@ Deno.test("EulerpoolFundCompositionProviderTest.testConstituentIsClassifiedFromI
 });
 
 Deno.test("EulerpoolFundCompositionProviderTest.testProfileNotFoundIsSharedAndSearchDecides", async () => {
-  const cache = new MemoryProfileCache();
+  const cache = profileCache();
   const paths: string[] = [];
   const provider = withToken((url) => {
     paths.push(url.pathname);
@@ -561,7 +567,7 @@ Deno.test("EulerpoolFundCompositionProviderTest.testInstrumentWithoutIsinIsOnlyS
   const provider = withToken(() => Promise.resolve(response(404, "")));
   const instrument = { label: "Invented", identifiers: { [SYMBOL]: "SYN" } };
   assertEquals(
-    await provider.classify(ACCOUNT, instrument, { profiles: new MemoryProfileCache(), profileFirst: true, requests }),
+    await provider.classify(ACCOUNT, instrument, { profiles: profileCache(), profileFirst: true, requests }),
     null,
   );
   // Profile and bond list answer by ISIN only.

@@ -33,3 +33,18 @@ export function parseBigDecimal(text: string): Decimal | null {
 
 /** MathContext.DECIMAL128: 34 significant digits, half-even. */
 export const DECIMAL128 = Decimal.clone({ precision: 34, rounding: Decimal.ROUND_HALF_EVEN });
+
+/**
+ * BigDecimal.toString() of a decimal: plain digits, or scientific notation (`1.5E-7`) where the exponent is below -6.
+ * A decimal does not remember trailing zeros, so the scale is the number of decimal places that the value needs.
+ */
+export function bigDecimalString(value: Decimal): string {
+  const plain = value.toFixed();
+  const negative = plain.startsWith("-");
+  const [integer, fraction = ""] = (negative ? plain.substring(1) : plain).split(".");
+  const unscaled = (integer + fraction).replace(/^0+(?=.)/, "");
+  const adjusted = unscaled.length - 1 - fraction.length;
+  if (adjusted >= -6) return plain;
+  const mantissa = unscaled.length > 1 ? `${unscaled[0]}.${unscaled.substring(1)}` : unscaled;
+  return `${negative ? "-" : ""}${mantissa}E${adjusted}`;
+}

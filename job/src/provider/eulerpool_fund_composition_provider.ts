@@ -32,7 +32,7 @@ import {
 import { type Clock, instantText, parseDate, parseHttpDate, parseInstant, plusSeconds } from "../core/dates.ts";
 import { Dec } from "../core/decimal.ts";
 import { EnrichmentFailure } from "../core/composition_refresh_coordinator.ts";
-import type { ProfileCache } from "../core/enrichment_ports.ts";
+import type { CompanyEnrichmentCache } from "../core/company_enrichment_cache.ts";
 import {
   type Identifier,
   identifier,
@@ -121,7 +121,7 @@ export interface EulerpoolOptions {
 /** What classification shares with enrichment (see {@link EulerpoolFundCompositionProvider.classify}). */
 export interface ClassifyOptions {
   /** The shared profile cache, or null for none. */
-  readonly profiles: ProfileCache | null;
+  readonly profiles: CompanyEnrichmentCache | null;
   readonly profileFirst: boolean;
   /** Counts the provider requests made, so a caller can release the unused part of its budget reservation. */
   readonly requests: { count: number };
@@ -277,7 +277,7 @@ export class EulerpoolFundCompositionProvider implements FundCompositionProvider
     instrument: CompositionInstrument,
     isin: string,
     token: string,
-    profiles: ProfileCache | null,
+    profiles: CompanyEnrichmentCache | null,
     requests: { count: number },
   ): Promise<InstrumentEvidence | null> {
     // Only the ISIN form that enrichment requests shares its cache entry.

@@ -8,7 +8,7 @@
 // the server's retry time. The transport is injected (the job passes `transport(fetchGet(userAgent))`).
 import { isCountryCode } from "../core/company_attributes.ts";
 import { type Clock, instantText } from "../core/dates.ts";
-import { type Register, REGISTER_BATCH, RegisterRateLimited } from "../core/enrichment_ports.ts";
+import { type Register, REGISTER_BATCH, RegisterRateLimited } from "../core/company_enrichment_service.ts";
 import { type RegisterRecord, registerRecord } from "../core/register_record.ts";
 import { header, type HttpGet } from "../http/http_get.ts";
 import { IoError } from "../http/io_error.ts";

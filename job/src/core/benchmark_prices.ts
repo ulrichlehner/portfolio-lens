@@ -99,7 +99,7 @@ export class BenchmarkPrices {
       if (price == null) continue;
       if (price.gt(peak)) peak = price;
       else {
-        const fall = new DECIMAL64(peak.minus(price)).div(peak);
+        const fall = new Dec(new DECIMAL64(peak.minus(price)).div(peak));
         if (fall.gt(worst)) worst = fall;
       }
     }

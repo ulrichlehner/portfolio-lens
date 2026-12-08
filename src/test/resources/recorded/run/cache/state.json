@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "salt": "748d9b34ffa3bf95edd471ab851d6b26",
+  "budget": {
+    "charges": [
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 3
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 3
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      },
+      {
+        "at": "2026-07-20T08:00:00Z",
+        "units": 1
+      }
+    ],
+    "providerRetryAt": "MIN",
+    "account": {
+      "configuration": 7114095100019945216,
+      "suspended": false,
+      "retryAt": "MIN"
+    }
+  },
+  "attempts": [
+    {
+      "identifiers": {
+        "ISIN": "US0378331005"
+      },
+      "attemptedAt": "2026-07-20T08:00:00Z",
+      "retryAt": "MIN",
+      "noComposition": true,
+      "composition": false
+    },
+    {
+      "identifiers": {
+        "ISIN": "DE0007164600"
+      },
+      "attemptedAt": "2026-07-20T08:00:00Z",
+      "retryAt": "MIN",
+      "noComposition": true,
+      "composition": false
+    },
+    {
+      "identifiers": {
+        "ISIN": "IE00B4L5Y983"
+      },
+      "attemptedAt": "2026-07-20T08:00:00Z",
+      "retryAt": "MIN",
+      "noComposition": false,
+      "composition": true
+    },
+    {
+      "identifiers": {
+        "ISIN": "IE00BK5BQT80"
+      },
+      "attemptedAt": "2026-07-20T08:00:00Z",
+      "retryAt": "MIN",
+      "noComposition": false,
+      "composition": true
+    }
+  ],
+  "fingerprint": "c03393a725d2683491e2d007266c78c685831db8f6a5feb6548c6ec2c9a86e25",
+  "nextDueAt": "2026-07-21T08:00:00Z",
+  "lookupBackoff": [],
+  "validationRules": 2,
+  "failedLookups": []
+}

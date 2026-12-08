@@ -305,3 +305,15 @@ Deno.test("status compat: a state that is no state is an IoError", () => {
   Deno.writeFileSync(`${directory}/${STATE_FILE}`, new Uint8Array([0xff, 0xfe]));
   assertThrows(() => RunState.read(directory, ACCOUNT), IoError);
 });
+
+Deno.test("the key revision changes with the key and is derived once per key", () => {
+  const state = RunState.empty();
+  const first = state.keyRevision("synthetic-key-one");
+  const start = globalThis.performance.now();
+  assertEquals(state.keyRevision("synthetic-key-one"), first);
+  assert(globalThis.performance.now() - start < 50, "the second call reuses the derivation");
+  assert(state.keyRevision("synthetic-key-two") !== first);
+  assertEquals(state.keyRevision("synthetic-key-one"), first);
+  assertEquals(state.keyRevision(null), 0n);
+  assertEquals(RunState.empty().keyRevision("synthetic-key-one") === first, false, "another salt, another revision");
+});

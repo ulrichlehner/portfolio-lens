@@ -3,15 +3,17 @@
 // secrets. The file is the Java file, written like Gson's pretty printer writes it; an existing file is read and its
 // members are kept, so a member that a run does not set stays where it was.
 //
-// Narrow interfaces of the page (parts 5b and 5c): `ProviderState` is `PageInput.ProviderState`, `PerformanceStatus` the
-// four values of `PerformanceInput` that the file holds. Parity: the existing file is read as strict JSON (Java's
+// `ProviderState` is `PageInput.ProviderState` (page/page_input.ts), `PerformanceStatus` the four members of
+// `PerformanceInput` that the file holds. Parity: the existing file is read as strict JSON (Java's
 // `JsonParser.parseString` is lenient), so a file that is not strict JSON is replaced, as a broken one is.
 import { join } from "node:path";
 import type { BenchmarkState } from "../core/benchmark_source.ts";
 import { exhausted, type Usage } from "../core/composition_request_budget.ts";
-import type { Period, PeriodKind } from "../core/performance_periods.ts";
+import type { PeriodKind } from "../core/performance_periods.ts";
 import type { Result as SignalsResult } from "../core/review_signals.ts";
 import { kindId } from "../core/signal_kind.ts";
+import type { ProviderState } from "../page/page_input.ts";
+import type { PerformanceInput } from "../page/performance_input.ts";
 import * as AtomicFiles from "./atomic_files.ts";
 import { type Out, parseObject, prettyPrint, toOut } from "./gson.ts";
 import { durationText } from "./java_duration.ts";
@@ -19,16 +21,8 @@ import { unconfirmedWarning } from "./lens_config.ts";
 
 export const FILE = "status.json";
 
-/** Whether provider data is used, and if not, why. */
-export type ProviderState = "NO_KEY" | "UNCONFIRMED" | "ENABLED";
-
 /** What the file holds of the performance part: the state, the reason for a failure, the periods and the warnings. */
-export interface PerformanceStatus {
-  readonly state: "OK" | "NO_TRADES" | "FAILED";
-  readonly failure: string | null;
-  readonly periods: readonly Pick<Period, "kind" | "available">[];
-  readonly tradeWarnings: number;
-}
+export type PerformanceStatus = Pick<PerformanceInput, "state" | "failure" | "periods" | "tradeWarnings">;
 
 /** `name().toLowerCase(Locale.ROOT).replace('_', '-')`. */
 const id = (name: string) => name.toLowerCase().replaceAll("_", "-");

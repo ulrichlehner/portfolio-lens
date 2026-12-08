@@ -24,7 +24,7 @@ Java tests go with the Java code.
   shared with `web/`; coverage reports for Java (JaCoCo) and TypeScript (`deno coverage`) in CI, with today's Java
   coverage per class as the baseline; the test map. ADR 0002 records runtime, distribution, tests and the cutover
   rule.
-- **Phase 1, reading:** the PP REST client and model (`source/`), the HTTP layer with its request budget.
+- **Phase 1, reading:** the PP REST client and model (`source/`), the HTTP layer with its request budget, including PP's 409 file-not-open answer that the run turns into exit status 75.
 - **Phase 2, performance:** returns, benchmark and gold comparison, stretches, tax rate, strategy check and bets
   (`core/` performance part).
 - **Phase 3, look-through:** compositions, instrument resolution, company data, overlap, signals (`core/` look-through

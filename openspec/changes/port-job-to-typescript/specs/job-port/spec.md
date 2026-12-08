@@ -9,6 +9,11 @@ statuses, the fields of `status.json` and the cache in `LENS_CACHE_DIR` exactly 
 - **THEN** the run reads the existing cache, sends no extra provider requests for data it holds, and writes the same
   files.
 
+#### Scenario: The file is not open in Portfolio Performance
+- **WHEN** PP answers but the configured file is not open or not enabled, before or during a run
+- **THEN** `check` and `run` exit with 75, as the Java job does since change `add-file-not-open-exit-status`, and with
+  69 when PP is not reachable, rejects the token or offers an incompatible API.
+
 ### Requirement: Parity gate
 A module SHALL count as ported only when its output equals the Java module's on every recorded fixture. The TypeScript
 job SHALL replace the Java job only when it writes byte-identical `lens-data.json` for every golden file.

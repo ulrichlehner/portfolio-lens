@@ -79,3 +79,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: `test-results/screens/approach-${info.project.name}-${theme}.png`, fullPage: true });
   });
 }
+
+test('a long list of bets shows its top ten and opens the rest', async ({ page }) => {
+  await page.goto(url('demo'));
+  const rows = page.locator('.bets tbody tr');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.first()).toContainText('Your core funds');
+  await page.getByRole('button', { name: `Show all ${demo.strategy.bets.rows.length} parts` }).click();
+  await expect(rows).toHaveCount(demo.strategy.bets.rows.length);
+  await page.getByRole('button', { name: 'Show the top 10' }).click();
+  await expect(rows).toHaveCount(10);
+});

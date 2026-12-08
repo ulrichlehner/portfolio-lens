@@ -10,6 +10,7 @@
   import GapBars from '../components/GapBars.svelte';
   import HoldingsTable from '../components/HoldingsTable.svelte';
   import Num from '../components/Num.svelte';
+  import { long, shown } from '../lib/lists';
 
   // What drove it?: which holdings made the gap to the benchmark, and when it opened.
   let { data, params }: { data: PageData; params: URLSearchParams } = $props();
@@ -24,8 +25,14 @@
   let kind = $state<PeriodKind>(initial());
   const sortOf = (): SortKey => (params.get('sort') === 'share' ? 'share' : 'effect');
   let by = $state<SortKey>(sortOf());
+  const allOf = () => params.get('all') === '1';
+  let all = $state(allOf());
   function save() {
-    keep('drove', { period: kind, sort: by === 'share' ? 'share' : null });
+    keep('drove', { period: kind, sort: by === 'share' ? 'share' : null, all: all ? '1' : null });
+  }
+  function toggleAll() {
+    all = !all;
+    save();
   }
   function pick(id: PeriodKind) {
     kind = id;
@@ -43,7 +50,9 @@
   const bench = $derived(benchmarkOf(data));
   const benchName = $derived(bench?.name ?? bench?.isin ?? 'the benchmark');
   const list = $derived(holdings(data, kind));
-  const slots = $derived(Math.max(0, ...periods.map((p) => holdings(data, p.kind).length)));
+  const counts = $derived(periods.map((p) => holdings(data, p.kind).length));
+  const slots = $derived(Math.max(0, ...counts.map((n) => shown(n, all))));
+  const toggle = $derived(counts.some(long));
   // the hero and the chart of every period, laid out in the same cells, so a period change moves nothing
   const facts = (k: PeriodKind) => {
     const p = periods.find((x) => x.kind === k)!;
@@ -130,7 +139,7 @@
     {:else}
       <section class="card s7 nochart"><h2 class="card-title">When the gap opened</h2><p>The gap per quarter or year appears after the next run that compares with {benchName}.</p></section>
     {/if}
-    <HoldingsTable {list} benchmark={benchName} {currency} {by} onsort={sort} {slots} />
+    <HoldingsTable {list} benchmark={benchName} {currency} {by} onsort={sort} {slots} {all} ontoggle={toggleAll} {toggle} />
     <p class="s12 foot">Before taxes. Each holding is compared with the same money, bought and sold on the same days, in {benchName}. Lens shows consequences, never advice.</p>
   </div>
 {/if}

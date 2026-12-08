@@ -96,3 +96,27 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: `test-results/screens/drove-${info.project.name}-${theme}.png`, fullPage: true });
   });
 }
+
+test('a long list shows its top ten, opens and closes, and the choice stays after a reload', async ({ page }) => {
+  await watchShifts(page);
+  await page.goto(url('demo'));
+  await page.evaluate(() => document.fonts.ready);
+  await expect(rows(page)).toHaveCount(10);
+  const more = page.getByRole('button', { name: /^Show all \d+ holdings$/ });
+  const total = Number((await more.innerText()).match(/\d+/)![0]);
+  await more.click();
+  await expect(rows(page)).toHaveCount(total);
+  await expect(page).toHaveURL(/all=1/);
+  await page.reload();
+  await expect(rows(page)).toHaveCount(total);
+  await page.getByRole('button', { name: 'Show the top 10' }).click();
+  await expect(rows(page)).toHaveCount(10);
+  // opening and closing move what is below by design; a period change afterwards moves nothing
+  await page.waitForTimeout(200);
+  await page.evaluate(() => ((window as unknown as { shift: number }).shift = 0));
+  for (const name of ['YTD', '3 yrs', 'All']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.waitForTimeout(100);
+  }
+  expect(await shift(page)).toBe(0);
+});

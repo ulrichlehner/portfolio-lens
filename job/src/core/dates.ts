@@ -68,3 +68,55 @@ export function yearsBetween(a: string, b: string): number {
   const years = yearOf(b) - yearOf(a);
   return b.substring(5) < a.substring(5) ? years - 1 : years;
 }
+
+/** The clock of a component: the current time. Tests pass a fixed one. */
+export type Clock = () => Date;
+
+/** An instant as Instant.toString writes it: ISO text in UTC, fraction digits only where they are not zero. */
+export function instantText(date: Date): string {
+  return date.toISOString().replace(".000Z", "Z");
+}
+
+const INSTANT = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.(\d{1,9}))?Z$/;
+
+/** The calendar date of ISO text (YYYY-MM-DD) when it is a real date, else null (LocalDate.parse). */
+export function parseDate(text: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  return month >= 1 && month <= 12 && day >= 1 && day <= lengthOfMonth(year, month) ? text : null;
+}
+
+/** Instant.parse: the instant as Instant.toString writes it, or null where the text is no ISO instant. */
+export function parseInstant(text: string): string | null {
+  const match = INSTANT.exec(text);
+  if (!match || parseDate(text.substring(0, 10)) == null) return null;
+  const fraction = (match[7] ?? "").padEnd(9, "0").replace(/(000)+$/, "");
+  return `${text.substring(0, 19)}${fraction === "" ? "" : "." + fraction}Z`;
+}
+
+/** The instant of the date plus a number of seconds, null where it is beyond the range of dates. */
+export function plusSeconds(date: Date, seconds: number): Date | null {
+  const result = new Date(date.getTime() + seconds * 1000);
+  return Number.isNaN(result.getTime()) ? null : result;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const RFC_1123 =
+  /^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun), )?(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) ([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))? (GMT|[+-]\d{4})$/;
+
+/** The instant of an HTTP date such as `Sat, 3 Jan 2026 12:02:00 GMT` (DateTimeFormatter.RFC_1123_DATE_TIME), or null. */
+export function parseHttpDate(text: string): Date | null {
+  const match = RFC_1123.exec(text);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[4]), MONTHS.indexOf(match[3]) + 1, Number(match[2])];
+  if (day < 1 || day > lengthOfMonth(year, month)) return null;
+  const local = Date.UTC(year, month - 1, day, Number(match[5]), Number(match[6]), Number(match[7] ?? 0));
+  if (match[1] != null && WEEKDAYS[new Date(local).getUTCDay()] !== match[1]) return null;
+  const zone = match[8];
+  const offsetMinutes = zone === "GMT"
+    ? 0
+    : (zone[0] === "-" ? -1 : 1) * (Number(zone.substring(1, 3)) * 60 + Number(zone.substring(3)));
+  return new Date(local - offsetMinutes * 60_000);
+}

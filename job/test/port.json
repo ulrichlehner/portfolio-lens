@@ -17,6 +17,7 @@
     "io.portfoliolens.core.CompositionResult"
   ],
   "src/core/composition_instrument.ts": [],
+  "src/core/composition_persistence_policy.ts": ["io.portfoliolens.core.CompositionPersistencePolicy"],
   "src/core/composition_validator.ts": [
     "io.portfoliolens.core.CompositionValidator",
     "io.portfoliolens.core.CompositionValidationResult"
@@ -24,9 +25,11 @@
   "src/core/countries.ts": [],
   "src/core/dates.ts": [],
   "src/core/decimal.ts": [],
+  "src/core/enrichment_ports.ts": [],
   "src/core/excess_level.ts": ["io.portfoliolens.core.ExcessLevel"],
   "src/core/fund_overlap.ts": ["io.portfoliolens.core.FundOverlap"],
   "src/core/held_instrument.ts": ["io.portfoliolens.core.HeldInstrument"],
+  "src/core/instrument_classifier.ts": [],
   "src/core/instrument_evidence.ts": [
     "io.portfoliolens.core.InstrumentEvidence",
     "io.portfoliolens.core.InstrumentResolution"
@@ -57,6 +60,12 @@
   "src/data/page_data.ts": [],
   "src/http/http_get.ts": ["io.portfoliolens.http.HttpGet", "io.portfoliolens.http.JdkHttpGet"],
   "src/http/io_error.ts": [],
+  "src/provider/composition_credentials.ts": ["io.portfoliolens.provider.CompositionCredentials"],
+  "src/provider/eulerpool_benchmark_source.ts": ["io.portfoliolens.provider.EulerpoolBenchmarkSource"],
+  "src/provider/eulerpool_fund_composition_provider.ts": ["io.portfoliolens.provider.EulerpoolFundCompositionProvider"],
+  "src/provider/fund_composition_provider.ts": [],
+  "src/provider/gleif_company_register.ts": ["io.portfoliolens.provider.GleifCompanyRegister"],
+  "src/provider/provider_json.ts": [],
   "src/source/pp_client.ts": ["io.portfoliolens.source.PpClient"],
   "src/source/pp_exception.ts": ["io.portfoliolens.source.PpException"],
   "src/source/pp_model.ts": ["io.portfoliolens.source.PpModel"],

@@ -59,3 +59,12 @@
 
 ## 13. Part 3c: company data and signals
 - [x] 13.1 `CompanyAttributes` (country codes from the JDK list), `CompanyProfile`, `RegisterRecord`, `RevenueSplit`, `SignalKind`, `ReviewSignals` with their tests.
+
+## 14. Part 4a: provider clients
+- [x] 14.1 `InstrumentClassifier`, `FundCompositionProvider`, `CompositionCredentials`, `EulerpoolFundCompositionProvider`, `EulerpoolBenchmarkSource` and `GleifCompanyRegister` with their tests (`ProviderRequestContentTest` included) ported under their Java names; coverage at the Java baseline. Keys never reach logs or errors; requests carry identifiers only.
+
+## 15. Part 4b: composition cache, budget and refresh
+- [ ] 15.1 `CompositionStore`, `SessionCompositionStore`, `VersionedCompositionStore`, `CompositionCacheCodec`, `CompositionPersistencePolicy`, `CompositionPersistencePreferences`, `CompositionRequestBudget` and `CompositionRefreshCoordinator` with their tests; a test reads a cache the Java job wrote. Also port `EulerpoolBenchmarkSourceTest.testHttpFailuresAreReasonsNotExceptionsWithPayload` and `testAuthenticationFailureSuspendsTheAccount` against the real budget, replace `job/test/support/fake_budget.ts`, and move `EnrichmentFailure` and `RequestBudget` out of `job/src/core/enrichment_ports.ts`.
+
+## 16. Part 4c: company enrichment and job caches
+- [ ] 16.1 `CompanyEnrichmentCache`, `CompanyEnrichmentService`, `AtomicFiles`, `BenchmarkCache`, `BenchmarkLeaderCache`, `FundCostCache` and `BenchmarkRefresher` with their tests; Java-written cache files read back unchanged. Replace `job/test/support/memory_profile_cache.ts` with the real cache in the three `EulerpoolFundCompositionProviderTest` tests that share profiles, and move `ProfileCache`, `Register`, `REGISTER_BATCH` and `RegisterRateLimited` out of `job/src/core/enrichment_ports.ts`.

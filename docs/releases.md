@@ -23,8 +23,8 @@ What a program that runs a release, for example a container on a server, can rel
 
 - It needs Java 21 or newer, tested on 21 and 25, for example the image `eclipse-temurin:25-jre`,
   and runs `java -jar portfolio-lens.jar check` and `java -jar portfolio-lens.jar run` as described in
-  [Commands and exit statuses](configuration.md#commands-and-exit-statuses). The exit statuses are 0, 64, 69, 70
-  and 73.
+  [Commands and exit statuses](configuration.md#commands-and-exit-statuses). The exit statuses are 0, 64, 69, 70,
+  73 and 75.
 - Configuration is only through the `LENS_*` settings in [Configuration](configuration.md), as
   environment variables or a `--config` file. Secrets are never passed as arguments.
 - Provider data needs `LENS_EULERPOOL_API_KEY` and `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true`;

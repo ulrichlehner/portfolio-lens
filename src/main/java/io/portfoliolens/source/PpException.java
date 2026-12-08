@@ -18,13 +18,16 @@ public final class PpException extends Exception
         UNAUTHORIZED,
         /** PP refused the request (403), for example a non-loopback Host header. */
         FORBIDDEN,
-        /** Unknown or not enabled file, or unknown endpoint (404). */
+        /** Unknown file or unknown endpoint (404). */
         NOT_FOUND,
-        /** The file is enabled but not open in PP (409 file-not-open). */
+        /**
+         * The file to read is not open or not enabled in PP: 409 file-not-open, the configured file is missing
+         * from the files PP offers, or PP offers no file at all.
+         */
         FILE_NOT_OPEN,
         /** The alias matches several files (409 ambiguous-alias). */
         AMBIGUOUS_ALIAS,
-        /** No file or several files are enabled and none is configured. */
+        /** Several files are enabled and none is configured. */
         FILE_SELECTION,
         /** The API version is not 1.x. */
         INCOMPATIBLE,

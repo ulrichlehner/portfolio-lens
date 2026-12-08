@@ -64,9 +64,13 @@ java -jar portfolio-lens.jar run     # one complete run
 | :--- | :--- |
 | 0 | success, nothing changed, or another run holds the lock |
 | 64 | configuration error, or `check` found a key without the confirmation |
-| 69 | Portfolio Performance not reachable, token rejected, file not open, or incompatible API |
+| 69 | Portfolio Performance not reachable, token rejected, or incompatible API |
 | 70 | unexpected error |
 | 73 | output or cache directory cannot be written |
+| 75 | Portfolio Performance answers, but the file is not open or not enabled for the REST API |
+
+Status 75 is temporary: it usually means PP was restarted and the file is not open yet. A host can
+wait and try again without a time limit, and still treat 69 as an error.
 
 A failed run leaves the previous page in place and records the failure in `status.json`.
 

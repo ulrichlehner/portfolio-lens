@@ -24,3 +24,17 @@ export function hashMapOrderOfHashes(hashes: readonly number[]): number[] {
 export function hashMapOrder(keys: readonly string[]): string[] {
   return hashMapOrderOfHashes(keys.map(stringHashCode)).map((index) => keys[index]);
 }
+
+/** `Map.hashCode` of a map of strings: the sum of `key.hashCode() ^ value.hashCode()` over its entries. */
+export function stringMapHashCode(map: Readonly<Record<string, string>>): number {
+  let hash = 0;
+  for (const [name, value] of Object.entries(map)) hash = (hash + (stringHashCode(name) ^ stringHashCode(value))) | 0;
+  return hash;
+}
+
+/** `hashCode` of a Java record from the hash codes of its components: `31 * h + c`, starting at 0. */
+export function recordHashCode(...components: readonly number[]): number {
+  let hash = 0;
+  for (const component of components) hash = (Math.imul(hash, 31) + component) | 0;
+  return hash;
+}

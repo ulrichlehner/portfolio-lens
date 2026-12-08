@@ -1,13 +1,23 @@
 # Third-party software in the release archive
 
-The runtime libraries in `lib/` of a release archive. The release workflow fails when a jar in
-`target/lib/` is not named here, so a new or updated dependency must be listed in the same pull
-request.
+The executable `portfolio-lens` carries the Deno runtime and the packages of the job. The release workflow fails
+when a package in the module graph of `job/src/main.ts` is not named here, so a new or updated dependency must be
+listed in the same pull request, with its version.
 
-| File | Project | License |
+## Runtime
+
+| Part | Project | License |
 | :--- | :--- | :--- |
-| `gson-2.15.0.jar` | Gson, https://github.com/google/gson | Apache License 2.0 |
-| `error_prone_annotations-2.50.0.jar` | Error Prone annotations (dependency of Gson), https://github.com/google/error-prone | Apache License 2.0 |
+| Deno runtime | Deno, https://github.com/denoland/deno | MIT |
+
+The runtime also contains V8, https://github.com/v8/v8 (BSD 3-Clause), and other components under their own
+licenses. They are listed in the repository of Deno.
+
+## Packages of the job
+
+| Package | Project | License |
+| :--- | :--- | :--- |
+| `decimal.js@10.6.0` | decimal.js, https://github.com/MikeMcl/decimal.js | MIT |
 
 ## Inside the new page
 

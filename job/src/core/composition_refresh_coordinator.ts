@@ -34,6 +34,7 @@ import { isUsable, validate, validateArithmetic } from "./composition_validator.
 import { type Clock, instantMillis, instantOfMillis } from "./dates.ts";
 import { type InstrumentEvidence, type InstrumentResolution, withLookupStatus } from "./instrument_evidence.ts";
 import { resolve } from "./instrument_resolver.ts";
+import { hashMapOrderOfHashes, recordHashCode, stringHashCode, stringMapHashCode } from "./java_hash_map.ts";
 
 export type Disposition =
   | "COMPLETED"
@@ -242,7 +243,15 @@ export class CompositionRefreshCoordinator {
   /** The attempts of an account, so a later process keeps the cadence and backoff. */
   attempts(account: ProviderAccount): Attempt[] {
     const result: Attempt[] = [];
-    for (const entry of this.#entries.values()) {
+    // Java iterates its HashMap of entries, keyed by the record (account, identifiers): the same order here
+    const entries = [...this.#entries.values()];
+    const order = hashMapOrderOfHashes(entries.map((entry) =>
+      recordHashCode(
+        recordHashCode(stringHashCode(entry.account.providerId), stringHashCode(entry.account.accountId)),
+        stringMapHashCode(entry.identifiers),
+      )
+    ));
+    for (const entry of order.map((index) => entries[index])) {
       // an attempt that a process ended before its answer is not kept, so the next process retries the fund instead of
       // waiting for the cadence
       if (sameAccount(entry.account, account) && entry.snapshot.attemptedAt != null && entry.finished) {

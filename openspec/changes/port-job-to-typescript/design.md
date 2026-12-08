@@ -54,6 +54,16 @@ release writes both pages, as the Java job does. Dropping the classic page later
 and `test/`. The page data types are generated from `src/main/resources/page-data/schema-1.json` into
 `job/src/data/page_data.ts`; `job/` uses them and `web/` checks its own, narrower types against them at compile time.
 
+### D9. The cutover release
+One release switches. Its archives are `portfolio-lens-<version>-<target>.tar.gz` (with `.sha256`), one per target of
+D1, each with the executable `portfolio-lens` (`portfolio-lens.exe` on Windows), `LICENSE` and `NOTICE`; the new page
+is compiled into the executable. A program that ran `java -jar portfolio-lens.jar run` runs `portfolio-lens run`
+instead, with the same settings, cache, exit statuses and files. Because that command and the archive change, the
+release is a breaking change (`feat!`, version 2.0.0). Before it merges, a dry run of the release workflow builds the
+archives from the branch, and the user runs the Java job and the executable side by side on the real portfolio, each on
+its own copy of the cache, with output only in `scratch/`; the outputs must be equal. The Java code leaves the
+repository in the next pull request, which ships nothing.
+
 ## Risks
 
 - Floating point: a `double` sum in a different order changes the last digit. Mitigation: port loops in the same
@@ -61,3 +71,5 @@ and `test/`. The page data types are generated from `src/main/resources/page-dat
 - Size of the port: phases 2 and 3 are large; each may split into more pull requests.
 - Cache compatibility: the cache format is part of the public interface; phase 4 reads Java-written caches in tests.
 - Deno's `compile` size (about 60 to 90 MB per executable) is larger than today's archive with a jar.
+- Server integration: the server runs a Java image today and must run the executable from 2.0.0 on; it keeps the
+  last 1.x release until it is switched.

@@ -93,11 +93,6 @@ jobs:
             exit 1
           fi
 
-      # The release workflow runs the same check; here it fails the pull request that changes a jar.
-      - name: Check the third-party list
-        if: steps.changes.outputs.build == 'true'
-        run: bash scripts/third-party-check.sh
-
   # The new page: type check, unit tests, and browser tests on synthetic page data (layout shifts, accessibility).
   web:
     name: New page
@@ -146,6 +141,9 @@ jobs:
       - run: deno task up-to-date
       - run: deno task test
       - run: deno task coverage
+      # The release workflow runs the same check; here it fails the pull request that changes a dependency.
+      - name: Check the third-party list
+        run: bash ../scripts/third-party-check.sh
 
   # The required check: passes only when the build passed on every Java version of the matrix.
   build-result:

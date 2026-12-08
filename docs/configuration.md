@@ -53,11 +53,11 @@ from GLEIF is kept.
 ## Commands and exit statuses
 
 ```bash
-java -jar portfolio-lens.jar check   # configuration, PP version and file; no provider request, no page
+portfolio-lens check   # configuration, PP version and file; no provider request, no page
 ```
 
 ```bash
-java -jar portfolio-lens.jar run     # one complete run
+portfolio-lens run     # one complete run
 ```
 
 | Status | Meaning |
@@ -85,12 +85,12 @@ The job does not schedule itself. Examples, with the configuration in `/etc/port
 
 ```bash
 # cron, every 10 minutes
-*/10 * * * * set -a; . /etc/portfolio-lens.env; java -jar /opt/portfolio-lens/portfolio-lens.jar run
+*/10 * * * * set -a; . /etc/portfolio-lens.env; /opt/portfolio-lens/portfolio-lens run
 ```
 
 ```bash
 # a shell loop, for example in a container
-while true; do java -jar portfolio-lens.jar run; sleep 600; done
+while true; do portfolio-lens run; sleep 600; done
 ```
 
 A systemd timer with `OnUnitActiveSec=10min` and `EnvironmentFile=` works the same way.

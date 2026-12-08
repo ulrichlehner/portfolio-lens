@@ -185,7 +185,7 @@
   ],
   "src/job/gson.ts": [],
   "src/job/java_duration.ts": [],
-  "src/job/java_hash_map.ts": [],
+  "src/core/java_hash_map.ts": [],
   "src/job/java_properties.ts": [],
   "src/job/lens_config.ts": [
     "io.portfoliolens.job.LensConfig"

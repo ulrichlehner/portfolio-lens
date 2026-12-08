@@ -31,7 +31,7 @@ import {
   prettyPrint,
 } from "./gson.ts";
 import type { LookupBackoff } from "./look_through_session.ts";
-import { hashMapOrderOfHashes, stringHashCode } from "./java_hash_map.ts";
+import { hashMapOrderOfHashes, stringMapHashCode } from "../core/java_hash_map.ts";
 
 export const FILE = "state.json";
 
@@ -86,15 +86,6 @@ function identifiersOf(value: Json | undefined): Record<string, string> {
 
 const sorted = (identifiers: Readonly<Record<string, string>>) =>
   new Map<string, Out>(Object.keys(identifiers).sort().map((name) => [name, identifiers[name]]));
-
-/** `Map.hashCode` of the identifiers: the sum of the hashes of the entries. */
-function mapHash(identifiers: Readonly<Record<string, string>>): number {
-  let hash = 0;
-  for (const [name, value] of Object.entries(identifiers)) {
-    hash = (hash + (stringHashCode(name) ^ stringHashCode(value))) | 0;
-  }
-  return hash;
-}
 
 export class RunState {
   budget: BudgetSnapshot = NEVER;
@@ -231,7 +222,7 @@ export class RunState {
     const entries = [...this.lookupBackoff.values()];
     json.set(
       "lookupBackoff",
-      hashMapOrderOfHashes(entries.map((entry) => mapHash(entry.identifiers))).map((index) => {
+      hashMapOrderOfHashes(entries.map((entry) => stringMapHashCode(entry.identifiers))).map((index) => {
         const { identifiers, backoff } = entries[index];
         return new Map<string, Out>([["identifiers", sorted(identifiers)], ["failures", backoff.failures], [
           "nextAttempt",

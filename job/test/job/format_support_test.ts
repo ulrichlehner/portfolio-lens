@@ -17,7 +17,7 @@ import {
   parseObject,
   quote,
 } from "../../src/job/gson.ts";
-import { hashMapOrder } from "../../src/job/java_hash_map.ts";
+import { hashMapOrder } from "../../src/core/java_hash_map.ts";
 import { Num } from "../../src/provider/provider_json.ts";
 import { exists, TempFolder } from "../support/temp_folder.ts";
 

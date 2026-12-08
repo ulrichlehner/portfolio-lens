@@ -3,7 +3,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { Num } from "../../src/provider/provider_json.ts";
 import { asBoolean, asLong, type Out, prettyPrint, quote, toOut } from "../../src/job/gson.ts";
-import { hashMapOrder } from "../../src/job/java_hash_map.ts";
+import { hashMapOrder } from "../../src/core/java_hash_map.ts";
 import { FILE, periodId, signalsSummary, StatusFile } from "../../src/job/status_file.ts";
 import { SIGNAL_KINDS } from "../../src/core/signal_kind.ts";
 import { TempFolder } from "../support/temp_folder.ts";

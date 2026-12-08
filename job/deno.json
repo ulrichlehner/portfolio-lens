@@ -7,6 +7,7 @@
     "map": "deno run --allow-read --allow-write=test/MAP.md scripts/test-map.ts",
     "baseline": "deno run --allow-read --allow-write=test/coverage-baseline.json scripts/coverage-baseline.ts",
     "lens": "deno run --allow-env=LENS_*,HOME,USERPROFILE,XDG_CACHE_HOME --allow-net --allow-read --allow-write src/main.ts",
+    "compile": "deno run --allow-read --allow-write --allow-run scripts/compile.ts",
     "up-to-date": "deno run --allow-read --allow-run scripts/schema-types.ts --check && deno run --allow-read scripts/test-map.ts --check"
   },
   "imports": {

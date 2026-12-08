@@ -17,9 +17,9 @@ contributors and AI agents are in [AGENTS.md](../AGENTS.md). New features are pl
 [OpenSpec](https://openspec.dev) in [`openspec/`](../openspec/) before code is written: tell the
 agent what you want to change, and it plans the change with you.
 The new page lives in [`web/`](../web/) (Svelte, TypeScript, Vite). `scripts/dev.sh web build` writes one HTML
-file with every script, style and font inside; the Java build packs it into the jar, and each run fills in the page
+file with every script, style and font inside; the release build compiles it into the executable, and each run fills in the page
 data and writes it as `index.html`, with the classic page beside it as `lens-classic.html`. Without that build the
-jar writes the classic page as `index.html`.
+job writes the classic page as `index.html`.
 `scripts/dev.sh web demo` builds `web/build/demo.html` from synthetic data. Browser tests (Playwright, phone and desktop, light and
 dark, axe-core) run in CI.
 `./agent` runs an agent in the playbook sandbox. The sandbox has no Docker access, so `scripts/dev.sh`
@@ -28,8 +28,9 @@ works only in the dev container or on the host.
 ## TypeScript port of the job
 
 The job is moving from Java to TypeScript on Deno, one module at a time
-([ADR 0002](adr/0002-port-job-to-deno-module-by-module.md)). Releases stay Java until the TypeScript job writes the
-same page data for every golden file. The port lives in [`job/`](../job/):
+([ADR 0002](adr/0002-port-job-to-deno-module-by-module.md)). Releases ship the TypeScript job as one
+`deno compile` executable per platform. The Java code stays in the repository only as the reference, until it is
+removed. The port lives in [`job/`](../job/):
 
 ```bash
 scripts/dev.sh job check        # format, lint, type check
@@ -37,6 +38,10 @@ scripts/dev.sh job test         # tests on recorded fixtures
 scripts/dev.sh job coverage     # line coverage against the Java baseline
 scripts/dev.sh job up-to-date   # generated page data types and test map are current
 ```
+
+The release workflow builds the executables with `deno task compile --target <triple> --version <version> --output
+<path>` in `job/`, after `npm run build --prefix web`. The executable carries the new page and the version, and has
+the permissions of `deno task lens`.
 
 - `src/` mirrors the Java packages. A ported file is listed in `test/port.json` with the Java classes it replaces.
 - A ported test keeps its Java name, `Deno.test("<JavaTestClass>.<method>", ...)`. `scripts/dev.sh job map`

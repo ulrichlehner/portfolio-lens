@@ -6,6 +6,7 @@
   import { approachHeadline, levelWords, yearsLine } from '../lib/words';
   import YearBars from '../components/YearBars.svelte';
   import Num from '../components/Num.svelte';
+  import { long, shown, TOP } from '../lib/lists';
 
   // Is my approach worth it?: the person's mix against holding the benchmark alone, since the first trade.
   let { data }: { data: PageData } = $props();
@@ -37,6 +38,9 @@
     return parts.length ? `${parts.join(' and ').replace(/^./, (c) => c.toUpperCase())} than one fund.` : 'About the same drops and fees as one fund.';
   });
   const bets = $derived(betsOf(data));
+  // long lists show their top ten first (change shorten-long-lists)
+  let allBets = $state(false);
+  const betRows = $derived(bets.slice(0, shown(bets.length, allBets)));
   const betMax = $derived(Math.max(1, ...bets.map((r) => Math.abs(r.moneyExcess))));
   const leftOut = $derived(Object.values(strategy?.bets?.leftOut ?? {}).reduce((a, n) => a + n, 0));
   const pct0 = (v: number) => percent(v, { decimals: 0 });
@@ -135,7 +139,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each bets as r (r.key)}
+            {#each betRows as r (r.key)}
               {@const w = (Math.abs(r.moneyExcess) / max) * 46}
               <tr>
                 <td class="name">
@@ -156,6 +160,9 @@
             {/each}
           </tbody>
         </table>
+        {#if long(bets.length)}
+          <div class="more"><button type="button" aria-expanded={allBets} onclick={() => (allBets = !allBets)}>{allBets ? `Show the top ${TOP}` : `Show all ${bets.length} parts`}</button></div>
+        {/if}
         {#if leftOut > 0}<p class="left">{leftOut === 1 ? '1 holding is' : `${leftOut} holdings are`} left out because Portfolio Performance has incomplete trades for {leftOut === 1 ? 'it' : 'them'}.</p>{/if}
       </section>
     {/if}
@@ -436,6 +443,19 @@
     font-size: var(--fs-small);
     color: var(--ink-2);
     padding-right: var(--pad);
+  }
+  .more {
+    padding: 14px var(--pad) 0;
+  }
+  .more button {
+    border: 0;
+    background: none;
+    padding: 4px 0;
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
   }
   .left {
     margin: 12px var(--pad) 0;

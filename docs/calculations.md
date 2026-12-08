@@ -224,6 +224,9 @@ The fund fees a year are each held fund's running costs (TER) times its value to
 you hold directly cost nothing. The benchmark side is the benchmark's running costs times the same
 securities value. A fund whose running costs are unknown is left out and named.
 
+Long lists on the new page, "Every holding" in "What drove it?" and "Your bets", show their first ten rows in the
+chosen order when they have more than twelve; a button shows the rest.
+
 ## Try a trade
 
 "Try it" in the preview of the new page works out a trade in the page itself and sends nothing. You pick a

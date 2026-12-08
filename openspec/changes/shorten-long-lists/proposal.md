@@ -9,7 +9,7 @@ answer is in the first rows; the rest buries the cards below.
 ## What Changes
 
 - "Every holding" in "What drove it?" and "Your bets" in "Is my approach worth it?" show their first 10 rows in the
-  chosen order, then a button "Show all N holdings" (or "Show all N bets") that opens the rest and turns into
+  chosen order, then a button "Show all N holdings" (or "Show all N parts") that opens the rest and turns into
   "Show the top 10".
 - "Every holding" keeps the choice in the address (`all=1`), so a reload shows the same.
 - Lists of 12 rows or fewer show every row and no button.

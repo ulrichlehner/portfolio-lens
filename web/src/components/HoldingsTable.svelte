@@ -1,15 +1,28 @@
 <script lang="ts">
   import type { Holding, SortKey } from '../lib/drove';
   import { sorted } from '../lib/drove';
+  import { long, TOP, shown } from '../lib/lists';
   import { money, percent } from '../lib/format';
   import Num from './Num.svelte';
 
   // Every holding of the period: its share of the money, what it made, what the same money made in the benchmark,
   // and the euros it added to or took from the gap. Sortable by effect or by size. Rows are padded to the most
   // holdings any period has, so a period change moves nothing below the table.
-  let { list, benchmark, currency, by, onsort, slots = 0 }: { list: Holding[]; benchmark: string; currency: string; by: SortKey; onsort: (by: SortKey) => void; slots?: number } = $props();
+  // Long lists show their top ten first (change shorten-long-lists); the button keeps its place in every period once
+  // any period needs it, so a period change moves nothing.
+  let {
+    list,
+    benchmark,
+    currency,
+    by,
+    onsort,
+    slots = 0,
+    all = false,
+    ontoggle = () => {},
+    toggle = false
+  }: { list: Holding[]; benchmark: string; currency: string; by: SortKey; onsort: (by: SortKey) => void; slots?: number; all?: boolean; ontoggle?: () => void; toggle?: boolean } = $props();
 
-  const rows = $derived(sorted(list, by));
+  const rows = $derived(sorted(list, by).slice(0, shown(list.length, all)));
   const max = $derived(Math.max(1, ...list.map((h) => Math.abs(h.effect ?? 0))));
   const nice = $derived.by(() => {
     const mag = Math.pow(10, Math.floor(Math.log10(max)));
@@ -90,9 +103,27 @@
       </tr>
     </tfoot>
   </table>
+  {#if toggle}
+    <div class="more" style:visibility={long(list.length) ? 'visible' : 'hidden'}>
+      <button type="button" aria-expanded={all} onclick={ontoggle} tabindex={long(list.length) ? 0 : -1}>{all ? `Show the top ${TOP}` : `Show all ${list.length} holdings`}</button>
+    </div>
+  {/if}
 </section>
 
 <style>
+  .more {
+    padding: 14px var(--pad) 0;
+  }
+  .more button {
+    border: 0;
+    background: none;
+    padding: 4px 0;
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+  }
   .every {
     padding: var(--pad) 0 18px;
     overflow: hidden;

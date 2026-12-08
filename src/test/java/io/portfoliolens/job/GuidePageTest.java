@@ -52,7 +52,7 @@ public class GuidePageTest
                             Clock.fixed(Instant.parse("2026-07-20T08:00:00Z"), ZoneOffset.UTC), () -> {
                             })).run();
         }
-        var page = temp.resolve("out").resolve(PageWriter.PAGE);
+        var page = PageWriter.classic(temp.resolve("out"));
         // -Dlens.demo=<directory> keeps the synthetic page for a look in a browser
         var demo = System.getProperty("lens.demo");
         if (demo != null)

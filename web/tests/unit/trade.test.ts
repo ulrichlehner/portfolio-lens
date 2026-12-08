@@ -77,6 +77,13 @@ describe('a trade', () => {
   });
 });
 
+describe('fund fees', () => {
+  it('are unknown, not zero, without any known running cost', () => {
+    const none = { ...data, strategy: { ...data.strategy, cost: { ters: [] } } } as unknown as PageData;
+    expect(outcome(none, owned, { holding: fund, side: 'sell', amount: 1_000 }).fees).toBeNull();
+  });
+});
+
 describe('the tax of a sale', () => {
   it('closes the oldest lots first, the last one in part', () => {
     // the scenario of the spec: 1,000 → 1,500, then 2,000 → 1,800; selling 2,000 realizes about 444

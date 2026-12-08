@@ -64,7 +64,7 @@ public class NetCashRunTest
 
     private String page() throws Exception
     {
-        return Files.readString(temp.resolve("out").resolve(PageWriter.PAGE), StandardCharsets.UTF_8);
+        return Files.readString(PageWriter.classic(temp.resolve("out")), StandardCharsets.UTF_8);
     }
 
     private static int compositionRequests(SyntheticUniverse universe)

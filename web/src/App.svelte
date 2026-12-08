@@ -7,6 +7,7 @@
   import WhatDroveIt from './views/WhatDroveIt.svelte';
   import IsMyApproachWorthIt from './views/IsMyApproachWorthIt.svelte';
   import TryIt from './views/TryIt.svelte';
+  import PageFooter from './components/PageFooter.svelte';
   import { shared } from './lib/period.svelte';
   import type { PeriodKind } from './lib/data';
 
@@ -41,6 +42,7 @@
   {:else}
     <HowAmIDoing {data} />
   {/if}
+  <PageFooter {data} {view} />
 {:else}
   <main class="grid"><section class="card s12" style="padding: var(--pad-lg)"><h1 class="display">No portfolio data</h1><p>This page shows the data Lens writes into it. Open the page Lens wrote after a run.</p></section></main>
 {/if}

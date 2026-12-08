@@ -82,7 +82,7 @@ public class PageDataTest
                         () -> {
                         })).run();
         var out = temp.resolve("out");
-        return new Run(Files.readString(out.resolve(PageWriter.PAGE)), Files.readString(out.resolve(PageData.FILE)));
+        return new Run(Files.readString(PageWriter.classic(out)), Files.readString(out.resolve(PageData.FILE)));
     }
 
     private Run standard() throws Exception
@@ -132,7 +132,7 @@ public class PageDataTest
         assertTrue(run.page().contains("\"generatedAt\":\"2026-07-20T08:00:00Z\""));
         assertEquals(PageData.SCHEMA_VERSION, data.get("schemaVersion").getAsString());
         if (out.getFileSystem().supportedFileAttributeViews().contains("posix"))
-            assertEquals(Files.getPosixFilePermissions(out.resolve(PageWriter.PAGE)),
+            assertEquals(Files.getPosixFilePermissions(PageWriter.classic(out)),
                             Files.getPosixFilePermissions(out.resolve(PageData.FILE)));
         try (var files = Files.list(out))
         {
@@ -270,22 +270,32 @@ public class PageDataTest
         assertEquals(3, period(run.json(), "YEAR_TO_DATE").getAsJsonObject("compare").getAsJsonArray("stretches").size());
     }
 
-    /** Scenario "New page beside today's page" and "No web build": lens-next.html exactly when the build has the new page. */
+    /**
+     * Scenarios "Classic page beside it" and "No web build" (change switch-to-new-page): the new page as index.html and
+     * today's page as lens-classic.html exactly when the build has the new page, and never a lens-next.html.
+     */
     @Test
-    public void testNewPageBesideTodaysPage() throws Exception
+    public void testNewPageAndClassicPage() throws Exception
     {
+        var out = temp.resolve("out");
+        Files.createDirectories(out);
+        Files.writeString(out.resolve(PageData.PREVIEW_PAGE), "left over");
         var run = standard();
-        var next = temp.resolve("out").resolve(PageData.NEXT_PAGE);
         var built = PageData.class.getResource("/web/index.html") != null;
-        assertEquals(built, Files.exists(next));
+        var index = Files.readString(out.resolve(PageWriter.PAGE));
+        assertFalse(Files.exists(out.resolve(PageData.PREVIEW_PAGE)));
+        assertEquals(built, Files.exists(out.resolve(PageWriter.CLASSIC)));
+        // the classic page links to the new page only when it is beside it
+        assertEquals(built, run.page().contains("href=\"index.html\""));
         if (built)
         {
-            var page = Files.readString(next);
-            assertTrue(page.contains("\"generatedAt\":\"2026-07-20T08:00:00Z\""));
-            assertFalse(page.contains(TOKEN));
-            assertTrue(Files.exists(temp.resolve("out").resolve(PageWriter.PAGE)));
-            assertTrue(run.page().length() > 0);
+            assertTrue(index.contains("id=\"lens-data\""));
+            assertTrue(index.contains("\"generatedAt\":\"2026-07-20T08:00:00Z\""));
+            assertFalse(index.contains(TOKEN));
+            assertTrue(run.page().contains("2026-07-20T08:00:00Z"));
         }
+        else
+            assertEquals(index, run.page());
     }
 
     @Test

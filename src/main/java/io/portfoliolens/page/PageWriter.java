@@ -53,6 +53,16 @@ import io.portfoliolens.page.TreemapLayout.Rect;
 public final class PageWriter
 {
     public static final String PAGE = "index.html";
+
+    /** Today's page beside the new page (change switch-to-new-page, D1). */
+    public static final String CLASSIC = "lens-classic.html";
+
+    /** The classic page in an output directory: {@link #CLASSIC} beside the new page, else {@link #PAGE}. */
+    public static Path classic(Path outputDir)
+    {
+        var beside = outputDir.resolve(CLASSIC);
+        return Files.exists(beside) ? beside : outputDir.resolve(PAGE);
+    }
     public static final String TITLE = "Portfolio Lens";
 
     /** Settings named on the page; their values never appear. */
@@ -73,6 +83,9 @@ public final class PageWriter
     public static final double MIN_TILE_AREA = 140;
 
     private final PageInput input;
+
+    /** Whether the new page is written beside this one as {@link #PAGE}; the header then links to it. */
+    private final boolean besideNewPage;
     private final LookThroughViewPresenter presenter = new LookThroughViewPresenter();
     private final StringBuilder out = new StringBuilder(256 * 1024);
     /** Company rows of the Company grouping by the identity part of their key. */
@@ -83,16 +96,32 @@ public final class PageWriter
 
     private PageWriter(PageInput input)
     {
-        this.input = input;
+        this(input, false);
     }
 
-    /** Renders and replaces the page atomically. */
+    private PageWriter(PageInput input, boolean besideNewPage)
+    {
+        this.input = input;
+        this.besideNewPage = besideNewPage;
+    }
+
+    /** Renders and replaces the page atomically as {@link #PAGE}. */
     public static void write(Path outputDir, PageInput input) throws IOException
     {
-        var html = render(input).getBytes(StandardCharsets.UTF_8);
+        write(outputDir, input, false);
+    }
+
+    /**
+     * Renders and replaces the page atomically: as {@link #CLASSIC} with a link to the new page when the new page is
+     * written beside it, else as {@link #PAGE}.
+     */
+    public static void write(Path outputDir, PageInput input, boolean besideNewPage) throws IOException
+    {
+        var name = besideNewPage ? CLASSIC : PAGE;
+        var html = new PageWriter(input, besideNewPage).page().getBytes(StandardCharsets.UTF_8);
         Files.createDirectories(outputDir);
-        var target = outputDir.resolve(PAGE);
-        var temporary = Files.createTempFile(outputDir, "." + PAGE, ".tmp");
+        var target = outputDir.resolve(name);
+        var temporary = Files.createTempFile(outputDir, "." + name, ".tmp");
         try
         {
             Files.write(temporary, html);
@@ -238,7 +267,10 @@ public final class PageWriter
                                 String.valueOf(signalCount), "</span>");
             add("</a>");
         }
-        add("</nav>", Guide.button(), "</div>",
+        add("</nav>");
+        if (besideNewPage)
+            add("<a id=\"newpage\" class=\"newpage\" href=\"", PAGE, "\">", Texts.NewPage, "</a>");
+        add(Guide.button(), "</div>",
                         "<p class=\"meta\"><span id=\"stale\" class=\"stale\" hidden></span>Portfolio Lens &middot; ",
                         e(input.fileLabel()), " &middot; ", e(company.summary().asOfText()), " &middot; Generated ",
                         "<time id=\"generated\" datetime=\"", input.generatedAt().toString(), "\">",

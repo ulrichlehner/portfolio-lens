@@ -476,6 +476,10 @@ final class Style
                     .guide-btn{display:inline-flex;align-items:center;gap:var(--sp-1);height:var(--ctl-h);padding:0 var(--sp-2);font:inherit;
                     color:var(--muted);background:none;border:1px solid var(--line);border-radius:var(--r-pill);cursor:pointer}
                     .guide-btn:hover,.guide-btn[aria-expanded=true]{color:var(--fg);border-color:var(--muted)}
+                    /* the link to the new page beside this one (change switch-to-new-page, D4) */
+                    .newpage{flex:none;order:3;display:inline-flex;align-items:center;height:var(--ctl-h);padding:0 var(--sp-2);
+                    color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}
+                    .newpage:hover{border-color:var(--muted)}
                     .guide-menu{position:absolute;right:0;top:calc(100% + var(--sp-1));z-index:var(--z-guide);display:flex;flex-direction:column;
                     min-width:14em;padding:var(--sp-1);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow)}
                     .guide-menu button,.guide-list button{min-height:var(--ctl-h);padding:0 var(--sp-2);font:inherit;text-align:left;color:var(--fg);

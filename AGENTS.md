@@ -49,11 +49,13 @@ Java autobuild stays off (`.vscode/settings.json`). No format on save without a 
 7. Every change users notice updates `README.md` or `docs/` in the same PR, without being asked. Every
    OpenSpec change has a task for it. Keep the README headings "Notice", "Configuration" and "Releases":
    the release workflow copies the notice and links the other two.
-8. Page changes follow the page design spec: tokens from `src/main/java/io/portfoliolens/page/Style.java`,
-   no colour, radius, control height or shadow outside `:root`. A new token goes into the spec first and
-   has a light and a dark value. Chart colours are for data only; the accent is never data.
+8. Page changes follow the page design spec. The page (`index.html`) is built from `web/`: tokens in
+   `web/src/lib/tokens.css`; the classic page (`lens-classic.html`): tokens in
+   `src/main/java/io/portfoliolens/page/Style.java`. No colour, radius, control height or shadow outside the
+   tokens. A new token goes into the spec first and has a light and a dark value. Chart colours are for data only;
+   the accent is never data.
 9. Code, comments, commits, docs and specs in English.
-10. A page change that adds, moves or renames an element the guide points at updates the guide in the same PR:
+10. The guide belongs to the classic page. A classic page change that adds, moves or renames an element the guide points at updates the guide in the same PR:
     tour steps, concepts, term marks and "How to read" notes (`Guide`, `GuideTexts`; `GuidePageTest` checks them).
     A `feat` PR that users can see on the page adds a what's new entry at the top of `GuideTexts.WhatsNew`
     (new id, today's date, its element, at most three sentences).

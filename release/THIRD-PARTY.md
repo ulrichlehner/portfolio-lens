@@ -11,7 +11,7 @@ request.
 
 ## Inside the new page
 
-`lens-next.html` carries the following code and fonts, compiled into the page by the build of `web/`.
+`index.html` carries the following code and fonts, compiled into the page by the build of `web/`.
 
 | Part | Project | License |
 | :--- | :--- | :--- |

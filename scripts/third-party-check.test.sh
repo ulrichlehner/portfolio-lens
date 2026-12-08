@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests scripts/third-party-check.sh with synthetic jar names.
+# Tests scripts/third-party-check.sh with a synthetic `deno info --json` output (no deno, no network).
 # Usage: bash scripts/third-party-check.test.sh
 set -euo pipefail
 
@@ -10,7 +10,7 @@ failures=0
 
 run() { # expected-status description
   local expected="$1" description="$2" actual=0
-  bash "${check}" "${tmp}/lib" "${tmp}/list.md" 2> "${tmp}/err" || actual=$?
+  bash "${check}" "${tmp}/list.md" "${tmp}/info.json" 2> "${tmp}/err" || actual=$?
   if [ "${actual}" -eq "${expected}" ]; then
     echo "ok   ${description}"
   else
@@ -20,19 +20,34 @@ run() { # expected-status description
   fi
 }
 
-mkdir -p "${tmp}/lib"
-: > "${tmp}/lib/a-1.0.jar"
-: > "${tmp}/lib/b-2.0.jar"
+expect_message() { # pattern description
+  grep -q "$1" "${tmp}/err" || { echo "FAIL $2" >&2; failures=$((failures + 1)); }
+}
 
-printf '| `a-1.0.jar` | A | MIT |\n| `b-2.0.jar` | B | MIT |\n' > "${tmp}/list.md"
-run 0 "all jars listed"
+cat > "${tmp}/info.json" <<'JSON'
+{"modules":[
+  {"specifier":"file:///job/src/main.ts"},
+  {"specifier":"node:fs"},
+  {"specifier":"npm:/a-lib@1.0.0"},
+  {"specifier":"npm:/@scope/b-lib@2.0.0"},
+  {"specifier":"https://jsr.io/@std/c/3.0.0/mod.ts"},
+  {"specifier":"https://jsr.io/@std/c/3.0.0/other.ts"}
+]}
+JSON
 
-printf '| `a-1.0.jar` | A | MIT |\n| `b-1.0.jar` | B | MIT |\n' > "${tmp}/list.md"
-run 1 "updated jar not listed"
-grep -q 'b-2.0.jar is not listed' "${tmp}/err" || { echo "FAIL missing jar not named" >&2; failures=$((failures + 1)); }
-grep -q 'b-1.0.jar is listed' "${tmp}/err" || { echo "FAIL stale entry not named" >&2; failures=$((failures + 1)); }
+printf '| `a-lib@1.0.0` | A | MIT |\n| `@scope/b-lib@2.0.0` | B | MIT |\n| `@std/c@3.0.0` | C | MIT |\n\n## Inside the new page\n\n| `d3-scale@4` | D3 | ISC |\n' > "${tmp}/list.md"
+run 0 "all packages listed"
 
-rm "${tmp}"/lib/*.jar
-run 1 "no jars built"
+printf '| `a-lib@1.0.0` | A | MIT |\n| `@scope/b-lib@1.0.0` | B | MIT |\n| `@std/c@3.0.0` | C | MIT |\n' > "${tmp}/list.md"
+run 1 "updated package not listed"
+expect_message '@scope/b-lib@2.0.0 is not listed' "missing package not named"
+expect_message '@scope/b-lib@1.0.0 is listed' "stale entry not named"
+
+printf '| `a-lib@1.0.0` | A | MIT |\n| `@scope/b-lib@2.0.0` | B | MIT |\n' > "${tmp}/list.md"
+run 1 "JSR package not listed"
+expect_message '@std/c@3.0.0 is not listed' "missing JSR package not named"
+
+printf '{"modules":[{"specifier":"file:///job/src/main.ts"}]}' > "${tmp}/info.json"
+run 1 "no packages in the graph"
 
 [ "${failures}" -eq 0 ] || exit 1

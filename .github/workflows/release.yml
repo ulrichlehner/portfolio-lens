@@ -4,10 +4,11 @@
 #   release contain a feat, fix, perf or breaking change. scripts/next-version.sh computes the
 #   version; the tag is created with the release, on the pushed commit. Other pushes publish nothing.
 # - A pushed tag vX.Y.Z-rc.N or vX.Y.Z on main publishes that version.
-# - A manual run (workflow_dispatch) on any branch builds the archive of the version a merge would
-#   release, with -SNAPSHOT, and uploads it as a workflow artifact, without a tag or a release.
+# - A manual run (workflow_dispatch) on any branch builds the archives of the version a merge would
+#   release, with -SNAPSHOT, and uploads them as a workflow artifact, without a tag or a release.
 #
-# The version is not stored in pom.xml; the build gets it as -Drevision.
+# Each archive holds a `deno compile` executable of the TypeScript job (job/) for one platform. The version is
+# not stored in a file; the compile step sets it.
 name: Release
 
 on:
@@ -104,7 +105,7 @@ jobs:
           echo "version=${version:-none} publish=${publish} tag=${tag:-none}"
 
   build:
-    name: Build archive
+    name: Build archives
     needs: plan
     if: needs.plan.outputs.version != ''
     runs-on: ubuntu-latest
@@ -116,62 +117,65 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      # TreemapParityTest and PageSmokeTest run the page script in Node.js; without it they are skipped.
+      # The new page is compiled into every executable; the run tests write it too.
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Build the new page
         run: npm ci --prefix web && npm run build --prefix web
 
-      - name: Build and test
-        run: mvn -B -Drevision="${VERSION}" verify
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.8
 
-      - name: Fail if the Node.js tests were skipped
+      - name: Test the job
+        working-directory: job
         run: |
-          if grep -l '<skipped' target/surefire-reports/TEST-*TreemapParityTest.xml target/surefire-reports/TEST-*PageSmokeTest.xml; then
-            echo "Node.js tests were skipped" >&2
-            exit 1
-          fi
+          deno task check
+          deno task test
+          deno task coverage
+          deno task up-to-date
 
       - name: Check the third-party list
         run: bash scripts/third-party-check.sh
 
-      - name: Create the archive
+      - name: Create the archives
         run: |
-          dir="portfolio-lens-${VERSION}"
-          mkdir -p "dist/${dir}/lib"
-          cp target/portfolio-lens.jar "dist/${dir}/"
-          cp target/lib/*.jar "dist/${dir}/lib/"
-          cp LICENSE "dist/${dir}/"
           {
             sed -n '/^## Notice$/,/^## /p' README.md | sed '1d;$d'
             echo
             cat release/THIRD-PARTY.md
-          } > "dist/${dir}/NOTICE"
-          tar -C dist -czf "dist/${dir}.tar.gz" "${dir}"
-          (cd dist && sha256sum "${dir}.tar.gz" > "${dir}.tar.gz.sha256" && sha256sum -c "${dir}.tar.gz.sha256")
+          } > NOTICE
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+            dir="portfolio-lens-${VERSION}-${target}"
+            exe="portfolio-lens"
+            case "${target}" in
+              *windows*) exe="portfolio-lens.exe" ;;
+            esac
+            mkdir -p "dist/${dir}"
+            (cd job && deno task compile --target "${target}" --version "${VERSION}" --output "../dist/${dir}/${exe}")
+            cp LICENSE NOTICE "dist/${dir}/"
+            tar -C dist -czf "dist/${dir}.tar.gz" "${dir}"
+            (cd dist && sha256sum "${dir}.tar.gz" > "${dir}.tar.gz.sha256" && sha256sum -c "${dir}.tar.gz.sha256")
+            ls -l "dist/${dir}"
+          done
 
-      - name: Check the archive
+      - name: Check the Linux x64 archive
         run: |
           mkdir check
-          tar -C check -xzf "dist/portfolio-lens-${VERSION}.tar.gz"
-          cd "check/portfolio-lens-${VERSION}"
+          tar -C check -xzf "dist/portfolio-lens-${VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          cd "check/portfolio-lens-${VERSION}-x86_64-unknown-linux-gnu"
           ls
           # without configuration the exit status is 64
           status=0
-          java -jar portfolio-lens.jar check > ../check.log 2>&1 || status=$?
+          env -i HOME="${PWD}" ./portfolio-lens check > ../check.log 2>&1 || status=$?
           cat ../check.log
           [ "${status}" -eq 64 ]
-          # the jar manifest carries the version that Lens shows in its log and page footer
-          jar xf portfolio-lens.jar META-INF/MANIFEST.MF
-          tr -d "\r" < META-INF/MANIFEST.MF | grep -qxF "Implementation-Version: ${VERSION}"
+          # the executable carries the version that Lens shows in its log and sends as its user agent
+          grep -aqF "PortfolioLens/${VERSION}" portfolio-lens
 
       - uses: actions/upload-artifact@v7
         with:
@@ -181,10 +185,66 @@ jobs:
             dist/portfolio-lens-*.tar.gz.sha256
           if-no-files-found: error
 
+  # Runs each executable on a runner of its platform. Without configuration `check` exits 64.
+  verify:
+    name: Verify ${{ matrix.target }}
+    needs: [plan, build]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+          # GitHub offers no x64 macOS runner for free: only the file type is checked.
+          - target: x86_64-apple-darwin
+            runner: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: portfolio-lens-${{ needs.plan.outputs.version }}
+          path: dist
+
+      - name: Unpack
+        run: |
+          mkdir check
+          tar -C check -xzf "dist/portfolio-lens-${VERSION}-${TARGET}.tar.gz"
+          ls "check/portfolio-lens-${VERSION}-${TARGET}"
+
+      - name: Run check without configuration
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: |
+          cd "check/portfolio-lens-${VERSION}-${TARGET}"
+          exe=./portfolio-lens
+          [ -f portfolio-lens.exe ] && exe=./portfolio-lens.exe
+          status=0
+          "${exe}" check > ../check.log 2>&1 || status=$?
+          cat ../check.log
+          [ "${status}" -eq 64 ]
+
+      - name: Check the type of the macOS x64 executable
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: |
+          file "check/portfolio-lens-${VERSION}-${TARGET}/portfolio-lens" | tee file.log
+          grep -q 'Mach-O 64-bit x86_64' file.log
+
   release:
     name: Publish release
     if: needs.plan.outputs.publish == 'true'
-    needs: [plan, build]
+    needs: [plan, build, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -208,7 +268,6 @@ jobs:
           RANGE: ${{ needs.plan.outputs.range }}
           REF_TYPE: ${{ github.ref_type }}
         run: |
-          archive="dist/portfolio-lens-${VERSION}.tar.gz"
           base="https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/README.md"
           fence='```'
           {
@@ -219,10 +278,10 @@ jobs:
             sed -n '/^## Notice$/,/^## /p' README.md | sed '1,2d;$d'
             echo "## Use"
             echo
-            echo "Requires Java 21 or newer, tested on 21 and 25. Verify the download with sha256sum -c:"
+            echo "Download the archive for your platform: no Java or other runtime is needed. Verify it with sha256sum -c:"
             echo
             echo "${fence}"
-            cat "${archive}.sha256"
+            cat dist/*.tar.gz.sha256
             echo "${fence}"
             echo
             echo "Configuration and the contract for running a release: [Configuration](${base}#configuration) and [Releases](${base}#releases)."
@@ -253,5 +312,5 @@ jobs:
           else
             flags+=(--target "${GITHUB_SHA}")
           fi
-          gh release create "${TAG}" "${archive}" "${archive}.sha256" \
+          gh release create "${TAG}" dist/*.tar.gz dist/*.tar.gz.sha256 \
             --title "Portfolio Lens ${VERSION}" --notes-file notes.md "${flags[@]}"

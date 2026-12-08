@@ -29,14 +29,16 @@ your own risk.
 
 ## Start
 
-You need Portfolio Performance 0.89.0 or newer and Java 21 or newer, tested on 21 and 25. The
-look-through and the benchmark need an Eulerpool API key. Without it, Lens shows your holdings and returns only.
+You need Portfolio Performance 0.89.0 or newer. Lens is one executable: no Java or other runtime is
+needed. It runs on Linux, macOS and Windows. The look-through and the benchmark need an Eulerpool API key. Without it, Lens shows your holdings and returns only.
 
 1. In PP, open your file. Under Preferences > **MCP Server & REST API**, enable the REST API and
    your file. Click **Add client** and copy the token. PP shows it only once.
-2. Download `portfolio-lens-<version>.tar.gz` and its `.sha256` file from the
-   [releases page](https://github.com/ulrichlehner/portfolio-lens/releases). Verify and unpack it
-   as described in [Releases](docs/releases.md).
+2. Download the archive for your platform, `portfolio-lens-<version>-<target>.tar.gz`, and its `.sha256`
+   file from the [releases page](https://github.com/ulrichlehner/portfolio-lens/releases). Verify and
+   unpack it as described in [Releases](docs/releases.md). The download is not signed: on macOS, remove
+   the quarantine flag with `xattr -d com.apple.quarantine <file>` (or download with `curl`, which does
+   not set it).
 3. Put the settings into a file, for example `lens.env`. Keep secrets in files of their own:
 
    ```bash
@@ -51,8 +53,8 @@ look-through and the benchmark need an Eulerpool API key. Without it, Lens shows
 
    ```bash
    set -a; . ./lens.env; set +a
-   java -jar portfolio-lens-<version>/portfolio-lens.jar check
-   java -jar portfolio-lens-<version>/portfolio-lens.jar run
+   ./portfolio-lens-<version>-<target>/portfolio-lens check
+   ./portfolio-lens-<version>-<target>/portfolio-lens run
    ```
 
 5. Open `index.html` in the output directory. The first runs fill the cache, largest funds first.

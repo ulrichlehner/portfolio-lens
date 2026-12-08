@@ -7,7 +7,7 @@
 import { assertEquals } from "@std/assert";
 
 const SRC = new URL("../../src/", import.meta.url);
-const SPECIFIER = /(?:\bfrom\s+|\bimport\s+|\bimport\(\s*)"([^"]+)"/g;
+const SPECIFIER = /(?:^(?:import|export)\b[^;"]*?\bfrom\s+|^import\s+|\bimport\(\s*)"([^"]+)"/gm;
 
 async function sources(dir: URL): Promise<URL[]> {
   const out: URL[] = [];

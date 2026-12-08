@@ -3,11 +3,10 @@
 // add-excess-levels).
 //
 // The Java tests read the classic page (the sentence "tracking error x%, information ratio", the usual swing of the lead
-// card, the scale figure and the words of the level in three views). The classic page and its wording follow in
-// phase 6; the same facts are checked in `lens-data.json`, which the new page draws: the tracking error of the
-// performance, the reading (difference, swing and level) of the period since the first trade, the verdict's level in the
-// Strategy evidence, and the absence of a swing for a short history. Moved to phase 6: the words of the levels and the
-// markup (`<figure class="scale">`, `level-note`) in the classic Overview, Performance and Strategy views.
+// card, the scale figure and the words of the level in three views); so do these (phase 6c). The same facts are checked
+// in `lens-data.json`, which the new page draws: the tracking error of the performance, the reading (difference, swing
+// and level) of the period since the first trade, the verdict's level in the Strategy evidence, and the absence of a
+// swing for a short history.
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { join } from "node:path";
 import { daysBetween, plusDays } from "../../src/core/dates.ts";
@@ -18,6 +17,8 @@ import * as LensConfig from "../../src/job/lens_config.ts";
 import { LensRun } from "../../src/job/lens_run.ts";
 import { FakePpServer, FILE_ID } from "../support/fake_pp_server.ts";
 import { fixed } from "../support/java_format.ts";
+import { classic } from "../../src/page/page_writer.ts";
+import { between, expanded } from "../support/page_run.ts";
 import { environment, settingsOf } from "../support/run_support.ts";
 import * as Performance from "../support/synthetic_performance.ts";
 import { ALL_WORLD_ETF, SyntheticProviders } from "../support/synthetic_providers.ts";
@@ -42,7 +43,8 @@ function interval(from: string, to: string, i: number): string {
   },"breakdown":{"openingValue":${money},"unrealizedCapitalGains":${none},"realizedCapitalGains":${none},"income":${none},"fees":${none},"taxes":${none},"currencyGains":${none},"netDeposits":${none},"closingValue":${money}}}`;
 }
 
-async function pageData(temp: TempFolder, monthly: boolean): Promise<Json> {
+/** The page data, and the classic page with its periods expanded. */
+async function pageData(temp: TempFolder, monthly: boolean): Promise<{ data: Json; page: string }> {
   await using pp = new FakePpServer(TOKEN).serveStandard();
   Performance.serve(pp, 40);
   const providers = new SyntheticProviders();
@@ -78,12 +80,47 @@ async function pageData(temp: TempFolder, monthly: boolean): Promise<Json> {
     environment(Performance.withBenchmark(providers.get, BENCHMARK), "2026-07-20T08:00:00Z"),
   ).run();
   await providers.settled();
-  return JSON.parse(Deno.readTextFileSync(join(temp.root, "out", PageDataWriter.FILE)));
+  return {
+    data: JSON.parse(Deno.readTextFileSync(join(temp.root, "out", PageDataWriter.FILE))),
+    page: expanded(Deno.readTextFileSync(classic(join(temp.root, "out")))),
+  };
 }
 
 Deno.test("ExcessLevelRunTest.testTrackingErrorReachesThePageAndEveryViewSaysTheSameLevel", async () => {
   using temp = new TempFolder();
-  const data = await pageData(temp, true);
+  const { data, page } = await pageData(temp, true);
+  const strategy = between(page, '<section id="strategy"', '<section id="review"');
+  // the tracking error of the Strategy view, from the same monthly returns
+  const te = /tracking error ([0-9.]+)%, information ratio/.exec(strategy);
+  assert(te !== null, strategy);
+  const classicDays = daysBetween(plusDays(Performance.FIRST_TRADE, -1), Performance.VALUATION);
+  const classicExpected = Number(te[1]) * Math.sqrt(classicDays / 365.25);
+  // the Strategy verdict is the lead card of the period since the first trade, with the usual swing of that period
+  const verdict = between(strategy, '<div class="lead', '<div class="perf-block"');
+  const swing = /The usual swing of this period is ([0-9.]+) pp\./.exec(verdict);
+  assert(swing !== null, verdict);
+  assertAlmostEquals(Number(swing[1]), classicExpected, 0.05, verdict);
+  assert(verdict.includes('<figure class="scale"'), verdict);
+  // the level of that period in words, the same in the Overview and in the excess figure of the Performance view
+  const words =
+    /<div class="verdict[^"]*">(About level with the benchmark|Behind the benchmark, within the usual swings|Ahead of the benchmark, within the usual swings|Clearly behind the benchmark|Clearly ahead of the benchmark)/
+      .exec(verdict);
+  assert(words !== null, verdict);
+  const level = words[1];
+  const overview = between(page, '<section id="overview"', '<section id="performance"');
+  const sinceOverview = between(
+    overview,
+    '<div class="variant" data-period="SINCE_FIRST_TRADE">',
+    '<div class="summary',
+  );
+  assert(sinceOverview.includes(">" + level), sinceOverview);
+  const performance = between(page, '<section id="performance"', '<section id="strategy"');
+  const tile = between(
+    between(performance, '<div class="variant" data-period="SINCE_FIRST_TRADE">', "</dl>"),
+    "<dt>Excess return</dt>",
+    "</div>",
+  );
+  assert(tile.includes(level), tile);
   const since = data.periods.find((p: Json) => p.kind === "SINCE_FIRST_TRADE");
   // the tracking error of the Strategy view, from the same monthly returns
   const risk = data.strategy.evidence.risk;
@@ -109,7 +146,13 @@ Deno.test("ExcessLevelRunTest.testTrackingErrorReachesThePageAndEveryViewSaysThe
 
 Deno.test("ExcessLevelRunTest.testShortHistoryHasNoUsualSwing", async () => {
   using temp = new TempFolder();
-  const data = await pageData(temp, false);
+  const { data, page } = await pageData(temp, false);
+  const strategy = between(page, '<section id="strategy"', '<section id="review"');
+  assert(
+    strategy.includes('<p class="vs level-note">The history is too short to judge the size of the gap'),
+    strategy,
+  );
+  assert(!strategy.includes('<figure class="scale"'), strategy);
   // "The history is too short to judge the size of the gap": no reading, no tracking error, no swing
   const since = data.periods.find((p: Json) => p.kind === "SINCE_FIRST_TRADE");
   assertEquals(since.compare.reading, null);

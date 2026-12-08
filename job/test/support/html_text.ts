@@ -12,3 +12,20 @@ export function stripTags(html: string, by = ""): string {
     text = next;
   }
 }
+
+/** Removes every element matched by `element` until none is left, in any letter case. */
+export function removeElements(html: string, element: RegExp): string {
+  const pattern = new RegExp(element.source, element.flags.includes("i") ? element.flags : element.flags + "i");
+  let text = html;
+  for (;;) {
+    const next = text.replace(pattern, "");
+    if (next === text) return text;
+    text = next;
+  }
+}
+
+/** The page without its scripts. */
+export const withoutScripts = (html: string): string => removeElements(html, /<script\b[\s\S]*?<\/script[^>]*>/gi);
+
+/** The page without its styles. */
+export const withoutStyles = (html: string): string => removeElements(html, /<style\b[\s\S]*?<\/style[^>]*>/gi);

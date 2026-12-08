@@ -21,7 +21,7 @@ import * as Charts from "./charts.ts";
 import { escape as e, hint } from "./html.ts";
 import { formatFixed } from "./java_format.ts";
 import { format } from "./message_format.ts";
-import { amount, MINUS, percent, plainString, points, signum } from "./performance_format.ts";
+import { amount, MINUS, percent, points, signum } from "./performance_format.ts";
 import { LABELS } from "./performance_facts.ts";
 import * as Texts from "./texts.ts";
 import { Values } from "./values.ts";
@@ -102,7 +102,7 @@ function number(kind: SignalKind): string {
 }
 
 /** `value.stripTrailingZeros().toPlainString()`. */
-const plain = (value: Dec): string => plainString(value);
+const plain = (value: Dec): string => value.isZero() ? "0" : value.toFixed();
 
 /** `new DecimalFormat("#,##0").format(value)`: half-even, grouped. */
 function groupedInteger(value: number | Dec): string {

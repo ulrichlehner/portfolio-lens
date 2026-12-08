@@ -1,6 +1,6 @@
 // Port of io.portfoliolens.source.PpClient: reads Portfolio Performance through its REST API v1. Only GET requests
 // exist here, no request carries an Origin header, and unknown response fields and open-set values are ignored.
-import { Dec, isDecimal, type Json, parseJson } from "../core/decimal.ts";
+import { Dec, decOfText, isDecimal, type Json, parseJson } from "../core/decimal.ts";
 import type { HttpGet, HttpResponse } from "../http/http_get.ts";
 import { PpException } from "./pp_exception.ts";
 import type {
@@ -404,7 +404,7 @@ function optionalString(json: JsonObject, name: string): string | null {
 function number(json: JsonObject, name: string, endpoint: string): Dec {
   const value = field(json, name);
   if (isDecimal(value)) return value;
-  if (typeof value === "string" && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) return new Dec(value);
+  if (typeof value === "string" && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) return decOfText(value);
   if (typeof value === "string" || typeof value === "boolean") {
     throw malformed(endpoint, `field '${name}' is not a number`);
   }

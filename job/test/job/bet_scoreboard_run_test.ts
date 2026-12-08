@@ -1,14 +1,13 @@
 // Port of BetScoreboardRunTest: the scoreboard of the bets in whole runs (change add-bet-scoreboard). The Java test reads
-// the card of the classic page (`<section id="strategy">`, `perf-bets`, rows and wording). The classic page follows in
-// phase 6, so each assertion on its markup or wording is replaced here by the same fact in `strategy.bets` of
-// `lens-data.json`, which the new page draws; what only the classic wording says moves to phase 6 (marked per test):
-// `testCardTextHasNoRecommendationWords` (the words of the classic card) and the sentences of the notes.
+// the card of the classic page (`<section id="strategy">`, `perf-bets`, rows and wording); so does this test (phase 6c),
+// next to the same facts in `strategy.bets` of `lens-data.json`, which the new page draws.
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "node:path";
 import * as PageDataWriter from "../../src/data/page_data_writer.ts";
 import type { HttpGet } from "../../src/http/http_get.ts";
 import * as LensConfig from "../../src/job/lens_config.ts";
 import { FakePpServer, FILE_ID } from "../support/fake_pp_server.ts";
+import { classic } from "../../src/page/page_writer.ts";
 import { environment, settingsOf } from "../support/run_support.ts";
 import { LensRun } from "../../src/job/lens_run.ts";
 import * as Performance from "../support/synthetic_performance.ts";
@@ -20,6 +19,7 @@ import {
   WORLD_ETF,
 } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
+import { stripTags } from "../support/html_text.ts";
 
 const TOKEN = "synthetic-pp-token";
 const KEY = "synthetic-provider-key";
@@ -36,6 +36,8 @@ class Scoreboard implements Disposable {
   /** Funds the provider has no holdings for. */
   readonly withoutHoldings = new Set<string>();
   readonly #providers: SyntheticProviders[] = [];
+  /** The classic page of the last run. */
+  page = "";
 
   /** One run; the requests to PP and to the providers are recorded in `requests`. Returns the page data. */
   async run(pp: FakePpServer, extra: Record<string, string>, requests: string[]): Promise<Json> {
@@ -66,6 +68,7 @@ class Scoreboard implements Disposable {
       return inner(url, headers);
     };
     await new LensRun(settingsOf(env, this.temp.root), environment(http, "2026-07-20T08:00:00Z")).run();
+    this.page = Deno.readTextFileSync(classic(join(this.temp.root, "out")));
     return JSON.parse(Deno.readTextFileSync(join(this.temp.root, "out", PageDataWriter.FILE)));
   }
 
@@ -86,6 +89,40 @@ class Scoreboard implements Disposable {
 
 const holdingsOf = (requests: string[], isin: string) =>
   requests.filter((p) => p.endsWith("/etf/holdings/" + isin)).length;
+
+const strategy = (page: string): string => {
+  const start = page.indexOf('<section id="strategy"');
+  return page.substring(start, page.indexOf('<section id="review"', start));
+};
+
+/** The card of the bets on the classic page. */
+function betsCard(page: string): string {
+  const section = strategy(page);
+  const start = section.indexOf('id="perf-bets"');
+  assert(start >= 0, section);
+  return section.substring(start, section.indexOf('id="perf-cost"', start));
+}
+
+/** The rows of the card: class, then the text of each cell. */
+function cardRows(card: string): string[][] {
+  const out: string[][] = [];
+  for (const tr of card.matchAll(/<tr( class="([a-z ]+)")?>([\s\S]*?)<\/tr>/g)) {
+    const cells = [tr[2] === undefined ? "" : tr[2]];
+    for (const td of tr[3].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)) {
+      cells.push(stripTags(td[1].replace(/<details><summary>|<\/summary><\/details>/g, "")).trim());
+    }
+    if (cells.length > 1) out.push(cells);
+  }
+  return out;
+}
+
+const cardText = (card: string): string => stripTags(card, " ").replaceAll("&#39;", "'").replace(/\s+/g, " ");
+
+const rowNamed = (rows: string[][], name: string): string[] => {
+  const found = rows.find((r) => r.length > 1 && r[1].includes(name));
+  assert(found !== undefined, "no row " + name);
+  return found;
+};
 
 const bets = (data: Json): Json => {
   const found = data.strategy.bets;
@@ -120,6 +157,18 @@ Deno.test("BetScoreboardRunTest.testRowsHoldCoreBetsAndTotal", async () => {
   assertEquals(card.total.key, "total");
   // the months a row was held throughout are too few for a verdict in the synthetic history
   assertEquals(rowOf(card, "Synthetic German Share").verdict.kind, "TOO_SHORT");
+  // the same on the classic card
+  const html = betsCard(s.page);
+  const cells = cardRows(html);
+  assert(cells[0][1].includes("Core"), JSON.stringify(cells));
+  assert(
+    cardText(html).includes("Synthetic World Equity ETF: 70% of its weight in common with the benchmark"),
+    cardText(html),
+  );
+  assert(cells.some((r) => r[1].includes("Synthetic German Share")));
+  assert(cells.some((r) => r[1].includes("Synthetic Holding 5")));
+  assertEquals(cells[cells.length - 1][0].trim(), "total");
+  assert(rowNamed(cells, "Synthetic German Share").some((c) => c.includes("history too short")));
   await s.settled();
 });
 
@@ -128,12 +177,18 @@ Deno.test("BetScoreboardRunTest.testSoldInstrumentIsMarked", async () => {
   const card = bets(await s.standard({}, []));
   assertEquals(rowOf(card, "Synthetic Holding 6").sold, true);
   assertEquals(rowOf(card, "Synthetic German Share").sold, false);
+  const cells = cardRows(betsCard(s.page));
+  assert(rowNamed(cells, "Synthetic Holding 6")[1].includes("sold"));
+  assertFalse(rowNamed(cells, "Synthetic German Share")[1].includes("sold"));
 });
 
 Deno.test("BetScoreboardRunTest.testLeftOutInstrumentIsNamedInTheNote", async () => {
   using s = new Scoreboard();
-  // moved to phase 6: the sentences of the note; the data holds the reason, the count and the share of the value
   const card = bets(await s.standard({}, []));
+  const text = cardText(betsCard(s.page));
+  assert(text.includes("left out: 1 instrument for incomplete trade data"), text);
+  assert(text.includes("of the value in your instruments"), text);
+  // the data holds the reason, the count and the share of the value
   assertEquals(card.leftOut, { INCOMPLETE_TRADES: 1 }, "left out: 1 instrument for incomplete trade data");
   assert(card.coverage > 0 && card.coverage < 1, "the share of the value in your instruments that is compared");
 });
@@ -146,6 +201,12 @@ Deno.test("BetScoreboardRunTest.testTotalEqualsTheLeadCard", async () => {
   const lead = data.periods.find((p: Json) => p.kind === "SINCE_FIRST_TRADE").compare.beforeTax.difference;
   assert(lead < 0);
   assertEquals(card.total.moneyExcess, lead);
+  // on the classic page the total row of the card shows the difference of the lead card
+  const total = cardRows(betsCard(s.page)).find((r) => r[0].trim() === "total")!;
+  assert(total !== undefined);
+  const leadText = /Behind the benchmark by EUR ([0-9,.]+)/.exec(strategy(s.page));
+  assert(leadText !== null);
+  assertEquals(total[4], "\u2212" + leadText[1]);
 });
 
 Deno.test("BetScoreboardRunTest.testBenchmarkCompositionIsRequestedOnceAndKept", async () => {
@@ -160,6 +221,7 @@ Deno.test("BetScoreboardRunTest.testBenchmarkCompositionIsRequestedOnceAndKept",
   const data = await s.run(pp, { [LensConfig.LIMIT_COMPANY]: "30" }, second);
   assertEquals(holdingsOf(second, BENCHMARK), 0);
   assertEquals(bets(data).rows[0].members.find((m: Json) => m.overlap != null).overlap, 0.7);
+  assert(cardText(betsCard(s.page)).includes("70% of its weight in common with the benchmark"));
   await s.settled();
 });
 
@@ -172,7 +234,9 @@ Deno.test("BetScoreboardRunTest.testCoreSettingReplacesTheOverlapMeasure", async
     card.rows.flatMap((r: Json) => r.members).some((m: Json) => m.overlap != null),
     "in common with the benchmark",
   );
-  // moved to phase 6: the word "Core" of the note that explains a named core; the data says the core is named
+  const text = cardText(betsCard(s.page));
+  assertFalse(text.includes("in common with the benchmark"), text);
+  assert(text.includes("Core"), text);
 });
 
 Deno.test("BetScoreboardRunTest.testMissingBenchmarkCompositionIsNamed", async () => {
@@ -180,7 +244,9 @@ Deno.test("BetScoreboardRunTest.testMissingBenchmarkCompositionIsNamed", async (
   // the benchmark ISIN has no holdings at the provider: every fund counts as a bet and the card says so
   const card = bets(await s.standard({ [LensConfig.BENCHMARK]: "XX0000000010" }, []));
   assertEquals(card.benchmarkMissing, true, "holdings were not available");
-  // moved to phase 6: the sentence that names LENS_CORE
+  const text = cardText(betsCard(s.page));
+  assert(text.includes("holdings were not available"), text);
+  assert(text.includes("LENS_CORE"), text);
 });
 
 Deno.test("BetScoreboardRunTest.testOneInstrumentReadPerIntervalAndGetOnly", async () => {
@@ -203,14 +269,16 @@ Deno.test("BetScoreboardRunTest.testNoBenchmarkNoCardAndNoReads", async () => {
   const requests: string[] = [];
   const data = await s.standard({ [LensConfig.BENCHMARK]: LensConfig.NO_BENCHMARK }, requests);
   assertEquals(data.strategy.bets, null, "no card");
+  assertFalse(s.page.includes('id="perf-bets"'));
   assert(requests.every((p) => !p.includes("metrics=valuation,timeWeighted")));
 });
 
 Deno.test("BetScoreboardRunTest.testCardTextHasNoRecommendationWords", async () => {
   using s = new Scoreboard();
-  // moved to phase 6: the words of the classic card. The page data holds facts and no words: its labels are names.
+  // the words of the classic card; the page data holds facts and no words: its labels are names
   const card = bets(await s.standard({}, []));
-  const text = JSON.stringify(card.rows.map((r: Json) => [r.label, r.verdict])).toLowerCase();
+  const text = cardText(betsCard(s.page)).toLowerCase();
+  const dataText = JSON.stringify(card.rows.map((r: Json) => [r.label, r.verdict])).toLowerCase();
   for (
     const word of [
       "buy",
@@ -235,8 +303,10 @@ Deno.test("BetScoreboardRunTest.testCardTextHasNoRecommendationWords", async () 
     ]
   ) {
     assertFalse(new RegExp(`\\b${word}\\b`).test(text), word);
+    assertFalse(new RegExp(`\\b${word}\\b`).test(dataText), word);
   }
-  assertFalse(text.includes("—"));
+  assertFalse(text.includes("\u2014"));
+  assertFalse(dataText.includes("\u2014"));
 });
 
 Deno.test("BetScoreboardRunTest.testCompaniesOnlyTheBenchmarkHoldsCauseNoRequests", async () => {
@@ -251,6 +321,7 @@ Deno.test("BetScoreboardRunTest.testCompaniesOnlyTheBenchmarkHoldsCauseNoRequest
   // the one request of the scoreboard: the benchmark's composition
   assertEquals(holdingsOf(requests, fund), 1);
   assert(card.rows[0].members.some((m: Json) => m.overlap != null), "in common with the benchmark");
+  assert(cardText(betsCard(s.page)).includes("in common with the benchmark"), cardText(betsCard(s.page)));
   // no profile, classification, revenue or register request names a company only the benchmark holds
   for (const request of requests) {
     assertFalse(
@@ -266,7 +337,13 @@ Deno.test("BetScoreboardRunTest.testFundWithoutCompositionIsNotComparedAndShowsN
   using s = new Scoreboard();
   s.withoutHoldings.add(WORLD_ETF);
   const card = bets(await s.standard({}, []));
-  // "One fund could not be compared with the benchmark's holdings" (moved to phase 6: the sentence); the data names it
+  const text = cardText(betsCard(s.page));
+  assert(text.includes("One fund could not be compared with the benchmark's holdings"), text);
+  assertFalse(/[0-9]+% of its weight in common/.test(text), text);
+  const cells = cardRows(betsCard(s.page));
+  assertFalse(cells[0][1].includes("World Equity"), JSON.stringify(cells));
+  assert(cells.some((r) => r[1].includes("Synthetic World Equity ETF")));
+  // the data names it
   assertEquals(card.uncompared, ["Synthetic World Equity ETF"]);
   assertFalse(
     card.rows.flatMap((r: Json) => r.members).some((m: Json) =>

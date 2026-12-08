@@ -2,6 +2,7 @@
 // percentage points with the sign of the page (the plus sign and the minus sign), the figure with its unit, and the
 // colour of a sign (guide "Meaning markers"). Java holds them as static methods of the section; they live here so the
 // Review section can use them without a cycle between the sections.
+import { toPlainString } from "../core/big_scale.ts";
 import { Dec } from "../core/decimal.ts";
 import { escape as e } from "./html.ts";
 import * as Texts from "./texts.ts";
@@ -38,8 +39,8 @@ export function points(fraction: Dec): string {
   return signedText(new Dec(fraction.mul(100).toDecimalPlaces(2, Dec.ROUND_HALF_UP)), " pp", true);
 }
 
-/** `BigDecimal.toPlainString` of a decimal: the digits it needs (a decimal does not remember a longer scale). */
-export const plainString = (value: Dec): string => value.isZero() ? "0" : value.toFixed();
+/** `BigDecimal.toPlainString` of a decimal, with the scale it carries (big_scale.ts). */
+export const plainString = (value: Dec): string => toPlainString(value);
 
 /**
  * The class that gives a figure the colour of its sign (guide "Meaning markers"): " up" or " down", empty for zero.

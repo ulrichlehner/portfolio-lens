@@ -11082,5 +11082,15 @@
       "sha256": "cea4abba823060497a25601a6594aa36abe7a29b915410b06df8b6296c769ed9",
       "length": 7619
     }
+  },
+  "classicPage": {
+    "standard": {
+      "sha256": "cdaea23143ebf453d1021301bbf17fb12ac4f29fff3674efe6df543ef779b8b8",
+      "length": 188943
+    },
+    "performance": {
+      "sha256": "3c8e959e731b317cfad21856d3f2cf53b7e2aff8b504a156a73df36e8c208e81",
+      "length": 472590
+    }
   }
 }

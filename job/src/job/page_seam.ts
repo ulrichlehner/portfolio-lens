@@ -1,8 +1,9 @@
 // The seam between the run and the pages (change port-job-to-typescript, phase 5c). The run writes the page data and the
 // new page itself (`lens-data.json` and `index.html`, built from the web build and the page data); the classic page
 // (`lens-classic.html`, or `index.html` where the build has no new page) is written by a `ClassicPageWriter` that the
-// caller gives it. Phase 6 ports the classic page and plugs its writer in here; until then a run writes none.
+// caller gives it; the run uses the page writer of this build (`CLASSIC_WRITER`) unless the caller names another or none.
 import type { PageInput } from "../page/page_input.ts";
+import { write } from "../page/page_writer.ts";
 
 /** Today's page beside the new page (change switch-to-new-page, D1). */
 export const CLASSIC = "lens-classic.html";
@@ -31,3 +32,6 @@ export function newPageTemplate(): string | null {
     throw e;
   }
 }
+
+/** The classic page writer of this build: `PageWriter.write`. */
+export const CLASSIC_WRITER: ClassicPageWriter = { write };

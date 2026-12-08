@@ -1,16 +1,17 @@
 // Port of PageDataTest: the page data next to the page (change add-page-data-contract): written with the page, facts
 // without markup, named comparison instruments, no secrets, its schema, golden files and parity with today's page.
 //
-// What moves to phase 6 (the classic page, `page/`): the classic page `lens-classic.html` that the Java tests read next to
-// the data (`PageWriter.classic`), `PageFigures` (the figures of that page) and the parity of those figures with the page
-// data (`assertParity`, with its list of known gaps), and the golden file `<name>.figures.txt` / `large.figures.sha256`.
-// Each such assertion is marked below. Everything else of the twelve tests is ported, golden data byte for byte.
+// The classic page `lens-classic.html` (`PageWriter.classic`) that the Java tests read next to the data is read here too
+// (phase 6c), with `PageFigures` (the figures of that page), the parity of those figures with the page data
+// (`assertParity`, with its list of known gaps) and the golden files `<name>.figures.txt`. Golden data is compared byte for byte.
 import { assert, assertEquals, assertFalse, assertLess, assertNotEquals } from "@std/assert";
 import { join } from "node:path";
 import * as PageDataWriter from "../../src/data/page_data_writer.ts";
 import type { HttpGet } from "../../src/http/http_get.ts";
 import { newPageTemplate } from "../../src/job/page_seam.ts";
-import { assertGoldenData } from "../support/golden.ts";
+import { assertGoldenData, assertGoldenText } from "../support/golden.ts";
+import { classic } from "../../src/page/page_writer.ts";
+import { assertParity, snapshot } from "../support/page_figures.ts";
 import { FakePpServer, FILE_ID } from "../support/fake_pp_server.ts";
 import { RecordedHttp } from "../support/recorded_http.ts";
 import { json } from "../support/recording_http.ts";
@@ -29,6 +30,8 @@ const NOW = "2026-07-20T08:00:00Z";
 type Json = any;
 
 interface Run {
+  /** The classic page `lens-classic.html`, or `index.html` where the run writes no new page. */
+  readonly page: string;
   readonly data: string;
   readonly json: Json;
   readonly out: string;
@@ -52,7 +55,7 @@ async function run(
   await lensRun(env, temp.root, http, NOW);
   const out = join(temp.root, "out");
   const data = Deno.readTextFileSync(join(out, PageDataWriter.FILE));
-  return { data, json: JSON.parse(data), out };
+  return { page: Deno.readTextFileSync(classic(out)), data, json: JSON.parse(data), out };
 }
 
 /** The standard run; with a recording, its HTTP exchanges are compared with those the Java test recorded. */
@@ -99,17 +102,24 @@ Deno.test("PageDataTest.testRunWritesPageDataNextToPage", async () => {
   const run = await standard(temp);
   assert(exists(join(run.out, "status.json")));
   assertEquals(run.json.generatedAt, "2026-07-20T08:00:00Z");
-  // the Java test reads this from the classic page; the new page holds the page data too (the classic page: phase 6)
+  assert(run.page.includes('"generatedAt":"2026-07-20T08:00:00Z"'));
+  // the new page holds the page data too
   if (newPageTemplate() != null) {
     assert(Deno.readTextFileSync(join(run.out, "index.html")).includes('"generatedAt":"2026-07-20T08:00:00Z"'));
   }
   assertEquals(run.json.schemaVersion, PageDataWriter.SCHEMA_VERSION);
-  if (Deno.build.os !== "windows" && newPageTemplate() != null) {
-    // the Java test compares the classic page with the data file; the new page is written the same way
+  if (Deno.build.os !== "windows") {
     assertEquals(
-      Deno.statSync(join(run.out, "index.html")).mode! & 0o777,
+      Deno.statSync(classic(run.out)).mode! & 0o777,
       Deno.statSync(join(run.out, PageDataWriter.FILE)).mode! & 0o777,
     );
+    // the new page is written the same way
+    if (newPageTemplate() != null) {
+      assertEquals(
+        Deno.statSync(join(run.out, "index.html")).mode! & 0o777,
+        Deno.statSync(join(run.out, PageDataWriter.FILE)).mode! & 0o777,
+      );
+    }
   }
   assertFalse([...Deno.readDirSync(run.out)].some((f) => f.name.endsWith(".tmp")));
 });
@@ -222,25 +232,27 @@ Deno.test("PageDataTest.testStretchNotAnswered", async () => {
 
 /**
  * Scenarios "Classic page beside it" and "No web build" (change switch-to-new-page): the new page as index.html and
- * today's page as lens-classic.html exactly when the build has the new page, and never a lens-next.html. The classic page
- * itself (its existence, its link to the new page and its date) is phase 6; the new page and the leftover are checked here.
+ * today's page as lens-classic.html exactly when the build has the new page, and never a lens-next.html.
  */
 Deno.test("PageDataTest.testNewPageAndClassicPage", async () => {
   using temp = new TempFolder();
   const out = join(temp.root, "out");
   Deno.mkdirSync(out, { recursive: true });
   Deno.writeTextFileSync(join(out, PageDataWriter.PREVIEW_PAGE), "left over");
-  await standard(temp);
+  const run = await standard(temp);
   const built = newPageTemplate() != null;
+  const index = Deno.readTextFileSync(join(out, "index.html"));
   assertFalse(exists(join(out, PageDataWriter.PREVIEW_PAGE)));
+  assertEquals(exists(join(out, "lens-classic.html")), built);
+  // the classic page links to the new page only when it is beside it
+  assertEquals(run.page.includes('href="index.html"'), built);
   if (built) {
-    const index = Deno.readTextFileSync(join(out, "index.html"));
     assert(index.includes('id="lens-data"'));
     assert(index.includes('"generatedAt":"2026-07-20T08:00:00Z"'));
     assertFalse(index.includes(TOKEN));
+    assert(run.page.includes("2026-07-20T08:00:00Z"));
   } else {
-    // without the web build the classic page is index.html (phase 6): the run writes no new page
-    assertFalse(exists(join(out, "index.html")));
+    assertEquals(index, run.page);
   }
   assert(exists(join(out, PageDataWriter.FILE)));
 });
@@ -281,21 +293,22 @@ Deno.test("PageDataTest.testNamedComparisons", async () => {
   assertNotEquals(benchmark.name, null, "the benchmark has its fund's name");
 });
 
-/**
- * Scenario "Output passes the schema", golden files and parity for the standard synthetic portfolio. Moved to phase 6:
- * the figures of the classic page (`standard.figures.txt`) and their parity with the page data.
- */
+/** Scenario "Output passes the schema", golden files and parity for the standard synthetic portfolio. */
 Deno.test("PageDataTest.testStandardPortfolio", async () => {
   using temp = new TempFolder();
   const run = await standard(temp, "standard");
   assertEquals(problems(pageDataSchema(), run.json), []);
   assertGoldenData("standard", run.data);
+  assertGoldenText("standard.figures.txt", snapshot(run.page));
+  assertParity(run.page, run.data);
 });
 
-/** The same for a synthetic portfolio with performance, benchmark and strategy (`performance.figures.txt`: phase 6). */
+/** The same for a synthetic portfolio with performance, benchmark and strategy. */
 Deno.test("PageDataTest.testPortfolioWithPerformance", async () => {
   using temp = new TempFolder();
   const run = await withPerformance(temp, "performance");
   assertEquals(problems(pageDataSchema(), run.json), []);
   assertGoldenData("performance", run.data);
+  assertGoldenText("performance.figures.txt", snapshot(run.page));
+  assertParity(run.page, run.data);
 });

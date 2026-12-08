@@ -103,5 +103,5 @@
 - [x] 24.3 Gate: the test map has no Java test left without a counterpart, and CI runs the TypeScript suite only. Commit type `build` (no release). `job/test/MAP.md` and `coverage-baseline.json` are frozen records; `deno task map` (also in `up-to-date`) checks that each of the 949 listed Java tests still has its `<Class>.<method>` test in the named file, and that only the two `JavaVectorsTest` generators have none. `deno task baseline` is removed; `deno task coverage` still checks each module against the frozen baseline.
 
 ## 25. Archive
-- [ ] 25.1 Sync the `job-port` spec and archive the change.
+- [x] 25.1 Sync the `job-port` spec and archive the change. (Also synced the stale Java wording in `release`, `lens-job` and `page-design`.)
 

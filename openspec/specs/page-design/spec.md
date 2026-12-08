@@ -78,7 +78,7 @@ the dark theme. Chart colours SHALL keep their own rules.
 A new page element SHALL use the existing tokens and building blocks (controls, cards, chips, tabs, disclosure, tiles).
 A new token or building block SHALL be added to this guide and to `:root` before it is used; a colour token has a light
 and a dark value. Colours outside the token blocks SHALL NOT be written as hex, `rgb()`, `rgba()`, `hsl()` or `hsla()`,
-in CSS, in Java or in the page script. Treemap tiles and their legend take their colours from `--c-direct` and
+in CSS, in TypeScript or in the page script. Treemap tiles and their legend take their colours from `--c-direct` and
 `--c-indirect`.
 
 #### Scenario: New emphasis colour

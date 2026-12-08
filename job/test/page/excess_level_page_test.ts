@@ -10,6 +10,7 @@ import { OverviewSection } from "../../src/page/overview_section.ts";
 import { PerformanceSection } from "../../src/page/performance_section.ts";
 import { type PerformanceInput, without } from "../../src/page/performance_input.ts";
 import * as Texts from "../../src/page/texts.ts";
+import { stripTags } from "../support/html_text.ts";
 
 const OPENING = "2022-01-01";
 const CLOSING = "2026-01-01";
@@ -97,7 +98,7 @@ const lead = (performance: PerformanceSection): string =>
 /** 8% against 9% on 50,000: behind by EUR 500 and 1.00 pp. */
 const behind = (trackingError: number | null): string => lead(section("4000", "4500", "50000", trackingError));
 
-const text = (html: string): string => html.replace(/<[^>]*>/g, "");
+const text = (html: string): string => stripTags(html);
 
 Deno.test("ExcessLevelPageTest.testClearlyBehindInTheVerdict", () => {
   const html = behind(swing("0.40"));

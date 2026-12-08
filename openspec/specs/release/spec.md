@@ -15,7 +15,7 @@ The release workflow SHALL run the same build and tests as CI (`deno task check`
 - **THEN** no archive is published.
 
 ### Requirement: Release archive
-A release SHALL attach one archive `portfolio-lens-<version>-<target>.tar.gz` for each of the targets `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`, each with one top-level directory `portfolio-lens-<version>-<target>/` containing the executable `portfolio-lens` (`portfolio-lens.exe` for Windows), `LICENSE` and a `NOTICE` with the README notice and the third-party licenses, and SHALL attach `portfolio-lens-<version>-<target>.tar.gz.sha256` for each archive in `sha256sum` format.
+A release SHALL attach one archive `portfolio-lens-<version>-<target>.tar.gz` and its `.sha256` (in `sha256sum` format) for each target: Linux x64 and arm64, macOS x64 and arm64, Windows x64. An archive holds one directory `portfolio-lens-<version>-<target>/` with the executable `portfolio-lens` (`.exe` on Windows), `LICENSE` and `NOTICE` (the README notice and the third-party licenses).
 
 #### Scenario: Verify and run
 - **WHEN** a consumer downloads both files, runs `sha256sum -c` and unpacks the archive
@@ -47,7 +47,7 @@ The workflow SHALL support a manual run on any branch that builds and tests, cre
 - **THEN** a workflow artifact with the archives `portfolio-lens-1.2.0-SNAPSHOT-<target>.tar.gz` for all five targets and their checksums exist, and the repository has no new tag or release.
 
 ### Requirement: Consumer contract
-The README, or a page in `docs/` that the README links, SHALL document what a consumer of a release archive relies on: checksum verification, an executable that needs no runtime (on Linux glibc, so any common glibc image works), the `check` and `run` commands, exit statuses, `status.json` in the output directory, configuration through `LENS_*` settings only, `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` for provider data, loopback access to Portfolio Performance on `127.0.0.1:5712`, and persistent cache and output directories.
+The README, or a page in `docs/` that the README links, SHALL document what a consumer of a release archive relies on: checksum verification, an executable without a runtime (glibc on Linux), the `check` and `run` commands, exit statuses, `status.json`, `LENS_*` settings only, `LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true` for provider data, Portfolio Performance on `127.0.0.1:5712`, and persistent cache and output directories.
 
 #### Scenario: Container on the server
 - **WHEN** an infrastructure repository runs a release in a container with a glibc Linux image that shares Portfolio Performance's network namespace

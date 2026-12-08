@@ -1,7 +1,7 @@
 # job-port Specification
 
 ## Purpose
-TBD - created by archiving change port-job-to-typescript. Update Purpose after archive.
+The rules the TypeScript job met when it replaced the Java job: the same public interface, the same files, ported tests and coverage, and one runtime per release. They stay as the contract that the job keeps the interface and outputs it took over.
 
 ## Requirements
 

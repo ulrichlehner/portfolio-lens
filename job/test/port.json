@@ -1,29 +1,67 @@
 {
-  "src/core/benchmark_account.ts": ["io.portfoliolens.core.BenchmarkAccount"],
-  "src/core/benchmark_comparison.ts": ["io.portfoliolens.core.BenchmarkComparison"],
-  "src/core/benchmark_prices.ts": ["io.portfoliolens.core.BenchmarkPrices"],
-  "src/core/benchmark_source.ts": ["io.portfoliolens.core.BenchmarkSource", "io.portfoliolens.core.BenchmarkState"],
-  "src/core/bet_scoreboard.ts": ["io.portfoliolens.core.BetScoreboard"],
-  "src/core/bet_settings.ts": ["io.portfoliolens.core.BetSettings"],
-  "src/core/bet_split.ts": ["io.portfoliolens.core.BetSplit"],
-  "src/core/company_attributes.ts": ["io.portfoliolens.core.CompanyAttributes"],
-  "src/core/company_enrichment_cache.ts": ["io.portfoliolens.core.CompanyEnrichmentCache"],
-  "src/core/company_enrichment_service.ts": ["io.portfoliolens.core.CompanyEnrichmentService"],
-  "src/core/company_profile.ts": ["io.portfoliolens.core.CompanyProfile"],
-  "src/core/comparison_date.ts": ["io.portfoliolens.core.ComparisonDate"],
-  "src/core/comparison_start.ts": ["io.portfoliolens.core.ComparisonStart"],
+  "src/core/benchmark_account.ts": [
+    "io.portfoliolens.core.BenchmarkAccount"
+  ],
+  "src/core/benchmark_comparison.ts": [
+    "io.portfoliolens.core.BenchmarkComparison"
+  ],
+  "src/core/benchmark_prices.ts": [
+    "io.portfoliolens.core.BenchmarkPrices"
+  ],
+  "src/core/benchmark_source.ts": [
+    "io.portfoliolens.core.BenchmarkSource",
+    "io.portfoliolens.core.BenchmarkState"
+  ],
+  "src/core/bet_scoreboard.ts": [
+    "io.portfoliolens.core.BetScoreboard"
+  ],
+  "src/core/bet_settings.ts": [
+    "io.portfoliolens.core.BetSettings"
+  ],
+  "src/core/bet_split.ts": [
+    "io.portfoliolens.core.BetSplit"
+  ],
+  "src/core/big_scale.ts": [],
+  "src/core/company_attributes.ts": [
+    "io.portfoliolens.core.CompanyAttributes"
+  ],
+  "src/core/company_enrichment_cache.ts": [
+    "io.portfoliolens.core.CompanyEnrichmentCache"
+  ],
+  "src/core/company_enrichment_service.ts": [
+    "io.portfoliolens.core.CompanyEnrichmentService"
+  ],
+  "src/core/company_profile.ts": [
+    "io.portfoliolens.core.CompanyProfile"
+  ],
+  "src/core/comparison_date.ts": [
+    "io.portfoliolens.core.ComparisonDate"
+  ],
+  "src/core/comparison_start.ts": [
+    "io.portfoliolens.core.ComparisonStart"
+  ],
   "src/core/composition.ts": [
     "io.portfoliolens.core.ProviderAccount",
     "io.portfoliolens.core.CompositionProvenance",
     "io.portfoliolens.core.FundComposition",
     "io.portfoliolens.core.CompositionResult"
   ],
-  "src/core/composition_cache_codec.ts": ["io.portfoliolens.core.CompositionCacheCodec"],
+  "src/core/composition_cache_codec.ts": [
+    "io.portfoliolens.core.CompositionCacheCodec"
+  ],
   "src/core/composition_instrument.ts": [],
-  "src/core/composition_persistence_policy.ts": ["io.portfoliolens.core.CompositionPersistencePolicy"],
-  "src/core/composition_persistence_preferences.ts": ["io.portfoliolens.core.CompositionPersistencePreferences"],
-  "src/core/composition_refresh_coordinator.ts": ["io.portfoliolens.core.CompositionRefreshCoordinator"],
-  "src/core/composition_request_budget.ts": ["io.portfoliolens.core.CompositionRequestBudget"],
+  "src/core/composition_persistence_policy.ts": [
+    "io.portfoliolens.core.CompositionPersistencePolicy"
+  ],
+  "src/core/composition_persistence_preferences.ts": [
+    "io.portfoliolens.core.CompositionPersistencePreferences"
+  ],
+  "src/core/composition_refresh_coordinator.ts": [
+    "io.portfoliolens.core.CompositionRefreshCoordinator"
+  ],
+  "src/core/composition_request_budget.ts": [
+    "io.portfoliolens.core.CompositionRequestBudget"
+  ],
   "src/core/composition_store.ts": [],
   "src/core/composition_validator.ts": [
     "io.portfoliolens.core.CompositionValidator",
@@ -33,109 +71,268 @@
   "src/core/data_stream.ts": [],
   "src/core/dates.ts": [],
   "src/core/decimal.ts": [],
-  "src/core/excess_level.ts": ["io.portfoliolens.core.ExcessLevel"],
+  "src/core/excess_level.ts": [
+    "io.portfoliolens.core.ExcessLevel"
+  ],
   "src/core/file_io.ts": [],
-  "src/core/fund_overlap.ts": ["io.portfoliolens.core.FundOverlap"],
-  "src/core/held_instrument.ts": ["io.portfoliolens.core.HeldInstrument"],
+  "src/core/fund_overlap.ts": [
+    "io.portfoliolens.core.FundOverlap"
+  ],
+  "src/core/held_instrument.ts": [
+    "io.portfoliolens.core.HeldInstrument"
+  ],
   "src/core/instrument_classifier.ts": [],
   "src/core/instrument_evidence.ts": [
     "io.portfoliolens.core.InstrumentEvidence",
     "io.portfoliolens.core.InstrumentResolution"
   ],
-  "src/core/instrument_kind.ts": ["io.portfoliolens.core.InstrumentKind"],
-  "src/core/instrument_resolver.ts": ["io.portfoliolens.core.InstrumentResolver"],
-  "src/core/instrument_returns.ts": ["io.portfoliolens.core.InstrumentReturns"],
-  "src/core/isin.ts": ["io.portfoliolens.core.Isin"],
-  "src/core/look_through_engine.ts": ["io.portfoliolens.core.LookThroughEngine"],
+  "src/core/instrument_kind.ts": [
+    "io.portfoliolens.core.InstrumentKind"
+  ],
+  "src/core/instrument_resolver.ts": [
+    "io.portfoliolens.core.InstrumentResolver"
+  ],
+  "src/core/instrument_returns.ts": [
+    "io.portfoliolens.core.InstrumentReturns"
+  ],
+  "src/core/isin.ts": [
+    "io.portfoliolens.core.Isin"
+  ],
+  "src/core/look_through_engine.ts": [
+    "io.portfoliolens.core.LookThroughEngine"
+  ],
   "src/core/look_through_result.ts": [
     "io.portfoliolens.core.LookThroughContribution",
     "io.portfoliolens.core.LookThroughResult"
   ],
-  "src/core/money.ts": ["io.portfoliolens.core.Money"],
-  "src/core/monthly_returns.ts": ["io.portfoliolens.core.MonthlyReturns"],
-  "src/core/performance_analysis.ts": ["io.portfoliolens.core.PerformanceAnalysis"],
-  "src/core/performance_periods.ts": ["io.portfoliolens.core.PerformancePeriods"],
-  "src/core/register_record.ts": ["io.portfoliolens.core.RegisterRecord"],
-  "src/core/revenue_split.ts": ["io.portfoliolens.core.RevenueSplit"],
-  "src/core/review_signals.ts": ["io.portfoliolens.core.ReviewSignals"],
-  "src/core/risk_budget.ts": ["io.portfoliolens.core.RiskBudget"],
-  "src/core/securities_valuation.ts": ["io.portfoliolens.core.SecuritiesValuation"],
-  "src/core/session_composition_store.ts": ["io.portfoliolens.core.SessionCompositionStore"],
-  "src/core/signal_kind.ts": ["io.portfoliolens.core.SignalKind"],
-  "src/core/strategy_check.ts": ["io.portfoliolens.core.StrategyCheck"],
-  "src/core/stretches.ts": ["io.portfoliolens.core.Stretches"],
-  "src/core/tax_rate.ts": ["io.portfoliolens.core.TaxRate"],
-  "src/core/trade_mirror.ts": ["io.portfoliolens.core.TradeMirror"],
-  "src/core/versioned_composition_store.ts": ["io.portfoliolens.core.VersionedCompositionStore"],
+  "src/core/money.ts": [
+    "io.portfoliolens.core.Money"
+  ],
+  "src/core/monthly_returns.ts": [
+    "io.portfoliolens.core.MonthlyReturns"
+  ],
+  "src/core/performance_analysis.ts": [
+    "io.portfoliolens.core.PerformanceAnalysis"
+  ],
+  "src/core/performance_periods.ts": [
+    "io.portfoliolens.core.PerformancePeriods"
+  ],
+  "src/core/register_record.ts": [
+    "io.portfoliolens.core.RegisterRecord"
+  ],
+  "src/core/revenue_split.ts": [
+    "io.portfoliolens.core.RevenueSplit"
+  ],
+  "src/core/review_signals.ts": [
+    "io.portfoliolens.core.ReviewSignals"
+  ],
+  "src/core/risk_budget.ts": [
+    "io.portfoliolens.core.RiskBudget"
+  ],
+  "src/core/securities_valuation.ts": [
+    "io.portfoliolens.core.SecuritiesValuation"
+  ],
+  "src/core/session_composition_store.ts": [
+    "io.portfoliolens.core.SessionCompositionStore"
+  ],
+  "src/core/signal_kind.ts": [
+    "io.portfoliolens.core.SignalKind"
+  ],
+  "src/core/strategy_check.ts": [
+    "io.portfoliolens.core.StrategyCheck"
+  ],
+  "src/core/stretches.ts": [
+    "io.portfoliolens.core.Stretches"
+  ],
+  "src/core/tax_rate.ts": [
+    "io.portfoliolens.core.TaxRate"
+  ],
+  "src/core/trade_mirror.ts": [
+    "io.portfoliolens.core.TradeMirror"
+  ],
+  "src/core/versioned_composition_store.ts": [
+    "io.portfoliolens.core.VersionedCompositionStore"
+  ],
   "src/data/page_data.ts": [],
-  "src/data/page_data_writer.ts": ["io.portfoliolens.data.PageData"],
-  "src/http/http_get.ts": ["io.portfoliolens.http.HttpGet", "io.portfoliolens.http.JdkHttpGet"],
+  "src/data/page_data_writer.ts": [
+    "io.portfoliolens.data.PageData"
+  ],
+  "src/http/http_get.ts": [
+    "io.portfoliolens.http.HttpGet",
+    "io.portfoliolens.http.JdkHttpGet"
+  ],
   "src/http/io_error.ts": [],
-  "src/job/atomic_files.ts": ["io.portfoliolens.job.AtomicFiles"],
-  "src/job/benchmark_cache.ts": ["io.portfoliolens.job.BenchmarkCache"],
-  "src/job/benchmark_leader_cache.ts": ["io.portfoliolens.job.BenchmarkLeaderCache"],
-  "src/job/benchmark_refresher.ts": ["io.portfoliolens.job.BenchmarkRefresher"],
-  "src/job/counting_http_get.ts": ["io.portfoliolens.job.CountingHttpGet"],
-  "src/job/exit_status.ts": ["io.portfoliolens.job.ExitStatus"],
-  "src/job/fund_cost_cache.ts": ["io.portfoliolens.job.FundCostCache"],
+  "src/job/atomic_files.ts": [
+    "io.portfoliolens.job.AtomicFiles"
+  ],
+  "src/job/benchmark_cache.ts": [
+    "io.portfoliolens.job.BenchmarkCache"
+  ],
+  "src/job/benchmark_leader_cache.ts": [
+    "io.portfoliolens.job.BenchmarkLeaderCache"
+  ],
+  "src/job/benchmark_refresher.ts": [
+    "io.portfoliolens.job.BenchmarkRefresher"
+  ],
+  "src/job/counting_http_get.ts": [
+    "io.portfoliolens.job.CountingHttpGet"
+  ],
+  "src/job/exit_status.ts": [
+    "io.portfoliolens.job.ExitStatus"
+  ],
+  "src/job/fund_cost_cache.ts": [
+    "io.portfoliolens.job.FundCostCache"
+  ],
   "src/job/gson.ts": [],
   "src/job/java_duration.ts": [],
   "src/job/java_hash_map.ts": [],
   "src/job/java_properties.ts": [],
-  "src/job/lens_config.ts": ["io.portfoliolens.job.LensConfig"],
-  "src/job/lens_run.ts": ["io.portfoliolens.job.LensRun"],
+  "src/job/lens_config.ts": [
+    "io.portfoliolens.job.LensConfig"
+  ],
+  "src/job/lens_run.ts": [
+    "io.portfoliolens.job.LensRun"
+  ],
   "src/job/logger.ts": [],
-  "src/job/look_through_analysis.ts": ["io.portfoliolens.job.LookThroughAnalysis"],
-  "src/job/look_through_session.ts": ["io.portfoliolens.job.LookThroughSession"],
+  "src/job/look_through_analysis.ts": [
+    "io.portfoliolens.job.LookThroughAnalysis"
+  ],
+  "src/job/look_through_session.ts": [
+    "io.portfoliolens.job.LookThroughSession"
+  ],
   "src/job/page_seam.ts": [],
-  "src/job/run_state.ts": ["io.portfoliolens.job.RunState"],
-  "src/job/status_file.ts": ["io.portfoliolens.job.StatusFile"],
-  "src/main.ts": ["io.portfoliolens.job.Main"],
-  "src/page/chart_colors.ts": ["io.portfoliolens.page.ChartColors"],
-  "src/page/charts.ts": ["io.portfoliolens.page.Charts"],
-  "src/page/classifications.ts": ["io.portfoliolens.page.Classifications"],
-  "src/page/data_quality.ts": ["io.portfoliolens.page.DataQuality"],
-  "src/page/fund_rows.ts": ["io.portfoliolens.page.FundRows"],
-  "src/page/growth_chart.ts": ["io.portfoliolens.page.GrowthChart"],
+  "src/job/run_state.ts": [
+    "io.portfoliolens.job.RunState"
+  ],
+  "src/job/status_file.ts": [
+    "io.portfoliolens.job.StatusFile"
+  ],
+  "src/main.ts": [
+    "io.portfoliolens.job.Main"
+  ],
+  "src/page/chart_colors.ts": [
+    "io.portfoliolens.page.ChartColors"
+  ],
+  "src/page/charts.ts": [
+    "io.portfoliolens.page.Charts"
+  ],
+  "src/page/classifications.ts": [
+    "io.portfoliolens.page.Classifications"
+  ],
+  "src/page/data_quality.ts": [
+    "io.portfoliolens.page.DataQuality"
+  ],
+  "src/page/fund_rows.ts": [
+    "io.portfoliolens.page.FundRows"
+  ],
+  "src/page/growth_chart.ts": [
+    "io.portfoliolens.page.GrowthChart"
+  ],
+  "src/page/guide.ts": [
+    "io.portfoliolens.page.Guide"
+  ],
   "src/page/guide_marks.ts": [],
-  "src/page/html.ts": ["io.portfoliolens.page.Html"],
+  "src/page/guide_script.ts": [],
+  "src/page/guide_texts.ts": [
+    "io.portfoliolens.page.GuideTexts"
+  ],
+  "src/page/html.ts": [
+    "io.portfoliolens.page.Html"
+  ],
   "src/page/java_format.ts": [],
-  "src/page/level_words.ts": ["io.portfoliolens.page.LevelWords"],
+  "src/page/level_words.ts": [
+    "io.portfoliolens.page.LevelWords"
+  ],
   "src/page/local_time.ts": [],
-  "src/page/look_through_banner.ts": ["io.portfoliolens.page.LookThroughBanner"],
-  "src/page/look_through_data_status.ts": ["io.portfoliolens.page.LookThroughDataStatus"],
-  "src/page/look_through_grouping.ts": ["io.portfoliolens.page.LookThroughGrouping"],
-  "src/page/look_through_inputs.ts": ["io.portfoliolens.page.LookThroughInputs"],
-  "src/page/look_through_overlap_model.ts": ["io.portfoliolens.page.LookThroughOverlapModel"],
-  "src/page/look_through_refresh_controller.ts": ["io.portfoliolens.page.LookThroughRefreshController"],
-  "src/page/look_through_view_presenter.ts": ["io.portfoliolens.page.LookThroughViewPresenter"],
+  "src/page/look_through_banner.ts": [
+    "io.portfoliolens.page.LookThroughBanner"
+  ],
+  "src/page/look_through_data_status.ts": [
+    "io.portfoliolens.page.LookThroughDataStatus"
+  ],
+  "src/page/look_through_grouping.ts": [
+    "io.portfoliolens.page.LookThroughGrouping"
+  ],
+  "src/page/look_through_inputs.ts": [
+    "io.portfoliolens.page.LookThroughInputs"
+  ],
+  "src/page/look_through_overlap_model.ts": [
+    "io.portfoliolens.page.LookThroughOverlapModel"
+  ],
+  "src/page/look_through_refresh_controller.ts": [
+    "io.portfoliolens.page.LookThroughRefreshController"
+  ],
+  "src/page/look_through_view_presenter.ts": [
+    "io.portfoliolens.page.LookThroughViewPresenter"
+  ],
   "src/page/message_format.ts": [],
-  "src/page/overview_section.ts": ["io.portfoliolens.page.OverviewSection"],
-  "src/page/page_facts.ts": ["io.portfoliolens.page.PageFacts"],
+  "src/page/overview_section.ts": [
+    "io.portfoliolens.page.OverviewSection"
+  ],
+  "src/page/page_facts.ts": [
+    "io.portfoliolens.page.PageFacts"
+  ],
   "src/page/page_input.ts": [],
+  "src/page/page_writer.ts": [
+    "io.portfoliolens.page.PageWriter"
+  ],
   "src/page/performance_facts.ts": [],
   "src/page/performance_format.ts": [],
-  "src/page/performance_input.ts": ["io.portfoliolens.page.PerformanceInput"],
+  "src/page/performance_input.ts": [
+    "io.portfoliolens.page.PerformanceInput"
+  ],
   "src/page/performance_script.ts": [],
-  "src/page/performance_section.ts": ["io.portfoliolens.page.PerformanceSection"],
-  "src/page/review_section.ts": ["io.portfoliolens.page.ReviewSection"],
-  "src/page/script.ts": ["io.portfoliolens.page.Script"],
-  "src/page/strategy_section.ts": ["io.portfoliolens.page.StrategySection"],
+  "src/page/performance_section.ts": [
+    "io.portfoliolens.page.PerformanceSection"
+  ],
+  "src/page/review_section.ts": [
+    "io.portfoliolens.page.ReviewSection"
+  ],
+  "src/page/script.ts": [
+    "io.portfoliolens.page.Script"
+  ],
+  "src/page/strategy_section.ts": [
+    "io.portfoliolens.page.StrategySection"
+  ],
   "src/page/style.ts": [],
-  "src/page/texts.ts": ["io.portfoliolens.page.Texts"],
-  "src/page/treemap_layout.ts": ["io.portfoliolens.page.TreemapLayout"],
-  "src/page/values.ts": ["io.portfoliolens.page.Values"],
+  "src/page/texts.ts": [
+    "io.portfoliolens.page.Texts"
+  ],
+  "src/page/treemap_layout.ts": [
+    "io.portfoliolens.page.TreemapLayout"
+  ],
+  "src/page/values.ts": [
+    "io.portfoliolens.page.Values"
+  ],
   "src/page/view_script.ts": [],
-  "src/page/views.ts": ["io.portfoliolens.page.Views"],
-  "src/provider/composition_credentials.ts": ["io.portfoliolens.provider.CompositionCredentials"],
-  "src/provider/eulerpool_benchmark_source.ts": ["io.portfoliolens.provider.EulerpoolBenchmarkSource"],
-  "src/provider/eulerpool_fund_composition_provider.ts": ["io.portfoliolens.provider.EulerpoolFundCompositionProvider"],
+  "src/page/views.ts": [
+    "io.portfoliolens.page.Views"
+  ],
+  "src/provider/composition_credentials.ts": [
+    "io.portfoliolens.provider.CompositionCredentials"
+  ],
+  "src/provider/eulerpool_benchmark_source.ts": [
+    "io.portfoliolens.provider.EulerpoolBenchmarkSource"
+  ],
+  "src/provider/eulerpool_fund_composition_provider.ts": [
+    "io.portfoliolens.provider.EulerpoolFundCompositionProvider"
+  ],
   "src/provider/fund_composition_provider.ts": [],
-  "src/provider/gleif_company_register.ts": ["io.portfoliolens.provider.GleifCompanyRegister"],
+  "src/provider/gleif_company_register.ts": [
+    "io.portfoliolens.provider.GleifCompanyRegister"
+  ],
   "src/provider/provider_json.ts": [],
-  "src/source/pp_client.ts": ["io.portfoliolens.source.PpClient"],
-  "src/source/pp_exception.ts": ["io.portfoliolens.source.PpException"],
-  "src/source/pp_model.ts": ["io.portfoliolens.source.PpModel"],
-  "src/source/rest_valuation_adapter.ts": ["io.portfoliolens.source.RestValuationAdapter"],
+  "src/source/pp_client.ts": [
+    "io.portfoliolens.source.PpClient"
+  ],
+  "src/source/pp_exception.ts": [
+    "io.portfoliolens.source.PpException"
+  ],
+  "src/source/pp_model.ts": [
+    "io.portfoliolens.source.PpModel"
+  ],
+  "src/source/rest_valuation_adapter.ts": [
+    "io.portfoliolens.source.RestValuationAdapter"
+  ],
   "src/version.ts": []
 }

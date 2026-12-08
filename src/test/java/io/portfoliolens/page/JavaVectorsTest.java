@@ -31,6 +31,12 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import io.portfoliolens.core.ExcessLevel.Level;
+import io.portfoliolens.http.HttpGet;
+import io.portfoliolens.job.LensConfig;
+import io.portfoliolens.job.LensRun;
+import io.portfoliolens.testing.FakePpServer;
+import io.portfoliolens.testing.SyntheticPerformance;
+import io.portfoliolens.testing.SyntheticProviders;
 import io.portfoliolens.core.ExcessLevel.Reading;
 import io.portfoliolens.core.MonthlyReturns.GrowthPoint;
 
@@ -473,7 +479,52 @@ public class JavaVectorsTest
             }
         v.put("sections", sections);
 
+        // the whole classic page of the two golden runs (change port-job-to-typescript, phase 6c): the digest and the
+        // length of lens-classic.html, the page itself in target/classic-page for the diagnosis of a difference
+        var classic = new LinkedHashMap<String, Object>();
+        var pages = Path.of("target", "classic-page");
+        Files.createDirectories(pages);
+        for (var name : List.of("standard", "performance"))
+        {
+            var page = classicPage(name);
+            classic.put(name, digest(page));
+            Files.writeString(pages.resolve(name + ".html"), page);
+        }
+        v.put("classicPage", classic);
+
         return v;
+    }
+
+    private static final String TOKEN = "synthetic-pp-token-7f3a";
+    private static final String KEY = "synthetic-provider-key-91c2";
+
+    /** The classic page of a run that {@code PageDataTest} makes: fixed clock, recorded-style synthetic answers. */
+    private static String classicPage(String name) throws Exception
+    {
+        var temp = Files.createTempDirectory("classic-page");
+        try (var pp = new FakePpServer(TOKEN).serveStandard())
+        {
+            HttpGet http = new SyntheticProviders();
+            var env = new java.util.HashMap<String, String>();
+            if (name.equals("performance"))
+            {
+                SyntheticPerformance.serve(pp, 20);
+                http = SyntheticPerformance.withBenchmark(new SyntheticProviders(), SyntheticProviders.ALL_WORLD_ETF);
+                env.put(LensConfig.BENCHMARK, SyntheticProviders.ALL_WORLD_ETF);
+            }
+            env.put(LensConfig.PP_URL, pp.baseUrl().toString());
+            env.put(LensConfig.PP_TOKEN, TOKEN);
+            env.put(LensConfig.EULERPOOL_API_KEY, KEY);
+            env.put(LensConfig.LOCAL_STORAGE_CONFIRMED, "true");
+            env.put(LensConfig.CACHE_DIR, temp.resolve("cache").toString());
+            env.put(LensConfig.OUTPUT_DIR, temp.resolve("out").toString());
+            var settings = LensConfig.load(env, java.util.Optional.empty(), temp, true).settings().orElseThrow();
+            new LensRun(settings, new LensRun.Environment(http,
+                            java.time.Clock.fixed(java.time.Instant.parse("2026-07-20T08:00:00Z"), java.time.ZoneOffset.UTC),
+                            () -> {
+                            })).run();
+            return Files.readString(PageWriter.classic(temp.resolve("out")));
+        }
     }
 
     private static Map<String, Object> digest(String text) throws Exception

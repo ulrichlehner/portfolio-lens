@@ -86,3 +86,21 @@ export async function assertGoldenFingerprint(name: string, data: string): Promi
   const actual = Object.fromEntries(await fingerprints(data));
   assertEquals(actual, expected);
 }
+
+/** `GoldenFiles.hash`: the SHA-256 of the UTF-8 text as lower-case hex. */
+export async function hash(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** `GoldenFiles.assertText`: fails, naming the first differing line, unless the text is the golden file `<name>`. */
+export function assertGoldenText(name: string, text: string): void {
+  const expected = Deno.readTextFileSync(new URL(name, GOLDEN));
+  if (text === expected) return;
+  const e = expected.split("\n");
+  const a = text.split("\n");
+  for (let i = 0; i < Math.max(a.length, e.length); i++) {
+    if (a[i] !== e[i]) throw new Error(`${name} differs at line ${i + 1}: expected ${e[i]} but was ${a[i]}`);
+  }
+  assertEquals(text, expected);
+}

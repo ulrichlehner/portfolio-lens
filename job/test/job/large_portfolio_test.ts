@@ -1,17 +1,20 @@
 // Port of LargePortfolioTest: about 4,000 companies, 200 instruments, a benchmark and every kind of signal in one run.
 //
 // The page data is checked against the fingerprints of `large.fingerprint.json` (the gate of task 19.2), its schema and
-// its size budget. Moved to phase 6 (the classic page `lens-classic.html` and its figures): `large.figures.sha256`
-// (`PageFigures.snapshot`), `PageDataTest.assertParity`, the size of the classic page (3.2 MB), its element count
-// (30,000), the markup (`perf-data`, the `variant` blocks per available period, `data-signal`, the Review section with
-// its signal elements, the merged tile label `data-zoom="all"` and "Click to explore"). The facts those assertions stand
-// for are checked on the data: the signals counted per kind, the merged company members and the group tails.
+// its size budget; the classic page `lens-classic.html` against its figures (`large.figures.sha256`), the parity of those
+// figures with the data, its size (3.2 MB), its element count (30,000) and its markup (`perf-data`, the `variant` blocks
+// per available period, `data-signal`, the Review section with its signal elements, the merged tile label
+// `data-zoom="all"` and "Click to explore"). The facts the data holds are checked on it too: the signals counted per
+// kind, the merged company members and the group tails.
 import { assert, assertEquals, assertGreater, assertLess } from "@std/assert";
 import { join } from "node:path";
 import * as PageDataWriter from "../../src/data/page_data_writer.ts";
 import * as LensConfig from "../../src/job/lens_config.ts";
 import { LensRun } from "../../src/job/lens_run.ts";
-import { assertGoldenFingerprint } from "../support/golden.ts";
+import { assertGoldenFingerprint, assertGoldenText, hash } from "../support/golden.ts";
+import { assertParity, snapshot } from "../support/page_figures.ts";
+import { classic } from "../../src/page/page_writer.ts";
+import { occurrences } from "../support/page_run.ts";
 import { FakePpServer, FILE_ID } from "../support/fake_pp_server.ts";
 import { environment, settingsOf } from "../support/run_support.ts";
 import { pageDataSchema, problems } from "../support/schema_check.ts";
@@ -49,7 +52,10 @@ Deno.test("LargePortfolioTest.testPageOfFourThousandCompanies", async () => {
       environment(Performance.withBenchmark(universe.get, "IE00BK5BQT80"), "2026-07-20T08:00:00Z"),
     ).run();
   }
-  const page = Deno.readTextFileSync(join(temp.root, "out", "index.html"));
+  const page = Deno.readTextFileSync(classic(join(temp.root, "out")));
+  const bytes = new TextEncoder().encode(page).length;
+  const elements = [...page.matchAll(/<[a-zA-Z]/g)].length;
+  console.log(`LARGE PORTFOLIO: bytes=${bytes} elements=${elements}`);
   assert(page.includes("Invented Company 1 Inc."));
   // the page data of the large portfolio: a fingerprint per part, since the whole file is too large for a golden file
   const pageData = Deno.readTextFileSync(join(temp.root, "out", PageDataWriter.FILE));
@@ -59,8 +65,36 @@ Deno.test("LargePortfolioTest.testPageOfFourThousandCompanies", async () => {
   assertEquals(problems(pageDataSchema(), json), []);
   await assertGoldenFingerprint("large", pageData);
 
-  // moved to phase 6: the figures hash of the classic page and its parity with the data
-  // the Review section holds the signals of 200 instruments and 30 funds
+  // the figures of the page as a hash, and every figure of the page in the data
+  assertGoldenText("large.figures.sha256", await hash(snapshot(page)) + "\n");
+  assertParity(page, pageData);
+  // the default period is markup and the others are data the script builds from (change more-periods, D2), so
+  // every available period of the 200 instruments fits the same budget
+  assert(page.includes('id="perf-data"'));
+  assert(page.includes('data-id="instruments"'));
+  const available =
+    [...page.matchAll(/id="perf-tab-[A-Z_]+"[^>]*aria-selected="(true|false)" tabindex="-?[01]">/g)].length;
+  // per available period: key figures with instruments, bridge, kinds and the Overview; and the open lots once
+  assertEquals(occurrences(page, '<div class="variant'), available * 4 + 1);
+  assert(page.includes('data-period="THREE_YEARS"'));
+  // the Review section holds the signals of 200 instruments and 30 funds, within the same budget
+  const review = page.substring(page.indexOf('<section id="review"'), page.indexOf('<section id="exposure"'));
+  const signals = occurrences(review, '<details class="signal"');
+  console.log(`LARGE PORTFOLIO SIGNALS: ${signals} review bytes=${review.length}`);
+  assertGreater(signals, 100, "signals " + signals);
+  assert(page.includes('data-signal="'));
+  // a few MB at most for about 4,000 companies (finding of the first real run: 21.8 MB); the bet scoreboard adds about 75 KB for 200 instruments
+  assertLess(bytes, 3_200_000, "page size " + bytes);
+  assertLess(elements, 30_000, "elements " + elements);
+  // the merged tile can be explored: its members are in the embedded data and match its label
+  const start = page.indexOf('<script type="application/json" id="lens-data">');
+  const data = JSON.parse(page.substring(page.indexOf(">", start) + 1, page.indexOf("</script>", start)));
+  const allMembers = data.m.COMPANY.all.length;
+  assertGreater(allMembers, 1000, "merged members " + allMembers);
+  const label = `${allMembers.toLocaleString("en-US")} companies, `;
+  assert(page.includes('data-zoom="all" aria-label="' + label), "label with " + label);
+  assert(page.includes("Click to explore"));
+  assertGreater(Object.keys(data.m.SECTOR).length, 0, "group tails can be explored"); // the Review section holds the signals of 200 instruments and 30 funds
   assertGreater(json.signalCount, 100, "signals " + json.signalCount);
   assertEquals(Object.keys(json.signals.kinds).length, SIGNAL_KINDS);
   // the merged tile can be explored: the companies are rows of the data, and the groups have rows to explore

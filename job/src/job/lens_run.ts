@@ -93,7 +93,7 @@ import { type Entry as CostEntry, fresh as costFresh, FundCostCache } from "./fu
 import { logger } from "./logger.ts";
 import { calculate as calculateLookThrough, diagnostics as lookThroughDiagnostics } from "./look_through_analysis.ts";
 import { LookThroughSession } from "./look_through_session.ts";
-import { CLASSIC, type ClassicPageWriter, newPageTemplate } from "./page_seam.ts";
+import { CLASSIC, CLASSIC_WRITER, type ClassicPageWriter, newPageTemplate } from "./page_seam.ts";
 import { RunState } from "./run_state.ts";
 import { signalsSummary, StatusFile } from "./status_file.ts";
 
@@ -113,7 +113,7 @@ export type Result = "WRITTEN" | "SKIPPED" | "LOCKED";
 /**
  * Outside dependencies, replaceable in tests. `zone` is the IANA zone the page words times in; `template` the new
  * page's template (the web build), `undefined` for the web build of this checkout and null for none; `classic` writes
- * the classic page (phase 6), null for none.
+ * the classic page, `undefined` for the page writer of this build and null for none.
  */
 export interface Environment {
   readonly http: HttpGet;
@@ -706,7 +706,11 @@ export class LensRun {
             if (!(e instanceof Deno.errors.NotFound)) throw new IoError("cannot remove the classic page");
           }
         }
-        this.#environment.classic?.write(outputDir, input, besideNewPage);
+        (this.#environment.classic === undefined ? CLASSIC_WRITER : this.#environment.classic)?.write(
+          outputDir,
+          input,
+          besideNewPage,
+        );
       } catch (e) {
         if (!(e instanceof IoError)) throw e;
         status.failed(started, `cannot write the page to ${OUTPUT_DIR}`, this.#providerState());

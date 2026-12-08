@@ -2,15 +2,16 @@
 // rows without identifier: the page uses the real weights and shows the net cash on its own.
 //
 // The Java tests read the classic page (the sentences "Not shown: net cash of funds ...", "includes net cash -3",
-// "Rejected: negative net cash ...", the chart rects and their widths). Those sentences and the SVG of the classic page
-// follow in phase 6; each assertion is replaced here by the same fact in `lens-data.json`: the net cash category of the
-// table, the status kind and explanation of the fund, and the non-negative shares of the coverage segments.
+// "Rejected: negative net cash ...", the chart rects and their widths); so do these (phase 6c). The same facts in
+// `lens-data.json` (the net cash category of the table, the status kind and explanation of the fund, and the
+// non-negative shares of the coverage segments) are checked as well.
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
 import { join } from "node:path";
 import * as PageDataWriter from "../../src/data/page_data_writer.ts";
 import * as LensConfig from "../../src/job/lens_config.ts";
 import { LensRun } from "../../src/job/lens_run.ts";
 import { FakePpServer, FILE_ID } from "../support/fake_pp_server.ts";
+import { classic } from "../../src/page/page_writer.ts";
 import { environment, plusMinutes, settingsOf } from "../support/run_support.ts";
 import { fundIsin, SyntheticUniverse } from "../support/synthetic_universe.ts";
 import { TempFolder } from "../support/temp_folder.ts";
@@ -43,6 +44,11 @@ class Runs implements Disposable {
     await new LensRun(settingsOf(env, this.temp.root), environment(universe.get, this.now)).run();
   }
 
+  /** The classic page the run wrote. */
+  page(): string {
+    return Deno.readTextFileSync(classic(join(this.temp.root, "out")));
+  }
+
   /** The page data text and tree. */
   data(): { text: string; json: Json } {
     const text = Deno.readTextFileSync(join(this.temp.root, "out", PageDataWriter.FILE));
@@ -71,7 +77,22 @@ Deno.test("NetCashRunTest.testFundWithNetCashIsUsedAndTheNetCashShownOnItsOwn", 
   );
   assert(net != null, "a net cash row of the table");
   assert(Number(net[1]) < 0 && Number(net[2]) < 0, "net cash is shown as it is: negative");
-  // moved to phase 6: the note "Not shown: net cash of funds EUR -x (-y%)" under both charts of the classic page
+  const page = r.page();
+  assert(page.includes("Net cash of funds"), "table row and summary item");
+  const note = page.indexOf("Not shown: net cash of funds");
+  assert(note > 0, "note under treemap and coverage bar");
+  assert(page.indexOf("Not shown: net cash of funds", note + 1) > 0, "a note under both charts");
+  assert(
+    /^Not shown: net cash of funds EUR -[0-9.,]+ \(-[0-9.,]+/s.test(page.substring(note, note + 60)),
+    page.substring(note, note + 60),
+  );
+  assert(page.includes("includes net cash -3"), "data status row of the fund");
+  assertFalse(page.includes("Rejected"), "no fund is rejected");
+  assertFalse(page.includes("USD CASH"), "cash rows are never shown by name");
+  assertFalse(/(width|height)="-/.test(page), "no negative chart segment");
+  let rectWidth = 0;
+  for (const m of page.matchAll(/<rect class="cov-[a-z-]+" x="\d+" y="0" width="(\d+)"/g)) rectWidth += Number(m[1]);
+  assert(rectWidth > 0 && rectWidth <= 1000, "coverage bar within its width: " + rectWidth);
   // the fund with net cash is used: its status is OK and it names its companies
   const status = fundStatus(json, "Invented Fund 1");
   assertEquals(status.kind, "OK", "data status row of the fund");
@@ -90,6 +111,8 @@ Deno.test("NetCashRunTest.testPageWithoutNetCashShowsNoNetCashLine", async () =>
   const universe = new SyntheticUniverse(60, 2, 0);
   await r.run(universe);
   const { text } = r.data();
+  assertFalse(r.page().includes("Net cash of funds"));
+  assertFalse(r.page().includes("Not shown: net cash"));
   assertFalse(text.includes("Net cash of funds"));
   assertFalse(text.includes("NET_CASH"));
 });
@@ -100,7 +123,9 @@ Deno.test("NetCashRunTest.testNetCashBeyondTheLimitIsRejectedWithItsReason", asy
   universe.netCash(fundIsin(0), -12);
   await r.run(universe);
   const { text, json } = r.data();
-  // "Rejected: negative net cash beyond 10": the data status names the reason (the words are the classic page's)
+  assert(r.page().includes("Rejected: negative net cash beyond 10"), "data status names the reason");
+  assertFalse(r.page().includes("Not shown: net cash"));
+  // the data status names the reason too
   const status = fundStatus(json, "Invented Fund 1");
   assertEquals(status.kind, "REJECTED_NET_CASH_BEYOND_LIMIT");
   assertStringIncludes(status.explanation, "negative cash balance beyond 10");
@@ -120,6 +145,7 @@ Deno.test("NetCashRunTest.testFundRejectedUnderOlderRulesIsEvaluatedAgainAfterTh
   await r.run(universe);
   assertEquals(compositionRequests(universe), 2);
   assertStringIncludes(r.data().text, "REJECTED_NET_CASH");
+  assert(r.page().includes("Rejected: negative net cash"));
 
   // the state as an earlier version wrote it: no rules version, another fingerprint
   const stateFile = join(r.temp.root, "cache", "state.json");
@@ -134,6 +160,8 @@ Deno.test("NetCashRunTest.testFundRejectedUnderOlderRulesIsEvaluatedAgainAfterTh
   await r.run(universe);
   assertEquals(compositionRequests(universe), 1, "only the rejected fund is requested again");
   assertStringIncludes(r.data().text, "Net cash of funds");
+  assert(r.page().includes("includes net cash -3"));
+  assertFalse(r.page().includes("Rejected"));
   assertFalse(r.data().text.includes("REJECTED"));
 
   // the next run on unchanged input does not request it again

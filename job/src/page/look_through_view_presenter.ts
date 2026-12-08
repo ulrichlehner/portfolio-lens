@@ -14,6 +14,7 @@
 import type { CompanyAttributes, Source } from "../core/company_attributes.ts";
 import type { Snapshot } from "../core/company_enrichment_service.ts";
 import { emptySnapshot } from "../core/company_enrichment_service.ts";
+import { scaleOf, withScale } from "../core/big_scale.ts";
 import { Dec } from "../core/decimal.ts";
 import { asCompositionInstrument, type HeldInstrument } from "../core/held_instrument.ts";
 import type { Identifier, InstrumentResolution } from "../core/instrument_evidence.ts";
@@ -967,7 +968,15 @@ export class LookThroughViewPresenter {
         Values.Percent2.format(split.reportedSum.div(100).toNumber()),
       )
       : format(Texts.LookThroughDetailRevenue, percent, period);
-    return this.#allocated(keys, row, part.member, part.percent.div(100), detail, denominator);
+    // movePointLeft(2): two more decimal places
+    return this.#allocated(
+      keys,
+      row,
+      part.member,
+      withScale(part.percent.div(100), scaleOf(part.percent) + 2),
+      detail,
+      denominator,
+    );
   }
 
   /** A company without revenue data, allocated completely to its headquarters country. */

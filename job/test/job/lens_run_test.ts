@@ -1,15 +1,15 @@
 // Port of LensRunTest: whole runs against the fake PP server and synthetic provider answers (lens-job spec).
 //
-// Moved to phase 6 (the classic page, `page/`): the assertions on the markup of the classic page `lens-classic.html`
-// (the signal badge, the banner element and its position, the budget element, `EUR 23,440.00`). Each is marked below and
-// replaced by the same fact in `lens-data.json` or `index.html` where the data holds it. The new page `index.html` is the
-// page here (`page()`): the template with the page data embedded, so the page text holds the names and no secret.
+// The page here (`page()`) is the classic page, as in the Java test: `lens-classic.html`, or `index.html` where the build
+// has no new page. The assertions on its markup (the signal badge, the banner element and its position, the budget
+// element, `EUR 23,440.00`) are those of the Java test (phase 6c); the facts in `lens-data.json` stay as further checks.
 import { assert, assertEquals, assertFalse, assertGreater, assertThrows } from "@std/assert";
 import { join } from "node:path";
 import { instantText } from "../../src/core/dates.ts";
 import * as ExitStatus from "../../src/job/exit_status.ts";
 import * as LensConfig from "../../src/job/lens_config.ts";
 import { Failure, LensRun } from "../../src/job/lens_run.ts";
+import { classic } from "../../src/page/page_writer.ts";
 import { StatusFile } from "../../src/job/status_file.ts";
 import { run as mainRun } from "../../src/main.ts";
 import * as PageDataWriter from "../../src/data/page_data_writer.ts";
@@ -48,9 +48,9 @@ class Fixture implements AsyncDisposable {
     return new LensRun(settingsOf(env, this.temp.root), environment(this.http.get, this.now, "Europe/Berlin"));
   }
 
-  /** The page the run writes: `index.html`, the template with the page data embedded. */
+  /** The classic page the run writes (`PageWriter.classic`). */
   page(): string {
-    return Deno.readTextFileSync(join(this.temp.root, "out", "index.html"));
+    return Deno.readTextFileSync(classic(join(this.temp.root, "out")));
   }
 
   data(): string {
@@ -98,7 +98,8 @@ Deno.test("LensRunTest.testFullRunWritesPageWithGetOnlyAndNoSecretsOrAmountsInLo
 
   const page = f.page();
   assert(page.includes("<title>Portfolio Lens</title>"));
-  // moved to phase 6: the Signals tab has a badge exactly when signals fired (markup of the classic page)
+  // the Signals tab has a badge exactly when signals fired
+  assertEquals(page.includes('<details class="signal"'), page.includes('<span class="count"'));
   const requests = f.http.requests().map((r) => r.url.pathname + "?" + r.url.search.substring(1));
   assert(page.includes("Apple"), `decomposed constituent shown: ${f.lines()} ${requests}`);
   assert(page.includes("Microsoft"));
@@ -155,7 +156,8 @@ Deno.test("LensRunTest.testPriceChangeRecalculatesWithoutProviderRequests", asyn
 
   assertEquals(await f.run(f.env(true, true)).run(), "WRITTEN");
   assertEquals(f.http.requests().length, requests, "compositions within their cadence are not requested");
-  // moved to phase 6: the classic page shows `EUR 23,440.00`; here the page data holds the recalculated value
+  assert(f.page().includes("EUR 23,440.00"), "page recalculated with the new securities value");
+  // the page data holds the recalculated value
   assert(f.data() !== before, "page data recalculated with the new securities value");
   assert(f.data().includes("12600"), "the new securities value is in the page data");
 });
@@ -171,12 +173,13 @@ Deno.test("LensRunTest.testUnconfirmedKeyMakesNoRequestsDeletesProviderDataAndWa
   assertEquals(f.http.requests().length, requests);
   assertEquals([...Deno.readDirSync(join(f.temp.root, "cache/compositions"))].length, 0, "provider data deleted");
   const page = f.page();
-  // moved to phase 6: the banner of the classic page (`data-kind="UNCONFIRMED"`, the hint with the setting and the
-  // banner above the summary); the page data names the state, the status file the setting that confirms
-  assert(page.includes("UNCONFIRMED"));
+  assert(page.includes('data-kind="UNCONFIRMED"'));
+  assert(page.includes("LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true"));
+  assert(page.indexOf('id="banner"') < page.indexOf('class="summary"'), "banner above the summary");
+  // the status file names the setting that confirms
   assert(f.status().get("warning")!.includes("LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true"));
   assertFalse(page.includes(">Apple<"), "no provider-derived exposure");
-  assertFalse(page.includes("Apple"), "no provider-derived exposure in the page data");
+  assertFalse(f.data().includes("Apple"), "no provider-derived exposure in the page data");
   assertEquals(f.status().get("providerData"), "unconfirmed");
   assert(
     f.lines().some((l) => l.startsWith("WARNING") && l.includes("LENS_EULERPOOL_LOCAL_STORAGE_CONFIRMED=true")),
@@ -194,8 +197,7 @@ Deno.test("LensRunTest.testWithoutKeyNoRequestsAndNoKeyBanner", async () => {
   await using f = new Fixture();
   assertEquals(await f.run(f.env(false, false)).run(), "WRITTEN");
   assertEquals(f.http.requests().length, 0);
-  // moved to phase 6: `data-kind="NO_KEY"` of the classic page's banner; the page data names the state
-  assert(f.page().includes("NO_KEY"));
+  assert(f.page().includes('data-kind="NO_KEY"'));
   assertEquals(f.status().get("providerData"), "no-key");
 });
 
@@ -247,7 +249,9 @@ Deno.test("LensRunTest.testExhaustedBudgetLeavesLookupsPendingAcrossRuns", async
   const json = JSON.parse(Deno.readTextFileSync(join(f.temp.root, "out/status.json"))).budget;
   assertEquals(json.exhausted, true);
   assertEquals(json.capacityUnits, 0);
-  // moved to phase 6: `id="budget"` and the sentence of the classic page; the new page reads the budget from the page data
+  assert(f.page().includes('id="budget"'));
+  assert(f.page().includes("units used in the last 24 hours; remaining lookups wait"));
+  // the new page reads the budget from the page data
   assert(f.data().includes('"budget"'));
   // pending work is due again on the next run, which still cannot request anything
   f.now = plusMinutes(f.now, 5);

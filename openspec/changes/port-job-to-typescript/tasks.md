@@ -45,7 +45,8 @@
 - [x] 9.1 `BenchmarkAccount`, `TradeMirror`, `BenchmarkComparison` with their tests ported under their Java names; coverage at the Java baseline.
 
 ## 10. Part 2c: risk and bets
-- [ ] 10.1 `RiskBudget`, `BetSettings`, `BetSplit`, `BetScoreboard`, `StrategyCheck` with their tests; parity with the golden performance figures.
+- [x] 10.1 `RiskBudget`, `BetSettings`, `BetSplit`, `BetScoreboard`, `StrategyCheck` with their tests ported under their Java names; coverage at the Java baseline.
+- [ ] 10.2 `BetSplit.overlaps` moves with the look-through (`FundOverlap`) in phase 3; the page data figures meet the golden files at the phase 5 gate.
 
 # Tasks (phase 3: look-through)
 

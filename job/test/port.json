@@ -1,4 +1,14 @@
 {
+  "src/core/composition_instrument.ts": [],
+  "src/core/decimal.ts": [],
+  "src/core/held_instrument.ts": ["io.portfoliolens.core.HeldInstrument"],
   "src/core/isin.ts": ["io.portfoliolens.core.Isin"],
-  "src/data/page_data.ts": []
+  "src/core/money.ts": ["io.portfoliolens.core.Money"],
+  "src/core/securities_valuation.ts": ["io.portfoliolens.core.SecuritiesValuation"],
+  "src/data/page_data.ts": [],
+  "src/http/http_get.ts": ["io.portfoliolens.http.HttpGet", "io.portfoliolens.http.JdkHttpGet"],
+  "src/source/pp_client.ts": ["io.portfoliolens.source.PpClient"],
+  "src/source/pp_exception.ts": ["io.portfoliolens.source.PpException"],
+  "src/source/pp_model.ts": ["io.portfoliolens.source.PpModel"],
+  "src/source/rest_valuation_adapter.ts": ["io.portfoliolens.source.RestValuationAdapter"]
 }

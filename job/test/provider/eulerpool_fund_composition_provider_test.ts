@@ -10,7 +10,7 @@ import type { CompositionInstrument } from "../../src/core/composition_instrumen
 import { validate } from "../../src/core/composition_validator.ts";
 import { isUsable } from "../../src/core/composition_validator.ts";
 import { effectiveMode } from "../../src/core/composition_persistence_policy.ts";
-import { EnrichmentFailure } from "../../src/core/enrichment_ports.ts";
+import { EnrichmentFailure } from "../../src/core/composition_refresh_coordinator.ts";
 import type { InstrumentEvidence } from "../../src/core/instrument_evidence.ts";
 import { resolve } from "../../src/core/instrument_resolver.ts";
 import { incomplete, memberKey } from "../../src/core/revenue_split.ts";

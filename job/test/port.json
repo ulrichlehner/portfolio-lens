@@ -16,8 +16,13 @@
     "io.portfoliolens.core.FundComposition",
     "io.portfoliolens.core.CompositionResult"
   ],
+  "src/core/composition_cache_codec.ts": ["io.portfoliolens.core.CompositionCacheCodec"],
   "src/core/composition_instrument.ts": [],
   "src/core/composition_persistence_policy.ts": ["io.portfoliolens.core.CompositionPersistencePolicy"],
+  "src/core/composition_persistence_preferences.ts": ["io.portfoliolens.core.CompositionPersistencePreferences"],
+  "src/core/composition_refresh_coordinator.ts": ["io.portfoliolens.core.CompositionRefreshCoordinator"],
+  "src/core/composition_request_budget.ts": ["io.portfoliolens.core.CompositionRequestBudget"],
+  "src/core/composition_store.ts": [],
   "src/core/composition_validator.ts": [
     "io.portfoliolens.core.CompositionValidator",
     "io.portfoliolens.core.CompositionValidationResult"
@@ -52,11 +57,13 @@
   "src/core/review_signals.ts": ["io.portfoliolens.core.ReviewSignals"],
   "src/core/risk_budget.ts": ["io.portfoliolens.core.RiskBudget"],
   "src/core/securities_valuation.ts": ["io.portfoliolens.core.SecuritiesValuation"],
+  "src/core/session_composition_store.ts": ["io.portfoliolens.core.SessionCompositionStore"],
   "src/core/signal_kind.ts": ["io.portfoliolens.core.SignalKind"],
   "src/core/strategy_check.ts": ["io.portfoliolens.core.StrategyCheck"],
   "src/core/stretches.ts": ["io.portfoliolens.core.Stretches"],
   "src/core/tax_rate.ts": ["io.portfoliolens.core.TaxRate"],
   "src/core/trade_mirror.ts": ["io.portfoliolens.core.TradeMirror"],
+  "src/core/versioned_composition_store.ts": ["io.portfoliolens.core.VersionedCompositionStore"],
   "src/data/page_data.ts": [],
   "src/http/http_get.ts": ["io.portfoliolens.http.HttpGet", "io.portfoliolens.http.JdkHttpGet"],
   "src/http/io_error.ts": [],

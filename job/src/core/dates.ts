@@ -120,3 +120,16 @@ export function parseHttpDate(text: string): Date | null {
     : (zone[0] === "-" ? -1 : 1) * (Number(zone.substring(1, 3)) * 60 + Number(zone.substring(3)));
   return new Date(local - offsetMinutes * 60_000);
 }
+
+/** Instant.MIN as Instant.toString writes it: the "never" of a deadline that has not been set. */
+export const INSTANT_MIN = "-1000000000-01-01T00:00:00Z";
+
+/** Milliseconds since the epoch of ISO instant text; -Infinity for Instant.MIN. Finer digits are cut. */
+export function instantMillis(text: string): number {
+  return text === INSTANT_MIN ? -Infinity : Date.parse(text);
+}
+
+/** The instant as Instant.toString writes it, for milliseconds since the epoch; Instant.MIN for -Infinity. */
+export function instantOfMillis(millis: number): string {
+  return millis === -Infinity ? INSTANT_MIN : instantText(new Date(millis));
+}

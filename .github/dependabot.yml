@@ -28,6 +28,11 @@ updates:
     groups:
       npm: { patterns: ["*"], update-types: [minor, patch] }
       npm-major: { patterns: ["*"], update-types: [major] }
+    ignore:
+      # the types follow the Node.js line the page is built with (22)
+      - { dependency-name: "@types/node", versions: [">=23"] }
+      # svelte-check accepts TypeScript 5 and 6 only; lift this when it accepts 7
+      - { dependency-name: typescript, versions: [">=7"] }
     commit-message: { prefix: fix, prefix-development: chore, include: scope }
 
   # Tools in .devcontainer/Dockerfile. The playbook image line is set by playbook updates.

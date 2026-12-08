@@ -1,3 +1,7 @@
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
@@ -20,6 +24,7 @@ public class Countries
                                             .replace("\"", "\\\""))
                             .append("\"],\n");
         out.append("];\n");
-        System.out.print(out);
+        // UTF-8 whatever the platform charset, so names such as "Åland Islands" survive
+        new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8).print(out);
     }
 }

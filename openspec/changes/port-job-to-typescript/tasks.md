@@ -46,7 +46,7 @@
 
 ## 10. Part 2c: risk and bets
 - [x] 10.1 `RiskBudget`, `BetSettings`, `BetSplit`, `BetScoreboard`, `StrategyCheck` with their tests ported under their Java names; coverage at the Java baseline.
-- [ ] 10.2 `BetSplit.overlaps` moves with the look-through (`FundOverlap`) in phase 3; the page data figures meet the golden files at the phase 5 gate.
+- [x] 10.2 `BetSplit.overlaps` moves with the look-through (`FundOverlap`) in phase 3 (done in 12.1); the page data figures meet the golden files at the phase 5 gate (task of phase 5).
 
 # Tasks (phase 3: look-through)
 
@@ -55,7 +55,7 @@
 - [x] 11.2 `CompositionValidatorTest` and `InstrumentResolverTest` ported under their Java names; coverage at the Java baseline.
 
 ## 12. Part 3b: look-through engine and overlap
-- [ ] 12.1 `LookThroughEngine`, `LookThroughResult`, `LookThroughContribution`, `FundOverlap` and `BetSplit.overlaps` with their tests.
+- [x] 12.1 `LookThroughEngine`, `LookThroughResult`, `LookThroughContribution`, `FundOverlap` and `BetSplit.overlaps` with their tests ported under their Java names; coverage at the Java baseline.
 
 ## 13. Part 3c: company data and signals
 - [ ] 13.1 `CompanyAttributes` (country codes from the JDK list), `CompanyProfile`, `RegisterRecord`, `RevenueSplit`, `SignalKind`, `ReviewSignals` with their tests.

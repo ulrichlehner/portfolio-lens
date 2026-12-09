@@ -5,8 +5,8 @@ The page SHALL show the five views in this order: "How am I doing?", "What drove
 approach worth it?", "Try it". A view that is not built yet SHALL be marked as coming and not open. The page SHALL
 offer a theme switch with dark, automatic and light, where automatic follows the system, and SHALL keep the choice.
 When the view tabs do not fit their row, the row SHALL scroll sideways, SHALL show a previous and a next button at its
-ends, and SHALL fade only at an end where more tabs follow. A button SHALL be disabled while its end is reached, and
-its state SHALL follow every scroll and resize. The open view's tab SHALL be scrolled into view, moving only the row.
+ends, and SHALL fade only at an end where more tabs follow. A button SHALL be disabled while its end is reached, SHALL keep
+its place and size while the row scrolls, and its state SHALL follow every scroll and resize. The open view's tab SHALL be scrolled into view, moving only the row.
 
 #### Scenario: Theme
 - **WHEN** a person picks dark
@@ -19,6 +19,10 @@ its state SHALL follow every scroll and resize. The open view's tab SHALL be scr
 #### Scenario: End of the tab row
 - **WHEN** the person taps the next button until the last tab is fully visible
 - **THEN** the next button is disabled and the previous button is enabled.
+
+#### Scenario: Extra tap at the end
+- **WHEN** the person taps the next button once more after the last tab is fully visible
+- **THEN** nothing happens: the open view stays the same and no tab is followed.
 
 #### Scenario: Tabs fit
 - **WHEN** all view tabs fit their row

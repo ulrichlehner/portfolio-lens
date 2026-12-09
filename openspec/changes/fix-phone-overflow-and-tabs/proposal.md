@@ -26,7 +26,9 @@ of the row makes people tap and think the page is broken.
 - **Tab row on phones and tablets** (below 1040 px, where the tabs have their own row):
   - a previous and a next button at the ends of the row, shown only when the tabs do not fit;
   - a button is disabled (dimmed, not clickable) as soon as its end is reached, and its state follows every scroll,
-    tap, swipe and resize;
+    tap, swipe and resize. It never disappears or moves while the row scrolls: it keeps its place and its tap area, so
+    a repeated tap at the end lands on the dead button and never on a tab that slid under the finger. The buttons sit
+    beside the row, not on top of it, so no tab is ever under a button;
   - a fade only on a side where more tabs follow;
   - a button moves to the next tab that is not fully visible; tabs snap gently;
   - the open view's tab is scrolled into view on load and on every change, moving only the row, never the page;

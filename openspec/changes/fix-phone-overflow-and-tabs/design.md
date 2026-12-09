@@ -14,8 +14,6 @@ the fade is a mask on the row whose edge widths come from the same flags, so fad
   supported; otherwise set `scrollLeft` directly so the page does not jump.
 - Desktop (1040 px and up) keeps the centred tabs; the buttons only appear if they would still overflow.
 
-The classic page gets the same behaviour in its view script, for `.sections` and `.tabs`.
-
 ## Overflow fixes
 - Chart readout: the tall readout does not wrap (`flex-wrap: nowrap`), its name cell is a block so the ellipsis works.
 - Hero scale: the marker layer is clipped sideways (`overflow-x: clip`), so its transform cannot widen the page.

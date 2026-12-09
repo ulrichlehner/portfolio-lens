@@ -9,8 +9,7 @@
 ## 2. Tab row
 - [ ] 2.1 Scroll-row helper with start and end state; unit tests.
 - [ ] 2.2 Masthead: buttons, state, fade, snap, open tab in view.
-- [ ] 2.3 Classic page: section and period tabs with the same buttons; guide checked.
-- [ ] 2.4 Browser tests for the tab scenarios; axe in light and dark.
+- [ ] 2.3 Browser tests for the tab scenarios; axe in light and dark.
 
 ## 3. Docs and evidence
 - [ ] 3.1 `docs/design-system.md`: the tab row pattern.

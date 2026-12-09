@@ -32,21 +32,17 @@ of the row makes people tap and think the page is broken.
   - the open view's tab is scrolled into view on load and on every change, moving only the row, never the page;
   - the scrollbar stays hidden; keyboard users reach every tab with Tab, and a focused tab scrolls into view, so the
     buttons are for pointer and touch only and stay out of the tab order.
-- **Classic page.** Its section tabs and its period tabs get the same buttons, states and fade. It has no sideways
-  page scroll today; its browser check is added too.
+- **Classic page: unchanged.** It keeps working, but gets no UI work here.
 
 ## Capabilities
 
 ### Modified Capabilities
 - `new-page`: page shell (tab row on narrow screens), and a requirement for no sideways scroll with long names.
-- `page-design`: touch screens (the classic tab rows get buttons, not only a fade).
 
 ## Impact
 
 - Users see it on phones and tablets only; desktop is unchanged. A fix release (`fix(page): …`).
 - Code: `web/src/components/Masthead.svelte`, a small shared scroll-row helper, `GrowthChart.svelte`,
-  `Hero.svelte`, row styles in the views; classic `job/src/page/style.ts` and its view script. Guide steps that point
-  at the section tabs are checked.
-- Tests: a new Playwright check for page width and the tab buttons; unit test for the button state logic; classic
-  page smoke test.
+  `Hero.svelte`, row styles in the views;.
+- Tests: a new Playwright check for page width and the tab buttons; unit test for the button state logic.
 - Docs: `docs/design-system.md` (the tab row pattern).

@@ -12,6 +12,8 @@ export default function setup() {
   mkdirSync(PAGES, { recursive: true });
   execFileSync('node', ['scripts/make-demo.mjs'], { cwd: root });
   execFileSync('node', ['scripts/embed.mjs', 'fixtures/demo.json', PAGES + 'demo.html'], { cwd: root });
+  execFileSync('node', ['scripts/long-names.mjs', 'fixtures/demo.json', 'fixtures/long-names.json'], { cwd: root });
+  execFileSync('node', ['scripts/embed.mjs', 'fixtures/long-names.json', PAGES + 'long-names.html'], { cwd: root });
   execFileSync('node', ['scripts/embed.mjs', golden + 'performance.json', PAGES + 'performance.html'], { cwd: root });
   execFileSync('node', ['scripts/embed.mjs', golden + 'standard.json', PAGES + 'standard.html'], { cwd: root });
 }

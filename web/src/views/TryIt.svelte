@@ -156,7 +156,7 @@
         <div class="chips" role="group" aria-labelledby="try-holding">
           {#each holdings.slice(0, more ? holdings.length : SHOWN) as h (h.uuid)}
             <button type="button" class="chip" aria-pressed={h.uuid === trade.holding.uuid} onclick={() => pick(h.uuid)}>
-              <span class="nm">{h.name}</span>
+              <span class="nm" title={h.name}>{h.name}</span>
               <span class="v"><Num text={eur(h.value)} /></span>
             </button>
           {/each}
@@ -285,6 +285,11 @@
     cursor: pointer;
   }
   .chip .nm {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
     font-weight: 500;
     line-height: 1.25;
     overflow-wrap: anywhere;

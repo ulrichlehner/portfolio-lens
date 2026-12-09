@@ -167,6 +167,9 @@
   }
   .track {
     position: relative;
+    /* the marker layer moves by transform; clipping it sideways keeps it from widening the page */
+    overflow-x: clip;
+    overflow-clip-margin: 4px;
     display: flex;
     gap: 3px;
     height: 6px;

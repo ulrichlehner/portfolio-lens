@@ -143,8 +143,8 @@
               {@const w = (Math.abs(r.moneyExcess) / max) * 46}
               <tr>
                 <td class="name">
-                  <span class="nm">{r.core ? 'Your core funds' : r.label}</span>
-                  {#if r.core}<span class="sub">{r.members.map((m) => m.name).join(', ')}</span>{/if}
+                  <span class="nm" title={r.core ? undefined : r.label}>{r.core ? 'Your core funds' : r.label}</span>
+                  {#if r.core}{@const names = r.members.map((m) => m.name).join(', ')}<span class="sub clamp" title={names}>{names}</span>{/if}
                   <span class="sub only-s"><Num text={pct0(r.share)} /> of your money · {verdictWords(r)}</span>
                 </td>
                 <td class="m r"><Num text={pct0(r.share)} /></td>
@@ -392,6 +392,15 @@
     margin-top: 2px;
     font-size: var(--fs-label);
     color: var(--ink-3);
+  }
+  /* long names show at most two lines; the full text stays in the page for screen readers and in the title */
+  .nm,
+  .clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
   tbody tr:nth-child(even) {
     background: var(--stripe);

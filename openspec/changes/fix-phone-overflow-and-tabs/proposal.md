@@ -30,7 +30,7 @@ of the row makes people tap and think the page is broken.
     a repeated tap at the end lands on the dead button and never on a tab that slid under the finger. The buttons sit
     beside the row, not on top of it, so no tab is ever under a button;
   - a fade only on a side where more tabs follow;
-  - a button moves to the next tab that is not fully visible; tabs snap gently;
+  - a button moves about a page: the next tab that is cut at the edge comes to the other side;
   - the open view's tab is scrolled into view on load and on every change, moving only the row, never the page;
   - the scrollbar stays hidden; keyboard users reach every tab with Tab, and a focused tab scrolls into view, so the
     buttons are for pointer and touch only and stay out of the tab order.

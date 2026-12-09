@@ -88,7 +88,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto(url('demo'));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     // the axe package types its page from its own playwright-core copy
-    const result = await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).analyze();
+    // skip-link: axe takes every same-page link that is scrolled out to the left for a skip link. The view tabs are
+    // links to hash routes ("#drove"), and on a phone the tab row scrolls them out of view; the page has no skip link.
+    const result = await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).disableRules(['skip-link']).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
   });
 

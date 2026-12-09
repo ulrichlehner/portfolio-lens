@@ -16,7 +16,7 @@
   const y = (v: number) => ((hi - v) / (hi - lo || 1)) * 100;
   const sym = (v: number) => (v === 0 ? money(0, currency, { decimals: 0 }) : money(v, currency, { signed: true, decimals: 0 }));
   // labels and values on every second bar when the bars get narrow
-  const sparse = $derived(width > 0 && width / Math.max(1, stretches.length) < 46);
+  const sparse = $derived(width > 0 && width / Math.max(1, stretches.length) < 56);
   const label = $derived(
     `Bar chart of the gap per stretch against ${benchmark}: ` + stretches.map((s) => `${stretchName(s)} ${money(s.difference, currency, { signed: true, decimals: 0 })}`).join(', ')
   );

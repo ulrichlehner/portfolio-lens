@@ -23,6 +23,15 @@ export function money(value: number, currency: string, opts: { signed?: boolean;
   return sign(value, opts.signed ?? false, decimals) + symbol + digits(value, decimals);
 }
 
+/** A short amount for narrow axes: "€950", "+€12k", "−€1.5m" (thousands and millions, at most one decimal). */
+export function moneyShort(value: number, currency: string, opts: { signed?: boolean } = {}): string {
+  const symbol = symbols[currency] ?? currency + ' ';
+  const abs = Math.abs(value);
+  const [scaled, unit] = abs >= 1e6 ? [abs / 1e6, 'm'] : abs >= 1e3 ? [abs / 1e3, 'k'] : [abs, ''];
+  const shown = unit ? Number(scaled.toFixed(scaled < 10 ? 1 : 0)).toString() : digits(scaled, 0);
+  return sign(value, opts.signed ?? false, 0) + symbol + shown + unit;
+}
+
 /** A fraction as a percentage, for example 0.0182 as "1.8%" or, signed, "+1.8%". */
 export function percent(fraction: number, opts: { signed?: boolean; decimals?: number } = {}): string {
   const decimals = opts.decimals ?? 1;

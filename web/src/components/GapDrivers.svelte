@@ -47,7 +47,7 @@
                 <span class="zero"></span>
               </span>
             </td>
-            <td class="val {r.amount < 0 ? 'bad' : 'good'}"><Num text={money(r.amount, currency, { signed: true })} /></td>
+            <td class="val {r.amount < 0 ? 'bad' : 'good'}"><Num text={money(r.amount, currency, { signed: true, decimals: Math.abs(r.amount) >= 10000 ? 0 : 2 })} /></td>
           </tr>
         {/each}
         {#each Array(Math.max(0, slots - rows.length)) as _, i (i)}

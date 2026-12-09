@@ -2,7 +2,7 @@
   import type { Holding, SortKey } from '../lib/drove';
   import { sorted } from '../lib/drove';
   import { long, TOP, shown } from '../lib/lists';
-  import { money, percent } from '../lib/format';
+  import { money, moneyShort, percent } from '../lib/format';
   import Num from './Num.svelte';
 
   // Every holding of the period: its share of the money, what it made, what the same money made in the benchmark,
@@ -33,7 +33,7 @@
     const w = (Math.abs(v) / nice) * 46;
     return v < 0 ? `left:${50 - w}%;width:${w}%` : `left:50%;width:${w}%`;
   };
-  const ticks = $derived([-1, -0.5, 0, 0.5, 1].map((m) => ({ m, left: 4 + (m + 1) * 46, text: m === 0 ? money(0, currency, { decimals: 0 }) : money(nice * m, currency, { signed: true, decimals: 0 }) })));
+  const ticks = $derived([-1, -0.5, 0, 0.5, 1].map((m) => ({ m, left: 4 + (m + 1) * 46, text: m === 0 ? money(0, currency, { decimals: 0 }) : money(nice * m, currency, { signed: true, decimals: 0 }), short: m === 0 ? money(0, currency, { decimals: 0 }) : moneyShort(nice * m, currency, { signed: true }) })));
   const pct = (v: number | null) => (v == null ? '–' : percent(v, { signed: true, decimals: 0 }));
   const SORTS: [SortKey, string][] = [
     ['effect', 'Biggest effect'],
@@ -98,7 +98,7 @@
     <tfoot>
       <tr>
         <td></td><td class="m"></td><td class="m"></td><td class="m"></td>
-        <td class="bars"><span class="axis">{#each ticks as t}<span class:hide-s={Math.abs(t.m) === 0.5} style="left:{t.left}%"><Num text={t.text} /></span>{/each}</span></td>
+        <td class="bars"><span class="axis">{#each ticks as t}<span class:hide-s={Math.abs(t.m) === 0.5} style="left:{t.left}%"><span class="wide"><Num text={t.text} /></span><span class="narrow"><Num text={t.short} /></span></span>{/each}</span></td>
         <td></td>
       </tr>
     </tfoot>
@@ -258,11 +258,16 @@
     line-height: 1.35;
   }
   .nm {
-    display: block;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     overflow-wrap: anywhere;
   }
   @media (min-width: 720px) {
     .nm {
+      display: block;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -356,7 +361,7 @@
     display: block;
     height: 26px;
   }
-  .axis span {
+  .axis > span {
     position: absolute;
     top: 7px;
     transform: translateX(-50%);
@@ -364,12 +369,17 @@
     white-space: nowrap;
     color: var(--ink-3);
   }
-  .hide-s {
+  .hide-s,
+  .axis .wide {
     display: none;
   }
   @media (min-width: 720px) {
-    .hide-s {
+    .hide-s,
+    .axis .wide {
       display: inline;
+    }
+    .axis .narrow {
+      display: none;
     }
   }
 </style>

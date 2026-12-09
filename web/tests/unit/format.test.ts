@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { money, parts, percent, points, MINUS } from '../../src/lib/format';
+import { money, moneyShort, parts, percent, points, MINUS } from '../../src/lib/format';
 
 describe('figures', () => {
   it('writes amounts with the currency symbol and a real minus', () => {
@@ -24,5 +24,15 @@ describe('figures', () => {
       { text: '.', sep: true },
       { text: '20', sep: false }
     ]);
+  });
+});
+
+describe('short amounts', () => {
+  it('shorten thousands and millions for narrow axes', () => {
+    expect(moneyShort(950, 'EUR')).toBe('€950');
+    expect(moneyShort(50000, 'EUR', { signed: true })).toBe('+€50k');
+    expect(moneyShort(-1500, 'EUR', { signed: true })).toBe('−€1.5k');
+    expect(moneyShort(-2_400_000, 'EUR')).toBe('−€2.4m');
+    expect(moneyShort(0, 'EUR', { signed: true })).toBe('€0');
   });
 });

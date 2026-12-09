@@ -107,3 +107,15 @@ labels, and a page with real data.
 8. **Small buttons** - visible change: `.back` and `.show-more` grow from 22 to 24 px.
 9. **Lead card outline** (optional) - visible change: a stronger green/red outline. Not required
    while the tint marks the card.
+
+## New page on phones
+
+- **Fits the screen.** No view scrolls sideways from 320 px up. Names in table and list rows show at most two lines
+  (three on the holding cards of "Try it") and end with "…"; the full name stays in the page for screen readers and
+  shows as a tooltip. Headings and sentences wrap in full. `tests/e2e/phone.spec.ts` checks every view at 320 and
+  375 px, light and dark, with long synthetic names (`web/scripts/long-names.mjs`).
+- **View tabs.** When the tabs do not fit their row, a previous and a next button sit at its ends. A button is
+  disabled, not hidden, at its end, so an extra tap does nothing instead of opening the tab that slid under the
+  finger. The row fades only at an end where more tabs follow, the open view's tab is scrolled into view, and the
+  buttons stay out of the tab order (each tab takes focus and scrolls into view on its own). The logic is in
+  `web/src/lib/scrollrow.ts`.

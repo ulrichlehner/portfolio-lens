@@ -41,13 +41,44 @@ later for the hosted run.)
    rules.
 Every step is merged per holding, so a holding is never bought and sold in the same list.
 
+### D3a. Exit rules for bets
+A bet (as in `bet-scoreboard`: every instrument that is not core) can carry exit rules from the plan: trailing stop
+(percent below the highest price since the first open lot), stop loss (percent below the average entry price), take
+profit (percent above the entry price, with the part to sell) and time limit (months held, then sell if behind the
+benchmark since the first lot). Lens turns each into one instruction per run:
+
+- the **stop price** to keep as a standing stop or trailing-stop order at the broker, and when the high moved, the
+  new stop price. Lens runs every 5 to 15 minutes at best and never trades, so only an order at the broker protects
+  the person between runs; the instruction says so;
+- a **take profit** as a limit sell order at the target price, with the shares for the part;
+- a **time limit** as a sell step on the day it is due, if the bet is behind.
+
+The highest price comes from the holding's price history (D5) and, once the job runs, from the prices each run sees;
+the job keeps the highest one in its run state.
+
+### D3b. Picking a rule: hindsight shown as hindsight
+For each preset, Lens replays the rule on the holding's own price history since the first lot (month-end prices, so
+the replay is coarse and says so): the day it would have sold, the price, the result and the tax against holding to
+today. The card is titled "What this rule would have done" and says that a rule chosen because it would have worked
+on one past curve may not work on the next. Next to it, the holding's usual monthly swing and how many times a year a
+stop at that distance would have been hit with no lasting fall (whipsaw), so a too-tight stop is visible.
+
+### D3c. A bet without a rule
+For a bet with no exit rule, the view shows the choices side by side, with figures only: hold (no tax now), sell now
+(realized gain or loss, tax, losses or gains it could offset this year), and move it into the core (tax now, fees,
+break-even from `strategy.switches`), with what the bet earned against the benchmark since the first lot and whether
+that can be told from luck. It asks the person to pick a rule; Lens does not choose between them. This keeps the
+advice tied to the person's own rule (D1).
+
 ### D4. "When" without timing the market
 The view never says "now is a good time to buy". A step is due when a rule is crossed in the latest run; when
 nothing is due, it names the nearest trigger. It says once why: the gap levels show that most differences against
 the benchmark are within the usual swings, so the plan, not the price, decides.
 
 ### D5. Shares and prices (page data, additive)
-Per holding: `isin`, `shares`, `price` and its date, from PP's holdings endpoint that Lens already reads. Cash: the
+Per holding: `isin`, `shares`, `price` and its date, from PP's holdings endpoint that Lens already reads; a
+month-end price index linked from the interval returns (`instrument_returns.ts`) that Lens already reads; and the
+highest price since the first open lot, kept across runs in the run state. Cash: the
 account balances if REST v1 reports them; else the person types the amount. To verify against PP's `openapi.yaml`
 at `rest-api-v1.0.0` before building.
 
@@ -82,4 +113,7 @@ investment advice.
 - A layperson may follow steps blindly: every step shows its rule, its tax and a link to "Try it"; the verdict for
   a default plan is "Nothing to do".
 - Wrong share counts from stale prices: the order list shows the price date and suggests limits.
+- Stop orders can sell in a short dip and miss the recovery; the whipsaw count and the hindsight card show this
+  before the person picks a rule.
+- Month-end prices miss intraday highs; the replay says so, and the live high comes from the runs.
 - Tax rules differ by country: Lens uses the configured rate and FIFO and says so.

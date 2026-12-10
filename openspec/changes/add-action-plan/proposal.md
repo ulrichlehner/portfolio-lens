@@ -32,10 +32,28 @@ design D7).
   - limits: largest company through all funds (default 5 % of the money), largest line of business (default 25 %),
     smallest position worth keeping (default 0.5 %);
   - how to deal with tax: prefer new money over sales (default on), and the yearly tax-free amount if any.
+  - **exit rules for each bet** (see below).
   A first plan is filled in from today's mix, so the view works before the person changes anything. The plan stays in
   the browser and can be saved as a file and loaded again. Nothing is sent.
+- **Exit rules for bets.** A bet is a position the person holds to beat the market, such as a single share. For
+  each bet the person picks, from presets or by hand, when to get out:
+  - **protect gains:** a trailing stop, for example "sell when it falls 20 % from its highest price since I bought";
+  - **cap the loss:** for example "sell when it is 15 % below what I paid";
+  - **take profit:** for example "sell half when it is up 50 %";
+  - **time limit:** for example "after 24 months, sell if it is behind the benchmark".
+  For each rule Lens gives a precise instruction: the stop price to place as a standing order with the broker today,
+  and, on every run, whether to raise it ("Raise your stop for Chip Co to €118.40, its high is now €148.00"). A stop
+  order at the broker sells even between Lens runs; Lens tells the person where to put it.
+  To help pick a rule, Lens shows what each preset would have done on this holding's own history (sell date, price,
+  result and tax against holding until today), marked as hindsight, and how often a stop that close is hit by the
+  holding's normal swings.
+  For a bet without a rule, the view shows the choices and their consequences side by side (hold, sell now, move it
+  into the benchmark: tax, losses that could offset gains this year, what the bet earned against the benchmark so
+  far) and asks the person to pick a rule. It does not pick one.
 - **A new view "What should I do?"** (sixth tab, `#do`), mobile-first, equal-height grid:
   - **Verdict first:** "Nothing to do" or "3 steps bring you back to your plan", with the date of the data.
+  - **Your bets:** each bet with its rule, its status ("Stop at €118.40, 12 % below today's price") and the order to
+    place or change.
   - **Steps:** each step is one trade: "Sell €2,400 of Fund A", "Buy €2,400 of Fund B", with the rule that asks for
     it ("Bets are 31 % of your money, your plan says 20 % ± 5"), the tax it costs, the fees it changes, and the
     figures before and after, computed the way "Try it" computes them. A step opens in "Try it" with one tap.

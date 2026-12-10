@@ -7,13 +7,15 @@
 
 ## 1. Page data
 - [ ] 1.1 Check REST v1 for shares, price and cash; ISIN, shares, price per holding (schema 1.x, additive), golden files.
+- [ ] 1.2 Month-end price index per holding from the interval returns; highest price kept in the run state; golden files.
 
 ## 2. Plan and rules
 - [ ] 2.1 `web/src/lib/plan.ts`: plan model, default plan from today's mix, localStorage, save and load file; unit tests.
-- [ ] 2.2 `web/src/lib/actions.ts`: the rules of D3, merged per holding; a unit test per scenario.
+- [ ] 2.2 Exit rules for bets: stop, take profit, time limit instructions; replay on month-end prices; whipsaw count; unit tests.
+- [ ] 2.3 `web/src/lib/actions.ts`: the rules of D3, merged per holding; a unit test per scenario.
 
 ## 3. View
-- [ ] 3.1 "What should I do?": verdict, steps, new money, when, plan editor; opens a step in "Try it".
+- [ ] 3.1 "What should I do?": verdict, your bets (rule, status, order), steps, new money, when, plan editor; opens a step in "Try it".
 - [ ] 3.2 Order list: copy, print, CSV.
 - [ ] 3.3 Browser tests (no layout shift, no sideways scroll at 320 px, axe light and dark).
 

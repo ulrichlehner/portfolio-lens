@@ -27,13 +27,18 @@ design D7).
 ## What Changes
 
 - **Your plan.** The person sets, in the page, a short plan:
-  - a target mix: how much of the money goes to the core (the benchmark or the funds named core) and to each bet,
-    with a band (default ±5 percentage points);
+  - a target mix as a tree of groups, as deep as the person wants (design D2a). Each group holds holdings or
+    other groups and has a target share of its parent with a band, or only a maximum, or neither. A core-satellite
+    plan, for example: "Base 80 % ± 5" with "World 80 %" and "Emerging markets 20 %" inside it, and "Satellite 20 %
+    ± 5" with "Defence" (two funds, at most 8 %), "Tech tilt" and "Chip Co" (at most 5 %) inside it;
+  - several named scenarios: the person keeps more than one plan ("80/20 today", "70/30 more bets", "Core
+    only") and sees side by side what each one would need: the steps, the tax and the fees a year;
   - limits: largest company through all funds (default 5 % of the money), largest line of business (default 25 %),
     smallest position worth keeping (default 0.5 %);
   - how to deal with tax: prefer new money over sales (default on), and the yearly tax-free amount if any.
   - **exit rules for each bet** (see below).
-  A first plan is filled in from today's mix, so the view works before the person changes anything. The plan stays in
+  A first plan is filled in from today's mix, with the core and the bets as Lens already sorts them (`LENS_CORE`,
+  `LENS_BETS`) as the two top groups, so the view works before the person changes anything. The plan stays in
   the browser and can be saved as a file and loaded again. Nothing is sent.
 - **Exit rules for bets.** A bet is a position the person holds to beat the market, such as a single share. For
   each bet the person picks, from presets or by hand, when to get out:
@@ -55,7 +60,7 @@ design D7).
   - **Your bets:** each bet with its rule, its status ("Stop at €118.40, 12 % below today's price") and the order to
     place or change.
   - **Steps:** each step is one trade: "Sell €2,400 of Fund A", "Buy €2,400 of Fund B", with the rule that asks for
-    it ("Bets are 31 % of your money, your plan says 20 % ± 5"), the tax it costs, the fees it changes, and the
+    it ("Satellite is 31 % of your money, your plan says 20 % ± 5"), the tax it costs, the fees it changes, and the
     figures before and after, computed the way "Try it" computes them. A step opens in "Try it" with one tap.
   - **New money:** "Put your next €500 into ..." split so that buying alone moves the mix toward the plan, without a
     sale and without tax.

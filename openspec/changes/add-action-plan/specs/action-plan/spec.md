@@ -5,16 +5,44 @@ Lens SHALL propose a buy or a sell only when a rule of the person's plan asks fo
 rule, the measured value and the target. Lens SHALL NOT propose a security that the person neither holds nor named
 in the plan, and SHALL NOT state that a time is good or bad to buy or sell.
 
-#### Scenario: Bets above the band
-- **WHEN** the plan says bets 20 % ± 5 and bets are 31 % of the money
-- **THEN** the view proposes sales of bets and buys of core that bring bets to 20 %, each step reading "Bets are 31 % of your money, your plan says 20 % ± 5".
+#### Scenario: Satellite above the band
+- **WHEN** the plan says Satellite 20 % ± 5 and Satellite is 31 % of the money
+- **THEN** the view proposes sales from Satellite and buys in Base that bring Satellite to 20 %, each step reading "Satellite is 31 % of your money, your plan says 20 % ± 5".
 
 #### Scenario: Within the band
-- **WHEN** bets are 23 % and the plan says 20 % ± 5
-- **THEN** no step is proposed, and the view says a step will be due when bets pass 25 %.
+- **WHEN** Satellite is 23 % and the plan says 20 % ± 5
+- **THEN** no step is proposed, and the view says a step will be due when Satellite passes 25 %.
+
+### Requirement: Target mix as a tree
+The plan SHALL be a tree of groups and holdings of any depth. A group SHALL have a target share of its parent with a
+band, or only a maximum, or neither, and a holding MAY have a maximum. The view SHALL check the tree from the top and
+SHALL move money only between the children of the level that is out of band. A holding that the plan does not name
+SHALL be listed as not in the plan and SHALL get no step.
+
+#### Scenario: Core-satellite with a split base
+- **WHEN** the plan is Base 80 % ± 5 (World 80 %, Emerging markets 20 %, each ± 5 of Base) and Satellite 20 % ± 5, Base is 80 % of the money and Emerging markets is 10 % of Base
+- **THEN** the view proposes moving money inside Base from World to Emerging markets until it is 20 % of Base, and no step between Base and Satellite.
+
+#### Scenario: Group with a maximum only
+- **WHEN** a Defence group inside Satellite has no target and a maximum of 8 % of the money, and it is 11 %
+- **THEN** the view proposes selling from the Defence funds in proportion to their value until Defence is 8 %.
+
+#### Scenario: Holding not in the plan
+- **WHEN** the person holds a fund that no group of the plan names
+- **THEN** it is listed under "Not in your plan" with its value, and no step buys or sells it.
+
+### Requirement: Scenarios
+The person SHALL be able to keep several named plans and mark one as active. The view SHALL show the steps of the
+active plan and a table that compares all plans by number of steps, tax now, fees a year, largest company and
+largest line of business.
+
+#### Scenario: Compare two plans
+- **WHEN** the person has "80/20" and "70/30" and 80/20 is active
+- **THEN** the view shows the steps of 80/20 and a table with one row for each plan.
 
 ### Requirement: Default plan
-Without a saved plan, the plan SHALL be today's mix rounded to whole percent with the default limits, so that the
+Without a saved plan, the plan SHALL be two groups, the core and the bets as Lens sorts them, at today's shares
+rounded to whole percent, with the default limits, so that the
 view says "Nothing to do" unless a limit is exceeded.
 
 #### Scenario: First opening

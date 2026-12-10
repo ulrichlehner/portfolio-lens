@@ -20,15 +20,36 @@ on their own.
 
 ### D2. The plan lives in the page
 The plan is edited in the view, kept in `localStorage`, and can be saved and loaded as a small JSON file. No
-configuration file to edit and no server: the page stays static (ADR 0001). The first plan is today's mix, rounded,
+configuration file to edit and no server: the page stays static (ADR 0001). The first plan is a tree of two groups, the core and the bets as Lens sorts them today, at today's
+shares rounded,
 with the default limits, so a person sees a calm "Nothing to do" until they change something. (Alternative: a
 `LENS_PLAN` setting like `LENS_BETS`; rejected as default because laypeople do not edit env files. It can be added
 later for the hosted run.)
 
+### D2a. A target mix of any shape
+The plan is a tree. A node is a group or a holding (by ISIN, or by PP's id without one). A group has a name, a target
+as a share of its parent with a band (in percentage points of the parent, default ±5), or only a maximum, or
+neither; a holding can carry a maximum and exit rules. Targets of the children with a target add up to 100 % of
+their parent; children without a target share what is left. Shares are measured on the money in securities (and
+cash, when the person adds a cash group).
+
+Checks run top down: a step at a level only moves money between that level's children, so fixing "Base 80 / Satellite
+20" never reshuffles the inside of a group that is in band. Inside a group without targets, money is taken from or
+added to the children in proportion to their value, unless a child is above its maximum.
+
+A holding that no node names lands in "Not in your plan" and gets no step; the view lists it so the person can place
+it. A plan names holdings the person does not hold yet only as buy targets (for example a second EM fund), never as
+suggestions from Lens (D1).
+
+Scenarios: the plan file holds several named trees and marks one as active; the view shows the active one and a
+compare table of all of them (steps, tax now, fees a year, largest company, largest line of business). Switching the
+active scenario changes nothing outside the page.
+
 ### D3. Rules, in this order
 1. **Limits** (largest company, largest line of business): sell the holding that adds most to the excess, prefer
    bets over core, and buy core with the money.
-2. **Bands**: when a part of the mix leaves its band, bring it back to the target, not to the band edge.
+2. **Bands**: when a group leaves its band, bring it back to its target, not to the band edge, level by level
+   from the top (D2a). A maximum on a group or holding works like a limit.
 3. **New money first**: with cash, or a monthly amount the person sets, buy the parts that are under target before
    any sale. A sale is proposed only when new money cannot close the gap within the person's horizon (default 12
    months of the monthly amount).

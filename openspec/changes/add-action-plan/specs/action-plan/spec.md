@@ -24,8 +24,8 @@ SHALL be listed as not in the plan and SHALL get no step.
 - **THEN** the view proposes moving money inside Base from World to Emerging markets until it is 20 % of Base, and no step between Base and Satellite.
 
 #### Scenario: Group with a maximum only
-- **WHEN** a Defence group inside Satellite has no target and a maximum of 8 % of the money, and it is 11 %
-- **THEN** the view proposes selling from the Defence funds in proportion to their value until Defence is 8 %.
+- **WHEN** a Themes group inside Satellite has no target and a maximum of 8 % of the money, and it is 11 %
+- **THEN** the view proposes selling from the theme funds in proportion to their value until Themes is 8 %.
 
 #### Scenario: Holding not in the plan
 - **WHEN** the person holds a fund that no group of the plan names

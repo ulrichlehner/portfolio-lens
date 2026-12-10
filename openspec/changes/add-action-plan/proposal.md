@@ -30,7 +30,7 @@ design D7).
   - a target mix as a tree of groups, as deep as the person wants (design D2a). Each group holds holdings or
     other groups and has a target share of its parent with a band, or only a maximum, or neither. A core-satellite
     plan, for example: "Base 80 % ± 5" with "World 80 %" and "Emerging markets 20 %" inside it, and "Satellite 20 %
-    ± 5" with "Defence" (two funds, at most 8 %), "Tech tilt" and "Chip Co" (at most 5 %) inside it;
+    ± 5" with "Themes" (two theme funds, at most 8 %), "Sector tilt" and "Chip Co" (at most 5 %) inside it;
   - several named scenarios: the person keeps more than one plan ("80/20 today", "70/30 more bets", "Core
     only") and sees side by side what each one would need: the steps, the tax and the fees a year;
   - limits: largest company through all funds (default 5 % of the money), largest line of business (default 25 %),

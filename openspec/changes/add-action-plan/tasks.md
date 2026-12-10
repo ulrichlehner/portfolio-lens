@@ -15,7 +15,7 @@
 - [ ] 2.3 `web/src/lib/actions.ts`: the rules of D3, merged per holding; a unit test per scenario.
 
 ## 3. View
-- [ ] 3.1 "What should I do?": verdict, your bets (rule, status, order), steps, scenario compare, plan tree editor (mobile-first), new money, when, plan editor; opens a step in "Try it".
+- [ ] 3.1 "What should I do?": verdict, your bets (rule, status, order), steps, scenario compare, plan tree editor (mobile-first), new money, when; opens a step in "Try it".
 - [ ] 3.2 Order list: copy, print, CSV.
 - [ ] 3.3 Browser tests (no layout shift, no sideways scroll at 320 px, axe light and dark).
 

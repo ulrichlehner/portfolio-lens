@@ -7,8 +7,8 @@ without layout shifts.
 ## Requirements
 
 ### Requirement: Page shell
-The page SHALL show the five views in this order: "How am I doing?", "What drove it?", "What do I own?", "Is my
-approach worth it?", "Try it". A view that is not built yet SHALL be marked as coming and not open. The page SHALL
+The page SHALL show the six views in this order: "How am I doing?", "What drove it?", "What do I own?", "Is my
+approach worth it?", "Try it", "What should I do?". A view that is not built yet SHALL be marked as coming and not open. The page SHALL
 offer a theme switch with dark, automatic and light, where automatic follows the system, and SHALL keep the choice.
 When the view tabs do not fit their row, the row SHALL scroll sideways, SHALL show a previous and a next button at
 its ends, and SHALL fade only at an end where more tabs follow. A button SHALL be disabled while its end is reached,
@@ -311,3 +311,13 @@ headings and sentences SHALL wrap in full.
 #### Scenario: Long names on a small phone
 - **WHEN** the browser test opens each view at 320 and 375 px with long synthetic fund names
 - **THEN** the page cannot be scrolled sideways, and no row name shows more than two lines.
+
+### Requirement: What should I do?
+The view "What should I do?" SHALL show first a verdict (nothing to do, or the number of steps), then the steps with
+their rules, tax and before and after figures, the split of new money, what makes the next step due, the order list
+and the plan editor, in an equal-height grid that is one column on phones. A step SHALL open in "Try it" with that
+trade.
+
+#### Scenario: Open a step
+- **WHEN** the person taps "Try it" on the step "Sell €2,400 of Fund A"
+- **THEN** "Try it" opens with Fund A, sell and €2,400.

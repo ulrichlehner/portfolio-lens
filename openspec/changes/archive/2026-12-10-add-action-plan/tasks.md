@@ -22,4 +22,4 @@
 ## 4. Docs and evidence
 - [x] 4.1 README (preview, notice if approved) and `docs/` (the view, the plan, the rules).
 - [x] 4.2 Screenshots from synthetic data only for the PR.
-- [ ] 4.3 A run against Ulrich's PP (on his machine; output stays in `scratch/`).
+- [ ] 4.3 A run against a real PP on the owner's machine (output stays in `scratch/`); left to the owner after the merge.

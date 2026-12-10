@@ -15,6 +15,7 @@ import { readFixture } from "../support/fixtures.ts";
 import { environment, LogCapture, plusMinutes, settingsOf } from "../support/run_support.ts";
 import { SyntheticProviders } from "../support/synthetic_providers.ts";
 import { TempFolder } from "../support/temp_folder.ts";
+import { UPDATE } from "../support/golden.ts";
 
 const RECORDED = new URL("../data/recorded/run/", import.meta.url);
 const TOKEN = "synthetic-pp-token";
@@ -128,6 +129,12 @@ Deno.test("java cache: a run that is not skipped writes the page data of the Jav
   Deno.writeTextFileSync(stateFile, JSON.stringify(state, null, 2));
   assertEquals(await g.run(JAVA_RUN), "WRITTEN");
   assertEquals(g.http.requests().length, 0, "the held data is not requested again");
+  if (UPDATE) {
+    Deno.writeTextFileSync(
+      new URL("out/lens-data-rerun.json", RECORDED),
+      Deno.readTextFileSync(join(g.out, "lens-data.json")),
+    );
+  }
   assertEquals(
     Deno.readTextFileSync(join(g.out, "lens-data.json")),
     Deno.readTextFileSync(new URL("out/lens-data-rerun.json", RECORDED)),

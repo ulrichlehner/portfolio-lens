@@ -128,7 +128,7 @@ Deno.test("page data of the rich input is compact, sorted and ends with a line b
   assertFalse(text.includes("\n", 0) && text.indexOf("\n") < text.length - 1);
   const root = JSON.parse(text);
   assertEquals(Object.keys(root), Object.keys(root).toSorted());
-  assertEquals(root.schemaVersion, "1.4.0");
+  assertEquals(root.schemaVersion, "1.5.0");
   assertEquals(root.generatedAt, "2026-01-17T12:00:00Z");
   assertEquals(root.run.version, "9.9.9");
   assertEquals(json(input), text);

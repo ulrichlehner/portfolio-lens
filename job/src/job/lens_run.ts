@@ -95,6 +95,8 @@ import { calculate as calculateLookThrough, diagnostics as lookThroughDiagnostic
 import { LookThroughSession } from "./look_through_session.ts";
 import { CLASSIC, CLASSIC_WRITER, type ClassicPageWriter, newPageTemplate } from "./page_seam.ts";
 import { RunState } from "./run_state.ts";
+import * as PriceHighs from "./price_highs.ts";
+import { highsOf, positionsOf } from "../core/positions.ts";
 import { signalsSummary, StatusFile } from "./status_file.ts";
 
 export { unconfirmedWarning };
@@ -671,7 +673,15 @@ export class LensRun {
         benchmark.prices != null,
         benchmarkFund == null ? null : composition(session.read(ACCOUNT, benchmarkFund)),
       );
+      // the positions for "What should I do?" (change add-action-plan)
+      const positions = positionsOf(
+        model.holdings,
+        model.instruments,
+        performanceRead.bets?.returns ?? null,
+        PriceHighs.read(settings.cacheDir),
+      );
       const input: PageInput = {
+        positions,
         generatedAt: instantText(clock()),
         zone: this.#environment.zone,
         fileLabel: model.file.label,
@@ -740,6 +750,9 @@ export class LensRun {
       } catch (e) {
         if (!(e instanceof IoError)) throw e;
         logger.warning("the run state could not be saved; the next run starts with an empty state");
+      }
+      if (!PriceHighs.write(settings.cacheDir, highsOf(positions))) {
+        logger.warning("the highest prices could not be saved; the next run starts from the price history");
       }
       status.written(started, instantText(clock()), this.#providerState(), pendingLookups, nextAttempt);
       if (settings.providerEnabled()) status.budget(session.budget().usage());

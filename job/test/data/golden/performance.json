@@ -14104,6 +14104,123 @@
       "valueChange": 16283.64
     }
   ],
+  "positions": [
+    {
+      "high": {
+        "date": "2026-07-20",
+        "price": 100.0
+      },
+      "history": [
+        {
+          "date": "2026-07-20",
+          "price": 100.0
+        }
+      ],
+      "isin": "IE00B4L5Y983",
+      "name": "Synthetic World Equity ETF",
+      "price": 100.0,
+      "quote": {
+        "currency": "EUR",
+        "date": "2026-07-17",
+        "value": 100
+      },
+      "shares": 120,
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "value": 12000
+    },
+    {
+      "high": {
+        "date": "2026-07-20",
+        "price": 184.0
+      },
+      "history": [
+        {
+          "date": "2026-07-20",
+          "price": 184.0
+        }
+      ],
+      "isin": "US0378331005",
+      "name": "Synthetic US Share",
+      "price": 184.0,
+      "quote": {
+        "currency": "USD",
+        "date": "2026-07-17",
+        "value": 200
+      },
+      "shares": 10,
+      "uuid": "00000000-0000-4000-8000-000000000002",
+      "value": 1840
+    },
+    {
+      "high": {
+        "date": "2026-07-20",
+        "price": 150.0
+      },
+      "history": [
+        {
+          "date": "2026-07-20",
+          "price": 150.0
+        }
+      ],
+      "isin": "DE0007164600",
+      "name": "Synthetic German Share",
+      "price": 150.0,
+      "quote": {
+        "currency": "EUR",
+        "date": "2026-07-17",
+        "value": 150
+      },
+      "shares": 20,
+      "uuid": "00000000-0000-4000-8000-000000000003",
+      "value": 3000
+    },
+    {
+      "high": {
+        "date": "2026-07-20",
+        "price": 99.0099
+      },
+      "history": [
+        {
+          "date": "2026-07-20",
+          "price": 99.0099
+        }
+      ],
+      "isin": "IE00BK5BQT80",
+      "name": "Synthetic All-World ETF",
+      "price": 99.0099,
+      "quote": {
+        "currency": "EUR",
+        "date": "2026-07-17",
+        "value": 99.01
+      },
+      "shares": 50.5,
+      "uuid": "00000000-0000-4000-8000-000000000004",
+      "value": 5000
+    },
+    {
+      "high": {
+        "date": "2026-07-20",
+        "price": 1000.0
+      },
+      "history": [
+        {
+          "date": "2026-07-20",
+          "price": 1000.0
+        }
+      ],
+      "isin": null,
+      "name": "Synthetic Unlisted Note",
+      "price": 1000.0,
+      "quote": {
+        "currency": "EUR",
+        "date": "2026-07-01",
+        "value": 1000
+      },
+      "shares": 1,
+      "uuid": "00000000-0000-4000-8000-000000000005",
+      "value": 1000
+    }
+  ],
   "riskLimits": {
     "company": null,
     "drawdown": null,
@@ -14137,7 +14254,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.4.0",
+  "schemaVersion": "1.5.0",
   "signalCount": 26,
   "signals": {
     "kinds": [

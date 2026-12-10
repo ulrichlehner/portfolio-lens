@@ -124,6 +124,32 @@ export type PageData = {
   benchmarkLeader: {
     [key: string]: unknown;
   } | null;
+  /** Since 1.5.0: each held instrument with shares, for the plan of "What should I do?": its ISIN when PP knows one, shares, value and price per share in the reporting currency, the price as PP quotes it, the price at the end of each interval linked back from today with PP's time-weighted returns (oldest first, ending today), and the highest price seen in that history, today or in an earlier run. */
+  positions?: Array<{
+    uuid: string;
+    name: string;
+    isin: string | null;
+    shares: number;
+    value: number;
+    price: number;
+    quote: {
+      value: number;
+      currency: string;
+      date: string | null;
+      [key: string]: unknown;
+    } | null;
+    history: Array<{
+      date: string;
+      price: number;
+      [key: string]: unknown;
+    }>;
+    high: {
+      date: string;
+      price: number;
+      [key: string]: unknown;
+    } | null;
+    [key: string]: unknown;
+  }>;
   /** Since 1.1.0: the benchmark's split by line of business (SECTOR) and by country (COUNTRY) over the constituents with known attributes, and that known share; null without the benchmark's composition. Aggregates only, never a constituent. */
   benchmarkMix?: {
     known: number;

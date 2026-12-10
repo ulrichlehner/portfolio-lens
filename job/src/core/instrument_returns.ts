@@ -63,6 +63,11 @@ export class InstrumentReturns {
     return this.#byOpening.size;
   }
 
+  /** The intervals, oldest first (change add-action-plan). */
+  intervals(): readonly ReturnsInterval[] {
+    return [...this.#byOpening.values()].sort((a, b) => a.opening < b.opening ? -1 : a.opening > b.opening ? 1 : 0);
+  }
+
   /**
    * The linked return of a group from one boundary to another over whole intervals; null when an interval is missing
    * or the group was not held throughout one of them.

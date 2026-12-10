@@ -119,7 +119,10 @@ Options, with what each costs:
 
 For C, of the brokers common in Austria and Germany only Interactive Brokers offers an official retail trading API;
 Trade Republic, Scalable Capital and flatex/DEGIRO have none, and the unofficial libraries break their terms and can
-get an account blocked. PP cannot help either: its REST API v1 is read-only, and Lens reads it GET only. After the
+get an account blocked. flatex Austria, the person's broker for the first use, has no public order API and no
+documented way to prefill an order from a link; so option B would at best open the security page. flatex does take
+stop-loss orders (and limit orders), which is what the exit rules need: Lens says the stop price, the person keeps the
+order at flatex, and flatex sells between runs. PP cannot help either: its REST API v1 is read-only, and Lens reads it GET only. After the
 person trades, PP learns the trades as today (broker PDF import), and the next run shows the new state.
 
 ### D8. Regulation (not legal advice)

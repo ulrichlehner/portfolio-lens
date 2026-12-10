@@ -33,7 +33,7 @@ const data = (current = 2_000, extra: Record<string, unknown> = {}) =>
       valuationDate: '2025-08-31',
       taxRate: { rate: 0.275, set: true },
       benchmarks: [{ period: { kind: 'SINCE_FIRST_TRADE' }, instruments: [{ uuid: 'c', excessReturn: -0.3 }] }],
-      results: [{ period: { kind: 'SINCE_FIRST_TRADE' }, instruments: [{ trades: [{ status: 'closed', end: '2025-03-01T00:00', profitLoss: 3_000 }, { status: 'closed', end: '2024-03-01T00:00', profitLoss: 900 }] }] }]
+      results: [{ period: { kind: 'SINCE_FIRST_TRADE' }, instruments: [{ trades: [{ status: 'closed', end: { date: '2025-03-01', time: { hour: 0, minute: 0, nano: 0, second: 0 } }, profitLoss: 3_000 }, { status: 'closed', end: '2024-03-01T00:00', profitLoss: 900 }] }] }]
     },
     strategy: { sales: [{ uuid: 'c', lots: [{ start: '2025-01-31T00:00', entry: 2_500, current }], offsets: [] }] },
     ...extra
@@ -63,7 +63,7 @@ describe('exit rules today', () => {
     expect(status.step).toBeNull();
     const hit = exitStatus(betOf(data(), position()), { trailing: 0.2 }, '2025-08-31', 'EUR');
     expect(hit.step).toMatchObject({ side: 'sell', amount: 2_000 });
-    expect(hit.step!.reasons[0].text).toBe('Chip Co fell 45.9 % from its high, your rule sells at 20 %');
+    expect(hit.step!.reasons[0].text).toBe('Chip Co fell 45.9% from its high, your rule sells at 20%');
   });
 
   it('sells at the stop loss below the price paid', () => {
@@ -80,19 +80,19 @@ describe('exit rules today', () => {
   it('sells after the time limit only when behind the benchmark', () => {
     const bet = betOf(data(), position());
     expect(exitStatus(bet, { timeLimit: 6 }, '2025-08-31', 'EUR').step).toMatchObject({ side: 'sell' });
-    expect(exitStatus(bet, { timeLimit: 24 }, '2025-08-31', 'EUR').instructions[0].text).toBe('Due on 2027-01-31; it is 30 % behind so far');
+    expect(exitStatus(bet, { timeLimit: 24 }, '2025-08-31', 'EUR').instructions[0].text).toBe('Due on 2027-01-31; it is 30% behind so far');
   });
 });
 
 describe('what a rule would have done', () => {
-  it('sells a 20 % trailing stop near the high and compares it with holding', () => {
+  it('sells a 20% trailing stop near the high and compares it with holding', () => {
     const r = replay(betOf(data(), position()), { trailing: 0.2 });
     expect(r.sold).toEqual({ date: '2025-06-30', price: 110 });
     expect(r.againstHold).toBe(750);
     expect(r.gain).toBe(250);
   });
 
-  it('takes half the profit at +30 %', () => {
+  it('takes half the profit at +30%', () => {
     const r = replay(betOf(data(), position()), { takeProfit: { gain: 0.3, part: 0.5 } });
     expect(r.sold).toEqual({ date: '2025-03-31', price: 130 });
     expect(r.againstHold).toBe(625);
@@ -121,7 +121,7 @@ describe('the order list', () => {
   it('lists steps and standing orders, with shares rounded down and no account number', () => {
     const bet = betOf(data(3_250), position({ price: 130, value: 3_250 }));
     const exits = [exitStatus(bet, { trailing: 0.2 }, '2025-08-31', 'EUR')];
-    const steps = [{ uuid: 'c', name: 'Chip Co', side: 'sell' as const, amount: 1_000, reasons: [{ rule: 'band' as const, text: 'Satellite is 31 %' }] }];
+    const steps = [{ uuid: 'c', name: 'Chip Co', side: 'sell' as const, amount: 1_000, reasons: [{ rule: 'band' as const, text: 'Satellite is 31%' }] }];
     const orders = ordersOf(steps, exits, [position({ price: 130 })], new Map([['c', 'SHARE']]));
     expect(orders.map((o) => [o.side, o.type, o.shares, o.price])).toEqual([
       ['Sell', 'Market or limit', 7, 130],

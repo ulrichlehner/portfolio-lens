@@ -26,7 +26,7 @@ describe('the plan tree', () => {
     expect(v.get('root')).toBe(100);
   });
 
-  it('names a group whose targets do not add up to 100 %', () => {
+  it('names a group whose targets do not add up to 100%', () => {
     const root = group('root', undefined, [group('A', 0.7, []), group('B', 0.2, [])]);
     expect(problems(root)).toEqual([{ id: 'root', name: 'root', sum: expect.closeTo(0.9, 5) }]);
     expect(problems(coreSatellite())).toEqual([]);
@@ -40,7 +40,7 @@ describe('the plan tree', () => {
 
 describe('the steps of a plan', () => {
   it('brings a satellite above its band back to its target, and says why', () => {
-    // Satellite is 31 % of 100,000, the plan says 20 % ± 5
+    // Satellite is 31% of 100,000, the plan says 20% ± 5
     const holdings = [h('w', 'World Fund', 'FUND', 55_200), h('e', 'EM Fund', 'FUND', 13_800), h('t', 'Theme Fund', 'FUND', 15_500), h('c', 'Chip Co', 'SHARE', 15_500)];
     const advice = advise(plan(coreSatellite()), inputs(holdings));
     const sells = advice.steps.filter((s) => s.side === 'sell');
@@ -48,7 +48,7 @@ describe('the steps of a plan', () => {
     expect(sells.map((s) => s.uuid).sort()).toEqual(['c', 't']);
     expect(sells.reduce((a, s) => a + s.amount, 0)).toBe(11_000);
     expect(buys.reduce((a, s) => a + s.amount, 0)).toBe(11_000);
-    expect(sells[0].reasons[0].text).toBe('Satellite is 31 % of your money, your plan says 20 % ± 5');
+    expect(sells[0].reasons[0].text).toBe('Satellite is 31% of your money, your plan says 20% ± 5 pp');
     expect(advice.next).toBeNull();
   });
 
@@ -60,28 +60,29 @@ describe('the steps of a plan', () => {
   });
 
   it('moves money only inside the base when emerging markets slipped there', () => {
-    // Base is 80 %, emerging markets 10 % of Base: World 72,000, EM 8,000
+    // Base is 80%, emerging markets 10% of Base: World 72,000, EM 8,000
     const holdings = [h('w', 'World Fund', 'FUND', 72_000), h('e', 'EM Fund', 'FUND', 8_000), h('t', 'Theme Fund', 'FUND', 10_000), h('c', 'Chip Co', 'SHARE', 10_000)];
     const advice = advise(plan(coreSatellite()), inputs(holdings));
     expect(advice.steps.map((s) => [s.uuid, s.side, s.amount])).toEqual([
       ['w', 'sell', 8_000],
       ['e', 'buy', 8_000]
     ]);
-    expect(advice.steps[0].reasons[0].text).toBe('Emerging markets is 10 % of Base, your plan says 20 % ± 5');
+    expect(advice.steps[0].reasons[0].text).toBe('Emerging markets is 10% of Base, your plan says 20% ± 5 pp');
   });
 
-  it('sells a group above its maximum in proportion to its holdings', () => {
+  it('sells a group above its maximum in proportion to its holdings, and keeps the money in the group above', () => {
     const root = group('root', undefined, [group('Base', 0.8, [leaf('w', 'World Fund')]), group('Satellite', 0.2, [group('Themes', undefined, [leaf('t1', 'Theme One'), leaf('t2', 'Theme Two')], { max: 0.08 }), leaf('c', 'Chip Co')], { band: 0.5 })]);
     const holdings = [h('w', 'World Fund', 'FUND', 80_000), h('t1', 'Theme One', 'FUND', 5_500), h('t2', 'Theme Two', 'FUND', 5_500), h('c', 'Chip Co', 'SHARE', 9_000)];
     const advice = advise(plan(root), inputs(holdings));
     const sold = Object.fromEntries(advice.steps.filter((s) => s.side === 'sell').map((s) => [s.uuid, s.amount]));
     expect(sold).toEqual({ t1: 1_500, t2: 1_500 });
-    expect(advice.steps.find((s) => s.uuid === 'w')).toMatchObject({ side: 'buy', amount: 3_000 });
-    expect(advice.steps[0].reasons[0].text).toBe('Themes is 11 % of your money, your plan allows at most 8 %');
+    expect(advice.steps.find((s) => s.uuid === 'c')).toMatchObject({ side: 'buy', amount: 3_000 });
+    expect(advice.steps.find((s) => s.uuid === 'w')).toBeUndefined();
+    expect(advice.steps[0].reasons[0].text).toBe('Themes is 11% of your money, your plan allows at most 8%');
   });
 
   it('puts new money in before it sells, when the monthly amount closes the gap within the horizon', () => {
-    // Base is 77 % of 20,000, 3,000 short of what keeps it at 80 % without a sale; 500 a month for 12 months covers it
+    // Base is 77% of 20,000, 3,000 short of what keeps it at 80% without a sale; 500 a month for 12 months covers it
     const holdings = [h('w', 'World Fund', 'FUND', 12_320), h('e', 'EM Fund', 'FUND', 3_080), h('t', 'Theme Fund', 'FUND', 2_300), h('c', 'Chip Co', 'SHARE', 2_300)];
     const root = group('root', undefined, [
       group('Base', 0.8, [group('World', 0.8, [leaf('w', 'World Fund')]), group('Emerging markets', 0.2, [leaf('e', 'EM Fund')])], { band: 0.02 }),
@@ -102,7 +103,7 @@ describe('the steps of a plan', () => {
     const holdings = [h('w', 'World Fund', 'FUND', 97_000), h('c', 'Chip Co', 'SHARE', 3_000)];
     const advice = advise(plan(root, { limits: { company: 0.05, business: 1, smallest: 0 } }), inputs(holdings, { owned }));
     expect(advice.steps[0]).toMatchObject({ uuid: 'c', side: 'sell', amount: 2_000 });
-    expect(advice.steps[0].reasons[0].text).toBe('Chip Co is 7 % of your money through all funds and directly, your plan allows at most 5 %');
+    expect(advice.steps[0].reasons[0].text).toBe('Chip Co is 7% of your money through all funds and directly, your plan allows at most 5%');
   });
 
   it('sells a small position into the plan only when its tax stays under the cap', () => {
@@ -122,10 +123,10 @@ describe('the steps of a plan', () => {
 });
 
 describe('new money', () => {
-  it('splits by the targets when no band needs it', () => {
+  it('splits by the targets when no band needs it, one holding per group without targets', () => {
     const holdings = [h('w', 'World Fund', 'FUND', 64_000), h('e', 'EM Fund', 'FUND', 16_000), h('t', 'Theme Fund', 'FUND', 10_000), h('c', 'Chip Co', 'SHARE', 10_000)];
     const split = splitNewMoney(plan(coreSatellite()), holdings, 1_000);
-    expect(Object.fromEntries(split.split.map((s) => [s.uuid, s.amount]))).toEqual({ w: 640, e: 160, t: 100, c: 100 });
+    expect(Object.fromEntries(split.split.map((s) => [s.uuid, s.amount]))).toEqual({ w: 640, e: 160, t: 200 });
   });
 });
 

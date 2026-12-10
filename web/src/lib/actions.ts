@@ -56,8 +56,8 @@ export interface Inputs {
 
 /** Below this a move is noise: one euro, or 0.1 % of the money. */
 const minimum = (total: number) => Math.max(1, total * 0.001);
-const pct = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('en-US')} %`;
-const pts = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('en-US')}`;
+const pct = (v: number) => `${(v < 0.01 ? Math.round(v * 10000) / 100 : Math.round(v * 1000) / 10).toLocaleString('en-US')}%`;
+const pts = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('en-US')} pp`;
 
 class Book {
   readonly value = new Map<string, number>();
@@ -88,47 +88,66 @@ class Book {
 }
 
 /**
- * Spreads a signed amount over the holdings under a node: by the targets of its child groups when it has them, else in
- * proportion to their value (equally when they hold nothing).
+ * Spreads a signed amount over the holdings under a node. A sale takes from every holding in proportion to its value,
+ * so the mix inside stays as it is. A purchase follows the targets of the child groups when they all have one; else it
+ * goes into the largest child that is not avoided, so one order does it instead of many small ones.
  */
-function spread(book: Book, node: PlanNode, amount: number, reason: Reason, values: Map<string, number>) {
+function spread(book: Book, node: PlanNode, amount: number, reason: Reason, values: Map<string, number>, avoid: ReadonlySet<string> = new Set()) {
   if (node.kind === 'holding') return book.move(node.uuid, amount, reason);
-  const kids = node.children;
+  const kids = node.children.filter((k) => holdingsOf(k).length > 0);
   if (!kids.length) return;
-  const targeted = kids.filter((k) => k.kind === 'group' && k.target !== undefined) as GroupNode[];
-  if (amount > 0 && targeted.length === kids.length) {
-    // a purchase fills the children that are furthest below their target first
-    const parent = values.get(node.id) ?? 0;
-    const after = parent + amount;
-    const gaps = targeted.map((k) => Math.max(0, (k.target ?? 0) * after - (values.get(k.id) ?? 0)));
-    const sum = gaps.reduce((a, g) => a + g, 0);
-    targeted.forEach((k, i) => spread(book, k, sum > 0 ? (amount * gaps[i]) / sum : amount * (k.target ?? 0), reason, values));
-    return;
+  if (amount > 0) {
+    const targeted = kids.filter((k) => k.kind === 'group' && k.target !== undefined) as GroupNode[];
+    if (targeted.length === kids.length) {
+      // the children furthest below their target first
+      const parent = values.get(node.id) ?? 0;
+      const after = parent + amount;
+      const gaps = targeted.map((k) => Math.max(0, (k.target ?? 0) * after - (values.get(k.id) ?? 0)));
+      const sum = gaps.reduce((a, g) => a + g, 0);
+      targeted.forEach((k, i) => spread(book, k, sum > 0 ? (amount * gaps[i]) / sum : amount * (k.target ?? 0), reason, values, avoid));
+      return;
+    }
+    const open = kids.filter((k) => !holdingsOf(k).every((h) => avoid.has(h.uuid)));
+    const pool = open.length ? open : kids;
+    const largest = pool.reduce((a, k) => ((values.get(k.id) ?? 0) > (values.get(a.id) ?? 0) ? k : a), pool[0]);
+    return spread(book, largest, amount, reason, values, avoid);
   }
   const weights = kids.map((k) => values.get(k.id) ?? 0);
   const sum = weights.reduce((a, w) => a + w, 0);
-  kids.forEach((k, i) => spread(book, k, sum > 0 ? (amount * weights[i]) / sum : amount / kids.length, reason, values));
+  kids.forEach((k, i) => spread(book, k, sum > 0 ? (amount * weights[i]) / sum : amount / kids.length, reason, values, avoid));
 }
 
-/** Where the money of a sale goes: the top group with the largest target that does not hold the node sold. */
-function sink(plan: Plan, avoid: PlanNode): PlanNode | null {
-  const inside = new Set(holdingsOf(avoid).map((h) => h.uuid));
-  const tops = plan.root.children
-    .filter((c) => !holdingsOf(c).some((h) => inside.has(h.uuid)) && holdingsOf(c).length > 0)
-    .sort((a, b) => (b.kind === 'group' ? b.target ?? 0 : 0) - (a.kind === 'group' ? a.target ?? 0 : 0));
-  return tops[0] ?? null;
+function parentOf(root: GroupNode, id: string): GroupNode | null {
+  for (const c of root.children) {
+    if (c.id === id) return root;
+    if (c.kind === 'group') {
+      const p = parentOf(c, id);
+      if (p) return p;
+    }
+  }
+  return null;
+}
+
+/**
+ * Where the money of a sale goes: the nearest group above the node sold that holds something else, so the mix of the
+ * plan's levels stays as it is. Holdings in `avoid` (those that add to what a limit cuts) get it only when nothing
+ * else is there.
+ */
+function sellInto(book: Book, plan: Plan, node: PlanNode, amount: number, reason: Reason, avoid: ReadonlySet<string> = new Set()) {
+  const values = valuesOf(plan.root, book.get);
+  spread(book, node, -amount, reason, values);
+  const sold = new Set([...holdingsOf(node).map((h) => h.uuid), ...avoid]);
+  let at: GroupNode | null = parentOf(plan.root, node.id);
+  while (at && holdingsOf(at).every((h) => sold.has(h.uuid))) at = parentOf(plan.root, at.id);
+  const to = at ?? null;
+  if (!to) return;
+  const others: GroupNode = { ...to, children: to.children.filter((c) => c.id !== node.id && !holdingsOf(c).every((h) => sold.has(h.uuid))) };
+  if (!others.children.length) return;
+  spread(book, others, amount, reason, valuesOf(plan.root, book.get), sold);
 }
 
 function nodeOfHolding(plan: Plan, uuid: string): PlanNode | null {
   return holdingsOf(plan.root).find((h) => h.uuid === uuid) ?? null;
-}
-
-/** Sells an amount of a node and buys the sink with it. */
-function sellInto(book: Book, plan: Plan, node: PlanNode, amount: number, reason: Reason) {
-  const values = valuesOf(plan.root, book.get);
-  spread(book, node, -amount, reason, values);
-  const to = sink(plan, node);
-  if (to) spread(book, to, amount, reason, valuesOf(plan.root, book.get));
 }
 
 /** Limits on the largest company and the largest line of business (design D3, rule 1). */
@@ -150,12 +169,13 @@ function limits(book: Book, plan: Plan, owned: Owned | null) {
       .map(([origin, v]) => ({ uuid: byName.get(origin), weight: v / Math.max(1, book.get(byName.get(origin) ?? '')) }))
       .filter((x): x is { uuid: string; weight: number } => !!x.uuid && book.get(x.uuid) > 0)
       .sort((a, b) => b.weight - a.weight);
+    const adds = new Set(ranked.map((r) => r.uuid));
     for (const r of ranked) {
       if (excess <= minimum(total)) break;
       const node = nodeOfHolding(plan, r.uuid);
       if (!node) continue;
       const sale = Math.min(book.get(r.uuid), excess / Math.min(1, r.weight));
-      sellInto(book, plan, node, sale, reason);
+      sellInto(book, plan, node, sale, reason, adds);
       excess -= sale * Math.min(1, r.weight);
     }
   };
@@ -303,7 +323,7 @@ export function advise(plan: Plan, inputs: Inputs): Advice {
 
   let newMoney: NewMoney | null = null;
   const cashNow = Math.max(0, inputs.cash) + Math.max(0, plan.monthly);
-  if (cashNow > 0) newMoney = splitNewMoney(plan, inputs.holdings, cashNow, fresh.split);
+  if (cashNow > 0) newMoney = splitNewMoney(plan, inputs.holdings, cashNow, fresh.split, new Set(steps.filter((s) => s.side === 'sell').map((s) => s.uuid)));
   const next = steps.length ? null : nearest(plan, (u) => inputs.holdings.find((h) => h.uuid === u)?.value ?? 0);
   return { steps, newMoney, next };
 }
@@ -312,7 +332,7 @@ export function advise(plan: Plan, inputs: Inputs): Advice {
  * The next amount of new money: first where the bands need it (scaled to the amount), else by the targets so that the
  * mix moves toward the plan.
  */
-export function splitNewMoney(plan: Plan, holdings: TryHolding[], amount: number, needs = new Map<string, number>()): NewMoney {
+export function splitNewMoney(plan: Plan, holdings: TryHolding[], amount: number, needs = new Map<string, number>(), avoid: ReadonlySet<string> = new Set()): NewMoney {
   const names = new Map(holdings.map((h) => [h.uuid, h.name]));
   for (const h of holdingsOf(plan.root)) if (!names.has(h.uuid)) names.set(h.uuid, h.name);
   let split: Map<string, number>;
@@ -321,7 +341,8 @@ export function splitNewMoney(plan: Plan, holdings: TryHolding[], amount: number
     split = new Map([...needs].map(([u, v]) => [u, (v / need) * amount]));
   } else {
     const book = new Book(holdings, names);
-    spread(book, plan.root, amount, { rule: 'band', text: '' }, valuesOf(plan.root, book.get));
+    // never into a holding that a step sells
+    spread(book, plan.root, amount, { rule: 'band', text: '' }, valuesOf(plan.root, book.get), avoid);
     split = new Map([...book.moves].map(([u, m]) => [u, m.amount]));
   }
   const rows = [...split]

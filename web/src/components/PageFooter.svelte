@@ -11,7 +11,8 @@
     drove: { id: 'performance', name: 'Performance' },
     own: { id: 'exposure', name: 'Breakdown' },
     approach: { id: 'strategy', name: 'Strategy' },
-    try: { id: 'strategy', name: 'Strategy' }
+    try: { id: 'strategy', name: 'Strategy' },
+    do: { id: 'strategy', name: 'Strategy' }
   };
   const classic = $derived(CLASSIC[view] ?? CLASSIC.doing);
   const version = $derived((data?.run as { version?: string } | undefined)?.version ?? null);

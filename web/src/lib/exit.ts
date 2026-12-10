@@ -87,7 +87,8 @@ export interface ExitStatus {
 
 const money = (v: number, currency: string) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
-const pct = (v: number) => `${Math.round(v * 1000) / 10} %`;
+const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
+const portion = (v: number) => (v === 0.5 ? 'half' : v === 1 ? 'all' : pct(v));
 const addMonths = (iso: string, months: number) => {
   const d = new Date(iso + 'T00:00:00Z');
   d.setUTCMonth(d.getUTCMonth() + months);
@@ -122,7 +123,7 @@ export function exitStatus(bet: Bet, rules: ExitRules, today: string, currency: 
     const limit = bet.paid * (1 + rules.takeProfit.gain);
     const shares = Math.floor(p.shares * rules.takeProfit.part);
     const fired = p.price >= limit;
-    const rule = `Sell ${pct(rules.takeProfit.part)} when it is ${pct(rules.takeProfit.gain)} above what you paid`;
+    const rule = `Sell ${portion(rules.takeProfit.part)} when it is ${pct(rules.takeProfit.gain)} above what you paid`;
     out.push({ kind: 'limit', rule, text: `Keep a limit sell order for ${shares} shares at ${money(limit, currency)}`, price: limit, shares, fired });
     if (fired) sellPart = { part: rules.takeProfit.part, why: `${p.name} is ${pct(p.price / bet.paid - 1)} above what you paid, your rule takes profit at ${pct(rules.takeProfit.gain)}` };
   }
@@ -185,7 +186,7 @@ export function replay(bet: Bet, rules: ExitRules): Replay {
   }
   if (rules.trailing !== undefined) words = `Sell after a fall of ${pct(rules.trailing)} from the high`;
   else if (rules.stopLoss !== undefined) words = `Sell ${pct(rules.stopLoss)} below what you paid`;
-  else if (rules.takeProfit) words = `Sell ${pct(rules.takeProfit.part)} at ${pct(rules.takeProfit.gain)} above what you paid`;
+  else if (rules.takeProfit) words = `Sell ${portion(rules.takeProfit.part)} at ${pct(rules.takeProfit.gain)} above what you paid`;
   const sharesSold = shares * part;
   return {
     rule: words,
@@ -232,11 +233,11 @@ export function monthlySwing(bet: Bet): number | null {
 }
 
 export const PRESETS: { label: string; rules: ExitRules }[] = [
-  { label: 'Protect gains: sell after a 15 % fall from the high', rules: { trailing: 0.15 } },
-  { label: 'Protect gains: sell after a 20 % fall from the high', rules: { trailing: 0.2 } },
-  { label: 'Protect gains: sell after a 25 % fall from the high', rules: { trailing: 0.25 } },
-  { label: 'Cap the loss: sell 15 % below what I paid', rules: { stopLoss: 0.15 } },
-  { label: 'Take profit: sell half at 50 % above what I paid', rules: { takeProfit: { gain: 0.5, part: 0.5 } } },
+  { label: 'Protect gains: sell after a 15% fall from the high', rules: { trailing: 0.15 } },
+  { label: 'Protect gains: sell after a 20% fall from the high', rules: { trailing: 0.2 } },
+  { label: 'Protect gains: sell after a 25% fall from the high', rules: { trailing: 0.25 } },
+  { label: 'Cap the loss: sell 15% below what I paid', rules: { stopLoss: 0.15 } },
+  { label: 'Take profit: sell half at 50% above what I paid', rules: { takeProfit: { gain: 0.5, part: 0.5 } } },
   { label: 'Time limit: after 24 months, sell if behind the benchmark', rules: { timeLimit: 24 } }
 ];
 
@@ -245,15 +246,20 @@ export function gainsThisYear(data: PageData, year: string): number {
   const results = data.performance.results;
   const result = results.find((r) => r.period.kind === 'SINCE_FIRST_TRADE') ?? results.at(-1);
   let sum = 0;
-  for (const i of (result?.instruments ?? []) as unknown as { trades?: { status: string; end: string | null; profitLoss: number | null }[] }[]) {
-    for (const t of i.trades ?? []) if (t.status !== 'open' && t.end && t.end.startsWith(year) && t.profitLoss !== null) sum += t.profitLoss;
+  type End = string | { date: string } | null;
+  for (const i of (result?.instruments ?? []) as unknown as { trades?: { status: string; end: End; profitLoss: number | null }[] }[]) {
+    for (const t of i.trades ?? []) {
+      // the page data writes a date and time as { date, time }
+      const end = typeof t.end === 'string' ? t.end : t.end?.date ?? null;
+      if (t.status !== 'open' && end && end.startsWith(year) && t.profitLoss !== null) sum += t.profitLoss;
+    }
   }
   return sum;
 }
 
 export interface Choices {
-  /** the gain (negative: loss) a sale of all of it realizes now */
-  gain: number;
+  /** the gain (negative: loss) a sale of all of it realizes now; null without purchases on record */
+  gain: number | null;
   /** the tax of a sale now at the rate, never below zero; null without a rate */
   tax: number | null;
   /** for a loss: the gains realized this year it could offset, and the tax that saves at the rate */
@@ -264,12 +270,12 @@ export interface Choices {
 
 /** The figures of hold, sell now and move into the core for a bet with no rule (design D3c). */
 export function choices(data: PageData, bet: Bet): Choices {
-  const gain = bet.lots.length ? fifoGain(bet.lots, bet.lots.reduce((a, l) => a + l.current, 0)) : 0;
+  const gain = bet.lots.length ? fifoGain(bet.lots, bet.lots.reduce((a, l) => a + l.current, 0)) : null;
   const rate = data.performance.taxRate?.rate ?? null;
-  const tax = rate === null ? null : Math.max(0, gain) * rate;
+  const tax = rate === null || gain === null ? null : Math.max(0, gain) * rate;
   const year = (data.performance.valuationDate ?? data.generatedAt).slice(0, 4);
   let offset: Choices['offset'] = null;
-  if (gain < 0) {
+  if (gain !== null && gain < 0) {
     const gains = Math.max(0, gainsThisYear(data, year));
     offset = { gains, saves: rate === null ? null : Math.min(-gain, gains) * rate };
   }

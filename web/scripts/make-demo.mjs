@@ -118,6 +118,43 @@ if (data.strategy) {
     data.strategy.switches.unshift({ breakEven: { 5: breakEven(5), 10: breakEven(10) }, costDifference: 0.0015, name: tech.performance.name, taxNow, uuid: tech.performance.uuid, value });
   }
 }
+// "What should I do?": a position with month-end prices for every holding, invented. The German share is a bet that
+// rose far above its price and fell back below it, so the exit rules and the hindsight replay have a story to tell.
+{
+  const since = data.performance.results.find((r) => r.period.kind === 'SINCE_FIRST_TRADE');
+  const valuation = data.performance.valuationDate ?? '2026-07-20';
+  const sales = new Map((data.strategy?.sales ?? []).map((s) => [s.uuid, s]));
+  data.positions = since.instruments
+    .filter((i) => (i.performance.valuation?.closingValue ?? 0) > 0)
+    .map((i, n) => {
+      const value = i.performance.valuation.closingValue;
+      const sale = sales.get(i.performance.uuid);
+      const opening = sale?.lots?.map((l) => l.start.slice(0, 10)).sort()[0] ?? '2023-06-01';
+      const dates = months(opening, valuation);
+      const bet = i.performance.name === 'Synthetic German Share';
+      const price = bet ? 82.4 : Math.round((20 + random() * 280) * 100) / 100;
+      let path;
+      if (bet) {
+        // up from 100 to about 165 within the first half, then down to 82.40
+        const peak = Math.floor(dates.length * 0.55);
+        path = dates.map((_, k) => (k <= peak ? 100 + (65 * k) / peak : 165 - ((165 - 82.4) * (k - peak)) / (dates.length - 1 - peak)) * (1 + (random() - 0.5) * 0.04));
+        path[path.length - 1] = price;
+        // the bet trails the benchmark since it was bought
+        for (const b of data.performance.benchmarks ?? []) for (const x of b.instruments ?? []) if (x.uuid === i.performance.uuid) x.excessReturn = -0.21;
+        if (sale) {
+          const current = value;
+          sale.lots = [{ current, entry: Math.round((current / price) * 100 * 100) / 100, gain: Math.round((current - (current / price) * 100) * 100) / 100, name: i.performance.name, shares: Math.round(current / price), start: dates[0], uuid: i.performance.uuid }];
+          sale.gain = sale.lots[0].gain;
+        }
+      } else {
+        const w = walk(dates.length, 0.1 + random() * 0.4, 0.08);
+        path = w.map((x) => (x / w.at(-1)) * price);
+      }
+      const history = dates.map((date, k) => ({ date, price: Math.round(path[k] * 10000) / 10000 }));
+      const high = history.reduce((a, p) => (p.price > a.price ? p : a), history[0]);
+      return { uuid: i.performance.uuid, name: i.performance.name, isin: `XS${String(1000000000 + n * 7919).padStart(10, '0')}`, shares: Math.round((value / price) * 1000) / 1000, value, price, quote: { value: price, currency: 'EUR', date: valuation }, history, high };
+    });
+}
 inventLookThrough(data, random);
 mkdirSync(new URL('../fixtures/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../fixtures/demo.json', import.meta.url), JSON.stringify(data));

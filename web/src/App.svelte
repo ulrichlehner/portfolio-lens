@@ -7,6 +7,7 @@
   import WhatDroveIt from './views/WhatDroveIt.svelte';
   import IsMyApproachWorthIt from './views/IsMyApproachWorthIt.svelte';
   import TryIt from './views/TryIt.svelte';
+  import WhatShouldIDo from './views/WhatShouldIDo.svelte';
   import PageFooter from './components/PageFooter.svelte';
   import { shared } from './lib/period.svelte';
   import type { PeriodKind } from './lib/data';
@@ -26,7 +27,7 @@
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   });
-  const view = $derived(['own', 'drove', 'approach', 'try'].includes(current.view) ? current.view : 'doing');
+  const view = $derived(['own', 'drove', 'approach', 'try', 'do'].includes(current.view) ? current.view : 'doing');
 </script>
 
 <Masthead {view} />
@@ -35,6 +36,8 @@
     <WhatDoIOwn {data} params={current.params} />
   {:else if view === 'try'}
     <TryIt {data} params={current.params} />
+  {:else if view === 'do'}
+    <WhatShouldIDo {data} />
   {:else if view === 'approach'}
     <IsMyApproachWorthIt {data} />
   {:else if view === 'drove'}

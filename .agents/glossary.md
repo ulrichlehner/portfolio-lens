@@ -14,5 +14,8 @@ One term, one meaning. Agents use these words and no synonyms. Add project terms
 | benchmark | The ETF the portfolio is compared with (`LENS_BENCHMARK`). | index, reference fund |
 | comparison date | The last day both sides have prices; performance figures end on it. | as-of date, cut-off |
 | signal | A measurement of a holding against a fixed rule. Never advice. | alert, warning, recommendation |
+| plan | The person's own target mix (a tree of groups with targets, bands and maximums), limits and exit rules, kept in the browser. | strategy, portfolio model |
+| step | A buy or a sell on "What should I do?" that a rule of the plan asks for; it names that rule. | recommendation, tip, signal |
+| exit rule | A rule of the plan for a bet: trailing stop, stop loss, take profit or time limit. | stop signal, alert |
 | provider | An external data source: Eulerpool (user's key) or GLEIF (public). | vendor, API |
 | page | The generated `index.html`. | report, dashboard |

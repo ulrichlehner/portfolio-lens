@@ -50,13 +50,13 @@ export interface Outcome {
   tax: TaxEstimate | 'no-lots' | null;
 }
 
-interface Lot {
+export interface Lot {
   start: string;
   entry: number;
   current: number;
 }
 
-interface Sale {
+export interface Sale {
   uuid: string;
   lots: Lot[];
   offsets: { name: string; gain: number }[];
@@ -68,7 +68,7 @@ interface RawStrategy {
   cost?: { ters?: { uuid: string; name: string; ter: number }[] } | null;
 }
 
-const strategyOf = (data: PageData) => (data.strategy ?? null) as unknown as RawStrategy | null;
+export const strategyOf = (data: PageData) => (data.strategy ?? null) as unknown as RawStrategy | null;
 
 /** The holdings with a value at the valuation date, largest first. */
 export function tryHoldings(data: PageData): TryHolding[] {

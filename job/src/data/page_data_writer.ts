@@ -135,12 +135,14 @@ import {
   type Stretch,
 } from "../page/performance_input.ts";
 import { identifiersKey } from "../core/session_composition_store.ts";
+import type { Position, PricePoint } from "../core/positions.ts";
+import type { Price } from "../source/pp_model.ts";
 
 /** The file name next to `index.html`. */
 export const FILE = "lens-data.json";
 
 /** Version of the page data's shape; the major part changes when a field is removed or changes its meaning. */
-export const SCHEMA_VERSION = "1.4.0";
+export const SCHEMA_VERSION = "1.5.0";
 
 /** The new page: the page Lens opens with (change switch-to-new-page, D1). */
 export const MAIN_PAGE = "index.html";
@@ -1244,6 +1246,21 @@ function overlapOf(overlap: FundOverlap, currencyCode: string): Tree {
   ]);
 }
 
+const pricePoint: Enc<PricePoint> = record<PricePoint>({ date: text, price: double });
+
+/** A held position for the plan (since 1.5.0, change add-action-plan). */
+const position: Enc<Position> = record<Position>({
+  uuid: text,
+  name: text,
+  isin: optional(text),
+  shares: decimal,
+  value: decimal,
+  price: double,
+  quote: optional(record<Price>({ value: decimal, currency: text, date: optional(text) })),
+  history: list(pricePoint),
+  high: optional(pricePoint),
+});
+
 /** The page data of one page, as a tree. */
 export function of(input: PageInput): Tree {
   const root: Tree = new Map();
@@ -1264,6 +1281,7 @@ export function of(input: PageInput): Tree {
   root.set("benchmarkLeader", optional(leader)(input.benchmarkLeader));
   root.set("benchmarkMix", benchmarkMix(input));
   root.set("dataStatus", dataStatus(input.dataStatus));
+  root.set("positions", list(position)(input.positions ?? []));
   return root;
 }
 

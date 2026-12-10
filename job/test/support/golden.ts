@@ -11,6 +11,12 @@ import { quote } from "../../src/job/gson.ts";
 
 const GOLDEN = new URL("../data/golden/", import.meta.url);
 
+/**
+ * `LENS_UPDATE_GOLDEN=1 deno task test <filter>` writes the golden files instead of comparing them, for a change that
+ * changes the page data on purpose (such as an additive schema version). Review the diff of the golden files.
+ */
+export const UPDATE = Deno.env.get("LENS_UPDATE_GOLDEN") === "1";
+
 /** `new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls()` of a tree. */
 export function prettyWithNulls(value: Out, indent = ""): string {
   if (value === null) return "null";
@@ -44,6 +50,7 @@ export function readGolden(name: string): string {
 /** Fails, naming the first differing line, unless the page data is byte for byte the golden file `<name>.json`. */
 export function assertGoldenData(name: string, data: string): void {
   const actual = goldenText(data);
+  if (UPDATE) return Deno.writeTextFileSync(new URL(`${name}.json`, GOLDEN), actual);
   const expected = readGolden(name);
   if (actual === expected) return;
   const a = actual.split("\n");
@@ -84,6 +91,12 @@ export async function assertGoldenFingerprint(name: string, data: string): Promi
     string
   >;
   const actual = Object.fromEntries(await fingerprints(data));
+  if (UPDATE) {
+    return Deno.writeTextFileSync(
+      new URL(`${name}.fingerprint.json`, GOLDEN),
+      JSON.stringify(actual, null, 2) + "\n",
+    );
+  }
   assertEquals(actual, expected);
 }
 
@@ -95,6 +108,7 @@ export async function hash(text: string): Promise<string> {
 
 /** `GoldenFiles.assertText`: fails, naming the first differing line, unless the text is the golden file `<name>`. */
 export function assertGoldenText(name: string, text: string): void {
+  if (UPDATE) return Deno.writeTextFileSync(new URL(name, GOLDEN), text);
   const expected = Deno.readTextFileSync(new URL(name, GOLDEN));
   if (text === expected) return;
   const e = expected.split("\n");

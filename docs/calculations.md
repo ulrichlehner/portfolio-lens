@@ -268,6 +268,72 @@ holding, sell part or all of it or buy more, and an amount.
 - For a fund, one line adds what switching all of it to the benchmark fund would cost in tax now, the
   difference in fees, and the break-even over 10 years of the Strategy view.
 
+## What should I do?
+
+"What should I do?" on the new page turns your own plan into trades. Lens proposes a buy or a sell only when a
+rule of your plan asks for it, and every step names that rule and what Lens measured. It never proposes a security
+you neither hold nor named, and never says that now is a good or bad time to buy. Everything is worked out in the
+page; your plans stay in your browser and can be saved to a file. Nothing is sent.
+
+**Your plan** is a tree of groups, as deep as you like. Each group has a target share of the group above it with a
+band (±5 points unless you change it), or only a maximum share of all your money, or neither. A holding can have a
+maximum and exit rules. A core-satellite plan, for example: Base 80% ± 5 with World 80% and Emerging markets 20%
+inside it, and Satellite 20% ± 5 with your bets inside it. Without a saved plan, the first plan is your core and
+your bets as the Strategy view sorts them, at today's shares, so nothing is due until you change something. You can
+keep several plans and compare them side by side. A holding that no group names is listed as not in your plan and
+gets no step.
+
+**The rules**, in this order, each on the result of the ones before:
+
+1. Exit rules of your bets (below) that fire today sell.
+2. Limits: when the largest company through all funds and directly, or the largest line of business, is above your
+   limit (5% and 25% unless you change them), Lens sells from the holding where it weighs most, a direct holding
+   first, until it is back at the limit.
+3. Maximums of groups and holdings: Lens sells down to the maximum, from every holding inside in proportion to its
+   value.
+4. Bands, from the top down: when a group leaves its band, Lens brings it back to its target, not to the band edge,
+   and moves money only between that group and its neighbours. With new money first (on unless you turn it off),
+   Lens first checks whether your cash and your monthly amount over the next 12 months can close the gap by buying
+   alone; then the money goes there and nothing is sold.
+5. Small positions below the smallest share you keep (0.5%) are sold, when the tax of the sale stays under €50.
+
+The money from a sale stays in the nearest group above that holds something else, so the mix of the other levels
+does not change. A purchase goes into the group's largest holding, or by the targets of the groups inside. Steps are
+added up per holding, so a holding is never bought and sold in one list; moves below 0.1% of your money are left
+out. When nothing is due, the view names the band edge that is nearest.
+
+**Exit rules for bets.** A bet is every holding the Strategy view does not count as core, and every holding you
+gave an exit rule. The rules:
+
+- a trailing stop: sell when the price falls a share below its highest price since your first open purchase;
+- a stop loss: sell when the price is a share below the average price you paid for the open purchases;
+- take profit: sell a part when the price is a share above that average price;
+- a time limit: after a number of months since your first open purchase, sell if the holding is behind the
+  benchmark since your first trade.
+
+For each rule the view gives the order to keep at your broker: the stop price, or a limit sell order with the
+number of shares, and says when the stop rose since you last opened the view. Lens never trades and runs only now
+and then, so only the order at your broker sells between runs. The highest price comes from the holding's price
+at the end of each month, linked back from today's price with Portfolio Performance's time-weighted returns, and
+from the price each run sees; Lens keeps the highest one in `highs.json` in its cache directory.
+
+**What a rule would have done** replays each rule on the month-end prices since your first open purchase: the day
+it would have sold, the price, and what selling then gives against holding until today, for today's shares. It is
+hindsight, and the view says so: it misses moves within a month, and a rule picked because it would have worked
+on one past curve may not work on the next. Beside it, the usual size of a monthly move, and how often a stop that
+far below the high was hit at month ends, and how often the price came back above the old high after that.
+
+**A bet without a rule** shows three choices side by side with their figures: hold (no tax now), sell now (the gain
+or loss it realizes, the tax, and for a loss the gains you realized this year that it could offset and the tax that
+saves), and move it into your core. Lens asks you to pick a rule and does not choose between them.
+
+**The order list** shows each step and each standing order: ISIN, buy or sell, amount, about how many shares at the
+last price (rounded down; funds take amounts), and for a step a suggested limit 1% beyond the last price. Copy it,
+print it or download it as CSV, and type the orders into your broker. It holds no account number.
+
+The tax is the estimate of "Try a trade": oldest purchases first, at your rate. Lens does not model wash-sale or
+similar rules; check your country's rules before you sell to realize a loss.
+
 ## Colours
 
 A figure whose sign is good or bad for you, such as a difference to the benchmark or gold, an

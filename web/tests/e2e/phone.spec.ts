@@ -5,7 +5,7 @@ import { PAGES } from './setup';
 // Phones (change fix-phone-overflow-and-tabs): no view is wider than the screen, even with long names, and the view
 // tabs show that they scroll with buttons that are disabled at their end.
 const url = (hash: string) => pathToFileURL(PAGES + 'long-names.html').href + hash;
-const VIEWS = ['#doing', '#drove', '#own', '#approach', '#try'];
+const VIEWS = ['#doing', '#drove', '#own', '#approach', '#try', '#do'];
 
 const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const row = (page: Page) => page.evaluate(() => document.querySelector('nav[aria-label="Views"]')!.scrollLeft);

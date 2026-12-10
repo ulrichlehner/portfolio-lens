@@ -98,6 +98,7 @@
   "src/core/isin.ts": [
     "io.portfoliolens.core.Isin"
   ],
+  "src/core/java_hash_map.ts": [],
   "src/core/look_through_engine.ts": [
     "io.portfoliolens.core.LookThroughEngine"
   ],
@@ -117,6 +118,7 @@
   "src/core/performance_periods.ts": [
     "io.portfoliolens.core.PerformancePeriods"
   ],
+  "src/core/positions.ts": [],
   "src/core/register_record.ts": [
     "io.portfoliolens.core.RegisterRecord"
   ],
@@ -185,7 +187,6 @@
   ],
   "src/job/gson.ts": [],
   "src/job/java_duration.ts": [],
-  "src/core/java_hash_map.ts": [],
   "src/job/java_properties.ts": [],
   "src/job/lens_config.ts": [
     "io.portfoliolens.job.LensConfig"
@@ -201,6 +202,7 @@
     "io.portfoliolens.job.LookThroughSession"
   ],
   "src/job/page_seam.ts": [],
+  "src/job/price_highs.ts": [],
   "src/job/run_state.ts": [
     "io.portfoliolens.job.RunState"
   ],

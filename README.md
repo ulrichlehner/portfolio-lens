@@ -13,6 +13,9 @@ that answers three questions:
   and currency, through all your funds.
 - **What deserves a second look?** Signals measure your holdings against fixed rules. They are
   never advice.
+- **What should I do?** You set your own plan: a target mix with bands, limits and exit rules for
+  your bets. Lens works out the trades that bring you back to it, the stop and limit orders to keep at
+  your broker, and an order list to type in. It never places an order.
 
 Lens only reads. It never changes your portfolio.
 
@@ -24,8 +27,8 @@ Lens only reads. It never changes your portfolio.
 Portfolio Lens is an independent project. It is not part of Portfolio Performance and is not
 supported by the Portfolio Performance maintainers. It is not affiliated with any data provider.
 Fund and company data comes from providers using your own account. Provider permissions and data
-completeness are not verified: make sure your plan allows your use, including local caching. Use at
-your own risk.
+completeness are not verified: make sure your plan allows your use, including local caching. Portfolio
+Lens is not investment advice: its steps follow rules you set. Use at your own risk.
 
 ## Start
 
@@ -59,10 +62,12 @@ needed. It runs on Linux, macOS and Windows. The look-through and the benchmark 
 
 5. Open `index.html` in the output directory. The first runs fill the cache, largest funds first.
    Then run Lens every 5 to 15 minutes from a scheduler.
-6. The page answers five questions in plain words: "How am I doing?", "What drove it?" (each holding
+6. The page answers six questions in plain words: "How am I doing?", "What drove it?" (each holding
    against the benchmark, and the gap per quarter or year), "What do I own?", with a treemap of
-   everything you own, "Is my approach worth it?" (your mix against the benchmark fund alone), and
-   "Try it", which shows what selling or buying part of a holding would change before you trade.
+   everything you own, "Is my approach worth it?" (your mix against the benchmark fund alone), "Try
+   it", which shows what selling or buying part of a holding would change before you trade, and "What
+   should I do?", which turns the plan you set into trades, stop orders for your bets and an order list
+   for your broker.
 7. Want every detail? `lens-classic.html` beside it is the classic page, with all signals, data
    quality, every fund and grouping, and a short guided tour. Each view of the page links to it at the
    bottom.
@@ -83,7 +88,7 @@ How to verify a release, and what a program that runs a release can rely on, is 
 
 - [How Lens works](docs/how-it-works.md): the data flow and the seven views of the page.
 - [How the numbers are calculated](docs/calculations.md): benchmark, gold, risk budget,
-  look-through and signals.
+  look-through, signals and the steps of your plan.
 - [Development](docs/development.md): build, test and run against a local PP.
 - [AGENTS.md](AGENTS.md): rules for contributors and AI agents.
 

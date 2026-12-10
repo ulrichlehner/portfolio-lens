@@ -55,11 +55,15 @@ active scenario changes nothing outside the page.
    months of the monthly amount).
 4. **Small positions**: below the smallest position, propose selling it into core, only when the tax is under a set
    amount.
-5. **Costly funds**: when the Strategy view's break-even says a switch to the benchmark pays off over 10 years even
-   if the fund matched the benchmark, propose the switch.
-6. **Tax**: sell lots in FIFO order (as Austrian and German brokers do) and show the tax; in the last quarter of the
-   year, name losses that could offset gains realized this year. No wash-sale logic; the view says to check local
+5. **Tax**: sell lots in FIFO order (as Austrian and German brokers do) and show the tax; for a bet without a rule,
+   name the gains realized this year that a loss could offset. No wash-sale logic; the view says to check local
    rules.
+
+Built (2026-12-10): exit rules that fire are applied first. The money of a sale stays in the nearest group above
+that holds something else, so other levels keep their mix; a purchase into a group without targets goes into its
+largest holding (one order, not many), and holdings that add to a limit are avoided. Moves below 0.1 % of the money
+are left out. A "costly fund" rule (switch to the benchmark by break-even) was dropped: it would buy the benchmark,
+which the plan need not name (D1); the Strategy view and "Try it" keep showing the switch.
 Every step is merged per holding, so a holding is never bought and sold in the same list.
 
 ### D3a. Exit rules for bets
@@ -97,9 +101,11 @@ nothing is due, it names the nearest trigger. It says once why: the gap levels s
 the benchmark are within the usual swings, so the plan, not the price, decides.
 
 ### D5. Shares and prices (page data, additive)
-Per holding: `isin`, `shares`, `price` and its date, from PP's holdings endpoint that Lens already reads; a
-month-end price index linked from the interval returns (`instrument_returns.ts`) that Lens already reads; and the
-highest price since the first open lot, kept across runs in the run state. Cash: the
+Per holding (`positions`, schema 1.5.0): `isin`, `shares`, `value`, `price` per share in the reporting currency and
+`quote` as PP gives it, from the holdings and instruments Lens already reads; `history`, the price at each interval
+end linked back from today with the interval returns Lens reads for the bets (from the comparison start); and
+`high`, the highest of those and of earlier runs, kept in `highs.json` in the cache directory (not in the run state,
+whose file format stays as it is). Cash comes from `run.accountCash`, which the page data already has. Cash: the
 account balances if REST v1 reports them; else the person types the amount. To verify against PP's `openapi.yaml`
 at `rest-api-v1.0.0` before building.
 

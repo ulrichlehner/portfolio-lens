@@ -59,7 +59,8 @@ a sale only when buying alone cannot bring the part back within the horizon.
 
 ### Requirement: Limits
 When the largest company through all funds or the largest line of business is above its limit, the view SHALL
-propose selling the holding that adds most to it, bets before core, and buying core with the money.
+propose selling from the holding where it weighs most, a direct holding first, and SHALL keep the money in the
+nearest group of the plan above that holding, in a holding that does not add to it where there is one.
 
 #### Scenario: Company above the limit
 - **WHEN** a company is 7 % of the money, 3 % of it from a direct holding, and the limit is 5 %

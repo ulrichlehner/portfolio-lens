@@ -190,7 +190,8 @@ export function embedded(doc: Document = document): PageData | null {
 }
 
 export const benchmarkOf = (data: PageData) => data.comparisons.find((c) => c.role === 'benchmark') ?? null;
-export const goldOf = (data: PageData) => data.comparisons.find((c) => c.role === 'gold' && c.state === 'OK') ?? null;
+/** Gold when it has prices, also older ones (STALE): the benchmark counts then too. The chart leaves it out without a value per point. */
+export const goldOf = (data: PageData) => data.comparisons.find((c) => c.role === 'gold' && c.lastPriceDate != null) ?? null;
 
 /** Periods the page can show: available, with a result. */
 export function shownPeriods(data: PageData): Period[] {

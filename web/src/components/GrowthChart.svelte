@@ -111,7 +111,7 @@
   <div class="readout" class:tall aria-live="polite">
     {#if active !== null || tall}
       {@const at = active ?? points.length - 1}
-      <span class="date">{active === null ? 'Today' : day(points[at].date)}</span>
+      <span class="date">{day(points[at].date)}</span>
       {#each series as sr}<span class="row"><i class="key {sr.cls}"></i><span class="name" title={sr.name}>{sr.name}</span> <strong><Num text={money(points[at][sr.key] as number, currency)} /></strong></span>{/each}
     {:else}
       <span class="hint">Point at the chart, or focus it and use the arrow keys, to read a month.</span>

@@ -10,6 +10,8 @@ const day = (days) => new Date(Date.parse(closing) + days * 86_400_000).toISOStr
 data.performance.valuationDate = day(11).slice(0, 10);
 data.generatedAt = day(11);
 data.run.nextAttempt = day(22);
+// a run that could not refresh the prices marks both as stale
+for (const c of data.comparisons) c.state = 'STALE';
 writeFileSync(old, JSON.stringify(data));
 
 data.performance.valuationDate = null;

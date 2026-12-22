@@ -5,7 +5,7 @@ description: Use before new work, after a PR merges, or when asked to clean bran
 
 # Git hygiene
 
-Local state must match reality: one branch per open PR, and `main` equal to `origin/main` (ADR 0019).
+Local state must match reality: one branch per open PR, and `main` equal to `origin/main`.
 
 ## Rules
 
@@ -14,6 +14,7 @@ Local state must match reality: one branch per open PR, and `main` equal to `ori
 3. After a PR is merged, run `./agent tidy`. It switches back to `main`, fast-forwards it, and deletes merged branches.
 4. When no feature is in progress, the working copy is on `main` at `origin/main`.
 5. Never delete a branch with unpushed commits or uncommitted changes. `tidy` keeps them and says why. Tell the user.
+6. One checkout, one writer. The user's editor or another agent may use this checkout, as with an agent on the user's own machine (for example a remote-control session) or in their dev container. Then never switch, pull, merge, rebase, reset or stash in it: each rewrites files under them. Run `sh .agents/skills/git-hygiene/worktree.sh <branch>` and work in the folder it prints. `tidy` in the project removes the worktree once its branch is merged, clean and pushed.
 
 ## Keep the repository small
 
@@ -31,4 +32,13 @@ History keeps every byte: a file deleted later stays in every clone and every CI
 
 ## What `./agent tidy` does
 
-Fetch with prune → leave a merged branch if the tree is clean → fast-forward `main` → delete local branches whose remote branch is gone, only if all their commits were pushed → list what it kept. It works because GitHub deletes the remote branch after a merge (`github-setup` turns this on).
+It does these things in order:
+
+1. Fetch with prune.
+2. Leave a merged branch if the tree is clean.
+3. Fast-forward `main`.
+4. Remove worktrees of merged branches that are clean and pushed, then delete local branches whose remote branch is gone, only if all their commits were pushed.
+5. List what it kept.
+
+In a worktree it only fetches: it never switches branch, prunes or deletes.
+ It works because GitHub deletes the remote branch after a merge (`github-setup` turns this on).

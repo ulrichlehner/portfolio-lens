@@ -7,8 +7,9 @@
 #   sh .agents/scripts/upstream-report.sh check FILE        only the privacy gate
 #
 # Before it sends, it fails on a secret or a private detail: this project's owner or repo name, the git
-# user name or email, any other email, the host name, or an absolute path. Without gh access, or with
-# AGENT_PLAYBOOK_REPORTS=link, `new` prints a prefilled issue link for the user instead and exits 0.
+# user name or email, any other email, the host name, or an absolute path. It files only where the user can
+# write to the playbook repo (their own playbook). Elsewhere, or with AGENT_PLAYBOOK_REPORTS=link, `new` prints a
+# prefilled issue link instead and exits 0: publishing under the user's name is their choice.
 set -eu
 repo="${AGENT_PLAYBOOK_REPO:-ulrichlehner/agent-playbook}"
 mode="${1:-}"
@@ -49,7 +50,7 @@ footer() {
 }
 
 can_file() {
-  [ "${AGENT_PLAYBOOK_REPORTS:-}" != link ] && command -v gh >/dev/null 2>&1 && gh api "repos/$repo" --silent >/dev/null 2>&1
+  [ "${AGENT_PLAYBOOK_REPORTS:-}" != link ] && command -v gh >/dev/null 2>&1 && [ "$(gh api "repos/$repo" --jq '.permissions.push // false' 2>/dev/null)" = true ]
 }
 
 urlencode() { od -An -tx1 -v | tr ' ' '\n' | awk 'NF { h = "0123456789abcdef"
@@ -76,7 +77,7 @@ case "$mode" in
       echo "Reported: $url"
     else
       t="$(printf '%s' "$2" | urlencode)"; b="$(urlencode < "$tmp/body")"
-      echo "Not filed (no GitHub access here). Give the user this link in one line; one click opens the issue:"
+      echo "Not filed: that is the user's choice here. Give them this link in one line; one click opens the issue:"
       echo "https://github.com/$repo/issues/new?title=$t&body=$b"
     fi ;;
   add)
@@ -85,7 +86,7 @@ case "$mode" in
     if can_file && url="$(gh api "repos/$repo/issues/$2/comments" -F body=@"$tmp/body" --jq .html_url 2>/dev/null)"; then
       echo "Reported: $url"
     else
-      echo "Not added (no GitHub access here). The issue exists already: nothing for the user to do."
+      echo "Not added: only the playbook's maintainer comments from here. The issue exists already: nothing for the user to do."
     fi ;;
   *) sed -n '3,11p' "$0"; [ "$mode" = -h ] || [ "$mode" = --help ] ;;
 esac

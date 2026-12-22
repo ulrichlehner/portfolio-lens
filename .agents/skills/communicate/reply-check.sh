@@ -29,6 +29,7 @@ fence { prev = $0; next }
     else if (line ~ /^- \*\*Next:\*\*/) { n_next++ }
     else if (line ~ /^- \*\*Links:\*\*/) { n_links++ }
     else if (line ~ /^ *[1-3]\. /) { }
+    else if (line ~ /^(\*\*)?(Needs you|Next|Links):/) { bad("line " NR ": closing label without the list dash; write \"- **Next:** ...\" so the lines do not run together") }
     else after++
     prev = line; next
   }

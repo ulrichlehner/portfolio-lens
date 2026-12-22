@@ -31,6 +31,6 @@ check: test -f .devcontainer/Dockerfile && test -f .vscode/tasks.json && test -f
 
 ## github-setup
 
-The GitHub repo standard: squash merges, a ruleset with required checks, Dependabot merged on green CI, and checks for PR order, conflicts and review replies.
+The GitHub repo standard: squash merges, a ruleset with required checks, Dependabot merged on green CI, and checks for PR order, conflicts and review replies. The release PR stays a draft until it is safe to merge.
 check: test -f .github/workflows/dependabot-automerge.yml && test -f .github/workflows/review-replies.yml
-files: .github/workflows/dependabot-automerge.yml .github/workflows/pr-dependencies.yml .github/workflows/pr-conflicts.yml .github/workflows/review-replies.yml
+files: .github/workflows/dependabot-automerge.yml .github/workflows/pr-dependencies.yml .github/workflows/pr-conflicts.yml .github/workflows/review-replies.yml .github/workflows/release-ready.yml

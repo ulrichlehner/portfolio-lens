@@ -24,6 +24,17 @@ autoload -Uz compinit && compinit -d "$HOME/.zcompdump"
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 command -v gh >/dev/null && eval "$(gh completion -s zsh)"
+# ./agent: its commands, read from the header of the ./agent being completed, so there is one list.
+_agent() {
+  (( CURRENT == 2 )) || return 1
+  local f=${~words[1]} line name; local -a cmds
+  [[ -f $f ]] || f=./agent; [[ -f $f ]] || return 1
+  for line in ${(f)"$(sed -n 's/^#   \.\/agent \([a-z|-][a-z|-]*\)[ .]*  *\(.*\)$/\1:\2/p' $f)"}; do
+    for name in ${(s:|:)${line%%:*}}; do cmds+=("$name:${line#*:}"); done
+  done
+  _describe 'agent command' cmds
+}
+compdef _agent agent
 
 # fzf: Ctrl-R history, Ctrl-T files. Catppuccin Mocha colours.
 export FZF_DEFAULT_OPTS="--color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8,fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc,marker:#f5e0dc,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8"

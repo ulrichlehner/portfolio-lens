@@ -26,7 +26,7 @@ for f in "$@"; do
       line = $0
       gsub(/\]\([^)]*\)/, "]", line); gsub(/`[^`]*`/, "x", line)
       if (index(line, em) || index(line, " " en " ")) print f ":" NR ": em-dash or spaced en-dash. Use a period, comma, colon or parentheses (write-docs, Sound human)."
-      n = split(line, s, /[.!?:;]( |$)/)
+      n = split(line, s, /[.!?:;][*_")]*( |$)/)   # also ends at ".**" (a bold lead) and ".)"
       for (i = 1; i <= n; i++) { w = split(s[i], t, /[[:space:]]+/); if (w > max) { print f ":" NR ": sentence with " w " words (max " max "). Split it."; break } }
     }' "$f")"
   [ -n "$out" ] && { printf '%s\n' "$out"; fail=1; }

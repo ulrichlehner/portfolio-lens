@@ -5,12 +5,12 @@ description: Use when a PR gets review comments or the user asks to handle PR fe
 
 # Review comments
 
-No comment stays silent. The reviewer must see, per thread, what happened and why (ADR 0060).
+No comment stays silent. The reviewer must see, per thread, what happened and why.
 
 ## Steps
 
 1. List the open threads: `sh .agents/skills/review-comments/threads.sh list` (current branch's PR, or pass `<pr-number>`).
-   Also read the PR conversation and review summaries: `gh pr view --comments`.
+   Also read the PR conversation and review summaries: `gh api repos/{owner}/{repo}/issues/<pr>/comments` and `.../pulls/<pr>/reviews`.
 2. Decide per thread. One outcome each:
 
    | Outcome | When | Reply |

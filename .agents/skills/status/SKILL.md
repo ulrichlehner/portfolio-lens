@@ -31,4 +31,8 @@ Generate it from STATUS.md. Do not keep separate data.
 
 ## Answer "where are we?"
 
-Answer from STATUS.md: the "Needs you" items, then one line per active or blocked workstream. Link the file.
+Answer from STATUS.md in under 80 words, closing block included. No introduction.
+
+- First line: the blocked item and what the user must do.
+- Then one line per `active` or `blocked` workstream: its name, state and next step. No detail, no `done` rows, no FYI.
+- The closing block repeats nothing; "Links" has the file.

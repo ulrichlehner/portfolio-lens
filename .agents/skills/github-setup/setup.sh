@@ -2,17 +2,20 @@
 # Apply the playbook's GitHub repository standard (ADR 0018). Safe to run again.
 #
 #   ./agent github-setup [--repo owner/name] [--checks "a,b"] [--approvals N] [--dry-run] [--yes]
+#                        [--upstream-merges | --no-upstream-merges]   allow merge commits for upstream versions, or not
 #   ./agent github-setup --check     read-only: one line per setting that differs from the standard
 #   ./agent github-setup --dismiss   do not ask again until something new differs (kept in playbook.lock)
 #
 # Runs in the sandbox or dev container (gh is included). Reuses a GitHub login if there is one, else logs in
 # once; the login stays in the login volume. In a terminal it needs no options: it shows the plan, lets you
 # change the checks or approvals, and saves to GitHub only after you choose "Save". Without a terminal: --yes saves.
+# A repo that looks like it merges an upstream (fork, template, theme) gets one question about merge commits; the
+# answer is kept in .agents/playbook.lock. Undecided without a terminal: merge commits stay as they are.
 set -eu
 # shellcheck source=SCRIPTDIR/../../scripts/ask.sh
 . "$(dirname "$0")/../../scripts/ask.sh"
 
-REPO=""; CHECKS=""; APPROVALS=0; DRY=0; YES=0; CHECK=0; DISMISS=0
+REPO=""; CHECKS=""; APPROVALS=0; DRY=0; YES=0; CHECK=0; DISMISS=0; UPSTREAM=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) REPO="$2"; shift 2 ;;
@@ -22,7 +25,9 @@ while [ $# -gt 0 ]; do
     --yes|-y) YES=1; shift ;;
     --check) CHECK=1; shift ;;
     --dismiss) DISMISS=1; shift ;;
-    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+    --upstream-merges) UPSTREAM=yes; shift ;;
+    --no-upstream-merges) UPSTREAM=no; shift ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -42,6 +47,9 @@ if [ -z "${GH_TOKEN:-}" ] && ! gh api user >/dev/null 2>&1; then
     [ "$CHECK" -eq 0 ] || exit 2
     [ -t 0 ] || { echo "Not logged in to GitHub. Set GH_TOKEN or run interactively." >&2; exit 1; }
     echo "Log in to GitHub once: open https://github.com/login/device on any device and enter the code below."
+    # A lasting token: gh 2.108 and later ask for an expiring one, which git before 2.46 (the sandbox's) cannot keep out
+    # of a helper the editor forwards. That copy goes stale within hours. Older gh without the setting: no change.
+    gh config set expiring_credentials disabled >/dev/null 2>&1 || true
     # stdin from /dev/null: no browser, prompt or "Press Enter". Drop gh's notes about clipboard and tips.
     gh auth login --hostname github.com --git-protocol https --web --scopes repo,workflow </dev/null 2>&1 \
       | grep --line-buffered -v -E 'clipboard|xsel|Termux|Did you know|expiring|Open this URL|plain text' || true
@@ -58,6 +66,26 @@ if [ -z "$REPO" ]; then
 fi
 
 DEFAULT_BRANCH="$(gh api "repos/$REPO" --jq .default_branch)"
+LOCK=.agents/playbook.lock
+
+# Upstream merges (issue #287): a repo that takes over versions from another project needs real merge commits, or
+# every later upstream version conflicts. Signs: an upstream remote, a GitHub fork, merge commits on the default
+# branch (squash-only PRs never make one). The answer is kept in the lock; a flag wins over it.
+[ -n "$UPSTREAM" ] || UPSTREAM="$(awk '$1=="github-setup" && $2=="upstream-merges" {print $3}' "$LOCK" 2>/dev/null | tail -n 1)"
+SIGN=""
+if git remote get-url upstream >/dev/null 2>&1; then SIGN="it has an upstream remote"
+elif [ "$(gh api "repos/$REPO" --jq .fork 2>/dev/null)" = true ]; then SIGN="GitHub marks it as a fork"
+else
+  b="origin/$DEFAULT_BRANCH"; git rev-parse -q --verify "$b" >/dev/null 2>&1 || b="$DEFAULT_BRANCH"
+  [ -z "$(git rev-list --merges --first-parent -n 1 "$b" 2>/dev/null)" ] || SIGN="$DEFAULT_BRANCH has merge commits"
+fi
+# MERGES=1: squash plus merge commits, no linear history. Undecided with a sign: keep what the repo has (KEPT=1).
+MERGES=0; KEPT=0
+case "$UPSTREAM" in
+  yes) MERGES=1 ;;
+  no) ;;
+  *) if [ -n "$SIGN" ] && [ "$(gh api "repos/$REPO" --jq .allow_merge_commit 2>/dev/null)" = true ]; then MERGES=1; KEPT=1; fi ;;
+esac
 
 # Rulesets (and branch protection) on a private repo need GitHub Pro, Team or Enterprise; GitHub answers 403.
 # Then skip the ruleset, say why, and apply the rest.
@@ -102,7 +130,8 @@ drift() {
   # shellcheck disable=SC2086 # split the fields on purpose
   set -- $r
   if [ "$#" -ge 8 ] && [ "$1" != null ]; then
-    [ "$1 $2 $3" = "true false false" ] || say "Merge: not squash-only"
+    if [ "$MERGES" -eq 1 ]; then [ "$1 $2 $3" = "true true false" ] || say "Merge: not squash plus merge commits"
+    else [ "$1 $2 $3" = "true false false" ] || say "Merge: not squash-only"; fi
     [ "$4 $5" = "PR_TITLE PR_BODY" ] || say "Merge: squash commit is not the PR title and body"
     [ "$6" = true ] || say "Merge: branches are not deleted after merge"
     [ "$RULESETS" -eq 0 ] || [ "$7" = true ] || say "Merge: auto-merge is off"
@@ -124,7 +153,8 @@ drift() {
     (select(.type=="pull_request" and .parameters.required_review_thread_resolution) | "threads"),
     (select(.type=="required_status_checks") | .parameters.required_status_checks[].context | "check:\(.)")' \
     2>/dev/null)" || return 0
-  for t in pull_request deletion non_fast_forward required_linear_history threads; do
+  linear=required_linear_history; [ "$MERGES" -eq 0 ] || linear=""
+  for t in pull_request deletion non_fast_forward $linear threads; do
     printf '%s\n' "$rules" | grep -qx "$t" || { say "Ruleset: missing or incomplete on $DEFAULT_BRANCH"; break; }
   done
   m=""; old_ifs="$IFS"; IFS=','
@@ -133,7 +163,6 @@ drift() {
   [ -z "$m" ] || say "Required checks: not required yet: $m"
 }
 
-LOCK=.agents/playbook.lock
 CACHE="$(git rev-parse --git-dir 2>/dev/null || echo .git)/agent-playbook-github"
 dismiss() {
   d="$(drift)"
@@ -142,10 +171,17 @@ dismiss() {
   h="$(printf '%s\n' "$d" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
   { awk '$1=="version" || $1=="harness" || $1=="migrated" || $1=="guide"' "$LOCK"
     printf 'github-setup dismissed %s\n' "$h"
-    awk '$1!="version" && $1!="harness" && $1!="migrated" && $1!="guide" && $1!="github-setup"' "$LOCK"
+    awk '$1!="version" && $1!="harness" && $1!="migrated" && $1!="guide" && !($1=="github-setup" && $2=="dismissed")' "$LOCK"
   } > "$LOCK.tmp" && mv "$LOCK.tmp" "$LOCK"
   rm -f "$CACHE"
   say "Not asked again until something new differs. Commit $LOCK so it holds for everyone."
+}
+record_upstream() {
+  [ -n "$UPSTREAM" ] && [ "$UPSTREAM" != "$(awk '$1=="github-setup" && $2=="upstream-merges" {print $3}' "$LOCK" 2>/dev/null \
+    | tail -n 1)" ] && [ -f "$LOCK" ] || return 0
+  { awk '!($1=="github-setup" && $2=="upstream-merges")' "$LOCK"; printf 'github-setup upstream-merges %s\n' "$UPSTREAM"
+  } > "$LOCK.tmp" && mv "$LOCK.tmp" "$LOCK"
+  say "Upstream merges: '$UPSTREAM' kept in $LOCK. Commit it so later runs keep it."
 }
 
 build_ruleset() {
@@ -157,8 +193,10 @@ build_ruleset() {
   IFS="$old_ifs"
 
   RULESET_NAME="agent-playbook: default branch"
-  rules="{\"type\":\"deletion\"},{\"type\":\"non_fast_forward\"},{\"type\":\"required_linear_history\"},"
-  rules="$rules{\"type\":\"pull_request\",\"parameters\":{\"required_approving_review_count\":$APPROVALS,\"dismiss_stale_reviews_on_push\":true,\"require_code_owner_review\":false,\"require_last_push_approval\":false,\"required_review_thread_resolution\":true,\"allowed_merge_methods\":[\"squash\"]}}"
+  rules="{\"type\":\"deletion\"},{\"type\":\"non_fast_forward\"},"
+  methods="\"squash\""
+  if [ "$MERGES" -eq 1 ]; then methods="$methods,\"merge\""; else rules="$rules{\"type\":\"required_linear_history\"},"; fi
+  rules="$rules{\"type\":\"pull_request\",\"parameters\":{\"required_approving_review_count\":$APPROVALS,\"dismiss_stale_reviews_on_push\":true,\"require_code_owner_review\":false,\"require_last_push_approval\":false,\"required_review_thread_resolution\":true,\"allowed_merge_methods\":[$methods]}}"
   [ -n "$checks_json" ] && rules="$rules,{\"type\":\"required_status_checks\",\"parameters\":{\"strict_required_status_checks_policy\":false,\"required_status_checks\":[$checks_json]}}"
   ruleset="{\"name\":\"$RULESET_NAME\",\"target\":\"branch\",\"enforcement\":\"active\",\
   \"conditions\":{\"ref_name\":{\"include\":[\"~DEFAULT_BRANCH\"],\"exclude\":[]}},\
@@ -169,15 +207,18 @@ build_ruleset() {
 plan() {
   say "Settings for GitHub (nothing is saved yet):"
   say "Repo:            $REPO (default branch: $DEFAULT_BRANCH)"
+  how="squash only"; linear="linear history, "
+  [ "$MERGES" -eq 0 ] || { how="squash, and merge commits for upstream versions"; linear=""; }
   if [ "$RULESETS" -eq 1 ]; then
-    say "Merge:           squash only, title = PR title, body = PR body, delete branch, auto-merge on"
+    say "Merge:           $how, title = PR title, body = PR body, delete branch, auto-merge on"
   else
-    say "Merge:           squash only, title = PR title, body = PR body, delete branch"
+    say "Merge:           $how, title = PR title, body = PR body, delete branch"
     say "                 auto-merge: asked for, but GitHub keeps it off without a ruleset or branch protection"
   fi
+  [ "$KEPT" -eq 0 ] || say "                 merge commits stay on: the repo may merge an upstream ($SIGN). Decide with --upstream-merges or --no-upstream-merges."
   say "Actions:         read-only token by default, may open and approve PRs (release-please, self-update)"
   if [ "$RULESETS" -eq 1 ]; then
-    say "Ruleset:         no force-push or deletion, linear history, PR required ($APPROVALS approvals), threads resolved"
+    say "Ruleset:         no force-push or deletion, ${linear}PR required ($APPROVALS approvals), threads resolved"
     say "Required checks: ${CHECKS:-none found (run again after the first PR with CI)}"
     say "Bypass:          repository admins, through a PR only (lets you merge bot PRs whose checks did not run)"
   else
@@ -188,6 +229,18 @@ plan() {
 }
 [ "$CHECK" -eq 0 ] || { drift; exit 0; }
 [ "$DISMISS" -eq 0 ] || { dismiss; exit $?; }
+# The question, once, where a sign points to an upstream and nothing is decided yet.
+if [ "$YES" -eq 0 ] && [ "$DRY" -eq 0 ] && [ -z "$UPSTREAM" ] && [ -n "$SIGN" ] && ask_tty; then
+  ask_pick "Does this project regularly take over new versions from another project (a fork, a template, a theme)? Asked because $SIGN." 1 \
+    "Yes: squash stays the normal way, and merge commits are allowed too, for PRs that bring in an upstream version. Without them every later update conflicts." \
+    "No (most projects): squash only. One clean commit per PR."
+  if [ "$ASK_PICK" = 1 ]; then UPSTREAM=yes; MERGES=1; else UPSTREAM=no; MERGES=0; fi; KEPT=0
+fi
+upstream_item() {
+  if [ "$MERGES" -eq 1 ]; then echo "Switch to squash only first: no merge commits for upstream versions (nothing saved yet)"
+  else echo "Allow merge commits first, for a project that takes over versions from an upstream (nothing saved yet)"; fi
+}
+toggle_upstream() { if [ "$MERGES" -eq 1 ]; then UPSTREAM=no; MERGES=0; else UPSTREAM=yes; MERGES=1; fi; KEPT=0; }
 plan
 [ "$DRY" -eq 1 ] && { say "Dry run: nothing changed."; exit 0; }
 NOASK="Don't ask again: save nothing; the agent stops reminding until something new differs"
@@ -196,18 +249,22 @@ if [ "$YES" -eq 0 ]; then
   while :; do
     if [ "$RULESETS" -eq 0 ]; then
       ask_pick "Save these settings to $REPO on GitHub?" 1 "Save: write all settings above to GitHub now" \
-        "Cancel: save nothing, change nothing" "$NOASK"
-      [ "$ASK_PICK" = 1 ] && break
-      [ "$ASK_PICK" = 3 ] && { dismiss; exit $?; }
+        "$(upstream_item)" "Cancel: save nothing, change nothing" "$NOASK"
+      case "$ASK_PICK" in
+        1) break ;;
+        2) toggle_upstream; say "---"; plan; continue ;;
+        4) dismiss; exit $? ;;
+      esac
       say "Nothing changed."; exit 0
     fi
     ask_pick "Save these settings to $REPO on GitHub?" 1 "Save: write all settings above to GitHub now" \
       "Edit the required checks first (nothing saved yet)" \
-      "Edit the approvals a PR needs first (now $APPROVALS, nothing saved yet)" "Cancel: save nothing, change nothing" \
-      "$NOASK"
+      "Edit the approvals a PR needs first (now $APPROVALS, nothing saved yet)" "$(upstream_item)" \
+      "Cancel: save nothing, change nothing" "$NOASK"
     case "$ASK_PICK" in
       1) break ;;
-      5) dismiss; exit $? ;;
+      4) toggle_upstream ;;
+      6) dismiss; exit $? ;;
       2) ask_text "Required checks, comma-separated (empty = none)" "$CHECKS"; CHECKS="$(printf '%s' "$ASK_TEXT" | tr -d ' ')" ;;
       3) ask_text "Approvals a PR needs" "$APPROVALS"
          case "$ASK_TEXT" in ''|*[!0-9]*) say "Not a number, kept $APPROVALS." ;; *) APPROVALS="$ASK_TEXT" ;; esac ;;
@@ -219,7 +276,7 @@ fi
 build_ruleset
 
 gh api -X PATCH "repos/$REPO" \
-  -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
+  -F allow_squash_merge=true -F allow_merge_commit="$([ "$MERGES" -eq 1 ] && echo true || echo false)" -F allow_rebase_merge=false \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY \
   -F delete_branch_on_merge=true -F allow_auto_merge=true -F allow_update_branch=false >/dev/null
 
@@ -246,6 +303,7 @@ turn_on "secret scanning with push protection" gh api -X PATCH "repos/$REPO" \
 turn_on "CodeQL" gh api -X PATCH "repos/$REPO/code-scanning/default-setup" -f state=configured
 
 rm -f "$CACHE"
+record_upstream
 
 # GitHub may ignore allow_auto_merge (private repo on Free): report what it kept, not what was asked.
 automerge="$(gh api "repos/$REPO" --jq .allow_auto_merge 2>/dev/null || echo unknown)"
@@ -257,4 +315,5 @@ else say "Result:    $REPO follows the playbook GitHub standard, without the rul
 say "Security:  on: ${on:-none}${off:+. Not available for this repo: $off}"
 # A person at the terminal needs no advice; an agent reading the output learns how to open PRs here.
 if ask_tty; then say "Next:      nothing for you. GitHub now applies these rules to every PR."
+elif [ "$MERGES" -eq 1 ]; then say "Next:      open PRs with a Conventional Commit title; they merge by squash, a PR that brings in an upstream version by merge commit."
 else say "Next:      open PRs with a Conventional Commit title; they merge by squash."; fi

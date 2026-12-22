@@ -5,13 +5,28 @@
 #   sh .agents/scripts/playbook-version.sh --outdated  print only when an update is due, every session
 #                                                      until it is done; asks GitHub at most once a day (session start)
 #   sh .agents/scripts/playbook-version.sh --news      what the newer releases bring: up to 5 "- " lines
+#   sh .agents/scripts/playbook-version.sh --fresh     exit 0 while the latest release is at most 7 days old (or its age is unknown)
+#   sh .agents/scripts/playbook-version.sh --steps-done          the steps of .agents/UPDATING.md are done: drop the lock's "steps" line
 # Needs only curl; jq adds the notes of every release in between. Offline: the latest release shows as unknown.
 set -eu
 repo="ulrichlehner/agent-playbook"
 mode="${1:-}"
-installed="$(awk '$1=="version" {print $2}' .agents/playbook.lock 2>/dev/null || true)"
+lock=.agents/playbook.lock
+installed="$(awk '$1=="version" {print $2}' "$lock" 2>/dev/null || true)"
 
-# Cache: line 1 the day of the last check, line 2 the latest version, then its news lines.
+# State lines of the lock ("steps 0.48.0") stand before its file lines (64-character hash, path).
+# lockset KEY [VALUE]: replace the line, or drop it without a value. They are committed, so a fresh clone knows them.
+lockset() {
+  [ -f "$lock" ] || return 0
+  { awk -v k="$1" 'length($1) != 64 && $1 != k' "$lock"; [ $# -lt 2 ] || printf '%s %s\n' "$1" "$2"
+    awk 'length($1) == 64' "$lock"; } > "$lock.tmp" && mv "$lock.tmp" "$lock"
+}
+case "$mode" in
+  --steps-done) lockset steps; exit 0 ;;
+esac
+
+# Cache: line 1 the day of the last check, line 2 the latest version and when it came out (epoch seconds, with jq),
+# then its news lines.
 cache="$(git rev-parse --git-dir 2>/dev/null || echo .git)/agent-playbook-latest"
 today="$(date +%Y-%m-%d)"
 
@@ -25,7 +40,9 @@ refresh() {
   [ -n "$json" ] || return 0
   latest="$(printf '%s\n' "$json" | sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p' | head -n 1)"
   [ -n "$latest" ] || return 0
+  born=""
   if command -v jq >/dev/null 2>&1; then
+    born="$(printf '%s\n' "$json" | jq -r '[.[] | select((.draft | not) and (.prerelease | not))][0].published_at | fromdateiso8601' 2>/dev/null || true)"
     news="$(printf '%s\n' "$json" | jq -r --arg v "${installed:-0}" '
       def ver: ltrimstr("v") | split(".") | map(tonumber? // 0);
       .[] | select((.draft | not) and (.prerelease | not)) | select((.tag_name | ver) > ($v | ver)) | .body' 2>/dev/null | news_lines || true)"
@@ -33,11 +50,16 @@ refresh() {
     news="$(printf '%s\n' "$json" | sed -n 's/.*"body": *"\(.*\)".*/\1/p' | head -n 1 \
       | awk '{ gsub(/\\r/, ""); gsub(/\\n/, "\n"); print }' | news_lines || true)"
   fi
-  { printf '%s\n%s\n' "$today" "$latest"; [ -n "$news" ] && printf '%s\n' "$news"; } > "$cache" 2>/dev/null || true
+  { printf '%s\n%s %s\n' "$today" "$latest" "$born"; [ -n "$news" ] && printf '%s\n' "$news"; } > "$cache" 2>/dev/null || true
 }
 
 if [ -z "$mode" ] || [ "$(sed -n 1p "$cache" 2>/dev/null)" != "$today" ]; then refresh; fi
-latest="$(sed -n 2p "$cache" 2>/dev/null || true)"
+latest="$(sed -n 2p "$cache" 2>/dev/null | awk '{print $1}' || true)"
+if [ "$mode" = --fresh ]; then
+  born="$(sed -n 2p "$cache" 2>/dev/null | awk '{print $2}')"
+  case "$born" in '' | *[!0-9]*) exit 0 ;; esac
+  [ $(( $(date +%s) - born )) -le 604800 ]; exit
+fi
 
 newer=0
 case "$installed" in [0-9]*) ;; *) [ -n "$latest" ] && newer=1 ;; esac  # old installs may record a ref like "main"

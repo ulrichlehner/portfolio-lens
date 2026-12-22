@@ -22,6 +22,16 @@ if [ "v${current#v}" = "$latest" ]; then
   exit 0
 fi
 
+# The open update PR already carries this release: leave it alone. A rerun would reset the branch and drop
+# the agent's commit that finished it (workflow files, OpenSpec), and hold its checks again.
+pr_ver="$(gh api "repos/${GITHUB_REPOSITORY:-none}/contents/.agents/playbook.lock?ref=agent-playbook/update" --jq .content 2>/dev/null \
+  | base64 -d 2>/dev/null | awk '$1=="version" {print $2}' || true)"
+if [ -n "$pr_ver" ] && [ "v${pr_ver#v}" = "$latest" ]; then
+  echo "update=false" >> "$out"
+  echo "::notice::The update PR for $latest is open already."
+  exit 0
+fi
+
 report="$(mktemp)"
 osver() { sed -n 's/.*"@fission-ai\/openspec": *"\([^"]*\)".*/\1/p' .agents/sandbox/package.json 2>/dev/null; }
 os_old="$(osver)"
@@ -65,10 +75,16 @@ notes="$(gh api "repos/$REPO/releases/tags/$latest" --jq .body 2>/dev/null | sed
     echo "OpenSpec:  the sandbox moves OpenSpec $openspec. Your agent refreshes its skills at the next session start (it runs \`./agent update\` on this branch and pushes), or run it yourself."
   fi
   if [ -n "$steps" ]; then
-    echo "After updating: steps for the project's own content. Your agent does them in its next session, in their own PR:"
+    echo "After updating: steps for the project's own content. Your agent adds them to this PR as their own commit at its next session start (they can need files this PR adds):"
     printf '%s\n' "$steps" | sed 's/^/           /'
   fi
-  echo "Next:      you merge this PR. Nothing else to do."
+  # Merged before the agent finished it, the old workflows keep working (the playbook keeps the scripts they call
+  # for one release) and session start has the agent catch up.
+  if [ -n "$skipped" ] || [ -n "$openspec" ] || [ -n "$steps" ]; then
+    echo "Next:      your agent finishes this PR first (see above), then you merge it. Merged earlier, nothing breaks: the agent catches up."
+  else
+    echo "Next:      you merge this PR. Nothing else to do."
+  fi
 } > "$body"
 
 { echo "update=true"; echo "version=$latest"; } >> "$out"

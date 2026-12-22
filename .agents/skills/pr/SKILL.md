@@ -29,7 +29,7 @@ A PR is a message to a busy person, often read on a phone. Write it like a reply
 10. A risky change (data, deploy, security, breaking) has a Notes line `**Risk:** <what could break>; undo: <how>`.
 11. Keep the description true. After new commits, update it in the same turn; in Claude Code and Codex a hook reminds you after each push. Describe the state the branch ends in, not the attempts on the way. Also update a PR that someone else opened on your branch.
 
-The required `pr-text` check enforces the title, the context paragraph, the summary lines, the filled sections, the bold leads in What changes and Checks, the limits, no em-dashes, and rule 9 (`sh .agents/scripts/pr-text.sh` with `PR_TITLE` and `PR_BODY` set). Run it before you open the PR and before every later edit of the title or text: an edit runs the check again. It skips bot PRs.
+The required `pr-text` check enforces these rules: `sh .agents/scripts/pr-text.sh` with `PR_TITLE` and `PR_BODY` set. Run it before you open the PR and before every later edit of the title or text: an edit runs the check again. It skips bot PRs.
 
 ## Ready means green
 
@@ -37,11 +37,12 @@ Never call a PR ready, done or ready to merge while a check is pending or red, o
 
 ## Order
 
-A PR that needs another PR first must say so, so it cannot merge too early (ADR 0023).
+A PR that needs another PR first must say so, so it cannot merge too early.
 
 - A chain of PRs that build on each other: use a stacked PR (`gh stack`, or open each PR against the branch below it). GitHub merges a stack bottom-up.
 - A PR that needs an independent PR: add a line `Depends on #<number>` under Notes, without bold (the check reads that exact text). The required `dependencies` check stays red until that PR is merged or closed. After it merges, update the branch to re-run the check. A PR in a repo the check cannot read (a private repo of another organization) is skipped with a notice: check it yourself before you merge.
-- Merge the release PR last, after the feature PRs that belong in the release. Its checks do not run, so nothing blocks it automatically.
+- The release PR goes last. With the `github-setup` guide it stays a draft while work still lands; its `release-ready` status says what it waits for. Never ask the user to merge it before it says "Safe to merge".
+- A PR that brings in a new upstream version (fork, template, theme) merges with a merge commit, where `github-setup` allows it; give that commit a Conventional Commit title. Squash every other PR.
 
 ## Size
 

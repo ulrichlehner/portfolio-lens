@@ -11,17 +11,17 @@ The core (`AGENTS.md`) is how the agent works, and every project follows it. A g
 
 | State | Meaning | Session start |
 | --- | --- | --- |
-| open | Nobody chose yet. | Offers it once, then records `offered`. |
-| offered | Offered once; the user did not decide. | Nothing. `./agent guides` still lists it. |
+| open | Nobody chose yet. | Nothing until the installer records it as `offered`. |
+| offered | The user did not decide yet. | Offers it for 7 days, once per clone. `./agent guides` still lists it. |
 | wanted | The user chose it; not set up yet. | Asks you to set it up. |
 | adopted | Set up. Its check runs in CI. | Nothing. |
 | declined | The user said no. | Nothing. `./agent guides` still lists it. |
 
 ## Offer
 
-Offer once. When session start lists open guides, offer them in that session and not again: session start records them as offered. The user finds them later with `./agent guides` or by asking you.
+Offer once. When session start lists guides, offer them in that session and not again: it lists them once per clone, for a week. The user finds them later with `./agent guides` or by asking you.
 
-A guide the project already meets (its check passes) is kept without a question: the installer and session start record it as adopted. Say so in one line ("Kept: testing, maintain"). Never ask the user to confirm what is already there.
+A guide the project already meets (its check passes) is kept without a question: the installer records it as adopted. Say so in one line ("Kept: testing, maintain"). Never ask the user to confirm what is already there.
 
 1. First ask one question: "The full set (recommended)": every guide that fits, set up in one PR; "Let me pick"; "Core only": no guide, and you stop asking (all declined). Most users want the same setups in every project, so one answer is enough. Go on with step 2 only for "Let me pick".
 2. Read the project and pick a recommendation per guide: `ui-design` only with a user interface, `testing` where there is code, `ci-speed` where CI runs on PRs.

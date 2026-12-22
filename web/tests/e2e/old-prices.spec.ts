@@ -18,6 +18,12 @@ test('old prices keep the comparison, with one line on the last day and the next
   }
 });
 
+test('old prices keep gold in the growth chart', async ({ page }) => {
+  await page.goto(url('old-prices', '#doing'));
+  await expect(page.locator('.line.gold')).toHaveCount(1);
+  await expect(page.locator('.legend .key.gold')).toHaveCount(1);
+});
+
 test('current prices show no such line', async ({ page }) => {
   for (const hash of VIEWS) {
     await page.goto(url('demo', hash));

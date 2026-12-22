@@ -15,7 +15,7 @@ Updated: 2026-12-22 19:45
 
 | Workstream | State | Next step | Blocker |
 | --- | --- | --- | --- |
-| keep-comparison-with-old-prices (old prices, biggest losers, new key) | review | merge the pull request, then archive the change | none |
+| keep-comparison-with-old-prices (old prices, biggest losers, new key) | done | none (merged as #167, archived) | none |
 
 ## FYI
 

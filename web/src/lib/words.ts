@@ -1,6 +1,7 @@
 // The wording of the page. The page data holds facts only; every sentence a person reads is written here.
-import type { Level, PageData, PeriodKind, Signal } from './data';
-import { percent, points } from './format';
+import type { Level, OldPrices, PageData, PeriodKind, Signal } from './data';
+import { benchmarkOf, nextAsk } from './data';
+import { day, percent, points } from './format';
 
 export const VIEWS = [
   { id: 'doing', label: 'How am I doing?', built: true },
@@ -219,4 +220,17 @@ export function yearsLine(ahead: number, years: number[]): string {
   if (years.length === 0) return 'The year-by-year comparison needs a complete calendar year.';
   if (years.length === 1) return ahead ? `You were ahead in ${years[0]}, the one complete calendar year so far.` : `You were behind in ${years[0]}, the one complete calendar year so far.`;
   return `You were ahead in ${ahead} of the ${years.length} complete calendar years, ${years[0]} to ${years[years.length - 1]}.`;
+}
+
+const askAgain = (next: string | null) => (next ? ` Lens asks for new prices on ${day(next)}.` : '');
+
+/** The line above a comparison that ends on an old day (change keep-comparison-with-old-prices). */
+export function oldPricesLine(old: OldPrices): string {
+  return `Compared up to ${day(old.upTo)}, because newer prices are missing.${askAgain(old.next)}`;
+}
+
+/** Why a view has no comparison although a benchmark is set. */
+export function noComparison(data: PageData, benchmark: string): string {
+  if (benchmarkOf(data)?.lastPriceDate) return `Lens has prices for ${benchmark}, but nothing in this portfolio could be compared with it.`;
+  return `Lens has no prices for ${benchmark}, so it cannot compare your portfolio with it.${askAgain(nextAsk(data))}`;
 }

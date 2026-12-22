@@ -102,9 +102,11 @@ Eulerpool has closing prices only, so during the day the newest benchmark price 
 day before. Both sides must end on the same day, so the performance periods, and with them every
 figure of the Overview card, the Performance view and the Strategy view, end on the comparison
 date: the valuation date, or the newest benchmark price day when that is earlier. With gold, its
-newest price day counts as well. A price more than 7 days older than the valuation date does not
-hold the date back, because that yardstick is not compared at all. The page then says "Compared up
-to" with that date. The holdings views and the open lots stay on the valuation date, because PP
+newest price day counts as well, unless it is more than 7 days behind the benchmark: gold is then
+not compared. The benchmark counts however old its prices are, and its exchange rates count too: a
+price without a rate from the 7 days before it is not used. The page says "Compared up to" with that
+date; the new page says it once the date is more than 7 days back, with the day Lens asks the
+provider again when it knows it. The holdings views and the open lots stay on the valuation date, because PP
 reports the current value of an open lot only for that day. Once the next price arrives, the next
 run recalculates up to it.
 
@@ -247,7 +249,8 @@ you hold directly cost nothing. The benchmark side is the benchmark's running co
 securities value. A fund whose running costs are unknown is left out and named.
 
 Long lists on the new page, "Every holding" in "What drove it?" and "Your bets", show their first ten rows in the
-chosen order when they have more than twelve; a button shows the rest.
+chosen order when they have more than twelve; a button shows the rest. Sorted by "Biggest effect", "Every
+holding" picks the ten with the largest effect in either direction, so the ones that cost the most stay in view.
 
 ## Try a trade
 

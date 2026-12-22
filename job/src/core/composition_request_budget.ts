@@ -284,11 +284,13 @@ export class CompositionRequestBudget {
 
   /**
    * An opaque, non-secret configuration revision, changed only by configuration events. Repeating the same revision
-   * does not unlock authentication retries. Configuration never restores spent quota or removes provider backoff.
+   * does not unlock authentication retries. A revision that replaces an earlier one also ends the wait the provider
+   * asked of the earlier key (change keep-comparison-with-old-prices, D4). Configuration never restores spent quota.
    */
   configurationChanged(account: ProviderAccount, revision: bigint): boolean {
     const state = this.#account(account);
     if (state.configuration === revision) return false;
+    if (state.configuration !== 0n) this.#providerRetryAt = -Infinity;
     state.configuration = revision;
     state.suspended = false;
     state.retryAt = -Infinity;

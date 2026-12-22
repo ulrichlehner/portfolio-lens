@@ -299,8 +299,9 @@ no portfolio return compared with a yardstick includes a day the yardstick does 
 
 ### Requirement: Comparison date
 Lens SHALL end the portfolio and every yardstick it is compared with on the same day, the comparison date: the
-earliest of the holdings valuation date, the newest benchmark price day and, when gold is compared, the newest gold
-price day. A yardstick whose newest price is more than 7 days before the valuation date SHALL NOT count.
+earliest of the holdings valuation date, the newest day with a benchmark price in the reporting currency and, when
+gold is compared, the newest such day of gold. The benchmark SHALL count however old its newest price is. Gold whose
+newest price is more than 7 days before the benchmark's SHALL NOT count and SHALL NOT be compared.
 
 #### Scenario: Run during the day
 - **WHEN** a run on 2026-12-03 finds the newest benchmark and gold prices on 2026-12-02
@@ -323,12 +324,20 @@ price day. A yardstick whose newest price is more than 7 days before the valuati
 - **THEN** the comparison date is 2026-12-01 for the benchmark and for gold.
 
 #### Scenario: Stale gold does not hold the date back
-- **WHEN** the newest benchmark price is from 2026-12-02 and the newest gold price is ten days older than the valuation date
+- **WHEN** the newest benchmark price is from 2026-12-02 and the newest gold price is from 2026-11-23
 - **THEN** the comparison date is 2026-12-02 and gold is not compared.
 
 #### Scenario: Open lots
 - **WHEN** the comparison date is earlier than the valuation date
 - **THEN** open lots are still compared up to the valuation date, because PP reports their current value only for that date.
+
+#### Scenario: Benchmark prices stopped
+- **WHEN** the valuation date is 2026-12-22 and the newest benchmark and gold prices are from 2026-12-11
+- **THEN** every available period closes on 2026-12-11 and is compared with the benchmark and gold.
+
+#### Scenario: Exchange rates stopped
+- **WHEN** the benchmark has prices up to 2026-12-21 and the exchange rates for them end on 2026-12-01
+- **THEN** the comparison date is the newest price day that is at most 7 days after 2026-12-01.
 
 ### Requirement: Comparison start
 Since the first trade, Lens SHALL open every comparison with a yardstick on the comparison start: the latest of the

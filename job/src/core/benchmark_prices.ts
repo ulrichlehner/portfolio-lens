@@ -66,6 +66,14 @@ export class BenchmarkPrices {
     return this.#prices.days.at(-1) ?? null;
   }
 
+  /**
+   * The newest price day with a price in the reporting currency, null without one. Older than the newest price day when
+   * the exchange rates end earlier (change keep-comparison-with-old-prices, D1).
+   */
+  lastUsableDate(): string | null {
+    return this.#prices.days.findLast((day) => this.priceOn(day) != null) ?? null;
+  }
+
   /** The price in the reporting currency standing for the date: the last one on or before it. */
   priceOn(date: string): Dec | null {
     const day = this.#prices.floor(date);

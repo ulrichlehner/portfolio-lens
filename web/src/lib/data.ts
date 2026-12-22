@@ -159,7 +159,7 @@ export interface Strategy {
 export interface PageData {
   schemaVersion: string;
   generatedAt: string;
-  run: { file: string; zone: string };
+  run: { file: string; zone: string; nextAttempt?: string | null };
   comparisons: Comparison[];
   performance: {
     state: string;
@@ -200,6 +200,32 @@ export function shownPeriods(data: PageData): Period[] {
 
 export function windowOf(data: PageData, kind: PeriodKind): PeriodWindow | undefined {
   return data.performance.periods.find((p) => p.kind === kind);
+}
+
+/** Prices up to this many days before the valuation date are normal: weekends, holidays and the closing price of yesterday. */
+const OLD_AFTER_DAYS = 7;
+const DAY_MS = 86_400_000;
+
+/** The day of the next provider request in the zone of the run, when it is more than a day after the run; else null. */
+export function nextAsk(data: PageData): string | null {
+  const next = data.run.nextAttempt;
+  if (!next || Date.parse(next) - Date.parse(data.generatedAt) <= DAY_MS) return null;
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: data.run.zone === 'Z' ? 'UTC' : data.run.zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(next));
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+export interface OldPrices {
+  upTo: string;
+  next: string | null;
+}
+
+/** The day the comparison ends on when it is more than a week before the valuation date, else null. */
+export function oldPrices(data: PageData): OldPrices | null {
+  const upTo = data.performance.periods[0]?.closing;
+  const today = data.performance.valuationDate;
+  if (!upTo || !today || (Date.parse(today) - Date.parse(upTo)) / DAY_MS <= OLD_AFTER_DAYS) return null;
+  return { upTo, next: nextAsk(data) };
 }
 
 /** Years between two ISO dates, by 365.25 days. */

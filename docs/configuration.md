@@ -79,6 +79,10 @@ profile, classification search, revenue split, GLEIF register) and outcome (foun
 failed). A lookup that fails waits before its retry, from one hour up to a week, so a company the
 provider cannot answer does not cost a request on every run.
 
+When the provider answers that you made too many requests, Lens sends it nothing until the time it
+names, which can be the start of the next month; `nextAttemptAt` in `status.json` shows it. The page
+keeps the comparison up to the last day with prices. A new key ends the wait with the next run.
+
 ## Scheduling
 
 The job does not schedule itself. Examples, with the configuration in `/etc/portfolio-lens.env`:

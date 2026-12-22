@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Holding, SortKey } from '../lib/drove';
-  import { sorted } from '../lib/drove';
+  import { top } from '../lib/drove';
   import { long, TOP, shown } from '../lib/lists';
   import { money, moneyShort, percent } from '../lib/format';
   import Num from './Num.svelte';
@@ -22,7 +22,7 @@
     toggle = false
   }: { list: Holding[]; benchmark: string; currency: string; by: SortKey; onsort: (by: SortKey) => void; slots?: number; all?: boolean; ontoggle?: () => void; toggle?: boolean } = $props();
 
-  const rows = $derived(sorted(list, by).slice(0, shown(list.length, all)));
+  const rows = $derived(top(list, by, shown(list.length, all)));
   const max = $derived(Math.max(1, ...list.map((h) => Math.abs(h.effect ?? 0))));
   const nice = $derived.by(() => {
     const mag = Math.pow(10, Math.floor(Math.log10(max)));

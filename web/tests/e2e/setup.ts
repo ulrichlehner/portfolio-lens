@@ -14,6 +14,8 @@ export default function setup() {
   execFileSync('node', ['scripts/embed.mjs', 'fixtures/demo.json', PAGES + 'demo.html'], { cwd: root });
   execFileSync('node', ['scripts/long-names.mjs', 'fixtures/demo.json', 'fixtures/long-names.json'], { cwd: root });
   execFileSync('node', ['scripts/embed.mjs', 'fixtures/long-names.json', PAGES + 'long-names.html'], { cwd: root });
+  execFileSync('node', ['scripts/old-prices.mjs', 'fixtures/long-names.json', 'fixtures/old-prices.json', 'fixtures/no-prices.json'], { cwd: root });
+  for (const name of ['old-prices', 'no-prices']) execFileSync('node', ['scripts/embed.mjs', `fixtures/${name}.json`, `${PAGES}${name}.html`], { cwd: root });
   execFileSync('node', ['scripts/embed.mjs', golden + 'performance.json', PAGES + 'performance.html'], { cwd: root });
   execFileSync('node', ['scripts/embed.mjs', golden + 'standard.json', PAGES + 'standard.html'], { cwd: root });
 }

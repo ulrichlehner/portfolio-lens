@@ -25,7 +25,14 @@ Deno.test("ComparisonDateTest.staleGoldDoesNotCount", () => {
 });
 
 Deno.test("ComparisonDateTest.staleBenchmarkDoesNotCount", () => {
-  assertEquals(comparisonDate(VALUATION, "2026-11-20", null), VALUATION);
+  // since the change keep-comparison-with-old-prices it does not count as stale: the comparison ends on its last day
+  assertEquals(comparisonDate(VALUATION, "2026-11-20", null), "2026-11-20");
+});
+
+Deno.test("comparison date: gold is measured against the benchmark, not against the valuation date", () => {
+  assertEquals(comparisonDate("2026-12-22", "2026-12-11", "2026-12-11"), "2026-12-11");
+  assertEquals(comparisonDate("2026-12-22", "2026-12-11", "2026-12-04"), "2026-12-04");
+  assertEquals(comparisonDate("2026-12-22", "2026-12-11", "2026-12-03"), "2026-12-11");
 });
 
 Deno.test("ComparisonDateTest.withoutBenchmarkPricesTheValuationDate", () => {

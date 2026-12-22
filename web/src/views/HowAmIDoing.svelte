@@ -2,12 +2,13 @@
   import type { PageData, PeriodKind } from '../lib/data';
   import { benchmarkOf, coverage, goldOf, shownPeriods, signalsInOrder, windowOf, years, perYear } from '../lib/data';
   import { day, money, percent } from '../lib/format';
-  import { COVERAGE_WARNING, PERIOD_SHORT, signalWords } from '../lib/words';
+  import { COVERAGE_WARNING, PERIOD_SHORT, signalWords, noComparison } from '../lib/words';
   import Hero from '../components/Hero.svelte';
   import GrowthChart from '../components/GrowthChart.svelte';
   import FigureTile from '../components/FigureTile.svelte';
   import GapDrivers from '../components/GapDrivers.svelte';
   import WorthALook from '../components/WorthALook.svelte';
+  import OldPrices from '../components/OldPrices.svelte';
   import Segmented from '../components/Segmented.svelte';
   import { shared } from '../lib/period.svelte';
   import { keep } from '../lib/route';
@@ -60,12 +61,13 @@
   {#if bench}<div class="bench"><span class="label">Compared with</span> <strong>{benchName}</strong></div>{/if}
   {#if win}<div class="asof">Prices as of {day(win.closing)}</div>{/if}
 </div>
+{#if period}<OldPrices {data} />{/if}
 
 {#if !period || !period.beforeTax}
   <div class="grid">
     <section class="card s12 empty-state">
       <h1 class="display">How am I doing?</h1>
-      <p>{bench ? 'Lens has no comparison for this portfolio yet. It shows one after the next run with prices for the benchmark.' : 'Lens compares your portfolio with a benchmark fund. Set one in the configuration (LENS_BENCHMARK) to see how you are doing.'}</p>
+      <p>{bench ? noComparison(data, benchName) : 'Lens compares your portfolio with a benchmark fund. Set one in the configuration (LENS_BENCHMARK) to see how you are doing.'}</p>
     </section>
   </div>
 {:else}

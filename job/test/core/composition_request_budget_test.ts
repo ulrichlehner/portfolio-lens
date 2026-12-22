@@ -213,3 +213,17 @@ Deno.test("budget: failures in a row back the account off, an answer or success 
   f.clock.advanceSeconds(600);
   assert(budget.acquirePermit(first, 1));
 });
+
+Deno.test("request budget: a new key ends the provider's wait, the same key does not", () => {
+  const f = new Fixture();
+  const budget = f.budget(100);
+  budget.configurationChanged(first, 1n);
+  assert(budget.acquirePermit(first, 1));
+  budget.record(first, result("RATE_LIMITED", f.clock.plusSeconds(10 * DAY)));
+  assertFalse(budget.configurationChanged(first, 1n));
+  assertFalse(budget.acquirePermit(first, 1));
+  assert(budget.configurationChanged(first, 2n));
+  assert(budget.acquirePermit(first, 1));
+  // used units stay counted
+  assertEquals(budget.usage().used, 2);
+});

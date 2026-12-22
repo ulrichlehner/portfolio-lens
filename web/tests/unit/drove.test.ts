@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { PageData, Stretch } from '../../src/lib/data';
-import { addsUp, balance, gapTicks, holdings, sorted, stretchLabel, stretchName, whole } from '../../src/lib/drove';
+import { addsUp, balance, gapTicks, holdings, sorted, top, stretchLabel, stretchName, whole } from '../../src/lib/drove';
 import { droveLine } from '../../src/lib/words';
 
 const data = JSON.parse(readFileSync(new URL('../../../job/test/data/golden/performance.json', import.meta.url), 'utf8')) as PageData;
@@ -27,6 +27,16 @@ describe('holdings', () => {
   it('sorts by size', () => {
     const bySize = sorted(list, 'share');
     expect(bySize[0].share).toBeGreaterThanOrEqual(bySize[1].share);
+  });
+  it('keeps the biggest loser in a cut list, as the last row', () => {
+    const base = { share: 0.05, made: 0, benchmarkMade: 0, partial: false };
+    const many = [...Array.from({ length: 12 }, (_, i) => ({ ...base, uuid: `h${i}`, name: `H${i}`, effect: 10 + i })), { ...base, uuid: 'loser', name: 'Loser', effect: -500 }, { ...base, uuid: 'none', name: 'None', effect: null }];
+    const cut = top(many, 'effect', 10);
+    expect(cut.length).toBe(10);
+    expect(cut[0].uuid).toBe('h11');
+    expect(cut[9].uuid).toBe('loser');
+    expect(top(many, 'effect', many.length)).toEqual(sorted(many, 'effect'));
+    expect(top(many, 'share', 10)).toEqual(sorted(many, 'share').slice(0, 10));
   });
   it('balances helped, cost and the rest to the period gap', () => {
     const net = data.periods.find((p) => p.kind === 'ONE_YEAR')!.beforeTax!.difference;

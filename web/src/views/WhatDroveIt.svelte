@@ -3,9 +3,10 @@
   import { benchmarkOf, shownPeriods, windowOf } from '../lib/data';
   import { addsUp, balance, holdings, type SortKey } from '../lib/drove';
   import { day, money } from '../lib/format';
-  import { droveHeadline, droveLine, PERIOD_LONG, PERIOD_SHORT } from '../lib/words';
+  import { droveHeadline, droveLine, PERIOD_LONG, PERIOD_SHORT, noComparison } from '../lib/words';
   import { shared } from '../lib/period.svelte';
   import { keep } from '../lib/route';
+  import OldPrices from '../components/OldPrices.svelte';
   import Segmented from '../components/Segmented.svelte';
   import GapBars from '../components/GapBars.svelte';
   import HoldingsTable from '../components/HoldingsTable.svelte';
@@ -85,12 +86,13 @@
   {#if bench}<div class="bench"><span class="label">Compared with</span> <strong>{benchName}</strong></div>{/if}
   {#if win}<div class="asof">Prices as of {day(win.closing)}</div>{/if}
 </div>
+{#if period}<OldPrices {data} />{/if}
 
 {#if !period || !period.beforeTax || list.length === 0}
   <div class="grid">
     <section class="card s12 empty-state">
       <h1 class="display">What drove it?</h1>
-      <p>{bench ? 'Lens has no comparison for this portfolio yet. It shows one after the next run with prices for the benchmark.' : 'Lens compares each holding with the same money in a benchmark fund. Set one in the configuration (LENS_BENCHMARK) to see what drove your result.'}</p>
+      <p>{bench ? noComparison(data, benchName) : 'Lens compares each holding with the same money in a benchmark fund. Set one in the configuration (LENS_BENCHMARK) to see what drove your result.'}</p>
     </section>
   </div>
 {:else}

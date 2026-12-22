@@ -64,3 +64,12 @@ Deno.test("ReviewSignalsTest.testBenchmarkMaxDrawdownOfAKnownSeries", () => {
   assertEquals(prices.firstPriceDate(), "2026-01-02");
   assertEquals(eur({}).firstPriceDate(), null);
 });
+
+Deno.test("benchmark prices: the last usable day ends with the exchange rates", () => {
+  assertEquals(eur({ "2026-12-01": d("1"), "2026-12-11": d("1") }).lastUsableDate(), "2026-12-11");
+  assertEquals(eur({}).lastUsableDate(), null);
+  const prices = { "2026-12-01": d("1"), "2026-12-08": d("1"), "2026-12-09": d("1"), "2026-12-21": d("1") };
+  const converted = new BenchmarkPrices(prices, "USD", "EUR", { "2026-12-01": d("0.9") });
+  assertEquals(converted.lastUsableDate(), "2026-12-08");
+  assertEquals(new BenchmarkPrices(prices, "USD", "EUR", {}).lastUsableDate(), null);
+});

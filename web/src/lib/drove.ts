@@ -49,6 +49,16 @@ export function sorted(list: Holding[], by: SortKey): Holding[] {
   });
 }
 
+/**
+ * The rows of a list cut to n: the first by size, or the n largest effects in either direction, shown from helped most
+ * to cost most, so the holdings that cost the most stay in view (change keep-comparison-with-old-prices, D3).
+ */
+export function top(list: Holding[], by: SortKey, n: number): Holding[] {
+  if (by === 'share' || n >= list.length) return sorted(list, by).slice(0, n);
+  const size = (h: Holding) => (h.effect == null ? -1 : Math.abs(h.effect));
+  return sorted([...list].sort((a, b) => size(b) - size(a) || b.share - a.share).slice(0, n), by);
+}
+
 export interface Balance {
   helped: { count: number; sum: number };
   cost: { count: number; sum: number };

@@ -3,7 +3,7 @@
 <!-- The agent keeps this file current. One row per workstream. Newest change first.
      State: planned | active | blocked | review | done. Remove "done" rows after one week. -->
 
-Updated: 2026-12-07 18:40
+Updated: 2026-12-22 19:45
 
 ## Needs you
 
@@ -15,15 +15,7 @@ Updated: 2026-12-07 18:40
 
 | Workstream | State | Next step | Blocker |
 | --- | --- | --- | --- |
-| add-excess-levels (levels for the gap to the benchmark) | done | none (merged as #111, archived) | none |
-| add-bet-scoreboard (core and bets in the Strategy view) | done | none (merged as #109, archived) | none |
-| fix-lead-card-comparison-start | done | none (merged as #107, archived) | none |
-| playbook 0.41.0 and migrations 0013 to 0021 | done | none (merged as #105, #106, #108, #110) | none |
-| add-whats-new (New markers after updates) | done | none (merged as #96, archived in #97) | none |
-| add-page-guide (guide, tour, concepts, How to read) | done | none (merged as #94, archived) | none |
-| ci-parallel-tests | done | none (merged as #93) | none |
-| playbook-update-v0.25.0 | done | none (merged as #91 and #92) | none |
-| playbook-migrations-0008-0011 | done | none (merged as #89) | none |
+| keep-comparison-with-old-prices (old prices, biggest losers, new key) | review | merge the pull request, then archive the change | none |
 
 ## FYI
 

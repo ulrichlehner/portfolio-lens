@@ -38,12 +38,14 @@ The rules come from long-standing practice ([Nielsen's usability heuristics](htt
 1. **Mobile first, at 375 px**, then wider. No horizontal scroll at 320 px on any page, not only the changed one.
 2. **No layout shift.** Media has dimensions or an aspect ratio. Web fonts swap in with metric-matched fallbacks and never block text. Nothing above the content is inserted after the first paint.
 3. **Readable text**: body at least 16 px, lines of 45 to 75 characters, line height about 1.5, contrast per the [checklist](checklist.md).
-4. **Spacing shows the structure**: see section 5.
-5. **Never disable zoom**, text selection or the context menu. Web: form fields render at 16 px or more, or iOS Safari zooms in when one is tapped.
-6. **Respect device edges**: safe areas on notched phones, the dynamic viewport for full-height layers.
-7. **Essentials are visible without interaction.** Hover reveals only extras; on touch everything is reachable another way. Web: gate hover effects on `(hover: hover) and (pointer: fine)`.
-8. **Cards and list rows stay in place.** Hover or press feedback on them changes colour or moves something inside them; the whole card does not lift or jump.
-9. **Print works**: content prints without header, menu and footer; links show their target where it matters.
+4. **Font sizes in `rem`, never `px`**, also in tokens and in the limits of a `clamp()`, so text follows the font size the reader set in the browser. Leave the root (`html`) at its default size, or set it in `%`.
+5. **Fluid type on websites.** Font sizes grow smoothly with the page width instead of jumping at breakpoints: headings and display text clearly, body text a little, labels and captions not at all. Each size is a token with a smallest and a largest value, for example `clamp(1.75rem, 1.336rem + 1.768vw, 2.75rem)`, which runs from 28 px at 375 px to 44 px at 1280 px. How to build it: [checklist](checklist.md#tokens). Dense tools and dashboards keep fixed sizes.
+6. **Spacing shows the structure**: see section 5.
+7. **Never disable zoom**, text selection or the context menu. Web: form fields render at 16 px or more, or iOS Safari zooms in when one is tapped.
+8. **Respect device edges**: safe areas on notched phones, the dynamic viewport for full-height layers.
+9. **Essentials are visible without interaction.** Hover reveals only extras; on touch everything is reachable another way. Web: gate hover effects on `(hover: hover) and (pointer: fine)`.
+10. **Cards and list rows stay in place.** Hover or press feedback on them changes colour or moves something inside them; the whole card does not lift or jump.
+11. **Print works**: content prints without header, menu and footer; links show their target where it matters.
 
 ## 5. Spacing and grouping
 

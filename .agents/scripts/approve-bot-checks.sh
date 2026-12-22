@@ -14,6 +14,13 @@ while read -r sha url title; do
   for id in $(gh api "repos/$repo/actions/runs?status=action_required&head_sha=$sha&per_page=50" \
     --jq '.workflow_runs[].id' 2>/dev/null); do
     gh api -X POST "repos/$repo/actions/runs/$id/approve" >/dev/null 2>&1 || { echo "- $title: $url"; break; }
+    echo "$sha" >&3
   done
-done
+done 3> "${TMPDIR:-/tmp}/approved.$$"
+# Approved checks: let release-ready.yml wait for them, so the release PR says when it is safe to merge.
+if [ -s "${TMPDIR:-/tmp}/approved.$$" ] && [ -f .github/workflows/release-ready.yml ]; then
+  ref="$(gh api "repos/$repo" --jq .default_branch 2>/dev/null)" && [ -n "$ref" ] &&
+    gh api -X POST "repos/$repo/actions/workflows/release-ready.yml/dispatches" -f ref="$ref" >/dev/null 2>&1 || :
+fi
+rm -f "${TMPDIR:-/tmp}/approved.$$"
 exit 0

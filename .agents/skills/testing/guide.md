@@ -26,7 +26,7 @@ Test the code this project owns. Some projects wrap code that another repository
 ## When to write tests
 
 1. **Behaviour change.** Every OpenSpec scenario gets at least one test that checks its WHEN and THEN. Add the tests as tasks in `tasks.md`.
-2. **Bug fix.** Test first. Write a test that fails because of the bug, see it fail, then fix the code and see it pass.
+2. **Bug fix.** Test first. Write a test that fails because of the bug and run it before you touch the code. Then fix the code and see it pass. Name both runs in your report: "failed before the fix, passes now".
 3. **Refactor.** No new tests. The existing tests must pass without change.
 4. **Small fix without OpenSpec.** Add a unit test when the fix changes what code does.
 
@@ -42,7 +42,7 @@ Test the code this project owns. Some projects wrap code that another repository
 ## Run
 
 1. Run tests in the dev container only: `./agent sh -c '<test command>'`, an editor task, or CI. Put every test tool in `.devcontainer/Dockerfile`.
-2. List one command per level in a `## Tests` section of the project `AGENTS.md`, above the playbook block. A level the project does not have: `none - <reason>`.
+2. List one command per level in a `## Tests` section of the project `AGENTS.md`, above the playbook block. A level the project does not have: `none - <reason>`. Keep the bug-fix line of the example: that section is read in every session, this guide only when opened.
 3. With the `dev-tooling` guide: give VS Code and Zed the same test tasks (`Test: unit`, `Test: integration`, `Test: e2e`, `Test: all`) and one debug config `Tests (debug)`. `editor-check.sh` compares the names.
 4. CI runs the same commands in the same dev container on every PR (for example with `devcontainers/ci`). Give the job a stable name, such as `test`, whatever the language, and make it a required check (`github-setup` skill; session start reminds you while it is not).
    Add no step that the editor does not run too (no `chmod` on the Docker socket, no extra `runArgs`): CI must start the container exactly as VS Code does.
@@ -54,6 +54,7 @@ Test the code this project owns. Some projects wrap code that another repository
 ## Tests
 
 Run in the dev container: `./agent sh -c '<command>'`.
+Bug fix: test first. Write a test that fails because of the bug, run it alone and read the failure, then fix the code. Report both runs.
 
 - Unit: `npm test`
 - Integration: `npm run test:integration` (starts Postgres with Testcontainers)
@@ -66,7 +67,7 @@ Run in the dev container: `./agent sh -c '<command>'`.
 To set it up:
 
 1. Find the project's test commands: package scripts, `Makefile`, CI workflows, the stack's default runner.
-2. Add a `## Tests` section to `AGENTS.md`, above the playbook block: one command per level (unit, integration, end-to-end, all). Same format as in "Run" above.
+2. Add a `## Tests` section to `AGENTS.md`, above the playbook block: the bug-fix line and one command per level (unit, integration, end-to-end, all). Same format as the example above.
 3. Make each command run in the dev container: `./agent sh -c '<command>'`. Move missing test tools into `.devcontainer/Dockerfile`.
 4. If the `dev-tooling` guide is adopted: add the test tasks (`Test: unit`, `Test: integration`, `Test: e2e`, `Test: all`) and a `Tests (debug)` config to both editors. Leave out levels the project does not have.
 5. If CI does not run the project's own tests on PRs (see "Scope"), add a job that runs them in the dev container, for example with `devcontainers/ci`. Pin the action by commit SHA. It becomes a required check: say so in the PR.

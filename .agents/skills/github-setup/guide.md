@@ -5,17 +5,17 @@ description: Use when setting up a new repo, adopting the playbook, or asked abo
 
 # GitHub setup
 
-One standard for every repo, so Conventional Commits, releases and agents work together (ADR 0018). It is a guide: a project gets its workflows and settings only after the user chose it.
+One standard for every repo, so Conventional Commits, releases and agents work together. It is a guide: a project gets its workflows and settings only after the user chose it.
 
 ## The standard
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Merge methods | squash only | One commit per PR. Its message is the PR title, a Conventional Commit, so release-please reads one clean line per change. |
+| Merge methods | squash only (plus merge commits where the project merges an upstream) | One commit per PR. Its message is the PR title, a Conventional Commit, so release-please reads one clean line per change. |
 | Squash commit | title = PR title, body = PR body | The PR description is kept in history. |
 | Branches | delete after merge, auto-merge on, no "update branch" prompt | Less manual work. Branches need not be up to date: squash merge and the PR checks are enough. |
-| Default branch ruleset | PR required, no force-push, no deletion, linear history, conversations resolved | Every change is reviewed and checked. |
-| Required checks | every CI job that ran on the last 5 PRs (any language or build tool), plus `dependencies`, `secrets` and `review-replies` | Red or running CI cannot merge. A PR cannot merge before the PRs it depends on (ADR 0023). Session start asks when one is missing. |
+| Default branch ruleset | PR required, no force-push, no deletion, linear history (not with upstream merges), conversations resolved | Every change is reviewed and checked. |
+| Required checks | every CI job that ran on the last 5 PRs (any language or build tool), plus `dependencies`, `secrets` and `review-replies` | Red or running CI cannot merge. A PR cannot merge before the PRs it depends on. Session start asks when one is missing. |
 | Approvals | 0 for a solo repo, 1+ for a team | A solo developer cannot approve their own PR. |
 | Bypass | repository admins, through a PR only | PRs opened by GitHub Actions (release-please) do not trigger CI, so their checks never report. An admin can still merge them. |
 | Security | Dependabot alerts and security updates, secret scanning with push protection, CodeQL default setup | Known vulnerabilities and leaked keys are caught without extra tools. Free on public repos; skipped where a private repo lacks GitHub Advanced Security. |
@@ -35,6 +35,12 @@ As an agent: never apply without the user's confirmation. These settings affect 
 Ask only when session start lists differences (`--check`, daily, read-only): offer once: "Apply now" (`--yes`, or the user runs the command) or "Don't ask again" (`--dismiss`, kept in `.agents/playbook.lock`; commit it). No answer: add "Run ./agent github-setup" to "Needs you" in `.agents/STATUS.md`; session start then stays quiet about it. A new difference asks again.
 A private repo on GitHub Free has no rulesets (GitHub answers 403). The command then says so, skips the ruleset and required checks, and applies the rest. GitHub then also keeps auto-merge off; the command reads the setting back and says so. Dependabot PRs then wait for a person: `dependabot-automerge` merges only when the default branch requires checks. CI still runs on every PR, but nothing blocks a merge on red checks or open threads; check them yourself before you merge. With GitHub Pro, Team or Enterprise, or a public repo, run it again.
 Admins can still bypass the ruleset in a PR (needed for bot PRs whose checks never run). GitHub then offers "Merge without waiting for requirements"; do not use it for PRs whose checks run.
+
+## Upstream merges
+
+When do I need this? When the project takes over new versions from another project more than once: a fork, or a template or theme that keeps getting updates. A squash drops the link to the upstream history, so the next upstream version conflicts in files nobody touched. A real merge commit keeps that link. A normal project, or a template copied once and never updated, does not need it.
+
+The command asks once where it sees an `upstream` remote, a GitHub fork or merge commits on the default branch, and keeps the answer in `.agents/playbook.lock` (commit it). The menu can switch it in any repo. Agents and CI pass `--upstream-merges` or `--no-upstream-merges`. Undecided without a terminal, merge commits stay as they are. With it on, squash stays the normal way, merge commits are allowed for upstream PRs, and the ruleset does not require a linear history.
 
 ## Adopt
 

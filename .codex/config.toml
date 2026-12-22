@@ -1,0 +1,4 @@
+# Codex reads this in trusted projects. Codex 0.176 and later list skills by name only, so it picks a skill only
+# when its name matches the task. Playbook skills say when to use them in their description: show it.
+[features]
+omit_skill_descriptions = false

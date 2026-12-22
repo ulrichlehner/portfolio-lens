@@ -20,9 +20,12 @@ Nothing is installed on the host (the developer's own computer). Every dev tool 
 - **A dev server answers 403 or is unreachable from another container** (browser tests, audits). By default it listens only on `localhost` inside its own container and may reject unknown host names. Bind it to `0.0.0.0`, and add the host name the other container uses (for example the Compose service name or `host.docker.internal`) to the server's allowed hosts.
 - **TLS calls fail in a slim image.** Install `ca-certificates`.
 - **Scripts that read host paths** (system fonts, files outside the repo) fail in the container. Take inputs from the repo or a package.
-- **Git asks for a password in the container.** The host's SSH agent has no key to forward. Add the key to the host agent, then reopen the container.
+- **Git asks for a password or says "Permission denied (publickey)" in the container.** The sandbox reaches GitHub over HTTPS with the gh login, since the sandbox and Zed have no host SSH agent. Run `gh auth login --no-expiring` once in the container (kept in the login volume) or pass `GH_TOKEN`. For other hosts, add the key to the host agent and use VS Code, which forwards it.
 - **Compose in the dev container mounts an empty folder** when the workspace sits at a path the host daemon does not know. Mount the workspace at the host path (`${localWorkspaceFolder}`).
 - **The editor shows missing types** when dependencies live in a container volume. Trust the checks in the container, or open the editor in the dev container.
+- **Zed's debugger lists the VS Code launchers, and they fail.** With an empty `.zed/debug.json` Zed reads `.vscode/launch.json`, but it cannot run VS Code-only types such as `node-terminal`. Put servers in `.zed/tasks.json` and keep at least one real config in `.zed/debug.json`.
+- **A debugger in the dev container cannot attach to `host.docker.internal:<port>`.** Node's inspector accepts only a `localhost` or IP Host header. Publish the inspector on the host's `127.0.0.1` and forward `localhost:<port>` in the container to it.
+- **A task needs a secret** (API key, client secret). The container's home is lost on a rebuild, and files on the host are out of its reach. Keep it in `.env` at the project root (the installer ignores it) and name the keys in `.env.example`. A task that misses a value asks for it with hidden input and writes it there.
 - **Settings turn yellow after an editor update**: editors rename settings and extensions drop them. Fix every warning in the editor config files after an update.
 
 ## Adopt

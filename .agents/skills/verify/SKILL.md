@@ -20,7 +20,7 @@ If you find checks that AGENTS.md does not list, propose adding them to a "Check
 ## Run
 
 1. Run only the checks that cover the changed files first. Run the full suite once at the end.
-2. Run tests in the dev container: `./agent sh -c '<command>'`.
+2. Run each check the way the project's AGENTS.md says. Where it names no way, use the dev container: `./agent sh -c '<command>'`.
 3. If a check fails, fix it if your change caused it. Do not skip, disable or weaken a test to make it pass.
 4. If a check was already failing before your change, report it. Do not fix unrelated failures without asking.
 5. For UI changes, add a screenshot or a short description of what you looked at.

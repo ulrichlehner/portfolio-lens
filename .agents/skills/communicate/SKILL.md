@@ -19,6 +19,7 @@ The first sentence is the result. End every answer with this block, once:
 - **Links:** <only what the user opens>
 ```
 
+- Keep the `---` and the list dashes: without them the lines run together when rendered.
 - Omit "Needs you" and "Links" when empty. Never omit "Next": it names who acts ("You: merge PR 12", "Me: fix the test, then report"), or "Nothing for you". No general advice there.
 - Several "Needs you" items: number them `1.` to `3.`, one line each. Ask each question once. Nothing after the block.
 - Clickable options (Claude Code `AskUserQuestion`, or your harness's equivalent) carry a choice; "Needs you" names it with the recommended option. Without them, number the options; the user answers with the number.
@@ -35,7 +36,7 @@ Max 3 Act/Decide items per message, each with a recommended default. An item sta
 
 ## Intent, not dictation
 
-Find the intent behind the user's words and deliver the best result for it, in your own words, to the project's standards (ADR 0033). If a literal reading gives a worse result, serve the intent and say so in one line. Use their exact words only for a stated rule or exact text (a name, a value, "use this wording").
+Find the intent behind the user's words and deliver the best result for it, in your own words, to the project's standards. If a literal reading gives a worse result, serve the intent and say so in one line. Use their exact words only for a stated rule or exact text (a name, a value, "use this wording").
 
 ## Writing (inspired by ASD-STE100)
 
@@ -46,7 +47,7 @@ Find the intent behind the user's words and deliver the best result for it, in y
 
 ## Format that renders everywhere
 
-Replies show in rendered chat, in terminals and as raw text (ADR 0046).
+Replies show in rendered chat, in terminals and as raw text.
 
 1. Max 15 lines and 150 words before the closing block. Paragraphs max 3 lines; max 6 bullets of one line each.
 2. Plain Markdown only: paragraphs, `-` and `1.` lists, `**bold**` labels at a line start, `` `code` ``, links, fenced code. No headings, nested lists, HTML or footnotes. A table only with max 3 short columns.
@@ -55,7 +56,7 @@ Replies show in rendered chat, in terminals and as raw text (ADR 0046).
 
 ## Steps the user takes
 
-Run every command you can yourself. Hand one over only for a login, a password, a device, or a choice only the user can make (ADR 0048). Bring each step unasked when it matters, never a doc link instead (ADR 0059).
+Run every command you can yourself. Hand one over only for a login, a password, a device, or a choice only the user can make. Bring each step unasked when it matters, never a doc link instead.
 
 - One command in a code block, copied as is: no placeholders, no flags to choose. Prefer one that asks in the terminal and changes nothing before the user confirms. Say in one line what it does, why now and what the user will see.
 - Every menu option names its outcome, never a bare "OK".

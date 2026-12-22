@@ -1,0 +1,7 @@
+{
+  "id": "agent-home",
+  "version": "1.1.0",
+  "name": "Login volume owner",
+  "description": "At each start: node takes the project folder's owner where the project is not writable (Linux), and agent-home-init hands the login volume to node. Zed runs feature start steps but not the image's own.",
+  "entrypoint": "/usr/local/bin/agent-start"
+}

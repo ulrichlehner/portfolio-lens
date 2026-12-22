@@ -5,7 +5,7 @@ description: Use when you write or change a README, doc, site copy, blog post, r
 
 # Write docs
 
-The reader is busy and remembers little. Every doc must work on a first quick read (ADR 0029).
+The reader is busy and remembers little. Every doc must work on a first quick read.
 
 ## Limits (checked by `sh .agents/scripts/docs-check.sh`)
 
@@ -23,7 +23,7 @@ The reader is busy and remembers little. Every doc must work on a first quick re
 
 ## Sound human
 
-Text that reads like an LLM wrote it loses the reader's trust (ADR 0054). This applies to every text a person reads: docs, READMEs, site copy, blog posts, release notes, commit and PR text.
+Text that reads like an LLM wrote it loses the reader's trust. This applies to every text a person reads: docs, READMEs, site copy, blog posts, release notes, commit and PR text.
 
 1. **No em-dash.** No en-dash as punctuation either; a range such as 3–5 is fine. Use a period, comma, colon or parentheses. Checked by `docs-check.sh` and `pr-text.sh`.
 2. **No filler openers or closers:** "In today's fast-paced world", "Let's dive in", "In conclusion", "I hope this helps".

@@ -1,12 +1,14 @@
 #!/bin/sh
 # Optional guides (ADR 0047): standards a project adopts only when they fit. The list is .agents/guides.md;
 # choices are "guide <name> <state>" lines in .agents/playbook.lock. States: wanted (chosen, not set up yet),
-# adopted (set up, its check runs in CI), declined, offered (session start offered it once; the user did not
-# decide). A guide with no line is open: session start offers it once, then records it as offered.
+# adopted (set up, its check runs in CI), declined, offered (the installer saw it open; the user did not decide yet).
+# A guide with no line is open. The installer records open guides as offered, with "offer-until <epoch seconds>":
+# session start offers them for 7 days, once per clone, and never writes the lock itself.
 #
 #   sh .agents/scripts/guides.sh                    every guide with its state and what it brings
 #   sh .agents/scripts/guides.sh --open             guides nobody chose yet; "(already set up)" when the check passes
-#   sh .agents/scripts/guides.sh --offer            like --open, and record each as offered (session start)
+#   sh .agents/scripts/guides.sh --offer            undecided guides while the offer runs; writes nothing (session start)
+#   sh .agents/scripts/guides.sh --mark-offered     record open guides as offered and start the offer (the installer)
 #   sh .agents/scripts/guides.sh --undecided        open and offered guides (./agent guides, the installer)
 #   sh .agents/scripts/guides.sh --keep-met         adopt every open guide whose check already passes; print "- <name>"
 #   sh .agents/scripts/guides.sh --wanted           guides the user chose that are not set up yet
@@ -49,6 +51,11 @@ set_state() {
     awk '$1!="version" && $1!="harness" && $1!="migrated" && $1!="guide"' "$lock"
   } > "$lock.tmp" && mv "$lock.tmp" "$lock"
   link "$name"
+}
+# Start the offer: session start offers undecided guides for 7 days from now.
+offer_window() {
+  { awk 'length($1) != 64 && $1 != "offer-until"' "$lock"; printf 'offer-until %s\n' "$(( $(date +%s) + 604800 ))"
+    awk 'length($1) == 64' "$lock"; } > "$lock.tmp" && mv "$lock.tmp" "$lock"
 }
 
 # SKILL.md, and the .claude/skills link, exist only while a guide is adopted.
@@ -101,13 +108,23 @@ case "${1:-}" in
     entries | while IFS="$(printf '\t')" read -r name sum _; do
       printf -- '- %s (%s): %s\n' "$name" "$(state "$name")" "$sum"
     done ;;
+  --mark-offered)
+    new=0
+    for name in $(entries | cut -f1); do
+      [ "$(state "$name")" = open ] && { set_state "$name" offered; new=1; }
+    done
+    [ "$new" -eq 0 ] || offer_window ;;
   --open | --offer | --undecided)
+    if [ "$1" = --offer ]; then
+      ends="$(awk '$1=="offer-until" {print $2}' "$lock" 2>/dev/null | head -n 1)"
+      case "$ends" in '' | *[!0-9]*) exit 0 ;; esac
+      [ "$(date +%s)" -le "$ends" ] || exit 0
+    fi
     entries > "${TMPDIR:-/tmp}/guides.$$"
     while IFS="$(printf '\t')" read -r name sum chk; do
-      case "$(state "$name")" in open) ;; offered) [ "$1" = --undecided ] || continue ;; *) continue ;; esac
+      case "$(state "$name")" in open) ;; offered) [ "$1" != --open ] || continue ;; *) continue ;; esac
       hint=""; passes "$chk" && hint=" (already set up)"
       printf -- '- %s: %s%s\n' "$name" "$sum" "$hint"
-      [ "$1" != --offer ] || set_state "$name" offered
     done < "${TMPDIR:-/tmp}/guides.$$"
     rm -f "${TMPDIR:-/tmp}/guides.$$" ;;
   --wanted)
@@ -115,7 +132,8 @@ case "${1:-}" in
       [ "$(state "$name")" = wanted ] && printf -- '- %s: %s\n' "$name" "$sum"
     done; exit 0 ;;
   --adopted) [ "$(state "${2:?usage: guides.sh --adopted NAME}")" = adopted ] ;;
-  --set) set_state "${2:?usage: guides.sh --set NAME STATE}" "${3:?usage: guides.sh --set NAME STATE}" ;;
+  --set) set_state "${2:?usage: guides.sh --set NAME STATE}" "${3:?usage: guides.sh --set NAME STATE}"
+    [ "$3" != open ] || offer_window ;;
   --check)
     fail=0
     entries > "${TMPDIR:-/tmp}/guides.$$"

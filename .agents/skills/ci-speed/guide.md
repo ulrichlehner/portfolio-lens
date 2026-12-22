@@ -23,8 +23,8 @@ CI budget: 20 min - the e2e suite drives three browsers.
 
 Session start runs it once a day as part of due maintenance (`maintain` skill). When it lists a slowdown:
 
-1. Find the cause. Compare a slow run with a fast one: `gh run view <id> --json jobs` gives every step's time. Look for a cache that misses ("Cache not found"), a step that grew, a new job, more tests, a slower runner, a queue wait.
-2. If the cause is real growth that the project needs (for example many new tests), make it faster with the steps below anyway, and run them in parallel if that is not enough.
+1. Find the cause. Compare a slow run with a fast one: `gh api repos/{owner}/{repo}/actions/runs/<id>/jobs` gives every step's time. Look for a cache that misses ("Cache not found"), a step that grew, a new job, more tests, a slower runner, a queue wait.
+2. If the cause is real growth that the project needs (for example many new tests), make it faster with the steps below anyway. Run them in parallel if that is not enough.
 3. Fix it in a PR: `ci: <what>`, with times before and after (`ci-time.sh --report`, or the run times of the PR) as evidence.
 4. If nothing can be fixed now, write the cause in `.agents/STATUS.md` FYI. Tell the user only when it needs a decision (for example a paid larger runner).
 

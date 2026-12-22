@@ -24,7 +24,7 @@ Report when the cause is in the playbook, not in this project:
 - the user corrects a behaviour that the playbook caused;
 - you are about to edit a managed file or add a local override to get around the playbook.
 
-Not: project-only needs, one-off mistakes, questions. Do it yourself, without asking first (ADR 0058):
+Not: project-only needs, one-off mistakes, questions. Do it yourself, without asking first. The script files the issue only where the user maintains the playbook; elsewhere it prints a link, and the user decides:
 
 1. `sh .agents/scripts/upstream-report.sh find <3-5 key words>`. If an issue matches, use `add <number> <file>` below instead of `new`.
 2. Write the body to a temp file: problem, where it happens (playbook file and version), proposed fix in words. The repo is public: describe the general case. Replace project names, code, paths, people, hosts and data with generic words.

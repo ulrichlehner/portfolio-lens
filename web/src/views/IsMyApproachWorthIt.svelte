@@ -2,8 +2,9 @@
   import type { PageData } from '../lib/data';
   import { benchmarkOf, perYear, windowOf, years as yearsBetween } from '../lib/data';
   import { bets as betsOf, drops, holdingCount, verdictWords } from '../lib/approach';
+  import OldPrices from '../components/OldPrices.svelte';
   import { money, percent, points } from '../lib/format';
-  import { approachHeadline, levelWords, yearsLine } from '../lib/words';
+  import { approachHeadline, levelWords, yearsLine, noComparison } from '../lib/words';
   import YearBars from '../components/YearBars.svelte';
   import Num from '../components/Num.svelte';
   import { long, shown, TOP } from '../lib/lists';
@@ -76,11 +77,12 @@
 </script>
 
 <main>
+{#if facts}<OldPrices {data} />{/if}
 {#if !facts || !since}
   <div class="grid">
     <section class="card s12 empty-state">
       <h1 class="display">Is my approach worth it?</h1>
-      <p>{bench ? 'Lens has no comparison for this portfolio yet. It shows one after the next run with prices for the benchmark.' : 'Lens compares your mix with holding one benchmark fund. Set one in the configuration (LENS_BENCHMARK) to see whether your approach is worth it.'}</p>
+      <p>{bench ? noComparison(data, benchName) : 'Lens compares your mix with holding one benchmark fund. Set one in the configuration (LENS_BENCHMARK) to see whether your approach is worth it.'}</p>
     </section>
   </div>
 {:else}

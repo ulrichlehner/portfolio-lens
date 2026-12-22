@@ -429,6 +429,11 @@ export class LensRun {
         settings.requestBudget,
       );
       session.budget().restore(state.budget);
+      // before the first request, so a new key ends the waits of the earlier one for the prices of this run too (change
+      // keep-comparison-with-old-prices, D4); without a key the earlier one stays known
+      const earlierKey = state.budget.accounts.some((a) => a.configuration !== 0n);
+      const keyChanged = settings.eulerpoolKey != null &&
+        session.budget().configurationChanged(ACCOUNT, state.keyRevision(settings.eulerpoolKey)) && earlierKey;
 
       // the benchmark first: a new price day changes the fingerprint and so recalculates the page
       const reportingCurrency = model.holdings.reportingCurrency;
@@ -466,7 +471,7 @@ export class LensRun {
 
       // skip when nothing changed and no provider work is due
       if (
-        state.fingerprint === fingerprint && state.nextDueAt != null &&
+        !keyChanged && state.fingerprint === fingerprint && state.nextDueAt != null &&
         instantMillis(started) < instantMillis(state.nextDueAt) && exists(join(outputDir, MAIN_PAGE))
       ) {
         logger.info("inputs unchanged and no provider work due; page left as it is");
@@ -504,6 +509,8 @@ export class LensRun {
       for (const attempt of state.attempts) {
         if (olderRules && !attempt.noComposition && attempt.retryAt !== "-1000000000-01-01T00:00:00Z") continue;
         if (compositionMissing(store, attempt)) continue;
+        // a wait of the earlier key does not hold for the new one
+        if (keyChanged && instantMillis(attempt.retryAt) > instantMillis(started)) continue;
         session.coordinator().restore(ACCOUNT, attempt);
       }
 
@@ -532,7 +539,7 @@ export class LensRun {
           },
         });
         // a company whose answer failed waits for its backoff, also across runs
-        enrichment.restoreFailedLookups(state.failedLookups);
+        if (!keyChanged) enrichment.restoreFailedLookups(state.failedLookups);
         const futures = new Map<CompositionInstrument, Promise<Refresh>>();
         for (const fund of funds) futures.set(fund, session.refresh(ACCOUNT, fund, false));
         // the benchmark fund's composition for the split into core and bets: the same store, cadence and budget as a
@@ -845,17 +852,20 @@ export class LensRun {
     // D2); open lots stay on the valuation date, PP gives their value only for it
     const goldCompared = benchmark.prices != null && settings.benchmark != null && settings.gold != null &&
       gold.prices != null;
-    const closing = comparisonDate(
+    const compared = comparisonDate(
       date,
-      benchmark.prices != null ? benchmark.lastPriceDate : null,
-      goldCompared ? gold.lastPriceDate : null,
+      benchmark.prices?.lastUsableDate() ?? null,
+      goldCompared ? gold.prices!.lastUsableDate() : null,
     );
-    if (closing < date) logger.info(`performance: compared up to ${closing}, the newest price day of the yardsticks`);
     const client = new PpClient(settings.ppUrl, settings.ppToken!, this.#environment.http);
     const file = model.file.id;
     try {
       const trades = await client.trades(file, currency);
-      const periods = periodsOf(closing, firstTradeDate(trades));
+      const firstTrade = firstTradeDate(trades);
+      // prices that end before the first trade leave nothing to compare: the returns then run to the valuation date
+      const closing = firstTrade != null && compared < firstTrade ? date : compared;
+      if (closing < date) logger.info(`performance: compared up to ${closing}, the newest price day of the yardsticks`);
+      const periods = periodsOf(closing, firstTrade);
       if (periods.length === 0) {
         logger.info("performance: no trades in the file, no period evaluated");
         return {
@@ -900,7 +910,7 @@ export class LensRun {
       // the portfolio before taxes from short intervals, only with prices to compare with (change benchmark-best-
       // practice, design D2); a recalculation reads them again, because a changed file can change any of them
       const intervals = benchmark.prices != null
-        ? await this.#intervals(client, file, currency, periods, closing, start)
+        ? await this.#intervals(client, file, currency, periods, closing, date, start)
         : NO_INTERVALS;
       const monthly = intervals.returns;
       const dividends = intervals.dividends;
@@ -1110,7 +1120,8 @@ export class LensRun {
     file: string,
     currency: string,
     periods: readonly Period[],
-    valuation: string,
+    closing: string,
+    today: string,
     start: string | null,
   ): Promise<Intervals> {
     const since = periods.find((p) => p.kind === "SINCE_FIRST_TRADE" && p.available);
@@ -1119,7 +1130,7 @@ export class LensRun {
     const openings = periods.filter((p) => p.available).map((p) => p.opening);
     // the compared window opens on a boundary too, so its return before taxes is linked from whole intervals
     if (start != null) openings.push(start);
-    const bounds = boundaries(first, valuation, openings);
+    const bounds = boundaries(first, closing, openings);
     const intervals: Interval[] = [];
     const dividends = new Map<string, Dividend[]>();
     const instrumentIntervals = [];
@@ -1164,9 +1175,18 @@ export class LensRun {
         missingIncome++;
       }
     }
+    // from the comparison date to today, so the price history of the positions reaches today's price
+    if (closing < today) {
+      try {
+        instrumentIntervals.push(intervalOf(await client.instrumentReturns(file, closing, today, currency)));
+      } catch (e) {
+        if (!(e instanceof PpException)) throw e;
+        if (isFatalPp(e)) throw e;
+      }
+    }
     if (missingIncome > 0) logger.warning(`performance: ${missingIncome} intervals without dividend data`);
     return {
-      returns: new MonthlyReturns(first, valuation, intervals),
+      returns: new MonthlyReturns(first, closing, intervals),
       dividends,
       instruments: new InstrumentReturns(instrumentIntervals),
     };

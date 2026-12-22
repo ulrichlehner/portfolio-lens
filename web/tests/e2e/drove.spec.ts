@@ -63,8 +63,15 @@ test('the chart reads out a stretch with the keyboard', async ({ page }) => {
 
 test('holdings sort by effect or by size, and the sort stays after a reload', async ({ page }) => {
   await page.goto(url('demo'));
-  const effects = await rows(page).locator('td.val').allInnerTexts();
-  expect(effects[0]).toMatch(/^\+/);
+  // the cut list holds the largest effects in either direction, from helped most to cost most
+  const values = async () => (await rows(page).locator('td.val').allInnerTexts()).filter((t) => t.includes('€')).map((t) => Number(t.replace('−', '-').replace(/[€,+]/g, '')));
+  const cut = await values();
+  expect(cut).toEqual([...cut].sort((a, b) => b - a));
+  await page.getByRole('button', { name: /^Show all \d+ holdings$/ }).click();
+  const every = await values();
+  expect(cut[cut.length - 1]).toBe(Math.min(...every));
+  expect(cut).toContain(every.reduce((a, v) => (Math.abs(v) > Math.abs(a) ? v : a), 0));
+  await page.getByRole('button', { name: 'Show the top 10' }).click();
   await page.getByRole('button', { name: 'Biggest holdings' }).click();
   await expect(page.getByRole('button', { name: 'Biggest holdings' })).toHaveAttribute('aria-pressed', 'true');
   const first = await rows(page).first().locator('.nm').innerText();

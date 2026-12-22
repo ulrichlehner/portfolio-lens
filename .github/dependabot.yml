@@ -36,8 +36,9 @@ updates:
     commit-message: { prefix: fix, prefix-development: chore, include: scope }
 
   # Tools in .devcontainer/Dockerfile. The playbook image line is set by playbook updates.
+  # Dependabot names images without the registry, so the ignore rule has no "ghcr.io/".
   - package-ecosystem: docker
     directory: /.devcontainer
-    ignore: [{ dependency-name: "ghcr.io/ulrichlehner/agent-playbook/devcontainer" }]
+    ignore: [{ dependency-name: "ulrichlehner/agent-playbook/devcontainer" }]
     schedule: { interval: weekly }
     commit-message: { prefix: chore, include: scope }

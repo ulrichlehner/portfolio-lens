@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { levelWords, noComparison, oldPricesLine, signalWords } from '../../src/lib/words';
-import { oldPrices, signalsInOrder, shownPeriods, type PageData } from '../../src/lib/data';
+import { defaultPeriod, oldPrices, signalsInOrder, shownPeriods, type PageData } from '../../src/lib/data';
 
 const data = JSON.parse(readFileSync(new URL('../../../job/test/data/golden/performance.json', import.meta.url), 'utf8')) as PageData;
 
@@ -24,6 +24,12 @@ describe('wording', () => {
 
   it('shows only available periods', () => {
     expect(shownPeriods(data).map((p) => p.kind)).toContain('ONE_YEAR');
+  });
+
+  it('opens with all of it, else with the longest period that can be compared', () => {
+    expect(defaultPeriod(['YEAR_TO_DATE', 'ONE_YEAR', 'THREE_YEARS', 'SINCE_FIRST_TRADE'])).toBe('SINCE_FIRST_TRADE');
+    expect(defaultPeriod(['YEAR_TO_DATE', 'ONE_YEAR', 'THREE_YEARS'])).toBe('THREE_YEARS');
+    expect(defaultPeriod(['YEAR_TO_DATE'])).toBe('YEAR_TO_DATE');
   });
 });
 

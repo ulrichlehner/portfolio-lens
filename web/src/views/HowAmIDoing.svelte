@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PageData, PeriodKind } from '../lib/data';
-  import { benchmarkOf, coverage, goldOf, shownPeriods, signalsInOrder, windowOf, years, perYear } from '../lib/data';
+  import { benchmarkOf, coverage, defaultPeriod, goldOf, shownPeriods, signalsInOrder, windowOf, years, perYear } from '../lib/data';
   import { day, money, percent } from '../lib/format';
   import { COVERAGE_WARNING, PERIOD_SHORT, signalWords, noComparison } from '../lib/words';
   import Hero from '../components/Hero.svelte';
@@ -19,7 +19,7 @@
   const initial = (): PeriodKind => {
     const kinds = shownPeriods(data).filter((p) => p.beforeTax).map((p) => p.kind);
     if (shared.period && kinds.includes(shared.period)) return shared.period;
-    return kinds.includes('ONE_YEAR') ? 'ONE_YEAR' : (kinds[0] ?? 'ONE_YEAR');
+    return defaultPeriod(kinds);
   };
   let kind = $state<PeriodKind>(initial());
   function pick(id: PeriodKind) {

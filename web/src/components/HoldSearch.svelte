@@ -268,6 +268,22 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* on a phone the name has the row to itself, with how it is held below */
+  @media (max-width: 719px) {
+    .picks button {
+      grid-template-columns: minmax(0, 1fr) 4em;
+      gap: 0 12px;
+      padding: 6px 8px;
+    }
+    .picks .rm {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .picks .rv {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+  }
   @media (min-width: 1040px) {
     .hold {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

@@ -290,7 +290,8 @@
       gap: 32px;
     }
     .answer {
-      height: 184px;
+      /* cuts the fourth row, which shows that the list scrolls */
+      height: 200px;
       border-top: 0;
       border-left: 1px solid var(--line);
       padding: 0 0 0 32px;

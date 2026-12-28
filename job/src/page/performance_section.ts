@@ -35,7 +35,15 @@ import {
   signum,
   viewLink,
 } from "./performance_format.ts";
-import { type Compare, compareOf, type Drivers, kindExcesses, LABELS, valueChange } from "./performance_facts.ts";
+import {
+  type Compare,
+  compareOf,
+  type Drivers,
+  driversBenchmark,
+  kindExcesses,
+  LABELS,
+  valueChange,
+} from "./performance_facts.ts";
 import { benchmarkLabel, comparedUpTo, growthOf as _growthOf, type PerformanceInput } from "./performance_input.ts";
 import { type Chip, chips as chipsOf, countChip } from "./review_section.ts";
 import * as Texts from "./texts.ts";
@@ -588,7 +596,8 @@ export class PerformanceSection {
     const withBenchmark = benchmarkReturn != null ? benchmark : null;
     // what lifts and drags against the benchmark comes before the contributors (spec "Largest contributors")
     const rankings: Table[] = [];
-    if (withBenchmark != null) rankings.push(this.#excessRanking(result, withBenchmark));
+    const drivenBy = driversBenchmark(benchmark);
+    if (drivenBy != null) rankings.push(this.#excessRanking(result, drivenBy));
     rankings.push(this.#contributors(result));
     const range = dateOf(perf.openingDate) + " to " + dateOf(perf.closingDate);
     // since the first trade the money comparison opens on the comparison start when it is later (change

@@ -121,6 +121,7 @@ contributions) still cover the whole history. After taxes, a comparison from the
 uses the basis of a shorter period, because some of the taxes you paid belong to earlier years; the
 Strategy view then estimates the extra taxes per year on that basis and leaves out the step from
 before to after taxes.
+The holdings that cost or helped the most are compared from the comparison start too, like the gap.
 
 ## Bets against the benchmark
 

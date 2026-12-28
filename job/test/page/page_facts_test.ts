@@ -1,12 +1,14 @@
 // PageFacts has no Java test class of its own; its Java coverage came from the page data tests. These tests cover the
 // figures of `periods` on a synthetic performance input.
 import { assert, assertEquals } from "@std/assert";
+import type { InstrumentBenchmark, PeriodBenchmark } from "../../src/core/benchmark_comparison.ts";
 import { Dec } from "../../src/core/decimal.ts";
+import type { PeriodResult } from "../../src/core/performance_analysis.ts";
 import { periods } from "../../src/page/page_facts.ts";
 import type { PageInput } from "../../src/page/page_input.ts";
 import { without } from "../../src/page/performance_input.ts";
 import { assertDec } from "../support/decimal.ts";
-import { comparison, okInput, periodOf } from "../support/performance_fixture.ts";
+import { comparison, okInput, periodOf, resultOf } from "../support/performance_fixture.ts";
 
 const pageOf = (performance: ReturnType<typeof okInput>): PageInput => ({ performance }) as unknown as PageInput;
 
@@ -67,4 +69,36 @@ Deno.test("PageFacts.periods: gold is compared on the same basis", () => {
   assertDec(result[0].gold.difference, "-500");
   assert(result[0].gold.afterTax != null);
   assertEquals(result[1].gold, null);
+});
+
+Deno.test("PageFacts.periods: the drivers compare with the benchmark when its prices start after the first trade", () => {
+  // the benchmark has no return for the whole period; the money comparison and the instruments start later
+  const since = periodOf("SINCE_FIRST_TRADE");
+  const whole = { ...comparison(since), benchmarkReturn: null, excess: null };
+  const held = [["a", "39000", "-400"], ["b", "9000", "250"], ["c", "-20", null]] as const;
+  const result = {
+    ...resultOf(since),
+    instruments: held.map(([uuid, contribution]) => ({
+      performance: { uuid, name: uuid },
+      contribution: new Dec(contribution),
+      shortHolding: false,
+    })),
+  } as unknown as PeriodResult;
+  const instruments = held.map(([uuid, , excess]) => ({
+    uuid,
+    moneyExcess: excess == null ? null : new Dec(excess),
+  })) as unknown as InstrumentBenchmark[];
+  const driversOf = (benchmark: PeriodBenchmark) =>
+    periods(pageOf(okInput({ results: [result], benchmarks: [benchmark], comparisonStart: "2021-01-01" })))[0]
+      .compare.drivers;
+
+  const compared = driversOf({ ...whole, instruments });
+  assert(compared.againstBenchmark);
+  assertEquals(compared.drags.map((d) => [d.name, d.amount.toString()]), [["a", "-400"]]);
+  assertEquals(compared.lifts.map((d) => [d.name, d.amount.toString()]), [["b", "250"]]);
+
+  // without any comparison the contributions stay
+  const without = driversOf({ ...whole, instruments: [], beforeTax: null });
+  assert(!without.againstBenchmark);
+  assertEquals(without.lifts.map((d) => d.name), ["a", "b"]);
 });

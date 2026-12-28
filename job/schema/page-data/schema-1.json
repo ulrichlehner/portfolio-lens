@@ -109,6 +109,21 @@
                   "benchmarkShare": {
                     "description": "Since 1.1.0, on company rows: the weight in the benchmark fund as a fraction, 0 when the benchmark does not hold the company, null without the benchmark's composition.",
                     "type": ["number", "null"]
+                  },
+                  "isins": {
+                    "description": "Since 1.6.0, on company rows: the ISINs of every instrument that counts for the company, sorted, without repeats.",
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "symbols": {
+                    "description": "Since 1.6.0, on company rows: the stock symbols that the fund data and PP have for those instruments, sorted, without repeats; empty when none is known.",
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "wkns": {
+                    "description": "Since 1.6.0, on company rows: the WKNs that PP has for the shares held directly, sorted, without repeats; empty when none is known.",
+                    "type": "array",
+                    "items": { "type": "string" }
                   }
                 }
               }
@@ -189,6 +204,8 @@
           "uuid": { "type": "string" },
           "name": { "type": "string" },
           "isin": { "type": ["string", "null"] },
+          "symbol": { "description": "Since 1.6.0: the stock symbol PP has.", "type": ["string", "null"] },
+          "wkn": { "description": "Since 1.6.0: the WKN PP has.", "type": ["string", "null"] },
           "shares": { "type": "number" },
           "value": { "type": "number" },
           "price": { "type": "number" },

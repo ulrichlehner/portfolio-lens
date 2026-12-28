@@ -45,7 +45,8 @@ import type {
 } from "../core/performance_analysis.ts";
 import type { FundOverlap } from "../core/fund_overlap.ts";
 import { sharedCount } from "../core/fund_overlap.ts";
-import type { Identifier } from "../core/instrument_evidence.ts";
+import { type Identifier, ISIN } from "../core/instrument_evidence.ts";
+import { isDirect } from "../core/look_through_result.ts";
 import type { Money } from "../core/money.ts";
 import { swings } from "../core/excess_level.ts";
 import type { Reading } from "../core/excess_level.ts";
@@ -94,7 +95,9 @@ import type {
 } from "../source/pp_model.ts";
 import { Dec as DecimalClass } from "../core/decimal.ts";
 import { IoError } from "../http/io_error.ts";
+import { SYMBOL } from "../provider/eulerpool_fund_composition_provider.ts";
 import { Num } from "../provider/provider_json.ts";
+import { TICKER, WKN } from "../source/rest_valuation_adapter.ts";
 import type { Usage } from "../core/composition_request_budget.ts";
 import type { Progress } from "../core/company_enrichment_service.ts";
 import * as AtomicFiles from "../job/atomic_files.ts";
@@ -107,6 +110,7 @@ import type { FundStatus, Model as DataStatus } from "../page/look_through_data_
 import { GROUPINGS } from "../page/look_through_grouping.ts";
 import {
   type CategoryRow,
+  companyKey,
   type CompanyRow,
   type ContributionRow,
   decomposedFractions,
@@ -142,7 +146,7 @@ import type { Price } from "../source/pp_model.ts";
 export const FILE = "lens-data.json";
 
 /** Version of the page data's shape; the major part changes when a field is removed or changes its meaning. */
-export const SCHEMA_VERSION = "1.5.0";
+export const SCHEMA_VERSION = "1.6.0";
 
 /** The new page: the page Lens opens with (change switch-to-new-page, D1). */
 export const MAIN_PAGE = "index.html";
@@ -1079,6 +1083,35 @@ function benchmarkShares(input: PageInput, company: Tree): void {
   }
 }
 
+/**
+ * What a person may know a company by, as `isins`, `symbols` and `wkns` on its company row (since 1.6.0, change
+ * add-company-search, D1): the identifiers of every instrument that counts for it, inside funds and held directly.
+ * Sorted, without repeats, empty where nothing is known. Everything comes from what the run already holds.
+ */
+function searchIdentifiers(input: PageInput, company: Tree): void {
+  const byKey = new Map(input.result.companies.map((item) => [keyText(companyKey(item.identity)), item]));
+  for (const element of company.get("rows") as Out[]) {
+    const item = asTree(element);
+    const found = byKey.get(item.get("key") as string);
+    if (found == null) continue;
+    const known = { isins: new Set<string>(), symbols: new Set<string>(), wkns: new Set<string>() };
+    const add = (set: Set<string>, value: string | undefined) => {
+      if (value != null && value.trim() !== "") set.add(value.trim());
+    };
+    for (const listing of found.listings) if (listing.namespace === ISIN) add(known.isins, listing.value);
+    for (const contribution of found.contributions) {
+      add(known.isins, contribution.instrument.identifiers[ISIN]);
+      add(known.symbols, contribution.instrument.identifiers[SYMBOL]);
+      if (!isDirect(contribution)) continue;
+      const held = contribution.origin.security.identifiers;
+      add(known.isins, held[ISIN]);
+      add(known.symbols, held[TICKER]);
+      add(known.wkns, held[WKN]);
+    }
+    for (const [name, values] of Object.entries(known)) item.set(name, [...values].sort());
+  }
+}
+
 /** The benchmark's split by line of business and by country, over the constituents whose attributes Lens knows, with that known share; null without a benchmark look-through. Aggregates only, never a constituent. */
 function benchmarkMix(input: PageInput): Out {
   if (input.benchmark == null) return null;
@@ -1171,7 +1204,10 @@ function lookThroughOf(input: PageInput): Tree {
     toMajor(model.get("summary") ?? null, presented.currencyCode);
     toMajor(model.get("coverage") ?? null, presented.currencyCode);
     for (const item of model.get("rows") as Out[]) compactRow(asTree(item), grouping !== "COMPANY");
-    if (grouping === "COMPANY") benchmarkShares(input, model);
+    if (grouping === "COMPANY") {
+      benchmarkShares(input, model);
+      searchIdentifiers(input, model);
+    }
     out.set(grouping, model);
   }
   return out;
@@ -1253,6 +1289,8 @@ const position: Enc<Position> = record<Position>({
   uuid: text,
   name: text,
   isin: optional(text),
+  symbol: optional(text),
+  wkn: optional(text),
   shares: decimal,
   value: decimal,
   price: double,

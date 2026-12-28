@@ -24,6 +24,19 @@ Portfolio Performance  --(read only, local REST API)-->  Portfolio Lens  -->  in
 Lens is a job that runs once and exits. Run it every 5 to 15 minutes from a scheduler; a run whose
 inputs did not change does almost nothing.
 
+## Do I hold a company?
+
+"What do I own?" has a search, "Do I hold it?". Type a company name, a stock symbol, an ISIN or a WKN, and Lens says
+whether you hold it directly, through which funds, and how much. It searches the data in the page, so nothing you type
+leaves your browser.
+
+- **Names:** the start of each word is enough. Capitals, accents and endings such as "AG" or "Inc." do not matter.
+- **Stock symbols:** they come from the fund data and from PP. The exchange is optional: `ABC` also finds `ABC.DE`. A
+  few companies have no symbol in the fund data; search for their name.
+- **WKNs:** they come only from PP, so they find what you hold directly.
+- **Not found:** Lens says how much of your money it has not looked inside or could not tie to a company, because the
+  company could still be there. It says "No" only when nothing is left open.
+
 ## The page
 
 The page follows the light or dark setting of your system and has seven views. A period picked in

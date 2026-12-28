@@ -1,6 +1,7 @@
 // The wording of the page. The page data holds facts only; every sentence a person reads is written here.
 import type { Level, OldPrices, PageData, PeriodKind, Signal } from './data';
 import { benchmarkOf, nextAsk } from './data';
+import { likeWkn, type Entry, type Index } from './find';
 import { day, percent, points } from './format';
 
 export const VIEWS = [
@@ -233,4 +234,46 @@ export function oldPricesLine(old: OldPrices): string {
 export function noComparison(data: PageData, benchmark: string): string {
   if (benchmarkOf(data)?.lastPriceDate) return `Lens has prices for ${benchmark}, but nothing in this portfolio could be compared with it.`;
   return `Lens has no prices for ${benchmark}, so it cannot compare your portfolio with it.${askAgain(nextAsk(data))}`;
+}
+
+/** A share of any size: two decimals where one would hide it. */
+export function smallShare(share: number): string {
+  if (share > 0 && share < 0.0001) return 'less than 0.01%';
+  return percent(share, { decimals: share < 0.001 ? 2 : 1 });
+}
+
+/** The answer of the company search for one holding (change add-company-search). */
+export function holdSentence(e: Entry, name = e.label): string {
+  const direct = e.parts.some((p) => p.direct);
+  const funds = e.parts.filter((p) => !p.direct).length;
+  const through = funds === 1 ? 'one fund' : `${funds} funds`;
+  if (e.kind === 'fund') return `Yes. ${name} is a fund you hold.`;
+  if (e.kind === 'unvalued') return `Yes. You hold ${name}, but Lens has no value for it.`;
+  if (e.kind === 'other') return direct ? `Yes. You hold ${name} directly. It is not tied to a company.` : `Yes. You hold ${name} through ${through}. It is not tied to a company.`;
+  if (direct && funds) return `Yes. You hold ${name} directly and through ${through}.`;
+  return direct ? `Yes. You hold ${name} directly. Lens found it in none of your funds.` : `Yes. You hold ${name} through ${through}, not directly.`;
+}
+
+function listed(names: string[]): string {
+  const shown = names.slice(0, 3);
+  if (names.length > 3) return `mostly in ${shown.join(', ')}`;
+  return `in ${shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown[0]}`;
+}
+
+/** The answer when nothing matches: how sure it is, and what else to try. */
+export function notFoundWords(text: string, index: Index): { answer: string; sure: string; tip: string | null } {
+  const { open } = index;
+  const asked = text.trim();
+  const certain = open.share <= 0 && !open.unread;
+  const sure = certain
+    ? 'Lens has looked inside everything you own.'
+    : open.share > 0
+      ? `It could still be in the ${smallShare(open.share)} of your money that Lens has not looked inside or could not tie to a company${open.names.length ? `, ${listed(open.names)}` : ''}.`
+      : 'Some of your holdings have no value or could not be read, so Lens cannot rule it out.';
+  const tip = likeWkn(asked)
+    ? 'A WKN finds only what you hold directly. Try the name or the ISIN.'
+    : index.withoutSymbol > 0
+      ? `Try the full name too: ${index.withoutSymbol.toLocaleString('en-US')} of ${index.companies.toLocaleString('en-US')} companies have no stock symbol here.`
+      : null;
+  return { answer: certain ? `No. Nothing you hold matches “${asked}”.` : `Lens did not find “${asked}”.`, sure, tip };
 }

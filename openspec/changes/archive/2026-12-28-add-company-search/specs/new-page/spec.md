@@ -47,7 +47,8 @@ below it.
 ### Requirement: Search without a match
 When nothing matches, the search SHALL say that Lens did not find the text. When a part of the portfolio is not looked
 inside or not tied to a company, it SHALL give that part's share, say that the company could still be in it, and name
-the largest funds concerned. Only without such a part SHALL it say that the person does not hold it.
+the largest funds concerned. Only without such a part, and when Lens could
+value and read every holding, SHALL it answer "No".
 
 #### Scenario: Part not looked inside
 - **WHEN** nothing matches and 7% of the portfolio is not looked inside
@@ -55,4 +56,4 @@ the largest funds concerned. Only without such a part SHALL it say that the pers
 
 #### Scenario: Everything looked inside
 - **WHEN** nothing matches and every fund is fully looked inside
-- **THEN** the answer says that the person does not hold it.
+- **THEN** the answer is "No" and says that nothing the person holds matches.

@@ -67,6 +67,12 @@ export type PageData = {
       rows: Array<{
         /** Since 1.1.0, on company rows: the weight in the benchmark fund as a fraction, 0 when the benchmark does not hold the company, null without the benchmark's composition. */
         benchmarkShare?: number | null;
+        /** Since 1.6.0, on company rows: the ISINs of every instrument that counts for the company, sorted, without repeats. */
+        isins?: Array<string>;
+        /** Since 1.6.0, on company rows: the stock symbols that the fund data and PP have for those instruments, sorted, without repeats; empty when none is known. */
+        symbols?: Array<string>;
+        /** Since 1.6.0, on company rows: the WKNs that PP has for the shares held directly, sorted, without repeats; empty when none is known. */
+        wkns?: Array<string>;
         [key: string]: unknown;
       }>;
       [key: string]: unknown;
@@ -129,6 +135,10 @@ export type PageData = {
     uuid: string;
     name: string;
     isin: string | null;
+    /** Since 1.6.0: the stock symbol PP has. */
+    symbol?: string | null;
+    /** Since 1.6.0: the WKN PP has. */
+    wkn?: string | null;
     shares: number;
     value: number;
     price: number;

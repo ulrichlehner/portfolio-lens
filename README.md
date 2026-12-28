@@ -10,7 +10,7 @@ that answers three questions:
 - **Am I doing better than a simple world ETF?** Your portfolio against a benchmark fund, with the
   same money on the same dates, before and after taxes.
 - **What do I own in total?** Your holdings added up by company, country, region, sector, industry
-  and currency, through all your funds.
+  and currency, through all your funds. Ask for one company by name, stock symbol, ISIN or WKN.
 - **What deserves a second look?** Signals measure your holdings against fixed rules. They are
   never advice.
 - **What should I do?** You set your own plan: a target mix with bands, limits and exit rules for
@@ -64,7 +64,7 @@ needed. It runs on Linux, macOS and Windows. The look-through and the benchmark 
    Then run Lens every 5 to 15 minutes from a scheduler.
 6. The page answers six questions in plain words: "How am I doing?", "What drove it?" (each holding
    against the benchmark, and the gap per quarter or year), "What do I own?", with a treemap of
-   everything you own, "Is my approach worth it?" (your mix against the benchmark fund alone), "Try
+   everything you own and a search that says whether you hold a company, directly or inside your funds, "Is my approach worth it?" (your mix against the benchmark fund alone), "Try
    it", which shows what selling or buying part of a holding would change before you trade, and "What
    should I do?", which turns the plan you set into trades, stop orders for your bets and an order list
    for your broker.

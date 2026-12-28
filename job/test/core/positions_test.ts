@@ -81,7 +81,7 @@ Deno.test("positions: held instruments with shares, their ISIN, price and highes
       holding("cash", null, "50", "cash-account"),
       holding("c", "0", "0"),
     ),
-    [instrument("a", "US0000000001"), instrument("b", null)],
+    [{ ...instrument("a", "US0000000001"), tickerSymbol: "AAA.X", wkn: "A00001" }, instrument("b", null)],
     returns,
     new Map([["b", { date: "2026-03-01", price: 130 }]]),
   );
@@ -91,7 +91,8 @@ Deno.test("positions: held instruments with shares, their ISIN, price and highes
   assertEquals(a.price, 88.8);
   assertEquals(a.history.map((p) => p.price), [100, 148, 88.8]);
   assertEquals(a.high, { date: "2026-06-20", price: 148 });
-  assertEquals(b.isin, null);
+  assertEquals([a.symbol, a.wkn], ["AAA.X", "A00001"]);
+  assertEquals([b.isin, b.symbol, b.wkn], [null, null, null]);
   assertEquals(b.high, { date: "2026-03-01", price: 130 }, "a higher price of an earlier run counts");
   assertEquals(highsOf(positions).get("a"), { date: "2026-06-20", price: 148 });
   assertEquals(highsOf(positions).has("cash"), false);

@@ -259,10 +259,20 @@
           "detail": null,
           "direct": 1840.00,
           "indirect": 7460.00,
+          "isins": [
+            "US0378331005"
+          ],
           "key": "COMPANY|ISIN:US0378331005",
           "label": "Apple",
           "share": 0.40718,
-          "total": 9300.00
+          "symbols": [
+            "AAPL",
+            "APPLE"
+          ],
+          "total": 9300.00,
+          "wkns": [
+            "865985"
+          ]
         },
         {
           "benchmarkShare": 0.35,
@@ -283,10 +293,17 @@
           "detail": null,
           "direct": 0.00,
           "indirect": 5350.00,
+          "isins": [
+            "US5949181045"
+          ],
           "key": "COMPANY|ISIN:US5949181045",
           "label": "Microsoft",
           "share": 0.234238,
-          "total": 5350.00
+          "symbols": [
+            "MICROSOFT"
+          ],
+          "total": 5350.00,
+          "wkns": []
         },
         {
           "benchmarkShare": 0.25,
@@ -308,10 +325,17 @@
           "detail": null,
           "direct": 3000.00,
           "indirect": 1250.00,
+          "isins": [
+            "DE0007164600"
+          ],
           "key": "COMPANY|ISIN:DE0007164600",
           "label": "Synthetic German Share",
           "share": 0.186077,
-          "total": 4250.00
+          "symbols": [
+            "SAP"
+          ],
+          "total": 4250.00,
+          "wkns": []
         },
         {
           "benchmarkShare": 0,
@@ -326,10 +350,17 @@
           "detail": null,
           "direct": 0.00,
           "indirect": 2400.00,
+          "isins": [
+            "US67066G1040"
+          ],
           "key": "COMPANY|ISIN:US67066G1040",
           "label": "NVIDIA",
           "share": 0.105079,
-          "total": 2400.00
+          "symbols": [
+            "NVIDIA"
+          ],
+          "total": 2400.00,
+          "wkns": []
         },
         {
           "category": "UNGROUPED_EQUITY",
@@ -14125,8 +14156,10 @@
         "value": 100
       },
       "shares": 120,
+      "symbol": "EUNL.DE",
       "uuid": "00000000-0000-4000-8000-000000000001",
-      "value": 12000
+      "value": 12000,
+      "wkn": null
     },
     {
       "high": {
@@ -14148,8 +14181,10 @@
         "value": 200
       },
       "shares": 10,
+      "symbol": "AAPL",
       "uuid": "00000000-0000-4000-8000-000000000002",
-      "value": 1840
+      "value": 1840,
+      "wkn": "865985"
     },
     {
       "high": {
@@ -14171,8 +14206,10 @@
         "value": 150
       },
       "shares": 20,
+      "symbol": null,
       "uuid": "00000000-0000-4000-8000-000000000003",
-      "value": 3000
+      "value": 3000,
+      "wkn": null
     },
     {
       "high": {
@@ -14194,8 +14231,10 @@
         "value": 99.01
       },
       "shares": 50.5,
+      "symbol": null,
       "uuid": "00000000-0000-4000-8000-000000000004",
-      "value": 5000
+      "value": 5000,
+      "wkn": null
     },
     {
       "high": {
@@ -14217,8 +14256,10 @@
         "value": 1000
       },
       "shares": 1,
+      "symbol": null,
       "uuid": "00000000-0000-4000-8000-000000000005",
-      "value": 1000
+      "value": 1000,
+      "wkn": null
     }
   ],
   "riskLimits": {
@@ -14254,7 +14295,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.5.0",
+  "schemaVersion": "1.6.0",
   "signalCount": 26,
   "signals": {
     "kinds": [

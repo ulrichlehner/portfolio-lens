@@ -65,7 +65,9 @@ export function inventLookThrough(data, random) {
     while (used.has(name));
     used.add(name);
     const isin = `XC${String(i + 1).padStart(9, '0')}0`;
-    return { i, name, key: `COMPANY|ISIN:${isin}`, sector, country, weight: 1 / Math.pow(i + 4, 1.15) };
+    // every 40th company has no symbol, as in real fund data
+    const symbol = i % 40 === 39 ? null : `${name.replace(/[^A-Z]/g, '')}${name[1].toUpperCase()}${i + 1}.XX`;
+    return { i, name, isin, symbol, key: `COMPANY|ISIN:${isin}`, sector, country, weight: 1 / Math.pow(i + 4, 1.15) };
   });
 
   // the demo holdings (make-demo.mjs names them): funds hold invented companies by theme, shares are held directly,
@@ -126,16 +128,19 @@ export function inventLookThrough(data, random) {
     detail: null,
     direct: round(c.direct),
     indirect: round(c.indirect),
+    isins: [c.isin],
     key: c.key,
     label: c.name,
     share: share(c.total),
-    total: round(c.total)
+    symbols: c.symbol ? [c.symbol] : [],
+    total: round(c.total),
+    wkns: c.parts.filter((p) => p.direct).map((_, n) => `X${String(c.i).padStart(4, '0')}${n}`)
   });
   const categories = [
     ['UNGROUPED_EQUITY', 'Ungrouped equity', 0],
     ['CASH_OR_OTHER', 'Cash or other assets', cash * denominator],
     ['UNRESOLVED', 'Not yet decomposed', unresolved.share * denominator]
-  ].map(([category, label, value]) => ({ category, details: [], key: `CATEGORY|${category}`, label, share: share(value), value: round(value) }));
+  ].map(([category, label, value]) => ({ category, details: category === 'UNRESOLVED' ? [{ direct: true, key: 'CATEGORY|UNRESOLVED|small|[]|{}', label: UNRESOLVED, share: share(value), value: round(value) }] : [], key: `CATEGORY|${category}`, label, share: share(value), value: round(value) }));
 
   const groups = (grouping, of) => {
     const byKey = new Map();
@@ -197,5 +202,5 @@ export function inventLookThrough(data, random) {
     return [...sums.entries()].map(([code, s]) => ({ key: `group:${grouping}:${code}`, label: s.label, share: Math.round(s.share * 1e6) / 1e6 })).sort((a, b) => b.share - a.share);
   };
   data.benchmarkMix = { known: 0.97, SECTOR: mix('sector', (c) => c.sector), COUNTRY: mix('country', (c) => c.country) };
-  data.schemaVersion = '1.1.0';
+  data.schemaVersion = '1.6.0';
 }

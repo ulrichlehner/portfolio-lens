@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PageData, PeriodKind } from '../lib/data';
-  import { benchmarkOf, shownPeriods, windowOf } from '../lib/data';
+  import { benchmarkOf, defaultPeriod, shownPeriods, windowOf } from '../lib/data';
   import { addsUp, balance, holdings, type SortKey } from '../lib/drove';
   import { day, money } from '../lib/format';
   import { droveHeadline, droveLine, PERIOD_LONG, PERIOD_SHORT, noComparison } from '../lib/words';
@@ -21,7 +21,7 @@
     const kinds = shownPeriods(data).filter((p) => p.beforeTax).map((p) => p.kind);
     const asked = (params.get('period') ?? shared.period) as PeriodKind | null;
     if (asked && kinds.includes(asked)) return asked;
-    return kinds.includes('ONE_YEAR') ? 'ONE_YEAR' : (kinds[0] ?? 'ONE_YEAR');
+    return defaultPeriod(kinds);
   };
   let kind = $state<PeriodKind>(initial());
   const sortOf = (): SortKey => (params.get('sort') === 'share' ? 'share' : 'effect');

@@ -67,7 +67,8 @@ needed. It runs on Linux, macOS and Windows. The look-through and the benchmark 
    everything you own and a search that says whether you hold a company, directly or inside your funds, "Is my approach worth it?" (your mix against the benchmark fund alone), "Try
    it", which shows what selling or buying part of a holding would change before you trade, and "What
    should I do?", which turns the plan you set into trades, stop orders for your bets and an order list
-   for your broker.
+   for your broker. The first two open with "All", the time since your first trade; pick a shorter period above
+   the figures.
 7. Want every detail? `lens-classic.html` beside it is the classic page, with all signals, data
    quality, every fund and grouping, and a short guided tour. Each view of the page links to it at the
    bottom.

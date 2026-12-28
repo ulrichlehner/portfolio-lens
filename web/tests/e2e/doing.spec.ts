@@ -31,9 +31,16 @@ test('opened from disk, it loads nothing from the internet', async ({ page }) =>
 
 test('the headline is the gap to the benchmark, named', async ({ page }) => {
   await page.goto(url('demo'));
-  const gap = period('ONE_YEAR').beforeTax.difference;
+  const gap = period('SINCE_FIRST_TRADE').beforeTax.difference;
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`You’re behind by ${money(Math.abs(gap), 'EUR')}`);
   await expect(page.getByRole('region', { name: 'Summary' })).toContainText(bench);
+});
+
+test('both views open with all of it', async ({ page }) => {
+  for (const hash of ['', '#drove']) {
+    await page.goto(url('demo') + hash);
+    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
 });
 
 test('a period change changes the figures and moves nothing', async ({ page }) => {
@@ -63,7 +70,7 @@ test('the growth chart reads a month with the keyboard', async ({ page }) => {
   const chart = page.getByRole('slider');
   await chart.focus();
   await page.keyboard.press('ArrowLeft');
-  const growth = period('ONE_YEAR').compare.growth;
+  const growth = period('SINCE_FIRST_TRADE').compare.growth;
   const before = growth[growth.length - 2];
   await expect(chart).toHaveAttribute('aria-valuetext', new RegExp(`Your portfolio ${money(before.portfolio, 'EUR').replace('.', '\\.')}`));
   await expect(page.locator('.readout')).toContainText(money(before.portfolio, 'EUR'));

@@ -3,7 +3,7 @@
 <!-- The agent keeps this file current. One row per workstream. Newest change first.
      State: planned | active | blocked | review | done. Remove "done" rows after one week. -->
 
-Updated: 2026-12-22 19:45
+Updated: 2026-12-28 19:30
 
 ## Needs you
 

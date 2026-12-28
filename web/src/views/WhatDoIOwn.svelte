@@ -5,6 +5,7 @@
   import { money, percent } from '../lib/format';
   import { concentrationHeadline, groupName } from '../lib/words';
   import { keep } from '../lib/route';
+  import HoldSearch from '../components/HoldSearch.svelte';
   import Treemap from '../components/Treemap.svelte';
   import MixTable from '../components/MixTable.svelte';
   import Num from '../components/Num.svelte';
@@ -17,6 +18,9 @@
   const MIX_KNOWN = 0.8;
   const nextAttempt = $derived((data.run as { nextAttempt?: string | null }).nextAttempt ?? null);
 
+  // the text of the company search, from the address at first
+  const asked = () => params.get('find') ?? '';
+  let text = $state(asked());
   // the treemap's state, from the address at first
   const start = () => {
     const o = ownedOf(data);
@@ -31,10 +35,13 @@
       selected: box && (keys.has(box) || box.startsWith('rest|')) ? box : (o?.companies[0]?.key ?? null)
     };
   };
-  let state = $state(start());
+  let shown = $state(start());
+  function remember() {
+    keep('own', { by: shown.by === 'sector' ? null : shown.by, group: shown.zoom, box: shown.selected, find: text.trim() || null });
+  }
   function change(s: { by: By; zoom: string | null; selected: string | null }) {
-    state = s;
-    keep('own', { by: s.by === 'sector' ? null : s.by, group: s.zoom, box: s.selected });
+    shown = s;
+    remember();
   }
 
   const pct = (v: number) => percent(v, { decimals: v >= 0.1 ? 0 : 1 });
@@ -58,15 +65,15 @@
     if (!owned) return [];
     const of = owned.companiesShare || 1;
     const known = owned.benchmarkMix?.known || 1;
-    const shown = groups.slice(0, 6);
-    const rows = shown.map((g) => ({
+    const first = groups.slice(0, 6);
+    const rows = first.map((g) => ({
       label: groupName(g.key, g.label, by),
       you: g.share / of,
       bench: mix ? (mix.find((m) => m.key === g.key)?.share ?? 0) / known : null
     }));
     const rest = groups.slice(6);
     if (rest.length) {
-      const keys = new Set(shown.map((g) => g.key));
+      const keys = new Set(first.map((g) => g.key));
       rows.push({
         label: 'Everything else',
         you: rest.reduce((a, g) => a + g.share, 0) / of,
@@ -121,6 +128,8 @@
         </dl>
       </section>
 
+      <HoldSearch {data} {owned} {text} onchange={(t) => { text = t; remember(); }} />
+
       <section class="card s5 made" aria-labelledby="made-title">
         <div class="card-head"><h2 class="card-title" id="made-title">What it is made of</h2></div>
         <p class="card-note">Everything you own, about <Num text={money(owned.total, owned.currency, { decimals: 0 })} /></p>
@@ -152,7 +161,7 @@
         </ol>
       </section>
 
-      <Treemap {owned} benchmark={benchName} by={state.by} zoom={state.zoom} selected={state.selected} onchange={change} />
+      <Treemap {owned} benchmark={benchName} by={shown.by} zoom={shown.zoom} selected={shown.selected} onchange={change} />
 
       <MixTable
         title="Where the companies are"

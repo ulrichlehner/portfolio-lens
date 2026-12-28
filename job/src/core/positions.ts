@@ -17,6 +17,9 @@ export interface Position {
   readonly uuid: string;
   readonly name: string;
   readonly isin: string | null;
+  /** the stock symbol and the WKN that PP has for the instrument (change add-company-search) */
+  readonly symbol: string | null;
+  readonly wkn: string | null;
   readonly shares: Dec;
   /** the value in the reporting currency */
   readonly value: Dec;
@@ -74,7 +77,7 @@ export function positionsOf(
   returns: InstrumentReturns | null,
   highs: Highs,
 ): Position[] {
-  const isins = new Map(instruments.map((i) => [i.uuid, i.isin]));
+  const known = new Map(instruments.map((i) => [i.uuid, i]));
   const out: Position[] = [];
   for (const holding of holdings.items) {
     if (!isInstrument(holding) || holding.shares == null || !holding.shares.gt(0)) continue;
@@ -84,10 +87,13 @@ export function positionsOf(
     let high: PricePoint | null = null;
     for (const point of history) high = higher(high, point);
     high = higher(high, highs.get(holding.uuid) ?? null);
+    const instrument = known.get(holding.uuid);
     out.push({
       uuid: holding.uuid,
       name: holding.name,
-      isin: isins.get(holding.uuid) ?? null,
+      isin: instrument?.isin ?? null,
+      symbol: instrument?.tickerSymbol ?? null,
+      wkn: instrument?.wkn ?? null,
       shares: holding.shares,
       value,
       price: round(price),

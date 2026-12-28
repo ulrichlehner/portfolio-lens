@@ -19,7 +19,7 @@ import { lensRun } from "../support/run_support.ts";
 import { pageDataSchema, problems } from "../support/schema_check.ts";
 import { exists, TempFolder } from "../support/temp_folder.ts";
 import * as Performance from "../support/synthetic_performance.ts";
-import { ALL_WORLD_ETF, APPLE, row, SyntheticProviders, WORLD_ETF } from "../support/synthetic_providers.ts";
+import { ALL_WORLD_ETF, APPLE, MICROSOFT, row, SyntheticProviders, WORLD_ETF } from "../support/synthetic_providers.ts";
 
 const TOKEN = "synthetic-pp-token-7f3a";
 const KEY = "synthetic-provider-key-91c2";
@@ -172,6 +172,56 @@ Deno.test("PageDataTest.testOnlyHeldCompanies", async () => {
   assertNotEquals(result.json.benchmarkMix, null, "the benchmark composition was not used");
   assertFalse(result.data.includes(onlyInBenchmark));
   assertFalse(result.data.includes("Synthetic Benchmark Only"));
+});
+
+/** Requirement "Search identifiers" (change add-company-search): from the fund data and from PP, empty where unknown. */
+Deno.test("page data: companies and positions carry the ISINs, symbols and WKNs that are known", async () => {
+  using temp = new TempFolder();
+  const data = (await standard(temp)).json;
+  const company = (label: string) => data.lookThrough.COMPANY.rows.find((r: Json) => r.label === label);
+  // held directly (PP: AAPL, 865985) and inside two funds (fund data: APPLE)
+  assertEquals(company("Apple").isins, [APPLE]);
+  assertEquals(company("Apple").symbols, ["AAPL", "APPLE"]);
+  assertEquals(company("Apple").wkns, ["865985"]);
+  // only inside funds
+  assertEquals(company("Microsoft").symbols, ["MICROSOFT"]);
+  assertEquals(company("Microsoft").wkns, []);
+  for (const r of data.lookThrough.COMPANY.rows) assertEquals("isins" in r, !("category" in r));
+  const position = (name: string) => data.positions.find((p: Json) => p.name === name);
+  assertEquals(position("Synthetic World Equity ETF").symbol, "EUNL.DE");
+  assertEquals(position("Synthetic US Share").wkn, "865985");
+  assertEquals(position("Synthetic Unlisted Note").symbol, null);
+});
+
+/** Scenarios "Two share classes" and "No symbol known". */
+Deno.test("page data: a company of two listings has both, one without a symbol has none", async () => {
+  using temp = new TempFolder();
+  const providers = new SyntheticProviders();
+  const http: HttpGet = async (url, headers) => {
+    if (url.hostname === "api.gleif.org") {
+      const asked = decodeURIComponent(url.search);
+      // the register names one legal entity for both listings
+      return asked.includes(APPLE) || asked.includes(MICROSOFT)
+        ? json(
+          200,
+          '{"meta":{"pagination":{"total":1}},"data":[{"type":"lei-records","id":"SYNTHETICLEI00000001","attributes":' +
+            '{"lei":"SYNTHETICLEI00000001","entity":{"legalName":{"name":"Invented"},"legalAddress":{"country":"US"},' +
+            '"headquartersAddress":{"country":"US"}}}}]}',
+        )
+        : json(200, '{"meta":{"pagination":{"total":0}},"data":[]}');
+    }
+    const answer = await providers.get(url, headers);
+    return url.pathname.startsWith("/api/1/etf/holdings/")
+      ? { ...answer, body: answer.body.replaceAll('"symbol":"NVIDIA"', '"symbol":null') }
+      : answer;
+  };
+  await using pp = new FakePpServer(TOKEN).serveStandard();
+  const data = (await run(temp, pp, http)).json;
+  const rows = data.lookThrough.COMPANY.rows.filter((r: Json) => !("category" in r));
+  const both = rows.find((r: Json) => r.isins.length === 2);
+  assertEquals(both.isins, [APPLE, MICROSOFT]);
+  assertEquals(both.symbols, ["AAPL", "APPLE", "MICROSOFT"]);
+  assertEquals(rows.find((r: Json) => r.label === "NVIDIA").symbols, []);
 });
 
 /**

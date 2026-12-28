@@ -152,7 +152,7 @@ if (data.strategy) {
       }
       const history = dates.map((date, k) => ({ date, price: Math.round(path[k] * 10000) / 10000 }));
       const high = history.reduce((a, p) => (p.price > a.price ? p : a), history[0]);
-      return { uuid: i.performance.uuid, name: i.performance.name, isin: `XS${String(1000000000 + n * 7919).padStart(10, '0')}`, shares: Math.round((value / price) * 1000) / 1000, value, price, quote: { value: price, currency: 'EUR', date: valuation }, history, high };
+      return { uuid: i.performance.uuid, name: i.performance.name, isin: `XS${String(1000000000 + n * 7919).padStart(10, '0')}`, symbol: `HOLD${n + 1}.XX`, wkn: `Y${String(n).padStart(5, '0')}`, shares: Math.round((value / price) * 1000) / 1000, value, price, quote: { value: price, currency: 'EUR', date: valuation }, history, high };
     });
 }
 inventLookThrough(data, random);

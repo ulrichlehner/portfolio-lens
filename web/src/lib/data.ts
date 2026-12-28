@@ -199,6 +199,11 @@ export function shownPeriods(data: PageData): Period[] {
   return data.periods.filter((p) => available.has(p.kind));
 }
 
+/** The period a view opens with: all of it, or the longest one that can be compared (periods run from short to long). */
+export function defaultPeriod(kinds: PeriodKind[]): PeriodKind {
+  return kinds.includes('SINCE_FIRST_TRADE') ? 'SINCE_FIRST_TRADE' : (kinds.at(-1) ?? 'SINCE_FIRST_TRADE');
+}
+
 export function windowOf(data: PageData, kind: PeriodKind): PeriodWindow | undefined {
   return data.performance.periods.find((p) => p.kind === kind);
 }

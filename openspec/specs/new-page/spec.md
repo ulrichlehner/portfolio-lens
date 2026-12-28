@@ -185,7 +185,16 @@ request. A holding without a comparison SHALL show a dash, not a zero.
 
 ### Requirement: Shared period
 "How am I doing?" and "What drove it?" SHALL share the chosen period, keep it in the page address and keep it when
-the person switches between them. "What made the gap" SHALL link to "What drove it?".
+the person switches between them. "What made the gap" SHALL link to "What drove it?". Until the person picks a period,
+both SHALL show the time since the first trade ("All"), or the longest period that can be compared when that one cannot.
+
+#### Scenario: First visit
+- **WHEN** the person opens the page without a period in the address
+- **THEN** both views show "All".
+
+#### Scenario: All cannot be compared
+- **WHEN** the benchmark has no comparison since the first trade, but has one for one and for three years
+- **THEN** both views show three years.
 
 #### Scenario: Switch views
 - **WHEN** the person picks three years in "How am I doing?" and opens "What drove it?"

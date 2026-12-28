@@ -57,6 +57,11 @@ and the first three signals.
 - **WHEN** a person picks another period
 - **THEN** every figure of the view changes to that period and nothing on the page moves.
 
+#### Scenario: Holdings behind the gap since the first trade
+- **WHEN** the first trade is before the first benchmark price and the person picks "All"
+- **THEN** "What made the gap" shows what each holding earned more or less than the same money in the benchmark from the
+  comparison start, like the headline, never what the holding earned in total.
+
 ### Requirement: Chart readability
 Every chart SHALL have labelled axes with round tick values, a legend that names each series (the benchmark by its
 name), end labels with values, and a readout for a point that works with the mouse, touch and keyboard.

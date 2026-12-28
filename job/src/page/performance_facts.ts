@@ -81,6 +81,15 @@ const ranked = (result: PeriodResult): InstrumentResult[] => result.instruments.
 const byUuid = (benchmark: PeriodBenchmark): Map<string, InstrumentBenchmark> =>
   new Map(benchmark.instruments.map((i) => [i.uuid, i]));
 
+/**
+ * The benchmark the instruments of a period are compared with: also when it has no return for the whole period but the
+ * money comparison exists. That is so since the first trade when the prices start later: the instruments are then
+ * compared from the comparison start, like the gap itself.
+ */
+export function driversBenchmark(benchmark: PeriodBenchmark | null): PeriodBenchmark | null {
+  return benchmark?.benchmarkReturn != null || benchmark?.beforeTax != null ? benchmark : null;
+}
+
 /** The values of the first ranking, so the lead card names the same instruments as the table below it. */
 export function drivers(result: PeriodResult, benchmark: PeriodBenchmark | null): Drivers {
   let value: (item: InstrumentResult) => Dec | null;
@@ -132,7 +141,6 @@ export function compareOf(input: PerformanceInput, result: PeriodResult, benchma
   // the level of the gap before taxes: one for the lead card, the excess figure and the Strategy verdict (change
   // add-excess-levels)
   const reading = level(input, result, benchmark);
-  const withBenchmark = benchmarkReturn != null ? benchmark : null;
   const beforeTax = benchmark?.beforeTax ?? null;
   return {
     portfolio: benchmarkReturn != null ? benchmark?.portfolioBeforeTax ?? null : perf.ttwror,
@@ -141,7 +149,7 @@ export function compareOf(input: PerformanceInput, result: PeriodResult, benchma
     beforeTax,
     ttwror: perf.ttwror,
     irr: perf.irr,
-    drivers: drivers(result, withBenchmark),
+    drivers: drivers(result, driversBenchmark(benchmark)),
     // gold and the growth only next to the money comparison with the benchmark (change lead-chart-and-gold); it also
     // exists when the period opens before the first benchmark price
     gold: beforeTax != null && input.gold != null ? goldOf(input.gold, kind)?.beforeTax ?? null : null,

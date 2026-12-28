@@ -255,6 +255,12 @@ Deno.test("PerformancePageTest.testComparisonStartsOnTheFirstDayWithBenchmarkPri
   const named = "<dt>Compared from</dt><dd>2024-01-02, the first day with benchmark prices; positions held then" +
     " count at their value on that day</dd>";
   assert(ov.includes(named), ov);
+  // the drivers compare with the benchmark like the verdict above them, not the total contributions
+  assert(ov.includes(Texts.OverviewCostMost) || ov.includes(Texts.OverviewHelpedMost), ov);
+  assertFalse(ov.includes(Texts.OverviewLargestLosses), ov);
+  assertFalse(ov.includes(Texts.OverviewLargestGains), ov);
+  // the ranking below the card is there in every period, also since the first trade
+  assertEquals(ov.split(Texts.PerformanceExcessTitle).length, ov.split(Texts.PerformanceContributorsTitle).length);
   // the range opens on the comparison start and says why; the Performance view keeps the whole history
   assert(
     ov.includes(

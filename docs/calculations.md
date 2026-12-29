@@ -1,5 +1,29 @@
 # How the numbers are calculated
 
+## Today
+
+"Today" counts every fund and share in the portfolio file, over all its securities accounts. Cash is left out, so a
+deposit that stays in cash changes nothing. The figures close on the day of the newest holdings from PP, not on the
+last day of the benchmark comparison.
+
+- **Today, or the name of a day:** the gain since the day before the last price day. That is the newest day for which
+  holdings worth at least half of the portfolio have a price. On a weekend the page says "Friday" instead of "Today".
+  A holding with an older price shows the date of that price and no change.
+- **Gain of a period:** the value at the end, minus the value at the start, minus the money you added, plus what you
+  took out. Dividends count as a gain, fees and taxes you paid count against it.
+- **Percent of a period:** the gain divided by the value at the start plus the money you added on balance.
+- **Money you put in:** today's value minus the gain since your first trade. It is what you paid in for funds and
+  shares, minus what sales and dividends paid out. When more came out than went in, there is no percentage.
+- **Return a year:** the internal rate of return (IRR), the yearly interest rate at which your purchases, sales,
+  dividends, fees and taxes, each on its day, grow to today's value. Lens calculates it, because PP's REST API gives
+  it only for each holding or with cash. It is missing with less than a year of history, when PP reports
+  incomplete trades, or when no single rate fits.
+- **Where the gain comes from:** price gains of what you still hold, gains of what you sold, dividends, and fees and
+  taxes. The four parts add up to the gain overall.
+- **Since bought:** today's value minus what you paid for the shares you still hold. Dividends are not in it.
+
+Taxes on gains you have not taken yet are not taken off.
+
 ## Comparison with the benchmark
 
 The benchmark is a fund you could have bought instead. Without `LENS_BENCHMARK` it is the Vanguard

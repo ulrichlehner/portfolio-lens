@@ -1,6 +1,8 @@
 // The page data (lens-data.json, schema 1): only the parts this page reads. Amounts are in major units of the
 // reporting currency, returns and shares are fractions.
 
+import type { Today } from './today';
+
 export type PeriodKind = 'YEAR_TO_DATE' | 'ONE_YEAR' | 'TWO_YEARS' | 'THREE_YEARS' | 'FIVE_YEARS' | 'TEN_YEARS' | 'SINCE_FIRST_TRADE';
 export type Level = 'ABOUT_LEVEL' | 'BEHIND_WITHIN' | 'AHEAD_WITHIN' | 'CLEARLY_BEHIND' | 'CLEARLY_AHEAD';
 
@@ -156,6 +158,16 @@ export interface Strategy {
   } | null;
 }
 
+/** A held fund or share (since 1.5.0): the parts "Today" reads. */
+export interface HeldPosition {
+  uuid: string;
+  name: string;
+  shares: number;
+  value: number;
+  price: number;
+  quote: { value: number; currency: string; date: string | null } | null;
+}
+
 export interface PageData {
   schemaVersion: string;
   generatedAt: string;
@@ -176,6 +188,9 @@ export interface PageData {
   signals: { kinds: { kind: string; count: number; signals: Signal[] }[] };
   signalCount: number;
   strategy?: Strategy | null;
+  positions?: HeldPosition[];
+  /** since 1.7.0 */
+  today?: Today | null;
 }
 
 export const SCHEMA_MAJOR = 1;

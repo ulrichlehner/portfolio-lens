@@ -6,10 +6,11 @@ export interface Route {
   params: URLSearchParams;
 }
 
+/** The view of the address; empty when it names none. */
 export function route(hash: string = location.hash): Route {
   const text = hash.replace(/^#/, '');
   const at = text.indexOf('?');
-  const view = (at < 0 ? text : text.slice(0, at)) || 'doing';
+  const view = (at < 0 ? text : text.slice(0, at)) || '';
   return { view, params: new URLSearchParams(at < 0 ? '' : text.slice(at + 1)) };
 }
 

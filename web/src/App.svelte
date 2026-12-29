@@ -2,6 +2,7 @@
   import type { PageData } from './lib/data';
   import { route } from './lib/route';
   import Masthead from './components/Masthead.svelte';
+  import Today from './views/Today.svelte';
   import HowAmIDoing from './views/HowAmIDoing.svelte';
   import WhatDoIOwn from './views/WhatDoIOwn.svelte';
   import WhatDroveIt from './views/WhatDroveIt.svelte';
@@ -11,6 +12,7 @@
   import PageFooter from './components/PageFooter.svelte';
   import { shared } from './lib/period.svelte';
   import type { PeriodKind } from './lib/data';
+  import { todayOf } from './lib/today';
 
   let { data }: { data: PageData | null } = $props();
   const start = route();
@@ -27,12 +29,17 @@
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   });
-  const view = $derived(['own', 'drove', 'approach', 'try', 'do'].includes(current.view) ? current.view : 'doing');
+  // the page opens with "Today", except with page data that has no figures for it (before 1.7.0)
+  const today = $derived(todayOf(data));
+  const known = $derived(['doing', 'own', 'drove', 'approach', 'try', 'do', ...(today ? ['today'] : [])]);
+  const view = $derived(known.includes(current.view) ? current.view : today ? 'today' : 'doing');
 </script>
 
-<Masthead {view} />
+<Masthead {view} today={today !== null} />
 {#if data}
-  {#if view === 'own'}
+  {#if view === 'today' && today}
+    <Today {data} {today} />
+  {:else if view === 'own'}
     <WhatDoIOwn {data} params={current.params} />
   {:else if view === 'try'}
     <TryIt {data} params={current.params} />

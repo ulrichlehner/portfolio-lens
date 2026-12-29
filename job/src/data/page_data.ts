@@ -160,6 +160,56 @@ export type PageData = {
     } | null;
     [key: string]: unknown;
   }>;
+  /** Since 1.7.0: the held funds and shares today, without cash, for "Today", in the reporting currency; null when the run could not build them. */
+  today?: {
+    /** The valuation date. */
+    date: string;
+    value: number;
+    /** The newest day for which holdings that make up half of the value have a price of that day or later. */
+    lastPriceDay: string | null;
+    firstTrade: string | null;
+    /** The gain of each period up to the valuation date; DAY opens the day before the last price day. closing value = openingValue + added + gain. */
+    periods: Array<{
+      kind: "DAY" | "WEEK" | "MONTH" | "YEAR_TO_DATE" | "ONE_YEAR" | "ALL";
+      opening: string;
+      gain: number;
+      openingValue: number;
+      /** Money put in during the period less money taken out. */
+      added: number;
+      [key: string]: unknown;
+    }>;
+    /** Where the gain since the first trade comes from; costs are negative, so the four add up to it. */
+    parts: {
+      held: number;
+      sold: number;
+      dividends: number;
+      costs: number;
+      [key: string]: unknown;
+    } | null;
+    /** The internal rate of return of the funds and shares together, or why there is none. */
+    yearly: {
+      rate: number | null;
+      missing: "TOO_SHORT" | "INCOMPLETE_TRADES" | "NO_SOLUTION" | "NO_DATA" | null;
+      [key: string]: unknown;
+    };
+    /** The value at the end of a day and the money put in up to then, oldest first, ending on the valuation date; putIn is null when the flows are not all known. */
+    series: Array<{
+      date: string;
+      value: number;
+      putIn: number | null;
+      [key: string]: unknown;
+    }>;
+    /** Per position its change on the last price day with the amount the percentage counts from (null when its own price is older), and its gain since bought with the cost of the shares held. */
+    holdings: Array<{
+      uuid: string;
+      change: number | null;
+      changeBase: number | null;
+      gain: number | null;
+      cost: number | null;
+      [key: string]: unknown;
+    }>;
+    [key: string]: unknown;
+  } | null;
   /** Since 1.1.0: the benchmark's split by line of business (SECTOR) and by country (COUNTRY) over the constituents with known attributes, and that known share; null without the benchmark's composition. Aggregates only, never a constituent. */
   benchmarkMix?: {
     known: number;

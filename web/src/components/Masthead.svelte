@@ -7,7 +7,8 @@
 
   // The masthead scrolls away with the page and comes back as a floating bar when the reader scrolls up. A spacer
   // keeps its height, so nothing below moves.
-  let { view }: { view: string } = $props();
+  let { view, today }: { view: string; today: boolean } = $props();
+  const views = $derived(VIEWS.filter((v) => v.id !== 'today' || today));
   let mode = $state<'top' | 'float' | 'hidden'>('top');
   let last = 0;
 
@@ -56,7 +57,7 @@
   // the open view's tab comes into view on load (at once) and on every change (smoothly), moving only the row
   const open = (animate: boolean) => {
     if (!row) return;
-    const i = VIEWS.findIndex((v) => v.id === view);
+    const i = views.findIndex((v) => v.id === view);
     const to = i < 0 ? null : reveal(items(row)[i], box(row), FADE);
     if (to !== null) row.scrollTo({ left: to, behavior: animate && smooth() ? 'smooth' : 'auto' });
   };
@@ -83,14 +84,14 @@
 
 <div class="chrome {mode}">
   <header class="bar">
-    <a class="brand" href="#doing" aria-label="Lens, How am I doing?">
+    <a class="brand" href="#{views[0].id}" aria-label="Lens, {views[0].label}">
       <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28"><circle cx="11" cy="14" r="8" class="c1" /><circle cx="17" cy="14" r="8" class="c2" /></svg>
       <span>Lens</span>
     </a>
     <div class="tabs" class:fits class:at-start={atStart} class:at-end={atEnd}>
     {#if !fits}<button type="button" class="arrow" aria-hidden="true" tabindex="-1" disabled={atStart} onclick={() => go(-1)}><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" /></svg></button>{/if}
     <nav aria-label="Views" bind:this={row}>
-      {#each VIEWS as v}
+      {#each views as v}
         {#if v.built}
           <a class="navl" href="#{v.id}{shared.period && (v.id === 'doing' || v.id === 'drove') ? `?period=${shared.period}` : ''}" aria-current={v.id === view ? 'page' : undefined}>{v.label}</a>
         {:else}

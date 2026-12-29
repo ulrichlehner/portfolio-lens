@@ -20,7 +20,7 @@ const shift = (page: Page) => page.evaluate(() => (window as unknown as { shift:
 const rows = (page: Page) => page.locator('.every tbody tr:not(.pad)');
 
 test('the masthead opens the view and keeps the period', async ({ page }) => {
-  await page.goto(url('demo', ''));
+  await page.goto(url('demo', '#doing'));
   await page.getByRole('button', { name: '3 yrs' }).click();
   await page.getByRole('link', { name: 'What drove it?' }).click();
   await expect(page.getByRole('button', { name: '3 yrs' })).toHaveAttribute('aria-pressed', 'true');
@@ -29,7 +29,7 @@ test('the masthead opens the view and keeps the period', async ({ page }) => {
 });
 
 test('"See all holdings" opens the view for the same period', async ({ page }) => {
-  await page.goto(url('demo', ''));
+  await page.goto(url('demo', '#doing'));
   await page.getByRole('button', { name: 'YTD' }).click();
   await page.getByRole('link', { name: 'See all holdings' }).click();
   await expect(page).toHaveURL(/#drove\?period=YEAR_TO_DATE/);

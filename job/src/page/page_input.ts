@@ -13,6 +13,7 @@ import type { Model as DataStatus } from "./look_through_data_status.ts";
 import type { BannerKind } from "./look_through_banner.ts";
 import type { PerformanceInput } from "./performance_input.ts";
 import type { Position } from "../core/positions.ts";
+import type { Today } from "../core/today.ts";
 
 /**
  * Whether provider data is used, and if not, why. NO_KEY: no provider key is configured; UNCONFIRMED: a key is
@@ -28,6 +29,8 @@ export type ProviderState = "NO_KEY" | "UNCONFIRMED" | "ENABLED";
 export interface PageInput {
   /** Since page data 1.5.0: the held positions for the plan (change add-action-plan); none when absent. */
   readonly positions?: readonly Position[];
+  /** Since page data 1.7.0: the figures of "Today" (change add-today-view); null when absent. */
+  readonly today?: Today | null;
   readonly generatedAt: string;
   readonly zone: string;
   readonly fileLabel: string;

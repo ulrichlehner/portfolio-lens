@@ -18,6 +18,9 @@ const KEY = "synthetic-provider-key";
 const BENCHMARK_ISIN = ALL_WORLD_ETF;
 const FILE = "/v1/files/" + FILE_ID;
 
+/** What the run asks for the "Today" view alone (change add-today-view). */
+const TODAY = /\/holdings\?date=|&taxesAndFees=included&|&metrics=valuation,gains,income,expenses$/;
+
 const PERFORMANCE = `
 {"openingDate":"2025-12-31","closingDate":"2026-07-20","reportingCurrency":"EUR",
  "costMethod":"fifo","ttwror":0.0537,"irr":null,
@@ -101,8 +104,17 @@ class Fixture implements AsyncDisposable {
     return JSON.parse(this.statusText());
   }
 
+  /** The requests of the "Today" view (change add-today-view) are counted on their own. */
+  todayRequests(suffix: string): number {
+    return this.#requests(suffix).filter((r) => TODAY.test(r.path)).length;
+  }
+
   ppRequests(suffix: string): number {
-    return this.pp.requests().filter((r) => r.path.split("?")[0].endsWith(suffix)).length;
+    return this.#requests(suffix).filter((r) => !TODAY.test(r.path)).length;
+  }
+
+  #requests(suffix: string) {
+    return this.pp.requests().filter((r) => r.path.split("?")[0].endsWith(suffix));
   }
 
   async check(env: Record<string, string>): Promise<{ status: number; text: string }> {
@@ -133,7 +145,8 @@ Deno.test("PerformanceRunTest.testRecalculatingRunReadsEachPeriodOnceAndReportsI
   assertEquals(f.ppRequests("/trades"), 1);
   // the benchmark is unavailable, so no yearly requests for the Strategy view
   assertEquals(f.ppRequests("/performance"), 4);
-  assertEquals(f.ppRequests("/performance/instruments"), 4);
+  // and the dividends of the ten quarters since the first trade, for the yearly return of "Today"
+  assertEquals(f.ppRequests("/performance/instruments"), 4 + 10);
   assert(Deno.statSync(join(f.temp.root, "cache/benchmark")).isDirectory);
 
   const status = f.status();
@@ -181,7 +194,11 @@ Deno.test("PerformanceRunTest.testSignalsAddNoRequestsToPpOrProvider", async () 
   assertEquals(f.ppRequests("/trades"), 1);
   // no benchmark, so no yearly requests for the Strategy view
   assertEquals(f.ppRequests("/performance"), 4);
-  assertEquals(f.ppRequests("/performance/instruments"), 4);
+  // and the dividends of the ten quarters since the first trade, for the yearly return of "Today"
+  assertEquals(f.ppRequests("/performance/instruments"), 4 + 10);
+  // "Today" reads the trades once more, with taxes and fees, and the gains once per period
+  assertEquals(f.todayRequests("/trades"), 1);
+  assertEquals(f.todayRequests("/performance/instruments"), 6);
   assert(f.pp.requests().every((r) => r.method === "GET"));
   assert(f.http.requests().map((r) => r.url.hostname).every((h) => h === "api.eulerpool.com" || h === "api.gleif.org"));
   // no benchmark is configured, so no price request at all

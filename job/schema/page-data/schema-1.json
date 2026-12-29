@@ -234,6 +234,71 @@
         }
       }
     },
+    "today": {
+      "description": "Since 1.7.0: the held funds and shares today, without cash, for \"Today\", in the reporting currency; null when the run could not build them.",
+      "type": ["object", "null"],
+      "required": ["date", "value", "lastPriceDay", "firstTrade", "periods", "parts", "yearly", "series", "holdings"],
+      "properties": {
+        "date": { "description": "The valuation date.", "type": "string" },
+        "value": { "type": "number" },
+        "lastPriceDay": { "description": "The newest day for which holdings that make up half of the value have a price of that day or later.", "type": ["string", "null"] },
+        "firstTrade": { "type": ["string", "null"] },
+        "periods": {
+          "description": "The gain of each period up to the valuation date; DAY opens the day before the last price day. closing value = openingValue + added + gain.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "opening", "gain", "openingValue", "added"],
+            "properties": {
+              "kind": { "enum": ["DAY", "WEEK", "MONTH", "YEAR_TO_DATE", "ONE_YEAR", "ALL"] },
+              "opening": { "type": "string" },
+              "gain": { "type": "number" },
+              "openingValue": { "type": "number" },
+              "added": { "description": "Money put in during the period less money taken out.", "type": "number" }
+            }
+          }
+        },
+        "parts": {
+          "description": "Where the gain since the first trade comes from; costs are negative, so the four add up to it.",
+          "type": ["object", "null"],
+          "required": ["held", "sold", "dividends", "costs"],
+          "properties": { "held": { "type": "number" }, "sold": { "type": "number" }, "dividends": { "type": "number" }, "costs": { "type": "number" } }
+        },
+        "yearly": {
+          "description": "The internal rate of return of the funds and shares together, or why there is none.",
+          "type": "object",
+          "required": ["rate", "missing"],
+          "properties": {
+            "rate": { "type": ["number", "null"] },
+            "missing": { "enum": ["TOO_SHORT", "INCOMPLETE_TRADES", "NO_SOLUTION", "NO_DATA", null] }
+          }
+        },
+        "series": {
+          "description": "The value at the end of a day and the money put in up to then, oldest first, ending on the valuation date; putIn is null when the flows are not all known.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date", "value", "putIn"],
+            "properties": { "date": { "type": "string" }, "value": { "type": "number" }, "putIn": { "type": ["number", "null"] } }
+          }
+        },
+        "holdings": {
+          "description": "Per position its change on the last price day with the amount the percentage counts from (null when its own price is older), and its gain since bought with the cost of the shares held.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uuid", "change", "changeBase", "gain", "cost"],
+            "properties": {
+              "uuid": { "type": "string" },
+              "change": { "type": ["number", "null"] },
+              "changeBase": { "type": ["number", "null"] },
+              "gain": { "type": ["number", "null"] },
+              "cost": { "type": ["number", "null"] }
+            }
+          }
+        }
+      }
+    },
     "benchmarkMix": {
       "description": "Since 1.1.0: the benchmark's split by line of business (SECTOR) and by country (COUNTRY) over the constituents with known attributes, and that known share; null without the benchmark's composition. Aggregates only, never a constituent.",
       "type": ["object", "null"],

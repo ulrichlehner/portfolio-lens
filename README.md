@@ -62,12 +62,14 @@ needed. It runs on Linux, macOS and Windows. The look-through and the benchmark 
 
 5. Open `index.html` in the output directory. The first runs fill the cache, largest funds first.
    Then run Lens every 5 to 15 minutes from a scheduler.
-6. The page answers six questions in plain words: "How am I doing?", "What drove it?" (each holding
+6. The page opens with "Today": what your funds and shares are worth, how much they changed today and
+   overall, your return a year, and every holding with its current price. Six more views answer
+   questions in plain words: "How am I doing?", "What drove it?" (each holding
    against the benchmark, and the gap per quarter or year), "What do I own?", with a treemap of
    everything you own and a search that says whether you hold a company, directly or inside your funds, "Is my approach worth it?" (your mix against the benchmark fund alone), "Try
    it", which shows what selling or buying part of a holding would change before you trade, and "What
    should I do?", which turns the plan you set into trades, stop orders for your bets and an order list
-   for your broker. The first two open with "All", the time since your first trade; pick a shorter period above
+   for your broker. "How am I doing?" and "What drove it?" open with "All", the time since your first trade; pick a shorter period above
    the figures.
 7. Want every detail? `lens-classic.html` beside it is the classic page, with all signals, data
    quality, every fund and grouping, and a short guided tour. Each view of the page links to it at the

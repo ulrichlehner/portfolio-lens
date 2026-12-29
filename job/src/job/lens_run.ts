@@ -33,7 +33,7 @@ import {
   emptySnapshot,
   type Snapshot as CompanySnapshot,
 } from "../core/company_enrichment_service.ts";
-import { type Clock, instantMillis, instantOfMillis, instantText } from "../core/dates.ts";
+import { type Clock, instantMillis, instantOfMillis, instantText, minDate, plusMonths } from "../core/dates.ts";
 import { Dec } from "../core/decimal.ts";
 import { FundOverlap } from "../core/fund_overlap.ts";
 import type { HeldInstrument } from "../core/held_instrument.ts";
@@ -77,7 +77,7 @@ import { EulerpoolFundCompositionProvider, ID, transport } from "../provider/eul
 import { GleifCompanyRegister, type Pause, transport as gleifTransport } from "../provider/gleif_company_register.ts";
 import { PpClient } from "../source/pp_client.ts";
 import { PpException } from "../source/pp_exception.ts";
-import type { Holdings, Instrument, PpFile, Trades } from "../source/pp_model.ts";
+import type { Holdings, Instrument, InstrumentPerformances, PpFile, Trades } from "../source/pp_model.ts";
 import { ISIN, type Scope, value as valueHoldings } from "../source/rest_valuation_adapter.ts";
 import { BenchmarkCache, lastPriceDate as cachedLastPriceDate, toPrices } from "./benchmark_cache.ts";
 import { BenchmarkLeaderCache, fresh as leaderFresh } from "./benchmark_leader_cache.ts";
@@ -97,6 +97,7 @@ import { CLASSIC, CLASSIC_WRITER, type ClassicPageWriter, newPageTemplate } from
 import { RunState } from "./run_state.ts";
 import * as PriceHighs from "./price_highs.ts";
 import { highsOf, positionsOf } from "../core/positions.ts";
+import * as TodayFigures from "../core/today.ts";
 import { signalsSummary, StatusFile } from "./status_file.ts";
 
 export { unconfirmedWarning };
@@ -639,8 +640,10 @@ export class LensRun {
         attributes.pending + catchUp.due;
 
       let performanceRead: PerformanceRead;
+      let today: TodayFigures.Today;
       try {
         performanceRead = await this.#readPerformance(model, kindOf(model, session.classifications()), benchmark, gold);
+        today = await this.#readToday(model, performanceRead);
       } catch (e) {
         if (!(e instanceof PpException)) throw e;
         // authentication and compatibility errors keep their exit status (design D8); a file closed meanwhile is 75
@@ -689,6 +692,7 @@ export class LensRun {
       );
       const input: PageInput = {
         positions,
+        today,
         generatedAt: instantText(clock()),
         zone: this.#environment.zone,
         fileLabel: model.file.label,
@@ -1008,6 +1012,109 @@ export class LensRun {
         bets: null,
       };
     }
+  }
+
+  /**
+   * The figures of "Today" (change add-today-view), which run to the valuation date whatever the comparison date is: the
+   * gains per period, the trades with their costs and the holdings of earlier days, GET only. What PP cannot deliver is
+   * missing on the page; the value and the prices need no further request. It never fails the run, except for an
+   * authentication or compatibility error.
+   */
+  async #readToday(model: PpModel, read: PerformanceRead): Promise<TodayFigures.Today> {
+    const { holdings } = model;
+    const { date, reportingCurrency: currency } = holdings;
+    const value = TodayFigures.securitiesValue(holdings);
+    const priceDay = TodayFigures.lastPriceDay(holdings);
+    const started = performance.now();
+    const client = new PpClient(this.#settings.ppUrl, this.#settings.ppToken!, this.#environment.http);
+    const file = model.file.id;
+    let requests = 0;
+    const ask = async <T>(request: () => Promise<T>): Promise<T | null> => {
+      requests++;
+      try {
+        return await request();
+      } catch (e) {
+        if (!(e instanceof PpException) || isFatalPp(e)) throw e;
+        return null;
+      }
+    };
+    const trades = await ask(() => client.trades(file, currency, "included"));
+    const firstTrade = trades == null ? null : firstTradeDate(trades);
+    const figures = { date, value, lastPriceDay: priceDay, firstTrade };
+    const noReturn = { rate: null, missing: "NO_DATA" as const };
+    if (firstTrade == null || firstTrade > date) {
+      const known = TodayFigures.holdingsOf(holdings, priceDay, null, null);
+      return { ...figures, periods: [], parts: null, yearly: noReturn, series: [], holdings: known };
+    }
+    const windows = TodayFigures.windowsOf(date, priceDay, firstTrade);
+    const gains = new Map<TodayFigures.TodayPeriodKind, InstrumentPerformances>();
+    const periods: TodayFigures.TodayPeriod[] = [];
+    for (const window of windows) {
+      const answer = await ask(() => client.instrumentGains(file, window.opening, date, currency));
+      if (answer == null) continue;
+      gains.set(window.kind, answer);
+      periods.push(TodayFigures.periodOf(window, answer));
+    }
+    const all = gains.get("ALL") ?? null;
+    const since = periods.find((p) => p.kind === "ALL") ?? null;
+    const parts = all == null ? null : TodayFigures.partsOf(all);
+    let flows: TodayFigures.MoneyFlow[] | null = null;
+    if (since != null && parts != null) {
+      const dividends = parts.dividends.isZero()
+        ? []
+        : await this.#dividendsUntil(date, since.opening, read, ask, client, file, currency);
+      flows = TodayFigures.flowsOf(trades!, dividends, since, parts, date);
+    }
+    const values: { date: string; value: Dec }[] = [];
+    let failures = 0;
+    for (const day of TodayFigures.seriesDays(date, firstTrade, windows)) {
+      const past = await ask(() => client.holdingsOn(file, day, currency));
+      // a PP that cannot answer several days in a row will not answer the others either
+      if (past == null && ++failures === 3) break;
+      if (past == null) continue;
+      failures = 0;
+      values.push({ date: day, value: TodayFigures.securitiesValue(past) });
+    }
+    values.push({ date, value });
+    logger.info(
+      `today: ${periods.length} periods and ${values.length} days read with ${requests} requests in ${
+        Math.round(performance.now() - started)
+      } ms`,
+    );
+    return {
+      ...figures,
+      periods,
+      parts,
+      yearly: since == null ? noReturn : TodayFigures.yearlyReturn(flows, value, date),
+      series: TodayFigures.seriesOf(values, flows),
+      holdings: TodayFigures.holdingsOf(holdings, priceDay, gains.get("DAY") ?? null, all),
+    };
+  }
+
+  /**
+   * The dated dividends from the first trade to the valuation date: those the comparison read, up to its last day, and
+   * the rest per month, or per quarter when nothing was compared.
+   */
+  async #dividendsUntil(
+    date: string,
+    first: string,
+    read: PerformanceRead,
+    ask: <T>(request: () => Promise<T>) => Promise<T | null>,
+    client: PpClient,
+    file: string,
+    currency: string,
+  ): Promise<Dividend[]> {
+    const known = read.monthly == null ? null : [...read.bets!.dividends.values()].flat();
+    const dividends: Dividend[] = known ?? [];
+    let from = known == null ? first : read.input.periods[0].closing;
+    while (from < date) {
+      const to = minDate(plusMonths(from, known == null ? 3 : 1), date);
+      const opening = from;
+      const income = await ask(() => client.instrumentIncome(file, opening, to, currency));
+      if (income != null) dividends.push(...dividendsOf(income, to).values());
+      from = to;
+    }
+    return dividends;
   }
 
   /**

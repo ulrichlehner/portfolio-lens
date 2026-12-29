@@ -1619,7 +1619,7 @@
     "version": "(build)",
     "zone": "Z"
   },
-  "schemaVersion": "1.6.0",
+  "schemaVersion": "1.7.0",
   "signalCount": 3,
   "signals": {
     "kinds": [
@@ -1803,5 +1803,55 @@
       "SHORT_POSITION": 0
     }
   },
-  "strategy": null
+  "strategy": null,
+  "today": {
+    "date": "2026-07-20",
+    "firstTrade": null,
+    "holdings": [
+      {
+        "change": null,
+        "changeBase": null,
+        "cost": null,
+        "gain": null,
+        "uuid": "00000000-0000-4000-8000-000000000001"
+      },
+      {
+        "change": null,
+        "changeBase": null,
+        "cost": null,
+        "gain": null,
+        "uuid": "00000000-0000-4000-8000-000000000002"
+      },
+      {
+        "change": null,
+        "changeBase": null,
+        "cost": null,
+        "gain": null,
+        "uuid": "00000000-0000-4000-8000-000000000003"
+      },
+      {
+        "change": null,
+        "changeBase": null,
+        "cost": null,
+        "gain": null,
+        "uuid": "00000000-0000-4000-8000-000000000004"
+      },
+      {
+        "change": null,
+        "changeBase": null,
+        "cost": null,
+        "gain": null,
+        "uuid": "00000000-0000-4000-8000-000000000005"
+      }
+    ],
+    "lastPriceDay": "2026-07-17",
+    "parts": null,
+    "periods": [],
+    "series": [],
+    "value": 22840,
+    "yearly": {
+      "missing": "NO_DATA",
+      "rate": null
+    }
+  }
 }

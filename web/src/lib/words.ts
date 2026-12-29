@@ -3,8 +3,10 @@ import type { Level, OldPrices, PageData, PeriodKind, Signal } from './data';
 import { benchmarkOf, nextAsk } from './data';
 import { likeWkn, type Entry, type Index } from './find';
 import { day, percent, points } from './format';
+import type { Today, TodayPeriodKind } from './today';
 
 export const VIEWS = [
+  { id: 'today', label: 'Today', built: true },
   { id: 'doing', label: 'How am I doing?', built: true },
   { id: 'drove', label: 'What drove it?', built: true },
   { id: 'own', label: 'What do I own?', built: true },
@@ -32,6 +34,47 @@ export const PERIOD_LONG: Record<PeriodKind, string> = {
   TEN_YEARS: 'Last 10 years',
   SINCE_FIRST_TRADE: 'Since your first trade'
 };
+
+export const TODAY_SHORT: Record<TodayPeriodKind, string> = {
+  DAY: 'Day',
+  WEEK: '1 week',
+  MONTH: '1 month',
+  YEAR_TO_DATE: 'This year',
+  ONE_YEAR: '1 yr',
+  ALL: 'All'
+};
+
+/** When the gain of a period of "Today" was made. */
+export function todayWhen(kind: TodayPeriodKind, firstTrade: string | null): string {
+  switch (kind) {
+    case 'DAY':
+      return 'on the last price day';
+    case 'WEEK':
+      return 'in the last week';
+    case 'MONTH':
+      return 'in the last month';
+    case 'YEAR_TO_DATE':
+      return 'this year';
+    case 'ONE_YEAR':
+      return 'in the last 12 months';
+    case 'ALL':
+      return firstTrade ? `since ${day(firstTrade)}` : 'since your first trade';
+  }
+}
+
+/** Why there is no return a year. */
+export function noYearly(missing: Today['yearly']['missing']): string {
+  switch (missing) {
+    case 'TOO_SHORT':
+      return 'A return a year needs at least one year of history.';
+    case 'INCOMPLETE_TRADES':
+      return 'Portfolio Performance could not match every purchase and sale, so Lens cannot work it out.';
+    case 'NO_SOLUTION':
+      return 'Your purchases and sales have no single return a year.';
+    default:
+      return 'Portfolio Performance did not deliver the figures. The next run tries again.';
+  }
+}
 
 const PERIOD_IN: Record<PeriodKind, string> = {
   YEAR_TO_DATE: 'this year',

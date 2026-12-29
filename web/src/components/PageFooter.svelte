@@ -7,6 +7,7 @@
   let { data, view }: { data: PageData | null; view: string } = $props();
 
   const CLASSIC: Record<string, { id: string; name: string }> = {
+    today: { id: 'overview', name: 'Overview' },
     doing: { id: 'performance', name: 'Performance' },
     drove: { id: 'performance', name: 'Performance' },
     own: { id: 'exposure', name: 'Breakdown' },

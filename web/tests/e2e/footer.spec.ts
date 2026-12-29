@@ -6,6 +6,7 @@ const url = (hash: string) => pathToFileURL(PAGES + 'demo.html').href + hash;
 
 // Each view links to the classic view with the same question (change switch-to-new-page, D4).
 const CLASSIC: [string, string][] = [
+  ['#today', 'overview'],
   ['#doing', 'performance'],
   ['#drove', 'performance'],
   ['#own', 'exposure'],

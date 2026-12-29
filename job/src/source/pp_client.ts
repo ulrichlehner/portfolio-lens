@@ -85,8 +85,16 @@ export class PpClient {
     }));
   }
 
-  async holdings(file: string, reportingCurrency: string | null): Promise<Holdings> {
-    const query = reportingCurrency == null ? "" : `?reportingCurrency=${encode(reportingCurrency)}`;
+  holdings(file: string, reportingCurrency: string | null): Promise<Holdings> {
+    return this.#holdings(file, reportingCurrency == null ? "" : `?reportingCurrency=${encode(reportingCurrency)}`);
+  }
+
+  /** The holdings at the end of an earlier day, with the prices of that day. */
+  holdingsOn(file: string, date: string, reportingCurrency: string): Promise<Holdings> {
+    return this.#holdings(file, `?date=${date}&reportingCurrency=${encode(reportingCurrency)}`);
+  }
+
+  async #holdings(file: string, query: string): Promise<Holdings> {
     const json = await this.#get(`/v1/files/${encode(file)}/holdings${query}`, true, "holdings");
     const list = items(json, "holdings", (item): Holding => ({
       type: string(item, "type", "holdings"),
@@ -167,6 +175,12 @@ export class PpClient {
     return this.#instrumentPerformance(file, openingDate, closingDate, reportingCurrency, "valuation,timeWeighted");
   }
 
+  /** Every instrument the period touched with its value, gains, income and costs; PP needs no daily series for them. */
+  instrumentGains(file: string, openingDate: string, closingDate: string, reportingCurrency: string) {
+    const metrics = "valuation,gains,income,expenses";
+    return this.#instrumentPerformance(file, openingDate, closingDate, reportingCurrency, metrics);
+  }
+
   async #instrumentPerformance(
     file: string,
     openingDate: string,
@@ -229,10 +243,17 @@ export class PpClient {
     }));
   }
 
-  /** Every trade of the file, one per lot, with FIFO matching and taxes and fees kept out of the values. */
-  async trades(file: string, reportingCurrency: string): Promise<Trades> {
+  /**
+   * Every trade of the file, one per lot, with FIFO matching; taxes and fees are kept out of the values unless
+   * `taxesAndFees` includes them.
+   */
+  async trades(
+    file: string,
+    reportingCurrency: string,
+    taxesAndFees: "excluded" | "included" = "excluded",
+  ): Promise<Trades> {
     const e = "trades";
-    const query = `?grouping=per-lot&costMethod=fifo&taxesAndFees=excluded&reportingCurrency=${
+    const query = `?grouping=per-lot&costMethod=fifo&taxesAndFees=${taxesAndFees}&reportingCurrency=${
       encode(reportingCurrency)
     }`;
     const json = await this.#get(`/v1/files/${encode(file)}/trades${query}`, true, e);

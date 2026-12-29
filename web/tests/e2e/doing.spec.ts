@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { PAGES } from './setup';
 import { money } from '../../src/lib/format';
 
-const url = (name: string) => pathToFileURL(PAGES + name + '.html').href;
+const url = (name: string) => pathToFileURL(PAGES + name + '.html').href + '#doing';
 const demo = JSON.parse(readFileSync(new URL('../../fixtures/demo.json', import.meta.url), 'utf8'));
 const period = (kind: string) => demo.periods.find((p: { kind: string }) => p.kind === kind);
 const bench = demo.comparisons.find((c: { role: string }) => c.role === 'benchmark').name as string;
@@ -37,8 +37,8 @@ test('the headline is the gap to the benchmark, named', async ({ page }) => {
 });
 
 test('both views open with all of it', async ({ page }) => {
-  for (const hash of ['', '#drove']) {
-    await page.goto(url('demo') + hash);
+  for (const hash of ['#doing', '#drove']) {
+    await page.goto(url('demo').replace('#doing', hash));
     await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
 });

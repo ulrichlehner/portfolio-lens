@@ -4,6 +4,7 @@
 // real portfolio.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { inventLookThrough } from './demo-own.mjs';
+import { inventToday } from './demo-today.mjs';
 
 const source = new URL('../../job/test/data/golden/performance.json', import.meta.url);
 const data = JSON.parse(readFileSync(source, 'utf8'));
@@ -156,6 +157,7 @@ if (data.strategy) {
     });
 }
 inventLookThrough(data, random);
+inventToday(data);
 mkdirSync(new URL('../fixtures/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../fixtures/demo.json', import.meta.url), JSON.stringify(data));
 console.log('fixtures/demo.json written');

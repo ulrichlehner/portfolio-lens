@@ -3,7 +3,7 @@
 <!-- The agent keeps this file current. One row per workstream. Newest change first.
      State: planned | active | blocked | review | done. Remove "done" rows after one week. -->
 
-Updated: 2026-12-28 19:30
+Updated: 2026-12-29 16:00
 
 ## Needs you
 
@@ -15,6 +15,7 @@ Updated: 2026-12-28 19:30
 
 | Workstream | State | Next step | Blocker |
 | --- | --- | --- | --- |
+| add-today-view (one-glance opening view) | review | merge; compare the figures with PP on the owner's machine (tasks 1.2, 1.3) | none |
 | keep-comparison-with-old-prices (old prices, biggest losers, new key) | done | none (merged as #167, archived) | none |
 
 ## FYI

@@ -149,6 +149,7 @@
   "src/core/tax_rate.ts": [
     "io.portfoliolens.core.TaxRate"
   ],
+  "src/core/today.ts": [],
   "src/core/trade_mirror.ts": [
     "io.portfoliolens.core.TradeMirror"
   ],

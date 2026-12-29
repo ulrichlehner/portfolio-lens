@@ -37,9 +37,22 @@ leaves your browser.
 - **Not found:** Lens says how much of your money it has not looked inside or could not tie to a company, because the
   company could still be there. It says "No" only when nothing is left open.
 
+## Today
+
+The page opens with "Today", the plain figures of what you hold, without a benchmark:
+
+- what your funds and shares are worth, and the change of the last day with prices and overall,
+- a chart of the value and of the money you put in, for a week, a month, this year, a year or all of it,
+- the money you put in, the gain this year and your return a year,
+- where the gain comes from: holdings you still have, holdings you sold, dividends, fees and taxes,
+- every holding with its shares, current price, value, change today and gain since you bought it.
+
+What each figure counts is in [Today](calculations.md#today). For these figures a run asks PP for the gains per
+period and for the holdings of about 100 earlier days. All of it stays on your computer.
+
 ## The page
 
-The page follows the light or dark setting of your system and has seven views. A period picked in
+This part describes the classic page. It follows the light or dark setting of your system and has seven views. A period picked in
 one view (year to date, 1, 2, 3, 5 or 10 years, or since the first trade) applies to the others.
 
 - **Overview:** the answer first. A card says whether you are ahead of, behind or about level with the

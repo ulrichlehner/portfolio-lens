@@ -140,13 +140,14 @@ import {
 } from "../page/performance_input.ts";
 import { identifiersKey } from "../core/session_composition_store.ts";
 import type { Position, PricePoint } from "../core/positions.ts";
+import type { GainParts, Today, TodayHolding, TodayPeriod, ValuePoint, YearlyReturn } from "../core/today.ts";
 import type { Price } from "../source/pp_model.ts";
 
 /** The file name next to `index.html`. */
 export const FILE = "lens-data.json";
 
 /** Version of the page data's shape; the major part changes when a field is removed or changes its meaning. */
-export const SCHEMA_VERSION = "1.6.0";
+export const SCHEMA_VERSION = "1.7.0";
 
 /** The new page: the page Lens opens with (change switch-to-new-page, D1). */
 export const MAIN_PAGE = "index.html";
@@ -1299,6 +1300,27 @@ const position: Enc<Position> = record<Position>({
   high: optional(pricePoint),
 });
 
+/** The figures of the "Today" view (since 1.7.0, change add-today-view). */
+const today: Enc<Today> = record<Today>({
+  date: text,
+  value: decimal,
+  lastPriceDay: optional(text),
+  firstTrade: optional(text),
+  periods: list(
+    record<TodayPeriod>({ kind: text, opening: text, gain: decimal, openingValue: decimal, added: decimal }),
+  ),
+  parts: optional(record<GainParts>({ held: decimal, sold: decimal, dividends: decimal, costs: decimal })),
+  yearly: record<YearlyReturn>({ rate: optional(double), missing: optional(text) }),
+  series: list(record<ValuePoint>({ date: text, value: decimal, putIn: optional(decimal) })),
+  holdings: list(record<TodayHolding>({
+    uuid: text,
+    change: optional(decimal),
+    changeBase: optional(decimal),
+    gain: optional(decimal),
+    cost: optional(decimal),
+  })),
+});
+
 /** The page data of one page, as a tree. */
 export function of(input: PageInput): Tree {
   const root: Tree = new Map();
@@ -1320,6 +1342,7 @@ export function of(input: PageInput): Tree {
   root.set("benchmarkMix", benchmarkMix(input));
   root.set("dataStatus", dataStatus(input.dataStatus));
   root.set("positions", list(position)(input.positions ?? []));
+  root.set("today", optional(today)(input.today ?? null));
   return root;
 }
 

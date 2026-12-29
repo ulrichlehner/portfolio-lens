@@ -137,7 +137,7 @@
   "run.unsupportedHoldingTypes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   "run.version": "fe6a162535a0251fe6c70c7ed97f8b9d0b1b3e51a31cfb0badcd5e184e257294",
   "run.zone": "468bcc9e8c2c33fb07e7a3b88170dd5e81a8a0ba85d03d58c82a3fa161477c3b",
-  "schemaVersion": "3d3f5963eb6133be608ef5ca899e89d90a8ff000cf04fbe909ea6cafe38d8b3b",
+  "schemaVersion": "ec3125b25d99fb8799b874e81daeedad1a5be85cb455285cae74f5fb1c2740ea",
   "signalCount": "a934c244755c66aebb0d6f9f5687038ffae8f00b00b28b4e17521016393f38b9",
   "signals.kinds": "937ab525b7befa4ff13a5c7ec00cf8e46e28f55ae0abb9a1d94f17621695c968",
   "signals.leftOut.INCOMPLETE_LOT_DATA": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -182,5 +182,15 @@
   "strategy.taxStep.benchmark": "61a1a29fc9bec510d36a2f050b6c231b06777b74fcd2b20b6994e4e5669435a8",
   "strategy.taxStep.extra": "6f68262db7afe35948c4efe8eb6af5f9426be413d463b034323dca96b955cf09",
   "strategy.taxStep.paid": "2747b7c718564ba5f066f0523b03e17f6a496b06851333d2d59ab6d863225848",
-  "strategy.taxStep.sale": "aee5a2e02aea6f043a70e6ed852efda98f4d4080cadc96de7e36750ee713d1df"
+  "strategy.taxStep.sale": "aee5a2e02aea6f043a70e6ed852efda98f4d4080cadc96de7e36750ee713d1df",
+  "today.date": "229d6e2fc93f12288a5ca057b6a58408e06ade6bdd2f0da7b4884060a46440ac",
+  "today.firstTrade": "8162390ccf800b889014149138af5687d9dee11a61ff46cd1ad52c928596adea",
+  "today.holdings": "6a91d62e3309605208dad30ca6c32a435f8b64674deba9f5afff04d6af647374",
+  "today.lastPriceDay": "a6e799e85971dc5f260e6fb0b44a065743082beac51eb16a4e80d20335092af1",
+  "today.parts": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "today.periods": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "today.series": "6af4195378e81766b3f09462809f41ea031623dce6e465c3947a34dbd6ca4e85",
+  "today.value": "394069cfe7cacb98f2309c7fc8a70cc0802e268e52926369946a2a71422fc062",
+  "today.yearly.missing": "39a3789da7d04e403234e2a6b353bd0ab97cf32c0a724fb84a947390447502c9",
+  "today.yearly.rate": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
 }
